@@ -50,7 +50,9 @@ self.addEventListener('fetch', (event) => {
       const networkFetch = fetch(event.request).then((resp) => {
         if (resp && (resp.status === 200 || resp.type === 'opaque')) {
           const clone = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {})
+          );
         }
         return resp;
       }).catch(() => cached);
@@ -59,7 +61,9 @@ self.addEventListener('fetch', (event) => {
       if (event.request.mode === 'navigate') {
         return networkFetch.then((resp) => {
           if (resp && resp.ok) return resp;
-          return cached || caches.match('./index.html').then((fallback) => fallback || resp);
+          return cached || caches.match('./index.html').then((fallback) =>
+            fallback || resp || new Response('Offline — không thể tải trang.', { status: 503, statusText: 'Service Unavailable', headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+          );
         });
       }
 
@@ -68,7 +72,7 @@ self.addEventListener('fetch', (event) => {
         event.waitUntil(networkFetch);
         return cached;
       }
-      return networkFetch;
+      return networkFetch.then((resp) => resp || new Response('', { status: 503, statusText: 'Offline' }));
     })
   );
 });

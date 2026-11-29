@@ -23,9 +23,7 @@ service cloud.firestore {
 ## Bước 3: Lấy `firebaseConfig` & Dán vào ứng dụng
 1. Vào **Project Settings** (biểu tượng bánh răng) -> kéo xuống **Your apps** -> bấm biểu tượng Web (`</>`) -> đặt tên app -> **Register app**.
 2. Copy khối `const firebaseConfig = { ... };`.
-3. Chọn 1 trong 2 cách:
-   - **Cách dùng ngay (GitHub Pages cho mọi người học):** Mở `index.html`, tìm `const DEFAULT_FIREBASE_CONFIG = {`, dán 6 dòng cấu hình vào đó rồi đẩy lên GitHub Pages.
-   - **Cách thử nhanh không cần sửa code:** Mở ứng dụng -> bấm biểu tượng **Đám mây (☁)** trên thanh công cụ -> mở mục **⚙ Cấu hình kết nối Firebase** -> dán thẳng `firebaseConfig` -> bấm **Lưu cấu hình Firebase**.
+3. Mở `index.html`, tìm `const DEFAULT_FIREBASE_CONFIG = {`, dán các dòng cấu hình `firebaseConfig` của bạn vào đó rồi lưu lại / đẩy lên GitHub Pages.
 
 ## Bước 4 (Tùy chọn): Bật quyền xem tiến độ học viên trong Cổng Quản trị
 1. Đăng nhập tài khoản Firebase Cloud của bạn (giáo viên/admin) trong biểu tượng **☁**.
