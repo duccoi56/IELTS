@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ielts-mastery-v63.5';
+const CACHE_NAME = 'ielts-mastery-v64.2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -50,9 +50,10 @@ self.addEventListener('fetch', (event) => {
       const networkFetch = fetch(event.request).then((resp) => {
         if (resp && (resp.status === 200 || resp.type === 'opaque')) {
           const clone = resp.clone();
-          event.waitUntil(
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {})
-          );
+          return caches.open(CACHE_NAME)
+            .then((cache) => cache.put(event.request, clone))
+            .catch(() => {})
+            .then(() => resp);
         }
         return resp;
       }).catch(() => cached);

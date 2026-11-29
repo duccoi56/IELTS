@@ -75,3 +75,12 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Vá P1 Mock Writing Task 2, AI Reading & Guided Highlight:** Cập nhật 3 cặp đề Writing Task 1 & Task 2 riêng biệt, hợp lệ cho cả 3 Mock Test (`wt1-1/w2`, `wt1-11/w6`, `wt1-12/w12`); sửa lỗi ánh xạ `evidenceId` trong bộ tạo bài đọc AI; nâng cấp `highlightEvidenceV48` hỗ trợ tô sáng câu dẫn chứng xuyên qua thẻ `<span>` ở Guided Mode.
 - **Vá P2 Giao diện & Nội dung:** Thêm tương phản Dark Mode cho `.evidence-highlight`; sửa vỡ lưới 2 cột khi đổi tỷ lệ 60/40–40/60 trên iPad; gỡ 7 đáp án bị lộ trong `VOCAB_FILL_DRILLS` (`vf26`–`vf35`), xóa 5 Collocation trùng lặp trong `VOCAB_DATA` (còn 281 cụm chuẩn), và đồng bộ 7 `evidenceQuote` khớp nguyên văn đoạn văn.
 - **Đồng bộ P3:** Cập nhật thống nhất số liệu trên toàn bộ UI, `manifest.json`, `README.md`, dọn mã DOM thừa và nâng bộ đệm `sw.js` lên `ielts-mastery-v55`.
+
+### Bản nâng cấp v64 (Writing/Speaking +1.0 Band & Checklist Offline, Onboarding 3 bước, SRS Sổ lỗi & Ngữ pháp)
+- **Nâng cấp phản hồi Writing & Speaking (Offline + AI):**
+  - *Chế độ Offline:* Bổ sung **Checklist tự chấm theo 4 tiêu chí IELTS** (TA/TR, CC, LR, GRA cho cả Task 1 & Task 2; FC, LR, GRA, PR cho Speaking) kèm **ví dụ đối chiếu trực tiếp Band 5.5 → 6.5 → 7.5** để người học tự soi bài thay vì chỉ xem điểm ước lượng, và nút lưu thẳng tiêu chí chưa đạt vào Sổ lỗi SRS.
+  - *Chế độ AI:* Thêm tùy chọn **Nâng cấp theo nấc `+1.0 Band` (vừa sức, dễ thấm)** song song với mức chuẩn Band 8.5+ cho cả Writing và Speaking.
+- **Khóa luồng bắt đầu (Onboarding 3 bước + Gọn giao diện theo trình độ):**
+  - Người mới vào lần đầu (hoặc bấm *Thiết lập lộ trình* trên Dashboard) đi qua đúng 3 bước: *1) Làm bài Test đầu vào 24 câu (hoặc chọn nhanh Band) → 2) Tự động chọn Chặng lộ trình & bật Gọn giao diện ẩn bớt phòng nâng cao cho `<5.5` → 3) Đưa thẳng vào màn hình "3 Nhiệm vụ hôm nay"*.
+- **Mở rộng SRS (SM-2) sang Sổ lỗi sai & Ngữ pháp:**
+  - Áp dụng thuật toán lặp lại ngắt quãng theo chu kỳ **1 ngày → 3 ngày → 7 ngày → 14 ngày → 30 ngày** cho toàn bộ lỗi Ngữ pháp, Reading, Listening, Writing và Speaking trong Sổ lỗi; bổ sung giao diện **Flashcard Active-Recall ôn lỗi đến hạn hôm nay**, bộ lọc theo kỹ năng, biểu mẫu tự thêm lỗi mới và huy hiệu nhắc lịch ôn ngay trên Dashboard.

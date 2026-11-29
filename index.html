@@ -524,8 +524,17 @@
     body.dark-mode #vocabCore800Panel input, body.dark-mode #vocabCore800Panel select, body.dark-mode #spkPart3UserReplyInput { background: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important; }
 
     /* V61: Progressive Disclosure (<5.0) + 2 Sub-tabs Tổng quan (Hôm nay | Lộ trình & Tiến độ) */
-    body.dash-view-today #tab-dashboard > *:not(#dashSubTabsBar):not(#focusStage0HeroCard) { display: none !important; }
-    body.dash-view-roadmap #focusStage0HeroCard { display: none !important; }
+    /* V64.2 Compact 3-Subtab Dashboard Architecture (Hôm nay | Lộ trình | Thống kê & Cài đặt) */
+    body.dash-view-today #tab-dashboard > *:not(#dashSubTabsBar):not(#dashKpiCompactRow):not(#focusStage0HeroCard):not(#dashDaily3StepCard) { display: none !important; }
+    body.dash-view-roadmap #tab-dashboard > *:not(#dashSubTabsBar):not(#dashRoadmapMainCard) { display: none !important; }
+    body.dash-view-stats #tab-dashboard > *:not(#dashSubTabsBar):not(#dashHeroSummaryCard):not(#dashBandRadarCard):not(#dashAnalyticsBackupCard) { display: none !important; }
+    /* Compact KPI cards spacing in Today view */
+    body.dash-view-today #dashKpiCompactRow > div { padding: 0.75rem 0.9rem !important; }
+    body.dash-view-today #focusStage0HeroCard { padding: 1.1rem 1.25rem !important; }
+    body.dash-view-today #dashDaily3StepCard { padding: 0.95rem 1.15rem !important; }
+    /* Compact Error SRS Hub metric strip */
+    #errorSrsHubV64 { padding: 1rem 1.15rem !important; }
+    #errorSrsHubV64 .grid > div { padding: 0.55rem 0.75rem !important; }
     body.focus-stage0 #gramModeProofBtn,
     body.focus-stage0 #gramModeUpgradeBtn,
     body.focus-stage0 #grammarProofRoom,
@@ -717,7 +726,31 @@
       border-top-color: #4f46e5;
       animation: splashSpin 0.7s linear infinite;
     }
-  </style>
+  
+    /* V64.1 Dark Mode fixes for Onboarding, Writing/Speaking Rubric & Error SRS Hub */
+    body.dark-mode .from-indigo-50,
+    body.dark-mode #errorSrsHubV64,
+    body.dark-mode #writingOfflineRubricV64,
+    body.dark-mode #speakingBandExamplesV64,
+    body.dark-mode .v64-ob-bar {
+      background-image: none !important;
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode #v64OnboardingModal > div {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode #v64OnboardingModal .bg-slate-100 {
+      background-color: #1e293b !important;
+    }
+    body.dark-mode .text-emerald-950,
+    body.dark-mode .text-indigo-950 {
+      color: #e2e8f0 !important;
+    }
+</style>
 </head>
 <body data-layout="web" class="min-h-screen flex flex-col">
   <div id="appBootSplash" aria-hidden="true">
@@ -905,19 +938,28 @@
 
     <!-- ==================== TAB 1: DASHBOARD (STREAMLINED HIERARCHY) ==================== -->
     <section id="tab-dashboard" class="tab-panel active space-y-5">
-      <!-- 2 Sub-tabs inside Dashboard (🎯 Hôm nay | 🗺 Lộ trình & Tiến độ) -->
+      <!-- 3 Compact Sub-tabs inside Dashboard (🎯 Hôm nay | 🗺 Lộ trình | 📊 Thống kê & Cài đặt) -->
       <div id="dashSubTabsBar" class="bg-white rounded-2xl border border-slate-200 p-1.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
-        <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
-          <button type="button" id="dashSubTodayBtn" data-dash-sub="today" class="dash-sub-btn px-3.5 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm text-xs sm:text-sm font-extrabold transition-colors">
+        <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 gap-1">
+          <button type="button" id="dashSubTodayBtn" data-dash-sub="today" class="dash-sub-btn px-3 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm text-xs sm:text-sm font-extrabold transition-colors">
             🎯 Hôm nay
           </button>
-          <button type="button" id="dashSubRoadmapBtn" data-dash-sub="roadmap" class="dash-sub-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-bold transition-colors">
-            🗺 Lộ trình &amp; Tiến độ
+          <button type="button" id="dashSubRoadmapBtn" data-dash-sub="roadmap" class="dash-sub-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-bold transition-colors">
+            🗺 Lộ trình
+          </button>
+          <button type="button" id="dashSubStatsBtn" data-dash-sub="stats" class="dash-sub-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-bold transition-colors">
+            📊 Thống kê &amp; Cài đặt
           </button>
         </div>
-        <button type="button" id="dashHeaderFocusToggleBtn" class="px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition-colors">
-          🎯 Học Tập Trung (&lt;5.0): Bật
-        </button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span id="dashErrorSrsDueBadge" class="hidden cursor-pointer px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold transition-colors"></span>
+          <button type="button" id="openOnboardingV64Btn" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors" title="Chạy lại hướng dẫn 3 bước chọn lộ trình">
+            🧭 Lộ trình 3 bước
+          </button>
+          <button type="button" id="dashHeaderFocusToggleBtn" class="px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition-colors">
+            🎯 Tập Trung (&lt;5.0): Bật
+          </button>
+        </div>
       </div>
 
       <!-- Focus Mode Hero Card (Today Sub-tab) -->
@@ -960,7 +1002,7 @@
       </div>
 
       <!-- Compact Hero Banner (Daily XP + 3 Primary CTAs) -->
-      <div class="bg-gradient-to-r from-brand-700 via-brand-600 to-indigo-600 rounded-2xl p-5 sm:p-6 text-white shadow-sm">
+      <div id="dashHeroSummaryCard" class="bg-gradient-to-r from-brand-700 via-brand-600 to-indigo-600 rounded-2xl p-5 sm:p-6 text-white shadow-sm">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="space-y-2 max-w-xl">
             <div class="inline-flex items-center gap-1.5 bg-white/15 px-2.5 py-0.5 rounded-full text-[11px] font-semibold">
@@ -992,7 +1034,7 @@
       </div>
 
       <!-- KPI Summary Row (4 Clean Cards) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div id="dashKpiCompactRow" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 border-t-4 border-t-brand-600 shadow-2xs card-hover">
           <div class="flex items-center justify-between text-slate-500 text-[11px] font-bold uppercase tracking-wide">
             <span>Band hiện tại</span>
@@ -1046,7 +1088,7 @@
       </div>
 
       <!-- Daily 3-Step Guided Action Plan -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+      <div id="dashDaily3StepCard" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
             <i data-lucide="route" class="w-4 h-4 text-brand-600"></i> Gợi ý 30 phút học hiệu quả hôm nay
@@ -1079,7 +1121,7 @@
       </div>
 
       <!-- Smart 4-Track Band Study Roadmap (Elevated for Immediate Focus) -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div id="dashRoadmapMainCard" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -1131,6 +1173,7 @@
                 <label class="block text-[11px] font-bold text-slate-600 mb-1" for="rmDailyMinSel">Thời gian học/ngày</label>
                 <select id="rmDailyMinSel" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold text-slate-800">
                   <option value="30">30 phút / ngày</option>
+                  <option value="45">45 phút / ngày</option>
                   <option value="60" selected>60 phút / ngày</option>
                   <option value="90">90 phút / ngày</option>
                   <option value="120">120 phút / ngày</option>
@@ -1155,7 +1198,7 @@
       </div>
 
       <!-- Band Setup & Radar Chart -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div id="dashBandRadarCard" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1238,7 +1281,7 @@
       </div>
 
       <!-- Unified Weakness Analytics & Single-Place JSON Backup -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <div id="dashAnalyticsBackupCard" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -2710,6 +2753,10 @@
               <button type="button" id="aiGradeWritingBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition-colors flex items-center gap-1.5">
                 <i data-lucide="bot" class="w-4 h-4"></i> Chấm AI (Gemini)
               </button>
+              <select id="writingAiTargetMode" title="Chọn mức nâng cấp bài viết khi chấm AI" class="px-2.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                <option value="plus1">🎯 AI nâng +1.0 Band (dễ thấm)</option>
+                <option value="band85">🏆 AI nâng chuẩn Band 8.5+</option>
+              </select>
               <button type="button" id="loadSampleIntoViewBtn" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-semibold">
                 Bài mẫu 8.0+
               </button>
@@ -13766,15 +13813,24 @@ const GRAMMAR_PROOFREADING_LAB = [
     }
 
     function logMistake(entry) {
+      const now = Date.now();
+      const srsInit = { reps: 0, interval: 0, ease: 2.5, nextReview: now, lastReviewed: null };
       const existingIdx = appState.errorLog.findIndex(e => e.id === entry.id);
       if (existingIdx >= 0) {
-        appState.errorLog[existingIdx] = { ...entry, resolved: false };
+        const prev = appState.errorLog[existingIdx];
+        appState.errorLog[existingIdx] = {
+          ...prev,
+          ...entry,
+          resolved: false,
+          srs: { ...(prev.srs || srsInit), reps: 0, interval: 0, nextReview: now }
+        };
       } else {
-        appState.errorLog.unshift({ ...entry, resolved: false });
+        appState.errorLog.unshift({ ...entry, resolved: false, srs: srsInit });
       }
       saveState();
       updateHeaderAndKPIs();
       renderErrorLog();
+      if (typeof window.__refreshErrorSrsV64 === 'function') window.__refreshErrorSrsV64();
     }
 
     function formatMMSS(sec) {
@@ -14489,7 +14545,7 @@ const GRAMMAR_PROOFREADING_LAB = [
         if (duePool.length === 0) {
           dueOnlyMode = false;
           const dueLbl = document.getElementById('dueOnlyLabel');
-          if (dueLbl) dueLbl.textContent = `Đến hạn ôn (${countDueVocab()}): Tắt`;
+          if (dueLbl) dueLbl.textContent = `Đến hạn ôn (${getDueVocabCount()}): Tắt`;
           showToast('Chưa có từ đến hạn ôn trong bộ lọc này — đã chuyển về danh sách đầy đủ.', 'info');
         } else {
           pool = duePool;
@@ -17002,7 +17058,9 @@ const GRAMMAR_PROOFREADING_LAB = [
       speakNextTurn();
     }
 
+    let listeningSubmittedThisRun = false;
     function renderListeningExercise() {
+      listeningSubmittedThisRun = false;
       stopListeningPlayback();
       const ex = LISTENING_EXERCISES.find(e => e.id === activeListeningId) || LISTENING_EXERCISES[0];
       document.getElementById('listeningPartBadge').textContent = ex.part;
@@ -18296,7 +18354,13 @@ const GRAMMAR_PROOFREADING_LAB = [
       }
       const panel = document.getElementById('writingFeedbackPanel');
       panel.innerHTML = '<div class="p-4 rounded-xl border border-indigo-200 bg-indigo-50/70 text-xs text-brand-800 font-semibold animate-pulse">Đang kết nối AI để chấm theo đúng 4 Band Descriptors chính thức...</div>';
-      const prompt = `Bạn là giám khảo IELTS Writing chính thức chấm khắt khe chuẩn Band 8.5+. Hãy chấm bài IELTS Writing Task ${item.task} sau theo đúng 4 Band Descriptors (mốc 0.5 từ 4.0 đến 9.0) và trả về DUY NHẤT một JSON hợp lệ (không bọc markdown) với cấu trúc:\n{"ta_tr": 6.5, "cc": 6.5, "lr": 6.0, "gra": 6.0, "summary": "Nhận xét tổng quan 2 câu bằng tiếng Việt (chỉ rõ điểm yếu lớn nhất kìm band)", "criteria": {"ta_tr": "Nhận xét ngắn TA/TR", "cc": "Nhận xét ngắn CC", "lr": "Nhận xét ngắn LR", "gra": "Nhận xét ngắn GRA"}, "errors": [{"original": "cụm sai trong bài", "fix": "cách sửa chuẩn", "reason": "giải thích ngắn tiếng Việt"}], "upgrades": ["Câu nâng cấp Band 8.5+ số 1", "Câu nâng cấp Band 8.5+ số 2", "Câu nâng cấp Band 8.5+ số 3"], "rewrite_band85": "Viết lại trọn vẹn 1 đoạn yếu nhất trong bài của thí sinh lên chuẩn Band 8.5+ bằng tiếng Anh, giữ nguyên ý chính của thí sinh"}\n\nĐề bài: ${item.prompt}\n\nBài viết:\n${raw}`;
+      const aiTargetMode = (document.getElementById('writingAiTargetMode')?.value) || 'plus1';
+      const isPlusOneMode = aiTargetMode === 'plus1';
+      const upgradeDirective = isPlusOneMode
+        ? 'QUAN TRỌNG VỀ MỨC NÂNG CẤP (+1.0 BAND): Hãy xác định Band hiện tại của thí sinh, sau đó viết 3 câu nâng cấp và đoạn viết lại ở đúng mức +1.0 Band so với bài làm hiện tại (ví dụ thí sinh 5.5 thì sửa lên 6.5, thí sinh 6.5 thì sửa lên 7.5; tối đa 8.5). Tránh dùng từ vựng C2 quá xa tầm với — ưu tiên cấu trúc tự nhiên, rõ ràng để thí sinh dễ thấm và áp dụng lại ngay.'
+        : 'Hãy viết 3 câu nâng cấp và đoạn viết lại ở chuẩn Band 8.5+ học thuật xuất sắc.';
+      const upgradeLabel = isPlusOneMode ? 'nâng +1.0 Band (vừa sức, dễ thấm)' : 'chuẩn Band 8.5+';
+      const prompt = `Bạn là giám khảo IELTS Writing chính thức chấm khắt khe chuẩn IELTS. Hãy chấm bài IELTS Writing Task ${item.task} sau theo đúng 4 Band Descriptors (mốc 0.5 từ 4.0 đến 9.0). ${upgradeDirective} Trả về DUY NHẤT một JSON hợp lệ (không bọc markdown) với cấu trúc:\n{"ta_tr": 6.5, "cc": 6.5, "lr": 6.0, "gra": 6.0, "target_band": 7.0, "summary": "Nhận xét tổng quan 2 câu bằng tiếng Việt (chỉ rõ điểm yếu lớn nhất kìm band)", "criteria": {"ta_tr": "Nhận xét ngắn TA/TR", "cc": "Nhận xét ngắn CC", "lr": "Nhận xét ngắn LR", "gra": "Nhận xét ngắn GRA"}, "errors": [{"original": "cụm sai trong bài", "fix": "cách sửa chuẩn", "reason": "giải thích ngắn tiếng Việt"}], "upgrades": ["Câu nâng cấp ${upgradeLabel} số 1", "Câu nâng cấp ${upgradeLabel} số 2", "Câu nâng cấp ${upgradeLabel} số 3"], "rewrite_band85": "Viết lại trọn vẹn 1 đoạn yếu nhất trong bài của thí sinh ở mức ${upgradeLabel} bằng tiếng Anh, giữ nguyên ý chính của thí sinh"}\n\nĐề bài: ${item.prompt}\n\nBài viết:\n${raw}`;
       try {
         const { parsed, usedModel } = await callConfiguredAIJson(prompt, cfg);
         const ta = clampBand(parsed.ta_tr, 6.0);
@@ -18339,8 +18403,8 @@ const GRAMMAR_PROOFREADING_LAB = [
               </div>
             ` : ''}
             ${errsHtml ? `<div class="space-y-1.5"><div class="flex items-center justify-between"><p class="text-xs font-extrabold uppercase text-rose-700">Lỗi cần sửa trong bài:</p><button type="button" id="saveAiErrorsToLogBtn" class="text-xs font-bold text-rose-700 hover:underline">+ Lưu vào Sổ lỗi</button></div><ul class="space-y-1.5">${errsHtml}</ul></div>` : ''}
-            ${upgHtml ? `<div class="space-y-1.5"><p class="text-xs font-extrabold uppercase text-brand-700">Gợi ý nâng cấp Band 8.5+:</p><ul class="space-y-1.5">${upgHtml}</ul></div>` : ''}
-            ${parsed.rewrite_band85 ? `<div class="p-3 rounded-xl bg-white border border-indigo-200 space-y-1"><p class="text-xs font-extrabold uppercase text-indigo-800">Đoạn viết lại chuẩn Band 8.5+ (giữ đúng ý của bạn):</p><p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${escapeHtml(parsed.rewrite_band85)}</p></div>` : ''}
+            ${upgHtml ? `<div class="space-y-1.5"><p class="text-xs font-extrabold uppercase text-brand-700">Gợi ý nâng cấp ${isPlusOneMode ? `nấc +1.0 Band (→ Band ${Math.min(8.5, overall + 1.0).toFixed(1)}, dễ thấm)` : 'chuẩn Band 8.5+'}:</p><ul class="space-y-1.5">${upgHtml}</ul></div>` : ''}
+            ${parsed.rewrite_band85 ? `<div class="p-3 rounded-xl bg-white border border-indigo-200 space-y-1"><p class="text-xs font-extrabold uppercase text-indigo-800">Đoạn viết lại ${isPlusOneMode ? `mức +1.0 Band (→ Band ${Math.min(8.5, overall + 1.0).toFixed(1)})` : 'chuẩn Band 8.5+'} (giữ đúng ý của bạn):</p><p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${escapeHtml(parsed.rewrite_band85)}</p></div>` : ''}
             ${renderWritingGrammarLinksHtml(item.task, raw.toLowerCase())}
             <p class="text-xs text-emerald-800 font-semibold">✓ Đã lưu Band ${overall.toFixed(1)} vào Lịch sử sửa bài (Revision Loop).</p>
           </div>
@@ -18533,7 +18597,12 @@ const GRAMMAR_PROOFREADING_LAB = [
         if (useMultimodalAudio) {
           const b64 = await blobToBase64(lastSpeakingAudioBlob);
           const cleanMime = (lastSpeakingMimeType || 'audio/mp4').split(';')[0];
-          const audioPrompt = `Bạn là giám khảo IELTS Speaking chính thức. Hãy NGHE trực tiếp đoạn ghi âm bài nói của thí sinh cho phần thi: ${partLabel}.\nNgữ cảnh đề thi:\n${partContext}\nHãy chấm đủ 4 tiêu chí theo đúng chuẩn ${partLabel} (FC: Fluency & Coherence, LR: Lexical Resource, GRA: Grammatical Range & Accuracy, PR: Pronunciation & Intonation; mốc 0.5 từ 0.0 đến 9.0). Trả về DUY NHẤT một JSON hợp lệ (không bọc markdown):\n{"fc": 6.5, "lr": 6.0, "gra": 6.0, "pr": 6.0, "feedback": "Nhận xét tổng quan 2–3 câu tiếng Việt về độ trôi chảy, mức độ trả lời đúng yêu cầu ${partLabel}, từ vựng và ngữ pháp", "pronunciation_notes": "Nhận xét cụ thể bằng tiếng Việt về phát âm âm cuối (-s/-ed), trọng âm và ngữ điệu nghe được từ audio", "upgrades": ["Câu diễn đạt tự nhiên hơn chuẩn Band 8.5+ #1", "Câu diễn đạt tự nhiên hơn chuẩn Band 8.5+ #2"]}`;
+          const spkTargetMode = (document.getElementById('speakingAiTargetMode')?.value) || 'plus1';
+          const spkPlusOne = spkTargetMode === 'plus1';
+          const spkUpgradeRule = spkPlusOne
+            ? 'Với mục upgrades, hãy gợi ý 2–3 câu nói lại ở đúng mức +1.0 Band so với trình độ thí sinh vừa nói (ví dụ nói 5.5 thì sửa lên 6.5 tự nhiên, dễ nói theo ngay, không dùng idiom quá khó).'
+            : 'Với mục upgrades, hãy gợi ý 2–3 câu diễn đạt tự nhiên chuẩn Band 8.5+.';
+          const audioPrompt = `Bạn là giám khảo IELTS Speaking chính thức. Hãy NGHE trực tiếp đoạn ghi âm bài nói của thí sinh cho phần thi: ${partLabel}.\nNgữ cảnh đề thi:\n${partContext}\nHãy chấm đủ 4 tiêu chí theo đúng chuẩn ${partLabel} (FC: Fluency & Coherence, LR: Lexical Resource, GRA: Grammatical Range & Accuracy, PR: Pronunciation & Intonation; mốc 0.5 từ 0.0 đến 9.0). ${spkUpgradeRule} Trả về DUY NHẤT một JSON hợp lệ (không bọc markdown):\n{"fc": 6.5, "lr": 6.0, "gra": 6.0, "pr": 6.0, "feedback": "Nhận xét tổng quan 2–3 câu tiếng Việt về độ trôi chảy, mức độ trả lời đúng yêu cầu ${partLabel}, từ vựng và ngữ pháp", "pronunciation_notes": "Nhận xét cụ thể bằng tiếng Việt về phát âm âm cuối (-s/-ed), trọng âm và ngữ điệu nghe được từ audio", "upgrades": ["Câu nói nâng cấp #1", "Câu nói nâng cấp #2"]}`;
           const targetModels = [cfg.model && cfg.model !== 'auto' ? cfg.model : 'gemini-4-hydrogen', 'gemini-2.5-flash', 'gemini-2.0-flash'];
           let rawText = '';
           let lastErr = null;
@@ -18551,7 +18620,12 @@ const GRAMMAR_PROOFREADING_LAB = [
           const jMatch = rawText.match(/\{[\s\S]*\}/);
           parsed = JSON.parse(jMatch ? jMatch[0] : rawText);
         } else {
-          const prompt = `Bạn là giám khảo IELTS Speaking. Dựa trên transcript bài nói cho phần thi ${partLabel}, hãy chấm 3 tiêu chí (FC, LR, GRA; lưu ý không có audio nên không chấm PR) và trả về DUY NHẤT JSON hợp lệ:\n{"fc": 6.5, "lr": 6.0, "gra": 6.0, "feedback": "Nhận xét ngắn gọn tiếng Việt về độ mạch lạc, mức độ bám sát câu hỏi ${partLabel}, từ lặp và ngữ pháp", "upgrades": ["Câu diễn đạt tự nhiên hơn chuẩn Band 8.5+ #1", "Câu diễn đạt tự nhiên hơn chuẩn Band 8.5+ #2"]}\n\nNgữ cảnh đề thi:\n${partContext}\nTranscript học viên:\n${trText}`;
+          const spkTargetMode = (document.getElementById('speakingAiTargetMode')?.value) || 'plus1';
+          const spkPlusOne = spkTargetMode === 'plus1';
+          const spkUpgradeRule = spkPlusOne
+            ? 'Với mục upgrades, hãy gợi ý 2–3 câu nói lại ở đúng mức +1.0 Band so với trình độ hiện tại của thí sinh (dễ nhớ, dễ nói theo ngay).'
+            : 'Với mục upgrades, hãy gợi ý 2–3 câu diễn đạt tự nhiên chuẩn Band 8.5+.';
+          const prompt = `Bạn là giám khảo IELTS Speaking. Dựa trên transcript bài nói cho phần thi ${partLabel}, hãy chấm 3 tiêu chí (FC, LR, GRA; lưu ý không có audio nên không chấm PR). ${spkUpgradeRule} Trả về DUY NHẤT JSON hợp lệ:\n{"fc": 6.5, "lr": 6.0, "gra": 6.0, "feedback": "Nhận xét ngắn gọn tiếng Việt về độ mạch lạc, mức độ bám sát câu hỏi ${partLabel}, từ lặp và ngữ pháp", "upgrades": ["Câu nói nâng cấp #1", "Câu nói nâng cấp #2"]}\n\nNgữ cảnh đề thi:\n${partContext}\nTranscript học viên:\n${trText}`;
           const res = await callConfiguredAIJson(prompt, cfg);
           parsed = res.parsed;
           usedModel = res.usedModel;
@@ -18577,6 +18651,7 @@ const GRAMMAR_PROOFREADING_LAB = [
             </div>
             <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(parsed.feedback || '')}</p>
             ${parsed.pronunciation_notes ? `<p class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-950 p-2.5 rounded-lg"><strong>Phát âm &amp; Ngữ điệu:</strong> ${escapeHtml(parsed.pronunciation_notes)}</p>` : ''}
+            ${(parsed.upgrades || []).length ? `<p class="text-[11px] font-extrabold uppercase text-brand-700 pt-1">Gợi ý diễn đạt ${((document.getElementById('speakingAiTargetMode')?.value || 'plus1') === 'plus1') ? `nấc +1.0 Band (→ Band ${Math.min(8.5, overall + 1.0).toFixed(1)}, dễ nói theo)` : 'chuẩn Band 8.5+'}:</p>` : ''}
             ${(parsed.upgrades || []).map(u => `<p class="text-xs bg-indigo-50 text-brand-900 p-2 rounded-lg">✨ ${escapeHtml(u)}</p>`).join('')}
             <div class="flex flex-wrap items-center gap-2 pt-1">
               <button type="button" id="saveSpkAiErrBtn" class="px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold">+ Lưu lỗi vào Sổ lỗi</button>
@@ -19737,7 +19812,7 @@ const GRAMMAR_PROOFREADING_LAB = [
             <span class="text-rose-600 font-semibold">Bạn đã chọn/điền: <strong>${escapeHtml(e.userAns || '(Bỏ trống)')}</strong></span>
             <span class="text-emerald-700 font-semibold">Đáp án chuẩn: <strong>${escapeHtml(e.correctAns)}</strong></span>
           </div>
-          <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">${e.explain}</p>
+          <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">${(typeof window.__safeExplainHtml === 'function') ? window.__safeExplainHtml(e.explain) : escapeHtml(e.explain || '')}</p>
         </div>
       `).join('');
 
@@ -19746,6 +19821,9 @@ const GRAMMAR_PROOFREADING_LAB = [
           const item = appState.errorLog.find(x => x.id === btn.dataset.errid);
           if (!item) return;
           item.resolved = !item.resolved;
+          if (!item.resolved) {
+            item.srs = { ...(item.srs || { reps: 0, interval: 0, ease: 2.5 }), nextReview: Date.now() };
+          }
           saveState();
           if (item.resolved) {
             awardUniqueCompletion(`err-fix:${item.id}`, 5, 'Đã rút kinh nghiệm lỗi sai', false);
@@ -19754,6 +19832,7 @@ const GRAMMAR_PROOFREADING_LAB = [
           renderErrorLog();
         });
       });
+      if (typeof window.__refreshErrorSrsV64 === 'function') window.__refreshErrorSrsV64();
     }
 
     // ==================== EVENT WIRING ====================
@@ -20800,8 +20879,14 @@ const GRAMMAR_PROOFREADING_LAB = [
         mockWriteDrafts = { 1: '', 2: '' }; mockWritePart = 1;
         mockCurrentScores = { L: null, R: null, W: null, S: null, rawL: null, rawR: null, typeStatsR: {}, typeStatsL: {}, trfSaved: false };
         flAnswers = {}; flPlayed = {}; flSubmitted = false; flSecIdx = 0;
+        if (flTimerIv) { clearInterval(flTimerIv); flTimerIv = null; }
+        flSecondsLeft = 30 * 60;
+        const flTd = document.getElementById('flTimerDisplay'); if (flTd) flTd.textContent = '30:00';
+        const flTb = document.getElementById('flTimerToggleBtn'); if (flTb) flTb.textContent = 'Bắt đầu';
+        document.getElementById('flResultSummaryBox')?.classList.add('hidden');
         document.getElementById('mockReadingResultBanner')?.classList.add('hidden');
         document.getElementById('mockListeningResultBanner')?.classList.add('hidden');
+        document.getElementById('mockWritingResultBanner')?.classList.add('hidden');
         if (typeof window.__syncCustomVocabDeck === 'function') window.__syncCustomVocabDeck();
         saveState();
         if (typeof window.__flushCloudSyncNow === 'function') window.__flushCloudSyncNow();
@@ -21984,7 +22069,7 @@ const GRAMMAR_PROOFREADING_LAB = [
           });
           return { sec: idx + 1, right: r, total: s.questions.length };
         });
-        const band = raw40ToBand(totalRight);
+        const band = rawListeningToBand(totalRight);
         ensureListeningRoadmapState();
         appState.listeningDeepCounts.FULL = (appState.listeningDeepCounts.FULL || 0) + 1;
         markItemCompletedToday(`fl:${activeFlTestId}`);
@@ -22021,8 +22106,13 @@ const GRAMMAR_PROOFREADING_LAB = [
         document.querySelectorAll('.listen-hint-text').forEach(el => el.classList.toggle('hidden', !nextShow));
       });
       document.getElementById('checkListeningBtn').addEventListener('click', () => {
+        if (listeningSubmittedThisRun) {
+          showToast('Bài Listening này đã được chấm điểm. Bấm "Làm lại" để thử lượt mới.', 'info');
+          return;
+        }
         const ex = LISTENING_EXERCISES.find(e => e.id === activeListeningId);
         if (!ex) return;
+        listeningSubmittedThisRun = true;
         let correct = 0;
         const diagCounts = {};
         const diagDetails = [];
@@ -22196,8 +22286,6 @@ const GRAMMAR_PROOFREADING_LAB = [
       document.getElementById('aiGradeWritingBtn').addEventListener('click', gradeWritingWithAI);
       document.getElementById('loadSampleIntoViewBtn').addEventListener('click', () => {
         switchWritingLeftPane('model');
-        return;
-        document.getElementById('writingModelBox').classList.remove('hidden');
       });
       document.getElementById('closeModelBtn').addEventListener('click', () => {
         document.getElementById('writingModelBox').classList.add('hidden');
@@ -23582,7 +23670,9 @@ const GRAMMAR_PROOFREADING_LAB = [
 
       // Override renderReadingPassage to support Guided Mode, SVG Diagram, Word Bank, Checkbox Multi-MCQ, Table/Note Completion, and Persistent Highlights
       const origRenderReadingPassage = renderReadingPassage;
+      let readingSubmittedThisRun = false;
       renderReadingPassage = function renderReadingPassageV48() {
+        readingSubmittedThisRun = false;
         const passage = READING_PASSAGES.find(p => p.id === activeReadingId) || READING_PASSAGES[0];
         readingSessionStartMs = Date.now();
         const actualWc = passage.paragraphs.reduce((acc, p) => acc + p.text.replace(/\s\/\s/g, ' ').trim().split(/\s+/).length, 0);
@@ -23807,8 +23897,13 @@ const GRAMMAR_PROOFREADING_LAB = [
         const newSubBtn = oldSubBtn.cloneNode(true);
         oldSubBtn.parentNode.replaceChild(newSubBtn, oldSubBtn);
         newSubBtn.addEventListener('click', () => {
+          if (readingSubmittedThisRun) {
+            showToast('Bài Reading này đã được chấm điểm. Bấm "Làm lại" hoặc chọn bài khác để làm lượt mới.', 'info');
+            return;
+          }
           const passage = READING_PASSAGES.find(p => p.id === activeReadingId);
           if (!passage) return;
+          readingSubmittedThisRun = true;
           const qsToGrade = activeReadingWrongOnlyIds
             ? passage.questions.filter(q => activeReadingWrongOnlyIds.has(q.id))
             : passage.questions;
@@ -24844,7 +24939,7 @@ const GRAMMAR_PROOFREADING_LAB = [
             if (!dueMine.length) {
               dueOnlyMode = false;
               const dueLbl = document.getElementById('dueOnlyLabel');
-              if (dueLbl) dueLbl.textContent = `Đến hạn ôn (${countDueVocab()}): Tắt`;
+              if (dueLbl) dueLbl.textContent = `Đến hạn ôn (${getDueVocabCount()}): Tắt`;
               showToast('Chưa có từ đến hạn ôn trong My Deck — đã chuyển về toàn bộ My Deck.', 'info');
             } else {
               mine = dueMine;
@@ -27131,6 +27226,7 @@ const GRAMMAR_PROOFREADING_LAB = [
       const statusText = document.getElementById('focusStage0StatusText');
       const todayBtn = document.getElementById('dashSubTodayBtn');
       const roadmapBtn = document.getElementById('dashSubRoadmapBtn');
+      const statsBtn = document.getElementById('dashSubStatsBtn');
       const stepBadge = document.getElementById('focusTaskStepBadge');
       const etaBadge = document.getElementById('focusTaskEtaBadge');
       const titleEl = document.getElementById('focusTaskTitle');
@@ -27163,7 +27259,7 @@ const GRAMMAR_PROOFREADING_LAB = [
       let dashSubView = 'today';
       try {
         const savedSub = localStorage.getItem(LS_DASH_SUB_KEY);
-        if (savedSub === 'today' || savedSub === 'roadmap') dashSubView = savedSub;
+        if (savedSub === 'today' || savedSub === 'roadmap' || savedSub === 'stats') dashSubView = savedSub;
         else dashSubView = focusEnabled ? 'today' : 'roadmap';
       } catch { dashSubView = focusEnabled ? 'today' : 'roadmap'; }
 
@@ -27256,17 +27352,22 @@ const GRAMMAR_PROOFREADING_LAB = [
       function syncDashSubViewUI() {
         document.body.classList.toggle('dash-view-today', dashSubView === 'today');
         document.body.classList.toggle('dash-view-roadmap', dashSubView === 'roadmap');
-        const actCls = 'dash-sub-btn px-3.5 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm text-xs sm:text-sm font-extrabold transition-colors';
-        const idleCls = 'dash-sub-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-bold transition-colors';
+        document.body.classList.toggle('dash-view-stats', dashSubView === 'stats');
+        const actCls = 'dash-sub-btn px-3 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm text-xs sm:text-sm font-extrabold transition-colors';
+        const idleCls = 'dash-sub-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs sm:text-sm font-bold transition-colors';
         if (todayBtn) todayBtn.className = dashSubView === 'today' ? actCls : idleCls;
         if (roadmapBtn) roadmapBtn.className = dashSubView === 'roadmap' ? actCls : idleCls;
+        if (statsBtn) statsBtn.className = dashSubView === 'stats' ? actCls : idleCls;
       }
 
       function setDashSubView(view) {
-        dashSubView = view === 'roadmap' ? 'roadmap' : 'today';
+        dashSubView = (view === 'roadmap' || view === 'stats') ? view : 'today';
         try { localStorage.setItem(LS_DASH_SUB_KEY, dashSubView); } catch {}
         syncDashSubViewUI();
         if (dashSubView === 'today') renderFocusCard();
+        if (dashSubView === 'stats' && typeof updateRadarChart === 'function') {
+          setTimeout(() => { try { updateRadarChart(); } catch {} }, 40);
+        }
       }
 
       function syncFocusModeUI() {
@@ -27291,20 +27392,22 @@ const GRAMMAR_PROOFREADING_LAB = [
         renderFocusCard();
       }
 
-      function setFocusMode(val) {
+      function setFocusMode(val, silent = false, forceToday = false) {
         focusEnabled = Boolean(val);
         try { localStorage.setItem(LS_FOCUS_KEY, focusEnabled ? 'on' : 'off'); } catch {}
         if (typeof window.__markLocalDataModified === 'function') window.__markLocalDataModified();
         if (typeof window.__scheduleCloudSync === 'function') window.__scheduleCloudSync();
-        if (focusEnabled) dashSubView = 'today';
+        if (focusEnabled || forceToday) dashSubView = 'today';
         syncFocusModeUI();
-        if (typeof showToast === 'function') {
+        if (!silent && typeof showToast === 'function') {
           showToast(focusEnabled ? 'Đã bật Chế độ Học Tập Trung (<5.0)!' : 'Đã mở toàn bộ phòng học nâng cao.', 'info');
         }
       }
+      window.setFocusModeV61 = setFocusMode;
 
       if (todayBtn) todayBtn.addEventListener('click', () => setDashSubView('today'));
       if (roadmapBtn) roadmapBtn.addEventListener('click', () => setDashSubView('roadmap'));
+      if (statsBtn) statsBtn.addEventListener('click', () => setDashSubView('stats'));
       if (toggleBtn) toggleBtn.addEventListener('click', () => setFocusMode(!focusEnabled));
       if (headerToggleBtn) headerToggleBtn.addEventListener('click', () => setFocusMode(!focusEnabled));
       if (floatBtn) floatBtn.addEventListener('click', () => setFocusMode(false));
@@ -28312,6 +28415,973 @@ const GRAMMAR_PROOFREADING_LAB = [
         renderSessionBar();
         if (activeSubTab === 'cloud') fetchCloudLearners();
       };
+    })();
+
+
+    // ==================== V64 UPGRADE SUITE: WRITING/SPEAKING RUBRIC & +1.0 BAND, 3-STEP ONBOARDING, ERROR/GRAMMAR SRS (1-3-7-14D) ====================
+    (function initV64UpgradeSuite() {
+      const LS_ONBOARD_KEY = 'ielts_v64_onboarded';
+      const DAY_MS = 24 * 60 * 60 * 1000;
+
+      // Safe HTML sanitizer for error explanations (allows only harmless formatting tags, blocks XSS)
+      function safeExplainHtml(raw) {
+        const escaped = escapeHtml(String(raw || ''));
+        return escaped
+          .replace(/&lt;(\/?(?:strong|b|em|i|code|br))&gt;/gi, '<$1>');
+      }
+      window.__safeExplainHtml = safeExplainHtml;
+
+      // -----------------------------------------------------------------------
+      // MODULE 1: OFFLINE 4-CRITERIA SELF-CHECKLIST + BAND 5.5 / 6.5 / 7.5 EXAMPLES
+      //           (WRITING TASK 1/2 & SPEAKING) + SPEAKING AI +1.0 BAND SELECTOR
+      // -----------------------------------------------------------------------
+      const WRITING_RUBRIC_V64 = {
+        task1: [
+          {
+            key: 'ta', name: 'Task Achievement (TA)',
+            checks: [
+              'Có câu Overview tách riêng nêu 2 xu hướng/đặc điểm nổi bật nhất (không nhồi số liệu vào Overview).',
+              'Báo cáo đúng số liệu chính, có so sánh đối chiếu (gấp đôi, cao nhất/thấp nhất) thay vì liệt kê máy móc từng năm.',
+              'Đạt tối thiểu 150 từ và không tự suy diễn nguyên nhân ngoài biểu đồ.'
+            ],
+            examples: {
+              b55: 'In 2000, cars were 40%. In 2010, cars were 55%. In 2020, cars were 65%. Buses were 30% in 2000 and 20% in 2020. (Liệt kê rời rạc, thiếu Overview)',
+              b65: 'Overall, car usage increased steadily over the period, while bus travel declined. Car commuters rose from 40% in 2000 to 65% in 2020, whereas bus passengers fell by 10%.',
+              b75: 'Overall, private vehicles became the dominant mode of transport over the two-decade period, overtaking public transit by a widening margin. Specifically, the proportion of car commuters climbed markedly from 40% in 2000 to nearly two-thirds (65%) by 2020.'
+            }
+          },
+          {
+            key: 'cc', name: 'Coherence & Cohesion (CC)',
+            checks: [
+              'Chia rõ 4 đoạn mạch lạc (Intro – Overview – Body 1 – Body 2) theo nhóm số liệu hợp lý.',
+              'Dùng từ nối so sánh/tương phản tự nhiên (whereas, by contrast, meanwhile) không lạm dụng Firstly/Secondly.',
+              'Dùng phép quy chiếu (this figure, the former, respectively) tránh lặp chủ ngữ.'
+            ],
+            examples: {
+              b55: 'Firstly, electricity went up. Secondly, gas went down. Also, solar energy went up too.',
+              b65: 'While electricity consumption grew steadily, gas usage followed an opposite trend. Meanwhile, solar energy also showed moderate growth.',
+              b75: 'Electricity consumption expanded steadily throughout the decade; by contrast, gas usage followed an inverse trajectory, declining steadily after 2012.'
+            }
+          },
+          {
+            key: 'lr', name: 'Lexical Resource (LR)',
+            checks: [
+              'Paraphrase đề bài ở đoạn Mở bài (không chép nguyên đề).',
+              'Đa dạng hóa động từ & trạng từ mô tả xu hướng (climb moderately, plateau, plummet, account for).',
+              'Không sai chính tả hoặc dùng sai từ loại (ví dụ nhầm "dramatic" với "dramatically").'
+            ],
+            examples: {
+              b55: 'The number of students went up very fast and then stayed the same.',
+              b65: 'Student enrolments rose sharply between 2010 and 2015 before remaining stable.',
+              b75: 'Enrolment figures experienced a pronounced surge from 2010 to 2015, after which they plateaued for the remainder of the period.'
+            }
+          },
+          {
+            key: 'gra', name: 'Grammatical Range & Accuracy (GRA)',
+            checks: [
+              'Chia đúng thì Quá khứ / Hiện tại / Tương lai khớp mốc thời gian trên biểu đồ.',
+              'Kết hợp câu phức (mệnh đề quan hệ, mệnh đề phân từ: rising to..., compared with...).',
+              'Ít lỗi mạo từ (a/an/the), số ít/số nhiều và hòa hợp chủ-vị.'
+            ],
+            examples: {
+              b55: 'The percentage of coal increase to 50% in 2010, it was highest.',
+              b65: 'The percentage of coal increased to 50% in 2010, which made it the highest source.',
+              b75: 'Accounting for 50% of total output in 2010, coal remained the primary energy source, far outstripping renewables.'
+            }
+          }
+        ],
+        task2: [
+          {
+            key: 'tr', name: 'Task Response (TR)',
+            checks: [
+              'Trả lời ĐẦY ĐỦ mọi vế của câu hỏi và thể hiện rõ lập trường xuyên suốt từ Mở bài đến Kết bài.',
+              'Mỗi đoạn Body phát triển sâu 1–2 luận điểm theo chuỗi: Luận điểm → Giải thích → Ví dụ/Hệ quả cụ thể.',
+              'Đạt tối thiểu 250 từ và không bị lạc đề hoặc viết chung chung.'
+            ],
+            examples: {
+              b55: 'Technology is good for students because it helps them study better and faster. Many people use laptops every day. (Quá chung chung, thiếu giải thích cơ chế)',
+              b65: 'Digital tools improve learning efficiency because students can access online libraries and interactive lectures anytime, which saves commuting time and supports self-paced revision.',
+              b75: 'Digital platforms enhance academic outcomes primarily by enabling personalised, self-paced learning; for instance, adaptive software identifies a learner’s recurring grammar gaps and schedules targeted practice.'
+            }
+          },
+          {
+            key: 'cc', name: 'Coherence & Cohesion (CC)',
+            checks: [
+              'Mỗi đoạn thân bài có Câu chủ đề (Topic Sentence) rõ ràng ngay câu đầu tiên.',
+              'Liên kết ý mượt mà bằng logic (nguyên nhân–kết quả, nhượng bộ) thay vì mở mọi câu bằng However/Moreover.',
+              'Không lặp ý giữa Body 1 và Body 2; Kết bài tóm tắt đúng quan điểm đã trình bày.'
+            ],
+            examples: {
+              b55: 'Moreover, public transport is cheap. Furthermore, it reduces traffic. In addition, it helps the environment.',
+              b65: 'Expanding public transit not only lowers commuting costs for households but also eases road congestion, thereby cutting urban emissions.',
+              b75: 'Investing in reliable mass transit delivers dual dividends: it alleviates peak-hour gridlock while simultaneously curbing per-capita carbon emissions.'
+            }
+          },
+          {
+            key: 'lr', name: 'Lexical Resource (LR)',
+            checks: [
+              'Dùng collocation tự nhiên đúng ngữ cảnh (alleviate congestion, pose a threat, bridge the gap) thay vì dịch word-by-word.',
+              'Tránh lặp từ khóa đề bài quá 3 lần bằng từ đồng nghĩa/paraphrase hợp lý.',
+              'Không nhồi từ vựng "đao to búa lớn" sai văn cảnh.'
+            ],
+            examples: {
+              b55: 'Governments should make strong laws to stop bad air in big cities.',
+              b65: 'Governments should enforce stricter environmental regulations to tackle air pollution in major cities.',
+              b75: 'Municipal authorities ought to enact stringent emissions standards to mitigate severe air quality degradation in densely populated urban centres.'
+            }
+          },
+          {
+            key: 'gra', name: 'Grammatical Range & Accuracy (GRA)',
+            checks: [
+              'Đa dạng cấu trúc câu: câu ghép, câu phức (although, whereas), câu điều kiện, bị động hoặc mệnh đề quan hệ.',
+              'Kiểm soát tốt lỗi câu dính (run-on sentence: nối 2 mệnh đề độc lập bằng dấu phẩy) và câu thiếu động từ chính.',
+              'Hòa hợp chủ-vị, thì động từ và giới từ chính xác trong phần lớn các câu.'
+            ],
+            examples: {
+              b55: 'Many young people move to cities, they want to find good jobs and high salary.',
+              b65: 'Many young people relocate to cities because they want to secure better employment and higher salaries.',
+              b75: 'Drawn by stronger career prospects and higher wages, a growing proportion of young adults are relocating to metropolitan hubs.'
+            }
+          }
+        ]
+      };
+
+      const SPEAKING_EXAMPLES_V64 = [
+        {
+          key: 'fc', name: 'Fluency & Coherence (FC)',
+          b55: 'Um... I like reading books... uh... because it is very good. I read every night... yeah, that is all. (Ngập ngừng nhiều, ý cụt)',
+          b65: 'I really enjoy reading non-fiction books in the evening because they help me unwind after work and learn practical ideas at the same time.',
+          b75: 'I’m quite an avid reader, particularly when it comes to psychology and biographies. Setting aside twenty minutes before bed not only helps me switch off from screens, but also gives me fresh perspectives I can apply at work.'
+        },
+        {
+          key: 'lr', name: 'Lexical Resource (LR)',
+          b55: 'My hometown is very big and very crowded. The traffic is very bad every morning.',
+          b65: 'My hometown is quite densely populated, and the traffic congestion during rush hour can be really frustrating.',
+          b75: 'My hometown has turned into a bustling metropolis, so getting caught in bumper-to-bumper traffic during the morning commute is almost unavoidable.'
+        },
+        {
+          key: 'gra', name: 'Grammatical Range & Accuracy (GRA)',
+          b55: 'Last year I go to Da Nang with my family. We eat seafood and swim in the beach.',
+          b65: 'Last year, I went to Da Nang with my family, where we tried local seafood and spent most afternoons swimming.',
+          b75: 'Had we booked earlier, we would have stayed right by the coast; even so, the trip was memorable because we got to sample authentic coastal cuisine.'
+        },
+        {
+          key: 'pr', name: 'Pronunciation (PR)',
+          b55: 'Bỏ sót âm cuối (-s/-ed), đọc đều giọng không nhấn trọng âm từ (ví dụ: de-ve-lop-ment đọc ngang).',
+          b65: 'Phát âm rõ phần lớn âm cuối và trọng âm từ (de-VEL-op-ment), người nghe hiểu dễ dàng dù còn âm hưởng giọng mẹ đẻ.',
+          b75: 'Ngắt cụm tự nhiên (chunking), có nối âm nhẹ (not only → no-tonly), lên xuống ngữ điệu để nhấn mạnh ý chính rõ ràng.'
+        }
+      ];
+
+      function mountWritingOfflineChecklistV64() {
+        const fbPanel = document.getElementById('writingFeedbackPanel');
+        if (!fbPanel || document.getElementById('writingOfflineRubricV64')) return;
+
+        const wrap = document.createElement('div');
+        wrap.id = 'writingOfflineRubricV64';
+        wrap.className = 'border border-indigo-200 bg-indigo-50/40 rounded-2xl p-4 space-y-3';
+        fbPanel.parentNode.insertBefore(wrap, fbPanel.nextSibling);
+
+        let isOpen = false;
+        const checkedMap = {};
+
+        function getCurrentTaskType() {
+          const list = typeof getActiveWritingList === 'function' ? getActiveWritingList() : [];
+          const item = (typeof customWritingPromptObj !== 'undefined' && customWritingPromptObj && activeWritingId === 'custom-prompt')
+            ? customWritingPromptObj
+            : (list.find(p => p.id === activeWritingId) || list[0]);
+          return (item && item.task === 1) ? 'task1' : 'task2';
+        }
+
+        function calcSelfBand(taskType) {
+          const criteria = WRITING_RUBRIC_V64[taskType];
+          const scores = criteria.map(c => {
+            let cnt = 0;
+            c.checks.forEach((_, idx) => { if (checkedMap[`${taskType}-${c.key}-${idx}`]) cnt++; });
+            if (cnt === 0) return 5.0;
+            if (cnt === 1) return 5.5;
+            if (cnt === 2) return 6.5;
+            return 7.5;
+          });
+          const avg = scores.reduce((a, b) => a + b, 0) / 4;
+          const rounded = Math.round(avg * 2) / 2;
+          return { scores, rounded };
+        }
+
+        function renderChecklist() {
+          const taskType = getCurrentTaskType();
+          const criteria = WRITING_RUBRIC_V64[taskType];
+          const { scores, rounded } = calcSelfBand(taskType);
+
+          wrap.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs sm:text-sm font-extrabold text-indigo-950 flex items-center gap-1.5">
+                  📋 Checklist Tự chấm 4 Tiêu chí Offline &amp; Đối chiếu Band 5.5 – 6.5 – 7.5
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">${taskType === 'task1' ? 'Task 1' : 'Task 2'}</span>
+                </h4>
+                <p class="text-[11px] text-slate-600 mt-0.5">Tự tích các tiêu chí bài viết của bạn đã đạt và so sánh trực tiếp với câu mẫu 5.5 → 6.5 → 7.5.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-800">Tự đánh giá: Band ${rounded.toFixed(1)}</span>
+                <button type="button" id="toggleWritingRubricV64Btn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                  ${isOpen ? 'Thu gọn' : 'Mở Checklist đối chiếu'}
+                </button>
+              </div>
+            </div>
+            <div id="writingRubricV64Body" class="${isOpen ? '' : 'hidden'} space-y-3 pt-1">
+              ${criteria.map((c, ci) => `
+                <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs sm:text-sm font-extrabold text-slate-900">${c.name}</span>
+                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-slate-100 text-indigo-700">Mốc tự chấm: ${scores[ci].toFixed(1)}</span>
+                  </div>
+                  <div class="space-y-1.5">
+                    ${c.checks.map((chk, idx) => {
+                      const cid = `${taskType}-${c.key}-${idx}`;
+                      return `
+                        <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                          <input type="checkbox" data-rubric-cid="${cid}" class="v64-w-rubric-chk mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" ${checkedMap[cid] ? 'checked' : ''} />
+                          <span>${chk}</span>
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+                  <details class="rounded-xl border border-slate-200 bg-slate-50/80 p-2.5 text-xs">
+                    <summary class="cursor-pointer font-bold text-indigo-700 select-none">🔍 Xem ví dụ đối chiếu Band 5.5 → 6.5 → 7.5 (${c.key.toUpperCase()})</summary>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mt-2.5">
+                      <div class="p-2.5 rounded-lg bg-rose-50/70 border border-rose-200 space-y-1">
+                        <span class="text-[10px] font-extrabold uppercase text-rose-700">Band 5.5 (Cần tránh)</span>
+                        <p class="text-[11px] text-slate-700 leading-relaxed">${c.examples.b55}</p>
+                      </div>
+                      <div class="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200 space-y-1">
+                        <span class="text-[10px] font-extrabold uppercase text-amber-800">Band 6.5 (+1.0 Band)</span>
+                        <p class="text-[11px] text-slate-800 leading-relaxed">${c.examples.b65}</p>
+                      </div>
+                      <div class="p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200 space-y-1">
+                        <span class="text-[10px] font-extrabold uppercase text-emerald-800">Band 7.5+ (Mục tiêu cao)</span>
+                        <p class="text-[11px] text-slate-800 leading-relaxed">${c.examples.b75}</p>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              `).join('')}
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <p class="text-[11px] text-slate-600">Mẹo: Tích chưa đạt tiêu chí nào, bấm lưu vào Sổ lỗi SRS để được nhắc ôn lại sau 1–3–7–14 ngày.</p>
+                <button type="button" id="saveWritingChecklistWeaknessBtn" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                  + Lưu tiêu chí chưa đạt vào Sổ lỗi SRS
+                </button>
+              </div>
+            </div>
+          `;
+
+          const tBtn = document.getElementById('toggleWritingRubricV64Btn');
+          if (tBtn) tBtn.addEventListener('click', () => { isOpen = !isOpen; renderChecklist(); });
+
+          wrap.querySelectorAll('.v64-w-rubric-chk').forEach(el => {
+            el.addEventListener('change', () => {
+              checkedMap[el.dataset.rubricCid] = el.checked;
+              renderChecklist();
+            });
+          });
+
+          const saveWeakBtn = document.getElementById('saveWritingChecklistWeaknessBtn');
+          if (saveWeakBtn) {
+            saveWeakBtn.addEventListener('click', () => {
+              let added = 0;
+              criteria.forEach(c => {
+                c.checks.forEach((chk, idx) => {
+                  const cid = `${taskType}-${c.key}-${idx}`;
+                  if (!checkedMap[cid]) {
+                    added++;
+                    logMistake({
+                      id: `err-wself-${taskType}-${c.key}-${idx}`,
+                      skill: 'Writing',
+                      type: `${taskType === 'task1' ? 'Task 1' : 'Task 2'} • ${c.name}`,
+                      prompt: `Tiêu chí tự chấm chưa đạt: ${chk}`,
+                      userAns: 'Chưa đạt trong bài viết Offline',
+                      correctAns: c.examples.b65,
+                      explain: `Ví dụ nâng +1.0 Band (6.5): ${c.examples.b65} | Chuẩn 7.5+: ${c.examples.b75}`
+                    });
+                  }
+                });
+              });
+              if (added > 0) showToast(`Đã lưu ${added} tiêu chí Writing chưa đạt vào Sổ lỗi SRS!`, 'success');
+              else showToast('Bạn đã tích đạt toàn bộ 12 tiêu chí Checklist!', 'info');
+            });
+          }
+        }
+
+        renderChecklist();
+
+        // Auto-open checklist when user runs Offline Writing Check
+        const analyzeBtn = document.getElementById('analyzeWritingBtn');
+        if (analyzeBtn) {
+          analyzeBtn.addEventListener('click', () => {
+            isOpen = true;
+            setTimeout(renderChecklist, 60);
+          });
+        }
+        const wSel = document.getElementById('writingPromptSelect');
+        if (wSel) wSel.addEventListener('change', () => setTimeout(renderChecklist, 60));
+        ['writingTask1ModeBtn', 'writingTask2ModeBtn'].forEach(id => {
+          const btn = document.getElementById(id);
+          if (btn) btn.addEventListener('click', () => setTimeout(renderChecklist, 60));
+        });
+      }
+
+      function mountSpeakingUpgradesV64() {
+        // 1. Add +1.0 Band selector next to AI Speaking Grade button
+        const spkAiBtn = document.getElementById('aiGradeSpeakingBtn');
+        if (spkAiBtn && !document.getElementById('speakingAiTargetMode')) {
+          const sel = document.createElement('select');
+          sel.id = 'speakingAiTargetMode';
+          sel.title = 'Chọn mức gợi ý nâng cấp câu nói khi chấm AI';
+          sel.className = 'px-2.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50/80 text-emerald-900 text-xs font-bold focus:outline-none';
+          sel.innerHTML = `
+            <option value="plus1">🎯 AI gợi ý +1.0 Band (dễ nói theo)</option>
+            <option value="band85">🏆 AI gợi ý chuẩn Band 8.5+</option>
+          `;
+          spkAiBtn.parentNode.insertBefore(sel, spkAiBtn.nextSibling);
+        }
+
+        // 2. Add Offline Band 5.5 - 6.5 - 7.5 Benchmark Comparison inside Speaking Self-Eval card
+        const rubricList = document.getElementById('speakingRubricList');
+        if (rubricList && !document.getElementById('speakingBandExamplesV64')) {
+          const box = document.createElement('details');
+          box.id = 'speakingBandExamplesV64';
+          box.className = 'rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 text-xs space-y-2.5';
+          box.innerHTML = `
+            <summary class="cursor-pointer font-extrabold text-indigo-900 select-none">
+              📊 Đối chiếu ví dụ 4 tiêu chí Speaking: Band 5.5 → 6.5 → 7.5 (Tự soi bản ghi âm)
+            </summary>
+            <div class="space-y-2.5 pt-2">
+              ${SPEAKING_EXAMPLES_V64.map(c => `
+                <div class="bg-white rounded-xl border border-slate-200 p-2.5 space-y-1.5">
+                  <p class="font-extrabold text-slate-900">${c.name}</p>
+                  <div class="grid grid-cols-1 gap-1.5 text-[11px]">
+                    <div class="p-2 rounded-lg bg-rose-50/70 border border-rose-200"><strong class="text-rose-700">5.5:</strong> ${c.b55}</div>
+                    <div class="p-2 rounded-lg bg-amber-50/70 border border-amber-200"><strong class="text-amber-800">6.5 (+1.0):</strong> ${c.b65}</div>
+                    <div class="p-2 rounded-lg bg-emerald-50/70 border border-emerald-200"><strong class="text-emerald-800">7.5+:</strong> ${c.b75}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          rubricList.parentNode.insertBefore(box, rubricList.nextSibling);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // MODULE 2: 3-STEP ONBOARDING WIZARD (DIAGNOSTIC -> AUTO STAGE + FOCUS -> TODAY 3 TASKS)
+      // -----------------------------------------------------------------------
+      let onboardingWaitingDiag = false;
+      let onboardingStep = 1;
+      const LEGACY_TRACK_MAP_V64 = { t0: 'starter', t1: 'foundation', t2: 'accelerate', t3: 'mastery' };
+      if (appState && LEGACY_TRACK_MAP_V64[appState.roadmapTrack]) {
+        appState.roadmapTrack = LEGACY_TRACK_MAP_V64[appState.roadmapTrack];
+      }
+      let selectedBandBucket = 'starter';
+      let selectedDailyMins = 45;
+
+      function bandToTrackAndFocus(overallBand) {
+        if (overallBand < 5.0) return { track: 'starter', label: 'Chặng 0: Xây gốc (<5.0 → 5.5)', focus: true };
+        if (overallBand < 6.25) return { track: 'foundation', label: 'Chặng 1: Nền tảng vững (5.0 → 6.5)', focus: overallBand <= 5.25 };
+        if (overallBand < 7.25) return { track: 'accelerate', label: 'Chặng 2: Bứt phá học thuật (6.5 → 7.5)', focus: false };
+        return { track: 'mastery', label: 'Chặng 3: Chinh phục đỉnh cao (7.5 → 8.5+)', focus: false };
+      }
+
+      function createOnboardingModalV64() {
+        if (document.getElementById('v64OnboardingModal')) return;
+        const modal = document.createElement('div');
+        modal.id = 'v64OnboardingModal';
+        modal.className = 'hidden fixed inset-0 z-[70] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5';
+        modal.innerHTML = `
+          <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="bg-gradient-to-r from-indigo-700 via-brand-600 to-sky-600 text-white px-5 py-4 flex items-center justify-between">
+              <div>
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-100">Khởi động thông minh • 3 bước</p>
+                <h3 class="text-base sm:text-lg font-extrabold">Thiết lập lộ trình tự học IELTS của bạn</h3>
+              </div>
+              <button type="button" id="closeOnboardingV64Btn" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">Để sau</button>
+            </div>
+            <!-- Stepper -->
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 p-2 text-center text-[11px] font-extrabold">
+              <div id="obStepPill1" class="py-1.5 rounded-xl bg-white text-indigo-700 shadow-sm">1. Test đầu vào</div>
+              <div id="obStepPill2" class="py-1.5 rounded-xl text-slate-500">2. Khóa chặng &amp; Gọn UI</div>
+              <div id="obStepPill3" class="py-1.5 rounded-xl text-slate-500">3. 3 Nhiệm vụ hôm nay</div>
+            </div>
+            <div id="v64OnboardingBody" class="p-5 overflow-y-auto space-y-4 text-sm text-slate-700"></div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+
+        document.getElementById('closeOnboardingV64Btn').addEventListener('click', () => {
+          modal.classList.add('hidden');
+          try { localStorage.setItem(LS_ONBOARD_KEY, 'skipped'); } catch {}
+        });
+
+        // Hook into Diagnostic Apply button so finishing Step 1 automatically returns to Step 2
+        const applyDiagBtn = document.getElementById('applyDiagnosticBtn');
+        if (applyDiagBtn) {
+          applyDiagBtn.addEventListener('click', () => {
+            if (!onboardingWaitingDiag) return;
+            onboardingWaitingDiag = false;
+            const ov = calcIeltsOverall(appState.currentBands || { L: 4.5, R: 4.5, W: 4.5, S: 4.5 }).rounded;
+            const rec = bandToTrackAndFocus(ov);
+            selectedBandBucket = rec.track;
+            onboardingStep = 2;
+            setTimeout(() => openOnboardingModalV64(2), 180);
+          });
+        }
+        // Reset waiting flag if user cancels/closes Diagnostic modal manually
+        const closeDiagBtn = document.getElementById('closeDiagnosticBtn');
+        if (closeDiagBtn) {
+          closeDiagBtn.addEventListener('click', () => { onboardingWaitingDiag = false; });
+        }
+        const diagModalEl = document.getElementById('diagnosticModal');
+        if (diagModalEl) {
+          diagModalEl.addEventListener('click', (ev) => {
+            if (ev.target === diagModalEl) onboardingWaitingDiag = false;
+          });
+        }
+      }
+
+      function renderOnboardingBodyV64() {
+        const body = document.getElementById('v64OnboardingBody');
+        if (!body) return;
+        [1, 2, 3].forEach(n => {
+          const pill = document.getElementById(`obStepPill${n}`);
+          if (!pill) return;
+          pill.className = n === onboardingStep
+            ? 'py-1.5 rounded-xl bg-white text-indigo-700 shadow-sm'
+            : (n < onboardingStep ? 'py-1.5 rounded-xl bg-emerald-100 text-emerald-800' : 'py-1.5 rounded-xl text-slate-500');
+        });
+
+        if (onboardingStep === 1) {
+          body.innerHTML = `
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2">
+                <p class="text-sm font-extrabold text-indigo-950">Bước 1: Xác định đúng Band hiện tại để không học lan man</p>
+                <p class="text-xs text-slate-700 leading-relaxed">Làm bài <strong>Đánh giá năng lực 24 câu (18 phút)</strong> giúp hệ thống tự đo riêng 4 kỹ năng L-R-W-S, chọn đúng Chặng lộ trình và <strong>tự động ẩn bớt các phòng nâng cao</strong> nếu bạn đang ở mức &lt;5.0.</p>
+                <button type="button" id="obStartDiag24Btn" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-sm">
+                  🚀 Làm bài Test đầu vào 24 câu ngay
+                </button>
+              </div>
+              <div class="space-y-2">
+                <p class="text-xs font-extrabold uppercase text-slate-500">Hoặc chọn nhanh trình độ hiện tại của bạn:</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" data-ob-quick="starter" data-ob-band="4.5" class="ob-quick-btn p-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-left space-y-0.5">
+                    <span class="block text-xs font-extrabold text-slate-900">🌱 Dưới 5.0 (Mất gốc)</span>
+                    <span class="block text-[11px] text-slate-500">Học 800 từ cốt lõi, 44 âm IPA, Guided Reading</span>
+                  </button>
+                  <button type="button" data-ob-quick="foundation" data-ob-band="5.5" class="ob-quick-btn p-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-left space-y-0.5">
+                    <span class="block text-xs font-extrabold text-slate-900">📘 Band 5.0 – 6.0</span>
+                    <span class="block text-[11px] text-slate-500">Xây nền vững, luyện dạng bài &amp; Task 1/2</span>
+                  </button>
+                  <button type="button" data-ob-quick="accelerate" data-ob-band="6.5" class="ob-quick-btn p-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-left space-y-0.5">
+                    <span class="block text-xs font-extrabold text-slate-900">🚀 Band 6.5 – 7.0</span>
+                    <span class="block text-[11px] text-slate-500">Paraphrase, bẫy Distractor, nâng +1.0 Band</span>
+                  </button>
+                  <button type="button" data-ob-quick="mastery" data-ob-band="7.5" class="ob-quick-btn p-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-left space-y-0.5">
+                    <span class="block text-xs font-extrabold text-slate-900">🏆 Band 7.5 – 8.0+</span>
+                    <span class="block text-[11px] text-slate-500">Full Mock 40 câu, Proofreading, Part 3 xoáy</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+          document.getElementById('obStartDiag24Btn').addEventListener('click', () => {
+            onboardingWaitingDiag = true;
+            document.getElementById('v64OnboardingModal').classList.add('hidden');
+            if (typeof openDiagnosticModal === 'function') openDiagnosticModal(24);
+          });
+          body.querySelectorAll('.ob-quick-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const b = parseFloat(btn.dataset.obBand);
+              appState.currentBands = { L: b, R: b, W: b, S: b };
+              selectedBandBucket = btn.dataset.obQuick;
+              saveState();
+              if (typeof renderBandSliders === 'function') renderBandSliders();
+              if (typeof updateHeaderAndKPIs === 'function') updateHeaderAndKPIs();
+              if (typeof updateRadarChart === 'function') updateRadarChart();
+              onboardingStep = 2;
+              renderOnboardingBodyV64();
+            });
+          });
+        } else if (onboardingStep === 2) {
+          const ov = calcIeltsOverall(appState.currentBands || { L: 4.5, R: 4.5, W: 4.5, S: 4.5 }).rounded;
+          const rec = bandToTrackAndFocus(ov);
+          const isFocusChecked = selectedBandBucket === 'starter' || rec.focus;
+          body.innerHTML = `
+            <div class="space-y-3.5">
+              <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-extrabold uppercase text-emerald-800">Đề xuất tự động từ trình độ hiện tại (Band ${ov.toFixed(1)})</p>
+                  <p class="text-sm font-extrabold text-emerald-950">${rec.label}</p>
+                </div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-800">Khớp mục tiêu</span>
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-xs font-extrabold text-slate-700 block">Chọn Chặng lộ trình áp dụng:</label>
+                <select id="obTrackSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 bg-white">
+                  <option value="starter" ${selectedBandBucket === 'starter' ? 'selected' : ''}>Chặng 0: Xây gốc (&lt;5.0 → 5.5 • 4 tuần)</option>
+                  <option value="foundation" ${selectedBandBucket === 'foundation' ? 'selected' : ''}>Chặng 1: Nền tảng vững (5.0 → 6.5)</option>
+                  <option value="accelerate" ${selectedBandBucket === 'accelerate' ? 'selected' : ''}>Chặng 2: Bứt phá học thuật (6.5 → 7.5)</option>
+                  <option value="mastery" ${selectedBandBucket === 'mastery' ? 'selected' : ''}>Chặng 3: Chinh phục 8.0–8.5+</option>
+                </select>
+              </div>
+              <label class="flex items-start gap-2.5 p-3 rounded-xl border border-indigo-200 bg-indigo-50/50 cursor-pointer">
+                <input type="checkbox" id="obFocusCheckbox" class="mt-0.5 rounded border-indigo-300 text-indigo-600" ${isFocusChecked ? 'checked' : ''} />
+                <span class="text-xs text-slate-700 leading-relaxed">
+                  <strong class="text-indigo-950 block">Bật chế độ Gọn giao diện theo trình độ (khuyên dùng cho &lt;5.5)</strong>
+                  Tự động ẩn bớt các phòng Band 7.5–8.5+, Proofreading không bôi đỏ và Mock 3/8 để tránh ngợp. Bạn có thể mở lại bất cứ lúc nào chỉ với 1 bấm.
+                </span>
+              </label>
+              <div class="space-y-1.5">
+                <label class="text-xs font-extrabold text-slate-700 block">Thời gian tự học mỗi ngày:</label>
+                <div class="grid grid-cols-3 gap-2">
+                  ${[30, 45, 60].map(m => `
+                    <button type="button" data-ob-mins="${m}" class="ob-mins-btn py-2 rounded-xl border text-xs font-extrabold ${selectedDailyMins === m ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700'}">${m} phút/ngày</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <button type="button" id="obBackStep1Btn" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">← Quay lại</button>
+                <button type="button" id="obNextStep3Btn" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold">Xác nhận Chặng &amp; Sang Bước 3 →</button>
+              </div>
+            </div>
+          `;
+          body.querySelectorAll('.ob-mins-btn').forEach(b => {
+            b.addEventListener('click', () => {
+              selectedDailyMins = parseInt(b.dataset.obMins, 10);
+              body.querySelectorAll('.ob-mins-btn').forEach(btn => {
+                const isSelected = parseInt(btn.dataset.obMins, 10) === selectedDailyMins;
+                btn.className = `ob-mins-btn py-2 rounded-xl border text-xs font-extrabold ${isSelected ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700'}`;
+              });
+            });
+          });
+          document.getElementById('obBackStep1Btn').addEventListener('click', () => { onboardingStep = 1; renderOnboardingBodyV64(); });
+          document.getElementById('obNextStep3Btn').addEventListener('click', () => {
+            const chosenTrack = document.getElementById('obTrackSelect').value;
+            const wantFocus = document.getElementById('obFocusCheckbox').checked;
+            selectedBandBucket = chosenTrack;
+            appState.roadmapTrack = chosenTrack;
+            if (!appState.roadmapPace) appState.roadmapPace = {};
+            appState.roadmapPace.dailyMins = selectedDailyMins;
+            if (!appState.roadmapPrefs) appState.roadmapPrefs = {};
+            appState.roadmapPrefs.mins = selectedDailyMins;
+            const rmDailySel = document.getElementById('rmDailyMinSel');
+            if (rmDailySel) {
+              rmDailySel.value = String(selectedDailyMins);
+              rmDailySel.dispatchEvent(new Event('change'));
+            }
+            saveState();
+            try { localStorage.setItem('ielts_dash_sub_v61', 'today'); } catch {}
+            if (typeof window.setFocusModeV61 === 'function') {
+              window.setFocusModeV61(wantFocus, true, true);
+            }
+            if (typeof renderRoadmap === 'function') renderRoadmap();
+            onboardingStep = 3;
+            renderOnboardingBodyV64();
+          });
+        } else {
+          body.innerHTML = `
+            <div class="text-center space-y-3.5 py-2">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-black">✓</div>
+              <h4 class="text-base font-extrabold text-slate-900">Lộ trình cá nhân đã sẵn sàng!</h4>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Hệ thống đã khóa đúng Chặng lộ trình và chuẩn bị sẵn <strong>3 Nhiệm vụ ưu tiên hôm nay</strong> (~${selectedDailyMins} phút). Mỗi ngày bạn chỉ cần hoàn thành đúng 3 nhiệm vụ này + ôn thẻ SRS đến hạn.
+              </p>
+              <button type="button" id="obFinishGoTodayBtn" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-md">
+                🎯 Vào thẳng "3 Nhiệm vụ hôm nay"
+              </button>
+            </div>
+          `;
+          document.getElementById('obFinishGoTodayBtn').addEventListener('click', () => {
+            try { localStorage.setItem(LS_ONBOARD_KEY, 'done'); } catch {}
+            document.getElementById('v64OnboardingModal').classList.add('hidden');
+            if (typeof switchTab === 'function') switchTab('dashboard');
+            const todayBtn = document.getElementById('dashSubTodayBtn');
+            if (todayBtn) todayBtn.click();
+            const target = (document.getElementById('focusTaskStartBtn') && document.getElementById('focusTaskStartBtn').closest('.rounded-2xl')) || document.getElementById('tab-dashboard');
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast('Chào mừng bạn! Hãy bắt đầu từ Nhiệm vụ #1 hôm nay nhé.', 'success');
+          });
+        }
+      }
+
+      function openOnboardingModalV64(step = 1) {
+        createOnboardingModalV64();
+        onboardingStep = step;
+        renderOnboardingBodyV64();
+        document.getElementById('v64OnboardingModal').classList.remove('hidden');
+      }
+
+      function mountOnboardingTriggerV64() {
+        createOnboardingModalV64();
+        const obBtn = document.getElementById('openOnboardingV64Btn');
+        if (obBtn && !obBtn.dataset.v64Bound) {
+          obBtn.dataset.v64Bound = '1';
+          obBtn.addEventListener('click', () => openOnboardingModalV64(1));
+        }
+        const dueBadge = document.getElementById('dashErrorSrsDueBadge');
+        if (dueBadge && !dueBadge.dataset.v64Bound) {
+          dueBadge.dataset.v64Bound = '1';
+          dueBadge.addEventListener('click', () => {
+            if (typeof switchTab === 'function') switchTab('errorlog');
+            setTimeout(() => {
+              const srsBox = document.getElementById('errorSrsHubV64');
+              if (srsBox) srsBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 120);
+          });
+        }
+
+        // Auto-open for brand new users (no onboard flag & no diagnostic history & low completed tasks)
+        let flag = null;
+        try { flag = localStorage.getItem(LS_ONBOARD_KEY); } catch {}
+        const diagCount = Array.isArray(appState.diagnosticHistory) ? appState.diagnosticHistory.length : 0;
+        const doneCount = appState.completedItems ? Object.keys(appState.completedItems).length : 0;
+        if (!flag && diagCount === 0 && doneCount < 2) {
+          setTimeout(() => openOnboardingModalV64(1), 650);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // MODULE 3: SM-2 SPACED REPETITION (1 - 3 - 7 - 14+ DAYS) FOR ERROR LOG & GRAMMAR
+      // -----------------------------------------------------------------------
+      const SRS_INTERVAL_LADDER = [1, 3, 7, 14, 30];
+
+      function ensureErrorSrsMeta(err) {
+        if (!err.srs || typeof err.srs !== 'object') {
+          err.srs = { reps: 0, interval: 0, ease: 2.5, nextReview: Date.now(), lastReviewed: null };
+        }
+        return err.srs;
+      }
+
+      function isErrorDueForSrs(err) {
+        if (err.resolved) return false;
+        const meta = ensureErrorSrsMeta(err);
+        return (meta.nextReview || 0) <= Date.now();
+      }
+
+      function gradeErrorSrsItem(err, quality) {
+        // quality: 0=Quên (1d), 1=Khó (1-3d), 2=Tốt (1->3->7->14->30d), 3=Dễ (nhảy nhanh)
+        const s = ensureErrorSrsMeta(err);
+        let nextDays = 1;
+        if (quality === 0) {
+          s.reps = 0;
+          s.ease = Math.max(1.3, (s.ease || 2.5) - 0.2);
+          nextDays = 1;
+        } else if (quality === 1) {
+          s.reps = Math.max(1, s.reps || 0);
+          s.ease = Math.max(1.3, (s.ease || 2.5) - 0.1);
+          nextDays = s.interval >= 3 ? 3 : 1;
+        } else if (quality === 2) {
+          const stepIdx = Math.min(SRS_INTERVAL_LADDER.length - 1, s.reps || 0);
+          nextDays = SRS_INTERVAL_LADDER[stepIdx];
+          s.reps = (s.reps || 0) + 1;
+        } else {
+          const stepIdx = Math.min(SRS_INTERVAL_LADDER.length - 1, (s.reps || 0) + 1);
+          nextDays = SRS_INTERVAL_LADDER[stepIdx];
+          s.reps = (s.reps || 0) + 2;
+          s.ease = Math.min(3.0, (s.ease || 2.5) + 0.15);
+        }
+        s.interval = nextDays;
+        s.lastReviewed = Date.now();
+        s.nextReview = Date.now() + nextDays * DAY_MS;
+        if (nextDays >= 14) {
+          err.resolved = true;
+        }
+        saveState();
+        if (typeof window.__markLocalDataModified === 'function') window.__markLocalDataModified();
+        if (typeof window.__scheduleCloudSync === 'function') window.__scheduleCloudSync();
+        if (typeof addDailyXp === 'function') addDailyXp(5);
+        return nextDays;
+      }
+
+      function formatSrsDueLabel(err) {
+        if (err.resolved) return '✅ Đã vững (≥14 ngày)';
+        const s = ensureErrorSrsMeta(err);
+        const diff = (s.nextReview || 0) - Date.now();
+        if (diff <= 0) return s.interval > 0 ? `🔴 Đến hạn ôn (mốc ${s.interval}d)` : '🔴 Lỗi mới • Cần ôn ngay';
+        const daysLeft = Math.max(1, Math.ceil(diff / DAY_MS));
+        return `🟢 Ôn lại sau ${daysLeft} ngày (mốc ${s.interval || 1}d)`;
+      }
+
+      let activeSrsSkillFilter = 'all';
+      let activeSrsQueue = [];
+      let activeSrsIdx = 0;
+      let activeSrsRevealed = false;
+
+      function mountErrorSrsHubV64() {
+        const errTab = document.getElementById('tab-errorlog');
+        const statsGrid = document.getElementById('errorStatsGrid');
+        if (!errTab || !statsGrid || document.getElementById('errorSrsHubV64')) return;
+
+        const hub = document.createElement('div');
+        hub.id = 'errorSrsHubV64';
+        hub.className = 'bg-gradient-to-br from-indigo-50 via-white to-emerald-50/50 rounded-2xl border-2 border-indigo-200 p-4 sm:p-5 space-y-4 shadow-sm';
+        statsGrid.parentNode.insertBefore(hub, statsGrid);
+
+        function refreshHub() {
+          const all = Array.isArray(appState.errorLog) ? appState.errorLog : [];
+          all.forEach(ensureErrorSrsMeta);
+          const openErrs = all.filter(e => !e.resolved);
+          const dueErrs = openErrs.filter(isErrorDueForSrs);
+          const gramOpen = openErrs.filter(e => e.skill === 'Grammar');
+          const mastered = all.filter(e => e.resolved);
+
+          // Update Dashboard reminder badge
+          const dashBadge = document.getElementById('dashErrorSrsDueBadge');
+          if (dashBadge) {
+            if (dueErrs.length > 0) {
+              dashBadge.textContent = `🔁 ${dueErrs.length} lỗi SRS đến hạn ôn hôm nay`;
+              dashBadge.classList.remove('hidden');
+            } else {
+              dashBadge.classList.add('hidden');
+            }
+          }
+
+          const filteredDue = dueErrs.filter(e => activeSrsSkillFilter === 'all' ? true : e.skill === activeSrsSkillFilter);
+
+          hub.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-extrabold text-indigo-950 flex items-center gap-2">
+                  🔁 Ôn Lặp Lại Ngắt Quãng (SRS SM-2) cho Sổ lỗi &amp; Ngữ pháp
+                </h3>
+                <p class="text-xs text-slate-600 mt-0.5">Chu kỳ <strong>1 ngày → 3 ngày → 7 ngày → 14 ngày</strong> giúp xóa dứt điểm lỗi Ngữ pháp, Reading, Listening &amp; Writing hay lặp lại.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="openManualErrSrsBtn" class="px-3 py-2 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-indigo-800 text-xs font-bold">+ Ghi lỗi mới vào SRS</button>
+                <button type="button" id="startErrorSrsSessionBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">
+                  ▶ Ôn ${filteredDue.length} lỗi đến hạn ngay
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+              <div class="bg-white rounded-xl p-3 border border-rose-200">
+                <span class="text-[11px] font-bold text-slate-500 block">Đến hạn hôm nay</span>
+                <strong class="text-xl font-extrabold ${dueErrs.length ? 'text-rose-600' : 'text-emerald-600'}">${dueErrs.length}</strong>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-indigo-200">
+                <span class="text-[11px] font-bold text-slate-500 block">Lỗi Ngữ pháp đang ôn</span>
+                <strong class="text-xl font-extrabold text-indigo-700">${gramOpen.length}</strong>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-amber-200">
+                <span class="text-[11px] font-bold text-slate-500 block">Tổng lỗi đang theo dõi</span>
+                <strong class="text-xl font-extrabold text-amber-700">${openErrs.length}</strong>
+              </div>
+              <div class="bg-white rounded-xl p-3 border border-emerald-200">
+                <span class="text-[11px] font-bold text-slate-500 block">Đã vững (≥14 ngày)</span>
+                <strong class="text-xl font-extrabold text-emerald-700">${mastered.length}</strong>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="font-bold text-slate-500 mr-1">Lọc SRS theo kỹ năng:</span>
+              ${['all', 'Grammar', 'Reading', 'Listening', 'Writing', 'Speaking'].map(sk => `
+                <button type="button" data-srs-sk="${sk}" class="err-srs-sk-btn px-2.5 py-1 rounded-lg font-bold transition-colors ${
+                  activeSrsSkillFilter === sk ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                }">${sk === 'all' ? 'Tất cả' : sk}</button>
+              `).join('')}
+            </div>
+
+            <!-- Manual Add Error to SRS Form -->
+            <div id="manualErrSrsForm" class="hidden bg-white rounded-xl border border-indigo-200 p-3.5 space-y-2.5 text-xs">
+              <p class="font-extrabold text-indigo-900">Thêm nhanh lỗi Ngữ pháp / Writing / Speaking tự phát hiện vào SRS</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select id="mErrSkill" class="rounded-lg border border-slate-300 px-2.5 py-1.5 font-bold">
+                  <option value="Grammar">Grammar (Ngữ pháp)</option>
+                  <option value="Writing">Writing (Diễn đạt / Cấu trúc)</option>
+                  <option value="Speaking">Speaking (Phát âm / Câu nói)</option>
+                  <option value="Reading">Reading</option>
+                  <option value="Listening">Listening</option>
+                </select>
+                <input type="text" id="mErrType" placeholder="Chủ điểm (VD: Câu điều kiện, S-V Agreement...)" class="rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              </div>
+              <input type="text" id="mErrWrong" placeholder="Câu/cụm bạn viết hoặc nói bị sai..." class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              <input type="text" id="mErrCorrect" placeholder="Cách sửa chuẩn Band 7.0–8.0..." class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              <input type="text" id="mErrExplain" placeholder="Ghi chú mẹo nhớ (không bắt buộc)..." class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5" />
+              <div class="flex justify-end gap-2">
+                <button type="button" id="cancelManualErrSrsBtn" class="px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-slate-600">Hủy</button>
+                <button type="button" id="saveManualErrSrsBtn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Lưu vào hàng đợi SRS</button>
+              </div>
+            </div>
+
+            <!-- Active-Recall SRS Review Card -->
+            <div id="errorSrsReviewStage" class="${activeSrsQueue.length ? '' : 'hidden'} bg-white rounded-2xl border-2 border-indigo-300 p-4 space-y-3"></div>
+          `;
+
+          hub.querySelectorAll('.err-srs-sk-btn').forEach(b => {
+            b.addEventListener('click', () => {
+              activeSrsSkillFilter = b.dataset.srsSk;
+              refreshHub();
+            });
+          });
+
+          const openFormBtn = document.getElementById('openManualErrSrsBtn');
+          const formEl = document.getElementById('manualErrSrsForm');
+          if (openFormBtn && formEl) openFormBtn.addEventListener('click', () => formEl.classList.toggle('hidden'));
+          const cancelFormBtn = document.getElementById('cancelManualErrSrsBtn');
+          if (cancelFormBtn && formEl) cancelFormBtn.addEventListener('click', () => formEl.classList.add('hidden'));
+          const saveFormBtn = document.getElementById('saveManualErrSrsBtn');
+          if (saveFormBtn) {
+            saveFormBtn.addEventListener('click', () => {
+              const sk = document.getElementById('mErrSkill').value;
+              const tp = document.getElementById('mErrType').value.trim() || 'Lỗi tự ghi chú';
+              const wr = document.getElementById('mErrWrong').value.trim();
+              const cr = document.getElementById('mErrCorrect').value.trim();
+              const ex = document.getElementById('mErrExplain').value.trim() || 'Ôn tập chủ động theo chu kỳ 1–3–7–14 ngày.';
+              if (!wr || !cr) {
+                showToast('Vui lòng nhập cả câu sai và cách sửa chuẩn!', 'warn');
+                return;
+              }
+              logMistake({
+                id: `err-manual-${Date.now()}`,
+                skill: sk,
+                type: tp,
+                prompt: wr,
+                userAns: wr,
+                correctAns: cr,
+                explain: ex
+              });
+              showToast('Đã thêm lỗi vào Sổ lỗi SRS (ôn vòng đầu ngay hôm nay)!', 'success');
+              formEl.classList.add('hidden');
+            });
+          }
+
+          const startBtn = document.getElementById('startErrorSrsSessionBtn');
+          if (startBtn) {
+            startBtn.addEventListener('click', () => {
+              if (!filteredDue.length) {
+                showToast('Tuyệt vời! Hiện không còn lỗi nào đến hạn ôn trong bộ lọc này.', 'info');
+                return;
+              }
+              activeSrsQueue = filteredDue.slice(0, 15);
+              activeSrsIdx = 0;
+              activeSrsRevealed = false;
+              renderSrsCard();
+            });
+          }
+
+          if (activeSrsQueue.length) renderSrsCard();
+        }
+
+        function renderSrsCard() {
+          const stage = document.getElementById('errorSrsReviewStage');
+          if (!stage) return;
+          if (!activeSrsQueue.length || activeSrsIdx >= activeSrsQueue.length) {
+            stage.classList.remove('hidden');
+            stage.innerHTML = `
+              <div class="text-center py-3 space-y-2">
+                <p class="text-sm font-extrabold text-emerald-700">🎉 Đã hoàn thành phiên ôn SRS Sổ lỗi &amp; Ngữ pháp!</p>
+                <p class="text-xs text-slate-600">Các lỗi đã được xếp lịch nhắc tự động sau 1 – 3 – 7 – 14 ngày.</p>
+                <button type="button" id="closeErrSrsStageBtn" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">Đóng khung ôn</button>
+              </div>
+            `;
+            document.getElementById('closeErrSrsStageBtn').addEventListener('click', () => {
+              activeSrsQueue = [];
+              stage.classList.add('hidden');
+            });
+            return;
+          }
+
+          const item = activeSrsQueue[activeSrsIdx];
+          const s = ensureErrorSrsMeta(item);
+          stage.classList.remove('hidden');
+          stage.innerHTML = `
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-extrabold">${escapeHtml(item.skill)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">${escapeHtml(item.type)}</span>
+                <span class="text-slate-500 font-semibold">Thẻ ${activeSrsIdx + 1} / ${activeSrsQueue.length} • Mốc hiện tại: ${s.interval || 0}d</span>
+              </div>
+              <button type="button" id="exitErrSrsBtn" class="text-slate-500 hover:underline font-bold">Đóng</button>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <p class="text-[11px] font-bold uppercase text-slate-500">Hãy tự nhớ lại cách sửa đúng cho lỗi này:</p>
+              <p class="text-sm font-bold text-slate-900">${escapeHtml(item.prompt)}</p>
+              <p class="text-xs text-rose-600">Lần trước bạn đã chọn/viết: <strong>${escapeHtml(item.userAns || '(Bỏ trống)')}</strong></p>
+            </div>
+            ${!activeSrsRevealed ? `
+              <button type="button" id="revealErrSrsBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold">
+                👁 Lật xem Đáp án chuẩn &amp; Giải thích
+              </button>
+            ` : `
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+                <p class="text-xs font-extrabold text-emerald-900">✓ Đáp án chuẩn: ${escapeHtml(item.correctAns)}</p>
+                <p class="text-xs text-slate-700 leading-relaxed">${safeExplainHtml(item.explain || '')}</p>
+              </div>
+              <div class="space-y-1.5">
+                <p class="text-[11px] font-bold text-slate-500 text-center">Bạn nhớ quy tắc này tốt cỡ nào? (Hệ thống sẽ tự xếp lịch nhắc)</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <button type="button" data-q="0" class="err-srs-rate-btn py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold">Quên (1 ngày)</button>
+                  <button type="button" data-q="1" class="err-srs-rate-btn py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold">Khó (${(s.interval || 0) >= 3 ? '3 ngày' : '1 ngày'})</button>
+                  <button type="button" data-q="2" class="err-srs-rate-btn py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-extrabold">Tốt (${SRS_INTERVAL_LADDER[Math.min(4, s.reps || 0)]} ngày)</button>
+                  <button type="button" data-q="3" class="err-srs-rate-btn py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-extrabold">Dễ (${SRS_INTERVAL_LADDER[Math.min(4, (s.reps || 0) + 1)]} ngày)</button>
+                </div>
+              </div>
+            `}
+          `;
+
+          document.getElementById('exitErrSrsBtn').addEventListener('click', () => {
+            activeSrsQueue = [];
+            stage.classList.add('hidden');
+          });
+          const revBtn = document.getElementById('revealErrSrsBtn');
+          if (revBtn) revBtn.addEventListener('click', () => { activeSrsRevealed = true; renderSrsCard(); });
+
+          stage.querySelectorAll('.err-srs-rate-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const q = parseInt(btn.dataset.q, 10);
+              const days = gradeErrorSrsItem(item, q);
+              showToast(days >= 14 ? 'Đã thuộc vững lỗi này (mốc ≥14 ngày) • +5 XP!' : `Đã xếp lịch ôn lại sau ${days} ngày • +5 XP`, 'success');
+              activeSrsIdx++;
+              activeSrsRevealed = false;
+              renderErrorLog();
+            });
+          });
+        }
+
+        // Inject SRS status badges into rendered errorLogList cards via MutationObserver
+        const listEl = document.getElementById('errorLogList');
+        if (listEl) {
+          const decorateErrorCards = () => {
+            listEl.querySelectorAll('.toggle-err-btn').forEach(btn => {
+              if (btn.parentNode.querySelector('.v64-srs-pill')) return;
+              const eid = btn.dataset.errid;
+              const entry = (appState.errorLog || []).find(e => e.id === eid);
+              if (!entry) return;
+              const pill = document.createElement('span');
+              pill.className = 'v64-srs-pill text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200';
+              pill.textContent = formatSrsDueLabel(entry);
+              btn.parentNode.insertBefore(pill, btn);
+            });
+          };
+          const obs = new MutationObserver(decorateErrorCards);
+          obs.observe(listEl, { childList: true });
+          decorateErrorCards();
+        }
+
+        window.__refreshErrorSrsV64 = refreshHub;
+        refreshHub();
+      }
+
+      function bootV64() {
+        mountWritingOfflineChecklistV64();
+        mountSpeakingUpgradesV64();
+        mountOnboardingTriggerV64();
+        mountErrorSrsHubV64();
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', bootV64);
+      } else {
+        bootV64();
+      }
     })();
 
   </script>
