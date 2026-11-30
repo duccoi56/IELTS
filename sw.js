@@ -1,7 +1,8 @@
-const CACHE_NAME = 'ielts-mastery-v64.2';
+const CACHE_NAME = 'ielts-mastery-v65.1';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './data-vocab-v65.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',

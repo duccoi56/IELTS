@@ -84,3 +84,14 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
   - Người mới vào lần đầu (hoặc bấm *Thiết lập lộ trình* trên Dashboard) đi qua đúng 3 bước: *1) Làm bài Test đầu vào 24 câu (hoặc chọn nhanh Band) → 2) Tự động chọn Chặng lộ trình & bật Gọn giao diện ẩn bớt phòng nâng cao cho `<5.5` → 3) Đưa thẳng vào màn hình "3 Nhiệm vụ hôm nay"*.
 - **Mở rộng SRS (SM-2) sang Sổ lỗi sai & Ngữ pháp:**
   - Áp dụng thuật toán lặp lại ngắt quãng theo chu kỳ **1 ngày → 3 ngày → 7 ngày → 14 ngày → 30 ngày** cho toàn bộ lỗi Ngữ pháp, Reading, Listening, Writing và Speaking trong Sổ lỗi; bổ sung giao diện **Flashcard Active-Recall ôn lỗi đến hạn hôm nay**, bộ lọc theo kỹ năng, biểu mẫu tự thêm lỗi mới và huy hiệu nhắc lịch ôn ngay trên Dashboard.
+
+### Bản nâng cấp v65.0 (Từ vựng Toàn diện: Core 800 Câu chuẩn, Cầu nối B1–B2 & AWL 1.500+ họ từ, Word Family & Register 8.0+)
+- **Viết lại 100% câu ví dụ cho `CORE_800_WORDS_V58` (800/800 từ):** Xóa bỏ hoàn toàn các câu mẫu lặp rập khuôn; thay bằng 800 câu giao tiếp/học thuật ngắn tự nhiên, bôi đậm cụm từ đi kèm (collocation), kèm bản dịch tiếng Việt (`exVi`) và nút **🔊 Nghe câu**.
+- **Kho từ vựng Cầu nối B1–B2 & Academic Word List (`data-vocab-v65.js`):** Bổ sung **638 từ gốc (~1.507 hình thái họ từ Word Family)** chia theo **16 chủ đề IELTS cốt lõi**, phân tầng rõ `B1 / B2 / AWL / C1`, lọc theo sắc thái (`Formal Writing / Natural Speaking / Trung tính / Tránh lạm dụng`), Quiz nhanh 10 câu và nút `+ SRS` liên thông trực tiếp với Flashcards SM-2.
+- **Phòng luyện Word Family, Nominalization & Sắc thái Band 8.0+:** Gồm 3 phòng bài tập thực hành: **45 bài Chuyển đổi Từ loại (`N ↔ V ↔ Adj ↔ Adv`)**, **20 bài Nâng cấp câu bằng Danh từ hóa (Nominalization 6.0 → 8.0+)** và **20 tình huống Sắc thái & Tránh lạm dụng (Register Precision 7.5 → 8.5+)**; đồng thời bổ sung bộ lọc `⚠️ Tránh lạm dụng (8.0+)` và khung cảnh báo sắc thái ngay trên Flashcards SRS.
+- **Tối ưu hiệu năng & Offline PWA:** Tách toàn bộ kho dữ liệu v65.0 ra tệp mô-đun `data-vocab-v65.js` (~400 KB) và đăng ký vào bộ đệm ngoại tuyến `sw.js` (`ielts-mastery-v65.0`).
+
+### Bản vá lỗi v65.1 (QA Regression Fix — Vá toàn bộ 10 lỗi P0/P1/P2)
+- **Vá P0:** Bổ sung khôi phục thẻ Cầu nối B1–B2 & AWL (`isBridgeV65`) trong `syncCustomVocabIntoDeckV52()` để không mất thẻ sau khi F5/đồng bộ Cloud; gỡ sạch dấu `**...**` và đồng bộ câu ví dụ mới trên các thẻ Core 800 trong SRS; đưa bộ lọc `overuse` vào `rebuildVocabQueue()` gốc để triệt tiêu hoàn toàn nguy cơ đệ quy vô hạn.
+- **Vá P1:** Đồng bộ ẩn 2 panel mới khi gọi `setVocabMode()`/Roadmap; ẩn 2 nút nâng cao v65 khi bật chế độ Gọn giao diện `<5.5` (v64); thay 2 từ trùng `privacy`/`virtual` trong kho Cầu nối bằng `data-breach` và `augmented`.
+- **Vá P2:** Bọc `try/catch` cho 3 lệnh `localStorage.setItem` còn thiếu; thêm màu badge cảnh báo đỏ (`rose`) cho thẻ `Tránh lạm dụng` trên Flashcard; bổ sung rule Dark Mode `.bg-white/80` và nâng bộ đệm `sw.js` lên `ielts-mastery-v65.1`.

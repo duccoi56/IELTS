@@ -130,7 +130,7 @@
     body.dark-mode ::-webkit-scrollbar-thumb { background: #334155; }
     body.dark-mode ::-webkit-scrollbar-thumb:hover { background: #475569; }
     body.dark-mode header { background-color: var(--ui-surface-glass); border-color: var(--ui-border); }
-    body.dark-mode .bg-white, body.dark-mode .bg-white\/95 { background-color: var(--ui-surface) !important; color: var(--ui-text); }
+    body.dark-mode .bg-white, body.dark-mode .bg-white\/95, body.dark-mode .bg-white\/80 { background-color: var(--ui-surface) !important; color: var(--ui-text); }
     body.dark-mode .bg-slate-50, body.dark-mode .bg-slate-50\/70, body.dark-mode .bg-slate-50\/60, body.dark-mode .bg-slate-50\/50, body.dark-mode .bg-slate-50\/80 { background-color: var(--ui-bg) !important; }
     body.dark-mode .bg-slate-100 { background-color: var(--ui-surface-2) !important; color: #e2e8f0; }
     body.dark-mode .hover\:bg-slate-50:hover, body.dark-mode .hover\:bg-slate-100:hover, body.dark-mode .hover\:bg-slate-100\/80:hover { background-color: var(--ui-surface-2) !important; }
@@ -1330,7 +1330,7 @@
             <button type="button" id="vocabModeDrillBtn" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">Nâng Band</button>
             <button type="button" id="vocabModeParaBtn" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">Bảng Paraphrase</button>
             <button type="button" id="vocabModeDictBtn" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">Chép chính tả</button>
-            <button type="button" id="vocabModeCore800Btn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">🌱 800 Từ Cốt Lõi (&lt;5.0)</button><button type="button" id="vocabModeCollocBtn" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">🧩 Ghép Collocation</button>
+            <button type="button" id="vocabModeCore800Btn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">🌱 800 Từ Cốt Lõi (&lt;5.0)</button><button type="button" id="vocabModeBridgeBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">🌉 Cầu nối B1–B2 &amp; AWL</button><button type="button" id="vocabModeWordFamilyBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">🧬 Word Family &amp; 8.0+</button><button type="button" id="vocabModeCollocBtn" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">🧩 Ghép Collocation</button>
           </div>
           <select id="vocabAccentSelect" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700" title="Đổi giọng đọc TTS chuẩn IELTS (UK / AU / US)">
             <option value="en-GB">Giọng đọc UK (Anh-Anh)</option>
@@ -1379,6 +1379,7 @@
               <option value="writing">Chuyên Writing (Formal)</option>
               <option value="speaking">Chuyên Speaking (Natural)</option>
               <option value="both">Dùng cho cả 2</option>
+              <option value="overuse">⚠️ Tránh lạm dụng (8.0+)</option>
             </select>
             <button type="button" id="toggleDueOnlyBtn" class="px-3.5 py-1.5 rounded-full text-xs font-bold border border-indigo-300 bg-indigo-50 text-brand-700 hover:bg-indigo-100 transition-colors flex items-center gap-1.5">
               <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i> <span id="dueOnlyLabel">Đến hạn ôn (0): Tắt</span>
@@ -1432,6 +1433,7 @@
                 <div class="pt-1.5 border-t border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                   <p class="text-slate-600"><strong class="text-slate-800">Word Family:</strong> <span id="cardWordFamily"></span></p>
                 </div>
+                <div id="cardOveruseAlertV65" class="hidden rounded-xl border border-rose-200 bg-rose-50/90 px-3 py-2 text-xs text-rose-900 leading-relaxed"></div>
                 <p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
                   <strong>Lưu ý lỗi hay sai:</strong> <span id="cardCommonMistake"></span>
                 </p>
@@ -1621,6 +1623,77 @@
           <span id="core800PageInfo" class="text-xs font-bold text-slate-600">Trang 1</span>
           <button type="button" id="core800NextBtn" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-50">Trang sau →</button>
         </div>
+      </div>
+
+      <!-- ==================== V65.0: B1–B2 & AWL BRIDGE VOCABULARY BANK ==================== -->
+      <div id="vocabBridgePanel" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">🌉 Kho Từ Vựng Cầu Nối B1–B2 &amp; Academic Word List (638 Từ gốc • 1.500+ Họ từ)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Lấp khoảng trống từ A2/B1 lên 8.0+ theo 16 chủ đề IELTS cốt lõi, kèm <strong>Word Family</strong>, nhãn sắc thái <strong>Register</strong>, câu ví dụ ngữ cảnh và cảnh báo tránh lạm dụng.</p>
+          </div>
+          <span id="bridgeCountBadgeV65" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">638 từ gốc • 1.507 họ từ</span>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+            <span id="bridgeProgressTextV65">Tiến độ B1–B2 &amp; AWL: 0 / 638 từ gốc đã đưa vào SRS</span>
+            <button type="button" id="bridgeQuizToggleBtnV65" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🎯 Quiz nhanh 10 câu B1–B2</button>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div id="bridgeProgressBarV65" class="h-full bg-indigo-600 transition-all" style="width:0%"></div></div>
+        </div>
+
+        <div id="bridgeQuizBoxV65" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/50 p-3.5 space-y-2.5"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+          <input id="bridgeSearchV65" type="text" placeholder="Tìm từ, họ từ, nghĩa Việt..." class="lg:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          <select id="bridgeThemeV65" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white"></select>
+          <select id="bridgeLevelV65" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+            <option value="all">Mọi tầng (B1 / B2 / AWL / C1)</option>
+            <option value="B1">B1 (Cầu nối nền)</option>
+            <option value="B2">B2 (IELTS 6.0–7.0)</option>
+            <option value="AWL">AWL (Học thuật cốt lõi)</option>
+            <option value="C1">C1 (Nâng Band 7.5–8.5+)</option>
+          </select>
+          <select id="bridgeRegV65" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+            <option value="all">Mọi sắc thái (Register)</option>
+            <option value="FW">✍️ Formal Writing</option>
+            <option value="NS">🗣️ Natural Speaking</option>
+            <option value="NT">⚖️ Trung tính (All Skills)</option>
+            <option value="OV">⚠️ Tránh lạm dụng (8.0+)</option>
+            <option value="srs">✓ Đã thêm vào SRS</option>
+          </select>
+        </div>
+
+        <div id="bridgeGridV65" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <button type="button" id="bridgePrevBtnV65" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-50">← Trang trước</button>
+          <span id="bridgePageInfoV65" class="text-xs font-bold text-slate-600">Trang 1</span>
+          <button type="button" id="bridgeNextBtnV65" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-50">Trang sau →</button>
+        </div>
+      </div>
+
+      <!-- ==================== V65.0: WORD FAMILY, NOMINALIZATION & REGISTER 8.0+ LAB ==================== -->
+      <div id="vocabWordFamilyPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">🧬 Phòng Luyện Word Family, Nominalization &amp; Sắc thái Band 8.0+</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Chuyển đổi từ loại (N ↔ V ↔ Adj ↔ Adv) để Paraphrase mượt, luyện Danh từ hóa (Nominalization) và tránh lỗi lạm dụng từ C1.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" id="wfSubTabTransformBtn" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-bold">1. Chuyển đổi Từ loại (45)</button>
+            <button type="button" id="wfSubTabNomBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold">2. Danh từ hóa 6.0→8.0+ (20)</button>
+            <button type="button" id="wfSubTabRegBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold">3. Sắc thái &amp; Tránh lạm dụng (20)</button>
+          </div>
+        </div>
+
+        <!-- Subtab 1: Word Family Transformation -->
+        <div id="wfSubTransformView" class="space-y-3"></div>
+        <!-- Subtab 2: Nominalization Lab -->
+        <div id="wfSubNomView" class="hidden space-y-3"></div>
+        <!-- Subtab 3: Register & Precision Quiz -->
+        <div id="wfSubRegView" class="hidden space-y-3"></div>
       </div>
 </section>
 
@@ -13995,11 +14068,41 @@ const GRAMMAR_PROOFREADING_LAB = [
           clearInterval(listeningPrep30Interval);
           listeningPrep30Interval = null;
         }
+        if (window.__flPrep30Iv) { clearInterval(window.__flPrep30Iv); window.__flPrep30Iv = null; }
+        if (typeof flTimerIv !== 'undefined' && flTimerIv) {
+          clearInterval(flTimerIv);
+          flTimerIv = null;
+          const flTb = document.getElementById('flTimerToggleBtn');
+          if (flTb) flTb.textContent = 'Tiếp tục';
+        }
       }
-      if (appState.activeTab === 'speaking' && tabId !== 'speaking') { stopVoiceRecording(); if (typeof window.__stopPart3Mic === 'function') window.__stopPart3Mic(); }
+      if (appState.activeTab === 'speaking' && tabId !== 'speaking') {
+        stopVoiceRecording();
+        if (typeof window.__stopPart3Mic === 'function') window.__stopPart3Mic();
+        if (speakingInterval) { clearInterval(speakingInterval); speakingInterval = null; }
+        if (window.__speakingAutoPart2Timer) { clearTimeout(window.__speakingAutoPart2Timer); window.__speakingAutoPart2Timer = null; }
+      }
+      if (appState.activeTab === 'reading' && tabId !== 'reading') {
+        if (readingInterval) {
+          clearInterval(readingInterval);
+          readingInterval = null;
+          const rBtn = document.getElementById('readingTimerBtn');
+          if (rBtn) rBtn.textContent = 'Chạy';
+        }
+        if (typeof window.__stopReadingSkim === 'function') window.__stopReadingSkim();
+      }
+      if (appState.activeTab === 'writing' && tabId !== 'writing') {
+        if (writingInterval) {
+          clearInterval(writingInterval);
+          writingInterval = null;
+          const wBtn = document.getElementById('writingTimerBtn');
+          if (wBtn) wBtn.textContent = 'Tiếp tục';
+        }
+      }
       if (appState.activeTab === 'mocktest' && tabId !== 'mocktest') {
         if (typeof stopMockTimer === 'function') stopMockTimer();
         if (typeof stopMockListeningAudio === 'function') stopMockListeningAudio();
+        if (window.__mockPrep30Iv) { clearInterval(window.__mockPrep30Iv); window.__mockPrep30Iv = null; }
       }
       if (tabId !== 'reading') clearCachedSelection();
       appState.activeTab = tabId;
@@ -14533,7 +14636,8 @@ const GRAMMAR_PROOFREADING_LAB = [
         const matchReg = activeVocabRegister === 'all'
           || (activeVocabRegister === 'writing' && reg.includes('writing'))
           || (activeVocabRegister === 'speaking' && reg.includes('speaking'))
-          || (activeVocabRegister === 'both' && reg.includes('both'));
+          || (activeVocabRegister === 'both' && reg.includes('both'))
+          || (activeVocabRegister === 'overuse' && Boolean(v.overuseWarning || v.warn || reg.includes('tránh lạm dụng')));
         return matchTopic && matchLevel && matchReg;
       });
       if (!pool.length) {
@@ -14606,7 +14710,9 @@ const GRAMMAR_PROOFREADING_LAB = [
       const regEl = document.getElementById('cardRegisterBadge');
       regEl.textContent = item.register || 'Academic';
       regEl.className = `inline-block text-xs font-bold px-2.5 py-0.5 rounded-full ${
-        (item.register || '').includes('Speaking') ? 'bg-sky-50 text-sky-700' : 'bg-indigo-50 text-indigo-700'
+        (item.register || '').includes('Tránh lạm dụng') || item.overuseWarning || item.warn
+          ? 'bg-rose-50 text-rose-700 border border-rose-200'
+          : (item.register || '').includes('Speaking') ? 'bg-sky-50 text-sky-700' : 'bg-indigo-50 text-indigo-700'
       }`;
       const srsEl = document.getElementById('cardSrsBadge');
       if (srsEl) {
@@ -14762,7 +14868,7 @@ const GRAMMAR_PROOFREADING_LAB = [
       }
       if (action.type === 'vocabMode' && action.mode) {
         switchTab('vocab');
-        const map = { fill: 'vocabModeFillBtn', drill: 'vocabModeDrillBtn', para: 'vocabModeParaBtn', colloc: 'vocabModeCollocBtn', core800: 'vocabModeCore800Btn' };
+        const map = { fill: 'vocabModeFillBtn', drill: 'vocabModeDrillBtn', para: 'vocabModeParaBtn', colloc: 'vocabModeCollocBtn', core800: 'vocabModeCore800Btn', bridge: 'vocabModeBridgeBtn', wordfamily: 'vocabModeWordFamilyBtn' };
         const btn = document.getElementById(map[action.mode]);
         if (btn) btn.click();
       }
@@ -15270,7 +15376,7 @@ const GRAMMAR_PROOFREADING_LAB = [
               if (!appState.draftAnswers.reading[passage.id]) appState.draftAnswers.reading[passage.id] = {};
               appState.draftAnswers.reading[passage.id][q.id] = txtEl.value;
               saveStateDebounced();
-              updateReadingQuestionNav();
+              if (typeof window.updateReadingQuestionNav === 'function') window.updateReadingQuestionNav();
             });
           }
         }
@@ -16838,13 +16944,18 @@ const GRAMMAR_PROOFREADING_LAB = [
 
       document.getElementById('flPrep30Btn')?.addEventListener('click', (e) => {
         const b = e.currentTarget;
+        if (window.__flPrep30Iv) { clearInterval(window.__flPrep30Iv); window.__flPrep30Iv = null; }
         b.disabled = true;
         let left = 30;
         b.textContent = `⏱ Đọc đề: ${left}s`;
-        const iv = setInterval(() => {
+        window.__flPrep30Iv = setInterval(() => {
           left--;
-          if (!document.body.contains(b)) { clearInterval(iv); return; }
-          if (left <= 0) { clearInterval(iv); b.textContent = '✓ Hết 30s!'; if (playBtn && !playBtn.disabled) playBtn.click(); }
+          if (!document.body.contains(b) || appState.activeTab !== 'listening') {
+            clearInterval(window.__flPrep30Iv); window.__flPrep30Iv = null;
+            b.disabled = false; b.textContent = '⏱ Đọc đề 30s';
+            return;
+          }
+          if (left <= 0) { clearInterval(window.__flPrep30Iv); window.__flPrep30Iv = null; b.textContent = '✓ Hết 30s!'; if (playBtn && !playBtn.disabled) playBtn.click(); }
           else b.textContent = `⏱ Đọc đề: ${left}s`;
         }, 1000);
       });
@@ -18857,8 +18968,12 @@ const GRAMMAR_PROOFREADING_LAB = [
           clearInterval(speakingInterval);
           speakingInterval = null;
           showToast(`Hết thời gian ${label}!`, 'warn');
-          if (seconds === 60) {
-            setTimeout(() => startSpeakingTimer(120, '2 phút nói Part 2'), 1200);
+          if (seconds === 60 && appState.activeTab === 'speaking') {
+            if (window.__speakingAutoPart2Timer) clearTimeout(window.__speakingAutoPart2Timer);
+            window.__speakingAutoPart2Timer = setTimeout(() => {
+              window.__speakingAutoPart2Timer = null;
+              if (appState.activeTab === 'speaking') startSpeakingTimer(120, '2 phút nói Part 2');
+            }, 1200);
           }
         }
       }, 1000);
@@ -19514,14 +19629,19 @@ const GRAMMAR_PROOFREADING_LAB = [
       const prep30Btn = document.getElementById('mockPrep30Btn');
       if (prep30Btn) {
         prep30Btn.addEventListener('click', () => {
+          if (window.__mockPrep30Iv) { clearInterval(window.__mockPrep30Iv); window.__mockPrep30Iv = null; }
           prep30Btn.disabled = true;
           let sLeft = 30;
           prep30Btn.textContent = `⏱ Đọc đề: ${sLeft}s`;
-          const iv = setInterval(() => {
+          window.__mockPrep30Iv = setInterval(() => {
             sLeft--;
-            if (!document.body.contains(prep30Btn)) { clearInterval(iv); return; }
+            if (!document.body.contains(prep30Btn) || appState.activeTab !== 'mocktest') {
+              clearInterval(window.__mockPrep30Iv); window.__mockPrep30Iv = null;
+              prep30Btn.disabled = false; prep30Btn.textContent = '⏱ Đọc đề 30s';
+              return;
+            }
             if (sLeft <= 0) {
-              clearInterval(iv);
+              clearInterval(window.__mockPrep30Iv); window.__mockPrep30Iv = null;
               prep30Btn.textContent = '✓ Hết 30s — Đang phát!';
               if (playBtn && !playBtn.disabled) playBtn.click();
             } else {
@@ -19758,7 +19878,14 @@ const GRAMMAR_PROOFREADING_LAB = [
         document.getElementById('errorStatsGrid').parentNode.insertBefore(smartBox, document.getElementById('errorStatsGrid'));
       }
       if (topWeakCount > 0) {
-        const targetTab = /Listening|Map/i.test(topWeakType) ? 'listening' : /Multiple Choice|Summary Completion/i.test(topWeakType) && openOnly.some(e => e.skill === 'Grammar' && e.type === topWeakType) ? 'grammar' : 'reading';
+        const topSample = openOnly.find(e => e.type === topWeakType);
+        const topSkill = String((topSample && topSample.skill) || '').toLowerCase();
+        const targetTab = (topSkill === 'listening' || /Listening|Map/i.test(topWeakType)) ? 'listening'
+          : topSkill === 'grammar' ? 'grammar'
+          : topSkill === 'writing' ? 'writing'
+          : topSkill === 'speaking' ? 'speaking'
+          : (topSkill === 'vocab' || topSkill === 'vocabulary') ? 'vocab'
+          : 'reading';
         smartBox.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3';
         smartBox.innerHTML = `
           <div>
@@ -19798,10 +19925,10 @@ const GRAMMAR_PROOFREADING_LAB = [
         <div class="bg-white rounded-2xl border ${e.resolved ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200'} p-4 sm:p-5 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${e.skill}</span>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${e.type}</span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(e.skill)}</span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${escapeHtml(e.type)}</span>
             </div>
-            <button type="button" data-errid="${e.id}" class="toggle-err-btn text-xs font-bold px-3 py-1 rounded-lg ${
+            <button type="button" data-errid="${escapeHtml(e.id)}" class="toggle-err-btn text-xs font-bold px-3 py-1 rounded-lg ${
               e.resolved ? 'bg-emerald-100 text-emerald-800' : 'bg-brand-600 hover:bg-brand-700 text-white'
             }">
               ${e.resolved ? '✓ Đã khắc phục' : 'Đánh dấu đã hiểu (+5 XP)'}
@@ -20829,7 +20956,7 @@ const GRAMMAR_PROOFREADING_LAB = [
                 localStorage.removeItem('ielts_v59_writing_drafts');
               }
               if (parsed && typeof parsed.focusMode === 'string') {
-                if (parsed.focusMode) localStorage.setItem('ielts_focus_mode_v60', parsed.focusMode);
+                if (parsed.focusMode) { try { localStorage.setItem('ielts_focus_mode_v60', parsed.focusMode); } catch {} }
                 else localStorage.removeItem('ielts_focus_mode_v60');
               }
             } catch {}
@@ -20896,6 +21023,7 @@ const GRAMMAR_PROOFREADING_LAB = [
         if (typeof window.refreshWritingDiffBadgeV61 === 'function') window.refreshWritingDiffBadgeV61();
         if (typeof window.syncFocusCardV61 === 'function') window.syncFocusCardV61();
         if (typeof window.renderMock8StripV59 === 'function') window.renderMock8StripV59();
+        if (typeof window.__refreshErrorSrsV64 === 'function') window.__refreshErrorSrsV64();
         showToast('Đã đặt lại toàn bộ tiến độ học tập.', 'info');
         return true;
       };
@@ -22627,6 +22755,7 @@ const GRAMMAR_PROOFREADING_LAB = [
           if (accessGateModal) accessGateModal.classList.add('hidden');
           if (accessGatePassInput) accessGatePassInput.value = '';
           if (typeof showToast === 'function') showToast('Đã mở khóa API AI mặc định thành công!', 'success');
+          if (typeof window.__maybeAutoOpenOnboardingV64 === 'function') window.__maybeAutoOpenOnboardingV64();
         } catch (err) {
           if (accessGateError) {
             accessGateError.textContent = err && err.message === 'INSECURE_CONTEXT'
@@ -22657,6 +22786,7 @@ const GRAMMAR_PROOFREADING_LAB = [
         syncAccessModeUI();
         if (accessGateModal) accessGateModal.classList.add('hidden');
         if (typeof showToast === 'function') showToast('Đã vào chế độ Khách — học Offline không dùng API AI.', 'info');
+        if (typeof window.__maybeAutoOpenOnboardingV64 === 'function') window.__maybeAutoOpenOnboardingV64();
       }
 
       if (toggleAccessGatePassBtn && accessGatePassInput) {
@@ -22844,10 +22974,16 @@ const GRAMMAR_PROOFREADING_LAB = [
       syncFloatingTtsWidget(appState.activeTab);
 
       // ==================== WAVE 1 + WAVE 2: BACKUP SYNC, READING->SRS, ERROR QUIZ, VOCAB/LISTENING DICTATION & ANALYTICS ====================
-      // 1. Load saved custom vocabulary into VOCAB_DATA
+      // 1. Load saved custom vocabulary into VOCAB_DATA & VOCAB_MAP (marked isCustom for clean Reset/Import pruning)
       if (Array.isArray(appState.customVocab) && appState.customVocab.length) {
         appState.customVocab.forEach(cv => {
-          if (!VOCAB_DATA.some(v => v.id === cv.id)) VOCAB_DATA.unshift(cv);
+          if (!cv || !cv.id) return;
+          const card = { ...cv, word: cv.word || cv.phrase || '', isCustom: true };
+          if (!card.word) return;
+          if (!VOCAB_MAP.has(card.id) && !VOCAB_DATA.some(v => v.id === card.id)) {
+            VOCAB_DATA.unshift(card);
+            VOCAB_MAP.set(card.id, card);
+          }
         });
       }
 
@@ -22964,7 +23100,7 @@ const GRAMMAR_PROOFREADING_LAB = [
                   localStorage.removeItem('ielts_v59_writing_drafts');
                 }
                 if (parsed && typeof parsed.focusMode === 'string') {
-                  if (parsed.focusMode) localStorage.setItem('ielts_focus_mode_v60', parsed.focusMode);
+                  if (parsed.focusMode) { try { localStorage.setItem('ielts_focus_mode_v60', parsed.focusMode); } catch {} }
                   else localStorage.removeItem('ielts_focus_mode_v60');
                 }
               } catch {}
@@ -23009,7 +23145,8 @@ const GRAMMAR_PROOFREADING_LAB = [
               wordFamily: word,
               commonMistake: 'Ghi nhớ ngữ cảnh xuất hiện trong bài đọc gốc.',
               band5: 'I saw this word in Reading.',
-              band8: `Try using "${word}" naturally in your next Writing or Speaking practice.`
+              band8: `Try using "${word}" naturally in your next Writing or Speaking practice.`,
+              isCustom: true
             };
             appState.customVocab.unshift(newEntry);
             VOCAB_DATA.unshift(newEntry);
@@ -23300,6 +23437,7 @@ const GRAMMAR_PROOFREADING_LAB = [
         if (skimInterval) { clearInterval(skimInterval); skimInterval = null; }
         if (skimBanner) skimBanner.classList.add('hidden');
       };
+      window.__stopReadingSkim = stopSkim;
       if (skimBtn && skimBanner) {
         skimBtn.addEventListener('click', () => {
           stopSkim();
@@ -23619,13 +23757,14 @@ const GRAMMAR_PROOFREADING_LAB = [
               pop.classList.remove('hidden');
               if (saveBtn) {
                 saveBtn.onclick = () => {
-                  if (typeof addCustomVocabToSrs === 'function') {
-                    addCustomVocabToSrs(w, m);
+                  if (typeof window.addCustomVocabToSrs === 'function') {
+                    window.addCustomVocabToSrs(w, m);
                   } else {
-                    if (!appState.customVocab) appState.customVocab = [];
-                    if (!appState.customVocab.some(x => (x.phrase || '').toLowerCase() === w.toLowerCase())) {
-                      appState.customVocab.push({ id: 'cust-' + Date.now(), phrase: w, meaning: m, topic: 'Reading', level: 'stage1' });
+                    if (!Array.isArray(appState.customVocab)) appState.customVocab = [];
+                    if (!appState.customVocab.some(x => (x.word || x.phrase || '').toLowerCase() === w.toLowerCase())) {
+                      appState.customVocab.push({ id: 'cust-' + Date.now(), word: w, meaning: m, topic: 'My Deck', band: 'My Deck', level: 'stage1', isCustom: true });
                       saveState();
+                      if (typeof window.__syncCustomVocabDeck === 'function') window.__syncCustomVocabDeck();
                     }
                     showToast(`Đã lưu "${w}" vào Kho Từ vựng SRS!`, 'success');
                   }
@@ -24796,7 +24935,7 @@ const GRAMMAR_PROOFREADING_LAB = [
           if (v && v.isCustom && !validCustomIds.has(v.id)) {
             VOCAB_MAP.delete(v.id);
             VOCAB_DATA.splice(i, 1);
-          } else if (v && v.isCore800 && !srsMap[v.id]) {
+          } else if (v && (v.isCore800 || v.isBridgeV65) && !srsMap[v.id]) {
             VOCAB_MAP.delete(v.id);
             VOCAB_DATA.splice(i, 1);
           }
@@ -24838,9 +24977,39 @@ const GRAMMAR_PROOFREADING_LAB = [
               meaning: item.vi,
               wordFamily: item.pos ? `Từ loại: ${item.pos}` : 'Core 800 (<5.0)',
               commonMistake: 'Ôn lại định kỳ theo lịch SM-2 để ghi nhớ từ cốt lõi.',
-              band5: item.ex || `Từ cốt lõi: "${item.word}"`,
-              band8: item.ex || `Try using "${item.word}" naturally in an IELTS sentence.`,
+              band5: item.exVi || String(item.ex || '').replace(/\*\*/g, '') || `Từ cốt lõi: "${item.word}"`,
+              band8: String(item.ex || '').replace(/\*\*/g, '') || `Try using "${item.word}" naturally in an IELTS sentence.`,
               isCore800: true
+            };
+            VOCAB_DATA.unshift(card);
+            VOCAB_MAP.set(card.id, card);
+          });
+        }
+        // Re-hydrate B1–B2 & AWL Bridge words present in appState.vocabSrs so they persist across reloads & cloud sync
+        if (Array.isArray(window.B1_B2_AWL_BRIDGE_V65)) {
+          const bThemes = Array.isArray(window.BRIDGE_THEMES_V65) ? window.BRIDGE_THEMES_V65 : [];
+          window.B1_B2_AWL_BRIDGE_V65.forEach((arr, idx) => {
+            const bid = `br-${String(idx + 1).padStart(3, '0')}`;
+            if (!srsMap[bid] || VOCAB_MAP.has(bid)) return;
+            const regCode = arr[5] || 'NT';
+            const regLabel = regCode === 'FW' ? 'Writing (Formal)' : regCode === 'NS' ? 'Speaking (Natural)' : regCode === 'OV' ? '⚠️ Tránh lạm dụng (8.0+)' : 'Both (Academic & Spoken)';
+            const lv = arr[3] || 'B2';
+            const bandLbl = lv === 'C1' ? 'Band 7.5–8.5+' : lv === 'AWL' ? 'Band 6.5–7.5 (AWL)' : lv === 'B2' ? 'Band 6.0–7.0 (B2)' : 'Band 5.0–6.0 (B1)';
+            const cleanEx = String(arr[8] || '').replace(/\*\*/g, '');
+            const card = {
+              id: bid,
+              topic: bThemes[arr[4]] || 'IELTS Core',
+              band: bandLbl,
+              register: regLabel,
+              word: arr[0],
+              ipa: arr[1] || '',
+              meaning: arr[6] || '',
+              wordFamily: arr[7] || `Từ loại: ${arr[2] || ''}`,
+              commonMistake: arr[10] || 'Ghi nhớ đúng giới từ & ngữ vực (Register) khi áp dụng vào Writing/Speaking.',
+              overuseWarning: arr[10] || '',
+              band5: arr[9] || arr[6] || '',
+              band8: cleanEx,
+              isBridgeV65: true
             };
             VOCAB_DATA.unshift(card);
             VOCAB_MAP.set(card.id, card);
@@ -25592,7 +25761,7 @@ const GRAMMAR_PROOFREADING_LAB = [
         applyReadingPrefs();
 
         // Unified Escape key dispatcher with strict layering: Popover -> Active Modal -> Focus Mode
-        const modalIds = ['cloudSyncModal', 'dictModal', 'aiSettingsModal', 'adminModal', 'diagnosticModal', 'accessGateModal'];
+        const modalIds = ['v64OnboardingModal', 'cloudSyncModal', 'dictModal', 'aiSettingsModal', 'adminModal', 'diagnosticModal', 'accessGateModal'];
         document.addEventListener('keydown', (e) => {
           if (e.key !== 'Escape') return;
           // 1. Header Utility Popover first (never interrupts TTS or Focus Mode)
@@ -25611,9 +25780,12 @@ const GRAMMAR_PROOFREADING_LAB = [
                 return; // Keep first-time gate open until user picks Member or Guest
               }
               m.classList.add('hidden');
-              if (mid === 'diagnosticModal') {
+              if (mid === 'v64OnboardingModal') {
+                try { localStorage.setItem('ielts_v64_onboarded', 'skipped'); } catch {}
+              } else if (mid === 'diagnosticModal') {
                 if (typeof stopDiagnosticTimer === 'function') stopDiagnosticTimer();
                 if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                if (typeof window.__resetOnboardingWaitingDiagV64 === 'function') window.__resetOnboardingWaitingDiagV64();
               } else if (mid === 'dictModal') {
                 if ('speechSynthesis' in window) window.speechSynthesis.cancel();
               }
@@ -25912,8 +26084,8 @@ const GRAMMAR_PROOFREADING_LAB = [
               meaning: item.vi,
               wordFamily: item.pos ? `Từ loại: ${item.pos}` : 'Core 800 (<5.0)',
               commonMistake: 'Ôn lại định kỳ theo lịch SM-2 để ghi nhớ từ cốt lõi.',
-              band5: item.ex || `Từ cốt lõi: "${item.word}"`,
-              band8: item.ex || `Try using "${item.word}" naturally in an IELTS sentence.`,
+              band5: item.exVi || String(item.ex || '').replace(/\*\*/g, '') || `Từ cốt lõi: "${item.word}"`,
+              band8: String(item.ex || '').replace(/\*\*/g, '') || `Try using "${item.word}" naturally in an IELTS sentence.`,
               isCore800: true
             };
             VOCAB_DATA.unshift(card);
@@ -26051,7 +26223,7 @@ const GRAMMAR_PROOFREADING_LAB = [
         return { wc, acad, coh, ttr, est };
       }
 
-      function computeWordDiff(oldStr, newStr) {
+      function computeWritingDraftDiff(oldStr, newStr) {
         const a = oldStr.split(/\s+/).filter(Boolean);
         const b = newStr.split(/\s+/).filter(Boolean);
         const m = a.length, n = b.length;
@@ -26115,7 +26287,7 @@ const GRAMMAR_PROOFREADING_LAB = [
         const d2Text = (getTa()?.value || '').trim();
         if (d2Text.split(/\s+/).filter(Boolean).length < 10) { showToast('Khung soạn thảo Draft 2 đang quá ngắn để so sánh.', 'warn'); return; }
         const m2 = analyzeMetrics(d2Text);
-        const diffs = computeWordDiff(d1.text, d2Text);
+        const diffs = computeWritingDraftDiff(d1.text, d2Text);
         const added = diffs.filter(x => x.t === 'add').length;
         const deleted = diffs.filter(x => x.t === 'del').length;
         const htmlDiff = diffs.map(x => {
@@ -26491,8 +26663,8 @@ const GRAMMAR_PROOFREADING_LAB = [
               meaning: item.vi,
               wordFamily: item.pos ? `Từ loại: ${item.pos}` : 'Core 800 (<5.0)',
               commonMistake: 'Ôn lại định kỳ theo lịch SM-2 để ghi nhớ từ cốt lõi.',
-              band5: item.ex || `Từ cốt lõi: "${item.word}"`,
-              band8: item.ex || `Try using "${item.word}" naturally in an IELTS sentence.`,
+              band5: item.exVi || String(item.ex || '').replace(/\*\*/g, '') || `Từ cốt lõi: "${item.word}"`,
+              band8: String(item.ex || '').replace(/\*\*/g, '') || `Try using "${item.word}" naturally in an IELTS sentence.`,
               isCore800: true
             };
             VOCAB_DATA.unshift(card);
@@ -27595,7 +27767,13 @@ const GRAMMAR_PROOFREADING_LAB = [
         if (!fbDb || !currentUser || isRestoringFromCloud) return false;
         const targetUid = currentUser.uid;
         const lastUid = localStorage.getItem(LS_CLOUD_UID_KEY) || '';
-        if (lastUid && lastUid !== targetUid) return false;
+        if (lastUid && lastUid !== targetUid) {
+          const msg = 'Tài khoản Cloud trên máy chưa được đồng bộ ban đầu. Vui lòng bấm "Tải từ Cloud về" trước khi lưu lên Cloud.';
+          setSyncStatus('error', 'Cần tải Cloud trước');
+          if (lastSyncEl) lastSyncEl.textContent = msg;
+          if (!silent && typeof showToast === 'function') showToast(msg, 'warn');
+          return false;
+        }
         setSyncStatus('syncing', 'Đang lưu...');
         try {
           const payload = buildCloudPayload();
@@ -27705,7 +27883,7 @@ const GRAMMAR_PROOFREADING_LAB = [
                 localStorage.removeItem('ielts_v59_writing_drafts');
               }
               if (typeof data.focusMode === 'string' && data.focusMode) {
-                localStorage.setItem('ielts_focus_mode_v60', data.focusMode);
+                try { localStorage.setItem('ielts_focus_mode_v60', data.focusMode); } catch {}
               } else {
                 localStorage.removeItem('ielts_focus_mode_v60');
               }
@@ -29037,14 +29215,24 @@ const GRAMMAR_PROOFREADING_LAB = [
           });
         }
 
-        // Auto-open for brand new users (no onboard flag & no diagnostic history & low completed tasks)
-        let flag = null;
-        try { flag = localStorage.getItem(LS_ONBOARD_KEY); } catch {}
-        const diagCount = Array.isArray(appState.diagnosticHistory) ? appState.diagnosticHistory.length : 0;
-        const doneCount = appState.completedItems ? Object.keys(appState.completedItems).length : 0;
-        if (!flag && diagCount === 0 && doneCount < 2) {
-          setTimeout(() => openOnboardingModalV64(1), 650);
-        }
+        window.__resetOnboardingWaitingDiagV64 = () => { onboardingWaitingDiag = false; };
+        window.__maybeAutoOpenOnboardingV64 = () => {
+          const gate = document.getElementById('accessGateModal');
+          if (gate && !gate.classList.contains('hidden')) return;
+          if (typeof getAccessMode === 'function' && !getAccessMode()) return;
+          let flag = null;
+          try { flag = localStorage.getItem(LS_ONBOARD_KEY); } catch {}
+          const diagCount = Array.isArray(appState.diagnosticHistory) ? appState.diagnosticHistory.length : 0;
+          const doneCount = appState.completedItems ? Object.keys(appState.completedItems).length : 0;
+          if (!flag && diagCount === 0 && doneCount < 2) {
+            setTimeout(() => {
+              const g = document.getElementById('accessGateModal');
+              if (g && !g.classList.contains('hidden')) return;
+              openOnboardingModalV64(1);
+            }, 650);
+          }
+        };
+        window.__maybeAutoOpenOnboardingV64();
       }
 
       // -----------------------------------------------------------------------
@@ -29093,10 +29281,10 @@ const GRAMMAR_PROOFREADING_LAB = [
         if (nextDays >= 14) {
           err.resolved = true;
         }
-        saveState();
-        if (typeof window.__markLocalDataModified === 'function') window.__markLocalDataModified();
-        if (typeof window.__scheduleCloudSync === 'function') window.__scheduleCloudSync();
+        appState.xp = (Number(appState.xp) || 0) + 5;
         if (typeof addDailyXp === 'function') addDailyXp(5);
+        saveState();
+        if (typeof updateHeaderAndKPIs === 'function') updateHeaderAndKPIs();
         return nextDays;
       }
 
@@ -29384,6 +29572,626 @@ const GRAMMAR_PROOFREADING_LAB = [
       }
     })();
 
+  </script>
+
+  <script src="./data-vocab-v65.js"></script>
+  <script>
+    // ==================== IELTS MASTERY STUDIO v65.0 — VOCABULARY MASTERY UPGRADE ====================
+    (function initVocabMasteryV65() {
+      const REG_META = {
+        FW: { label: '✍️ Formal Writing', cls: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+        NS: { label: '🗣️ Natural Speaking', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+        NT: { label: '⚖️ Trung tính', cls: 'bg-slate-100 text-slate-700 border-slate-200' },
+        OV: { label: '⚠️ Tránh lạm dụng', cls: 'bg-rose-50 text-rose-800 border-rose-200' }
+      };
+
+      function formatBoldColloc(str) {
+        if (!str) return '';
+        const safe = typeof escapeHtml === 'function' ? escapeHtml(str) : String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        return safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-brand-700 font-bold">$1</strong>');
+      }
+
+      function stripMarkdownBold(str) {
+        return String(str || '').replace(/\*\*/g, '');
+      }
+
+      // 1) Upgrade CORE_800_WORDS_V58 in-place with 800 authentic natural sentences + exVi
+      function upgradeCore800DataAndRenderer() {
+        if (Array.isArray(window.CORE_800_UPGRADED_V65) && typeof CORE_800_WORDS_V58 !== 'undefined' && Array.isArray(CORE_800_WORDS_V58)) {
+          const map = new Map(window.CORE_800_UPGRADED_V65.map(x => [x.id, x]));
+          CORE_800_WORDS_V58.forEach(w => {
+            const up = map.get(w.id);
+            if (up) {
+              w.ex = up.ex;
+              w.exVi = up.exVi;
+            }
+          });
+          // Also refresh any already-hydrated Core 800 flashcards in VOCAB_DATA/VOCAB_MAP
+          if (typeof VOCAB_DATA !== 'undefined' && Array.isArray(VOCAB_DATA)) {
+            VOCAB_DATA.forEach(card => {
+              if (card && card.isCore800 && map.has(card.id)) {
+                const up = map.get(card.id);
+                card.band5 = up.exVi || stripMarkdownBold(up.ex);
+                card.band8 = stripMarkdownBold(up.ex);
+              }
+            });
+          }
+          // Re-run deck sync so Bridge SRS cards & updated Core 800 cards are immediately present after reload
+          if (typeof window.__syncCustomVocabDeck === 'function') window.__syncCustomVocabDeck();
+        }
+
+        // Enhance Core 800 rendered cards to show bolded collocation, Vietnamese sentence translation & Listen-sentence button
+        const grid = document.getElementById('core800Grid');
+        if (!grid) return;
+
+        function enhanceCore800Cards() {
+          const byId = new Map((typeof CORE_800_WORDS_V58 !== 'undefined' ? CORE_800_WORDS_V58 : []).map(w => [w.id, w]));
+          grid.querySelectorAll('.c800-srs-btn').forEach(srsBtn => {
+            const cardEl = srsBtn.closest('div.rounded-xl');
+            if (!cardEl || cardEl.dataset.v65Enhanced === '1') return;
+            const item = byId.get(srsBtn.dataset.c800Srs);
+            if (!item) return;
+            cardEl.dataset.v65Enhanced = '1';
+
+            const italicP = cardEl.querySelector('p.italic');
+            if (italicP && item.ex) {
+              italicP.className = 'text-[11.5px] text-slate-700 mt-1.5 leading-snug';
+              italicP.innerHTML = formatBoldColloc(item.ex) + (item.exVi ? `<span class="block text-[11px] text-slate-500 mt-0.5 not-italic">↳ ${escapeHtml(item.exVi)}</span>` : '');
+            }
+            const sayBtn = cardEl.querySelector('.c800-say-btn');
+            if (sayBtn && !cardEl.querySelector('.c800-say-ex-btn')) {
+              const exBtn = document.createElement('button');
+              exBtn.type = 'button';
+              exBtn.className = 'c800-say-ex-btn px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50';
+              exBtn.textContent = '🔊 Câu';
+              exBtn.title = 'Nghe cả câu ví dụ chuẩn IELTS';
+              exBtn.addEventListener('click', () => {
+                if (typeof speakText === 'function') speakText(stripMarkdownBold(item.ex), (typeof appState !== 'undefined' && appState.preferredAccent) || 'en-GB', 0.92);
+              });
+              sayBtn.insertAdjacentElement('afterend', exBtn);
+            }
+          });
+        }
+
+        const obs = new MutationObserver(() => enhanceCore800Cards());
+        obs.observe(grid, { childList: true });
+        if (typeof window.renderCore800PageV61 === 'function') {
+          const origRender = window.renderCore800PageV61;
+          window.renderCore800PageV61 = function() {
+            origRender();
+            enhanceCore800Cards();
+          };
+        }
+        enhanceCore800Cards();
+      }
+
+      // 2) Enrich Flashcards SRS with Band 8.0+ Anti-Overuse alert & Register "overuse" filter
+      function upgradeFlashcardsRegisterV65() {
+        const alerts = window.VOCAB_OVERUSE_ALERTS_V65 || {};
+        if (typeof VOCAB_DATA !== 'undefined' && Array.isArray(VOCAB_DATA)) {
+          VOCAB_DATA.forEach(card => {
+            if (!card || !card.word) return;
+            const lw = card.word.toLowerCase();
+            for (const [kw, tip] of Object.entries(alerts)) {
+              if (lw.includes(kw)) {
+                card.overuseWarning = tip;
+                break;
+              }
+            }
+          });
+        }
+
+        const origRenderCard = window.renderVocabCard;
+        if (typeof origRenderCard === 'function') {
+          window.renderVocabCard = function renderVocabCardV65() {
+            origRenderCard();
+            const alertBox = document.getElementById('cardOveruseAlertV65');
+            if (!alertBox) return;
+            const curId = (typeof vocabSessionQueue !== 'undefined' && vocabSessionQueue[vocabQueuePos]) || (typeof VOCAB_DATA !== 'undefined' && VOCAB_DATA[0] && VOCAB_DATA[0].id);
+            const card = (typeof VOCAB_MAP !== 'undefined') ? VOCAB_MAP.get(curId) : null;
+            const tip = card && (card.overuseWarning || card.warn);
+            if (tip) {
+              alertBox.innerHTML = `<strong>⚠️ Lưu ý Sắc thái &amp; Tránh lạm dụng (Band 8.0+):</strong> ${escapeHtml(tip)}`;
+              alertBox.classList.remove('hidden');
+            } else {
+              alertBox.classList.add('hidden');
+            }
+          };
+        }
+
+        // 'overuse' register filtering is handled natively in rebuildVocabQueue() without recursion.
+      }
+
+      // 3) Wire up B1–B2 & AWL Bridge Vocabulary Panel
+      function initBridgePanelV65() {
+        const raw = window.B1_B2_AWL_BRIDGE_V65 || [];
+        const themes = window.BRIDGE_THEMES_V65 || [];
+        const totalForms = window.BRIDGE_TOTAL_FORMS_V65 || raw.length;
+        const grid = document.getElementById('bridgeGridV65');
+        const themeSel = document.getElementById('bridgeThemeV65');
+        const levelSel = document.getElementById('bridgeLevelV65');
+        const regSel = document.getElementById('bridgeRegV65');
+        const searchInp = document.getElementById('bridgeSearchV65');
+        const countBadge = document.getElementById('bridgeCountBadgeV65');
+        const pageInfo = document.getElementById('bridgePageInfoV65');
+        const prevBtn = document.getElementById('bridgePrevBtnV65');
+        const nextBtn = document.getElementById('bridgeNextBtnV65');
+        const progText = document.getElementById('bridgeProgressTextV65');
+        const progBar = document.getElementById('bridgeProgressBarV65');
+        const quizBtn = document.getElementById('bridgeQuizToggleBtnV65');
+        const quizBox = document.getElementById('bridgeQuizBoxV65');
+        if (!grid || !raw.length) return;
+
+        const items = raw.map((arr, idx) => ({
+          id: `br-${String(idx + 1).padStart(3, '0')}`,
+          word: arr[0],
+          ipa: arr[1],
+          pos: arr[2],
+          level: arr[3],
+          themeIdx: arr[4],
+          theme: themes[arr[4]] || 'IELTS Core',
+          reg: arr[5] || 'NT',
+          vi: arr[6],
+          wf: arr[7] || '',
+          ex: arr[8] || '',
+          exVi: arr[9] || '',
+          warn: arr[10] || ''
+        }));
+
+        if (themeSel) {
+          themeSel.innerHTML = `<option value="all">Tất cả 16 chủ đề (${items.length} từ gốc)</option>`
+            + themes.map((t, i) => `<option value="${i}">${escapeHtml(t)}</option>`).join('');
+        }
+
+        let curPage = 1;
+        const perPage = 24;
+
+        function updateProgress() {
+          const srsMap = (typeof appState !== 'undefined' && appState.vocabSrs) || {};
+          const learned = items.filter(it => Boolean(srsMap[it.id])).length;
+          const pct = Math.round((learned / Math.max(1, items.length)) * 100);
+          if (progText) progText.textContent = `Tiến độ B1–B2 & AWL: ${learned} / ${items.length} từ gốc đã đưa vào SRS (${pct}%)`;
+          if (progBar) progBar.style.width = `${pct}%`;
+        }
+
+        function getFiltered() {
+          const q = (searchInp?.value || '').trim().toLowerCase();
+          const th = themeSel?.value || 'all';
+          const lv = levelSel?.value || 'all';
+          const rg = regSel?.value || 'all';
+          const srsMap = (typeof appState !== 'undefined' && appState.vocabSrs) || {};
+          return items.filter(it => {
+            if (th !== 'all' && String(it.themeIdx) !== th) return false;
+            if (lv !== 'all' && it.level !== lv) return false;
+            if (rg === 'srs') {
+              if (!srsMap[it.id]) return false;
+            } else if (rg !== 'all' && it.reg !== rg) {
+              return false;
+            }
+            if (q) {
+              const hay = `${it.word} ${it.vi} ${it.wf} ${it.theme}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+        }
+
+        function renderPage() {
+          updateProgress();
+          const list = getFiltered();
+          const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+          if (curPage > totalPages) curPage = totalPages;
+          const slice = list.slice((curPage - 1) * perPage, curPage * perPage);
+          const srsMap = (typeof appState !== 'undefined' && appState.vocabSrs) || {};
+          if (countBadge) countBadge.textContent = `${list.length} / ${items.length} từ gốc • ${totalForms.toLocaleString()} họ từ`;
+          if (pageInfo) pageInfo.textContent = `Trang ${curPage} / ${totalPages}`;
+
+          if (!slice.length) {
+            grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-500">Không tìm thấy từ phù hợp bộ lọc hiện tại.</div>`;
+            return;
+          }
+
+          grid.innerHTML = slice.map(it => {
+            const rm = REG_META[it.reg] || REG_META.NT;
+            const inSrs = Boolean(srsMap[it.id]);
+            const lvCls = it.level === 'AWL' ? 'bg-amber-50 text-amber-800 border-amber-200'
+              : it.level === 'C1' ? 'bg-purple-50 text-purple-800 border-purple-200'
+              : it.level === 'B2' ? 'bg-sky-50 text-sky-800 border-sky-200'
+              : 'bg-emerald-50 text-emerald-800 border-emerald-200';
+            return `
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-col justify-between gap-2.5">
+                <div class="space-y-1.5">
+                  <div class="flex items-start justify-between gap-1.5">
+                    <div>
+                      <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(it.word)}</span>
+                      <span class="text-[11px] text-slate-500"> (${escapeHtml(it.pos)})</span>
+                      <span class="block text-[11px] font-mono text-indigo-700">${escapeHtml(it.ipa)}</span>
+                    </div>
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                      <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${lvCls}">${escapeHtml(it.level)}</span>
+                      <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${rm.cls}">${rm.label}</span>
+                    </div>
+                  </div>
+                  <p class="text-xs font-bold text-emerald-800">${escapeHtml(it.vi)}</p>
+                  ${it.wf ? `<p class="text-[11px] text-slate-600 bg-white/80 rounded-lg px-2 py-1 border border-slate-200/70"><strong>Họ từ:</strong> ${escapeHtml(it.wf)}</p>` : ''}
+                  <div class="text-[11.5px] text-slate-700 leading-snug">
+                    ${formatBoldColloc(it.ex)}
+                    ${it.exVi ? `<span class="block text-[11px] text-slate-500 mt-0.5">↳ ${escapeHtml(it.exVi)}</span>` : ''}
+                  </div>
+                  ${it.warn ? `<div class="rounded-lg bg-rose-50 border border-rose-200 px-2 py-1 text-[10.5px] text-rose-900">⚠️ ${escapeHtml(it.warn)}</div>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5 pt-2 border-t border-slate-200/70">
+                  <button type="button" data-br-say="${escapeHtml(it.word)}" class="br-say-btn px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-indigo-50">🔊 Từ</button>
+                  <button type="button" data-br-ex="${escapeHtml(stripMarkdownBold(it.ex))}" class="br-ex-btn px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50">🔊 Câu</button>
+                  <button type="button" data-br-srs="${it.id}" ${inSrs ? 'disabled' : ''} class="br-srs-btn px-2 py-1 rounded-md text-[11px] font-bold ${inSrs ? 'bg-slate-200 text-slate-600 cursor-default' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">${inSrs ? '✓ Đã thêm SRS' : '+ SRS'}</button>
+                  <span class="ml-auto text-[10px] text-slate-400 truncate max-w-[90px]" title="${escapeHtml(it.theme)}">${escapeHtml(it.theme.split(' ')[0])}</span>
+                </div>
+              </div>`;
+          }).join('');
+
+          grid.querySelectorAll('.br-say-btn').forEach(b => b.addEventListener('click', () => {
+            if (typeof speakText === 'function') speakText(b.dataset.brSay, (typeof appState !== 'undefined' && appState.preferredAccent) || 'en-GB', 0.92);
+          }));
+          grid.querySelectorAll('.br-ex-btn').forEach(b => b.addEventListener('click', () => {
+            if (typeof speakText === 'function') speakText(b.dataset.brEx, (typeof appState !== 'undefined' && appState.preferredAccent) || 'en-GB', 0.94);
+          }));
+          grid.querySelectorAll('.br-srs-btn').forEach(b => b.addEventListener('click', () => {
+            const it = items.find(x => x.id === b.dataset.brSrs);
+            if (!it) return;
+            if (typeof VOCAB_MAP !== 'undefined' && !VOCAB_MAP.has(it.id)) {
+              const regLabel = it.reg === 'FW' ? 'Writing (Formal)' : it.reg === 'NS' ? 'Speaking (Natural)' : it.reg === 'OV' ? '⚠️ Tránh lạm dụng (8.0+)' : 'Both (Academic & Spoken)';
+              const bandLbl = it.level === 'C1' ? 'Band 7.5–8.5+' : it.level === 'AWL' ? 'Band 6.5–7.5 (AWL)' : it.level === 'B2' ? 'Band 6.0–7.0 (B2)' : 'Band 5.0–6.0 (B1)';
+              const card = {
+                id: it.id,
+                topic: it.theme,
+                band: bandLbl,
+                register: regLabel,
+                word: it.word,
+                ipa: it.ipa,
+                meaning: it.vi,
+                wordFamily: it.wf || `Từ loại: ${it.pos}`,
+                commonMistake: it.warn || 'Ghi nhớ đúng giới từ & ngữ vực (Register) khi áp dụng vào Writing/Speaking.',
+                overuseWarning: it.warn || '',
+                band5: it.exVi || it.vi,
+                band8: stripMarkdownBold(it.ex),
+                isBridgeV65: true
+              };
+              VOCAB_DATA.unshift(card);
+              VOCAB_MAP.set(card.id, card);
+            }
+            if (typeof updateVocabSrsRecord === 'function') updateVocabSrsRecord(it.id, 'new');
+            if (typeof saveState === 'function') saveState();
+            if (typeof renderVocabLevelFilters === 'function') renderVocabLevelFilters();
+            if (typeof rebuildVocabQueue === 'function') rebuildVocabQueue();
+            if (typeof renderVocabList === 'function') renderVocabList();
+            b.textContent = '✓ Đã thêm SRS';
+            b.disabled = true;
+            b.className = 'br-srs-btn px-2 py-1 rounded-md text-[11px] font-bold bg-slate-200 text-slate-600 cursor-default';
+            updateProgress();
+            if (typeof showToast === 'function') showToast(`Đã đưa "${it.word}" vào Flashcards SRS!`, 'success');
+          }));
+        }
+
+        // Quick 10-question Bridge Quiz
+        if (quizBtn && quizBox) {
+          quizBtn.addEventListener('click', () => {
+            if (!quizBox.classList.contains('hidden')) {
+              quizBox.classList.add('hidden');
+              return;
+            }
+            const pool = getFiltered();
+            const src = pool.length >= 10 ? pool : items;
+            const picked = [...src].sort(() => Math.random() - 0.5).slice(0, 10);
+            let idx = 0, score = 0;
+
+            function renderQ() {
+              if (idx >= picked.length) {
+                quizBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="text-sm font-extrabold text-indigo-900">🎉 Hoàn thành Quiz B1–B2: <strong>${score} / ${picked.length}</strong> câu đúng!</p>
+                  <button type="button" id="brQuizCloseBtn" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Đóng</button>
+                </div>`;
+                document.getElementById('brQuizCloseBtn')?.addEventListener('click', () => quizBox.classList.add('hidden'));
+                return;
+              }
+              const cur = picked[idx];
+              const wrongs = items.filter(x => x.id !== cur.id).sort(() => Math.random() - 0.5).slice(0, 3);
+              const opts = [cur, ...wrongs].sort(() => Math.random() - 0.5);
+              quizBox.innerHTML = `
+                <div class="flex items-center justify-between text-xs font-bold text-indigo-800">
+                  <span>Câu ${idx + 1} / ${picked.length} • ${escapeHtml(cur.level)} (${escapeHtml(cur.theme)})</span>
+                  <span>Điểm: ${score}</span>
+                </div>
+                <p class="text-sm font-extrabold text-slate-900">Nghĩa của <span class="text-indigo-700">"${escapeHtml(cur.word)}"</span> <span class="font-mono text-xs text-slate-500">${escapeHtml(cur.ipa)}</span> là gì?</p>
+                <p class="text-xs text-slate-600 italic">${formatBoldColloc(cur.ex)}</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${opts.map((o, oi) => `<button type="button" data-ok="${o.id === cur.id ? '1' : '0'}" class="br-q-opt text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 text-xs font-semibold text-slate-800">${String.fromCharCode(65 + oi)}. ${escapeHtml(o.vi)}</button>`).join('')}
+                </div>`;
+              quizBox.querySelectorAll('.br-q-opt').forEach(btn => btn.addEventListener('click', () => {
+                const ok = btn.dataset.ok === '1';
+                if (ok) score++;
+                quizBox.querySelectorAll('.br-q-opt').forEach(b2 => {
+                  b2.disabled = true;
+                  if (b2.dataset.ok === '1') b2.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-900');
+                  else if (b2 === btn && !ok) b2.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-900');
+                });
+                setTimeout(() => { idx++; renderQ(); }, 750);
+              }));
+            }
+            quizBox.classList.remove('hidden');
+            renderQ();
+          });
+        }
+
+        [searchInp, themeSel, levelSel, regSel].forEach(el => {
+          if (el) el.addEventListener(el === searchInp ? 'input' : 'change', () => { curPage = 1; renderPage(); });
+        });
+        prevBtn?.addEventListener('click', () => { if (curPage > 1) { curPage--; renderPage(); } });
+        nextBtn?.addEventListener('click', () => {
+          const totalPages = Math.max(1, Math.ceil(getFiltered().length / perPage));
+          if (curPage < totalPages) { curPage++; renderPage(); }
+        });
+        window.renderBridgePageV65 = renderPage;
+        renderPage();
+      }
+
+      // 4) Wire up Word Family, Nominalization & Register 8.0+ Lab
+      function initWordFamilyLabV65() {
+        const wfDrills = window.WORD_FAMILY_DRILLS_V65 || [];
+        const nomDrills = window.NOMINALIZATION_LAB_V65 || [];
+        const regQuizzes = window.REGISTER_PRECISION_QUIZ_V65 || [];
+        const v1 = document.getElementById('wfSubTransformView');
+        const v2 = document.getElementById('wfSubNomView');
+        const v3 = document.getElementById('wfSubRegView');
+        const b1 = document.getElementById('wfSubTabTransformBtn');
+        const b2 = document.getElementById('wfSubTabNomBtn');
+        const b3 = document.getElementById('wfSubTabRegBtn');
+        if (!v1 || !v2 || !v3) return;
+
+        function setSubTab(active) {
+          [[b1, v1], [b2, v2], [b3, v3]].forEach(([btn, view], idx) => {
+            const isAct = idx === active;
+            if (view) view.classList.toggle('hidden', !isAct);
+            if (btn) btn.className = isAct
+              ? 'px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-bold'
+              : 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold';
+          });
+        }
+        b1?.addEventListener('click', () => setSubTab(0));
+        b2?.addEventListener('click', () => setSubTab(1));
+        b3?.addEventListener('click', () => setSubTab(2));
+
+        // --- Subtab 1: 45 Word Family Drills ---
+        let wfIdx = 0, wfRight = 0;
+        function renderWfDrill() {
+          const d = wfDrills[wfIdx];
+          if (!d) return;
+          v1.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+              <span>Câu ${wfIdx + 1} / ${wfDrills.length} • Gốc từ: <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800">${escapeHtml(d.base)}</span> → Cần điền: <span class="text-emerald-700">${escapeHtml(d.targetPos)}</span></span>
+              <span>Đúng: ${wfRight}</span>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+              <p class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">${escapeHtml(d.sentence)}</p>
+              <div class="flex flex-wrap gap-2">
+                <input id="wfInputV65" type="text" placeholder="Nhập dạng từ chính xác..." class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" autocomplete="off" />
+                <button type="button" id="wfCheckBtnV65" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold">Kiểm tra</button>
+                <button type="button" id="wfPrevBtnV65" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-100">← Trước</button>
+                <button type="button" id="wfNextBtnV65" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-100">Tiếp →</button>
+              </div>
+              <div id="wfFeedbackV65" class="hidden rounded-xl p-3 text-xs space-y-1"></div>
+            </div>`;
+          const inp = document.getElementById('wfInputV65');
+          const fb = document.getElementById('wfFeedbackV65');
+          function check() {
+            const val = (inp?.value || '').trim().toLowerCase();
+            if (!val) return;
+            const ok = d.answer.some(a => a.toLowerCase() === val);
+            if (ok && fb.dataset.counted !== '1') { wfRight++; fb.dataset.counted = '1'; }
+            fb.className = `rounded-xl p-3 text-xs space-y-1 border ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`;
+            fb.innerHTML = `
+              <p class="font-bold">${ok ? '✅ Chính xác!' : `❌ Chưa đúng — Đáp án: <strong>${escapeHtml(d.answer.join(' / '))}</strong>`}</p>
+              <p><strong>Họ từ đầy đủ:</strong> ${escapeHtml(d.family)}</p>
+              <p>💡 ${escapeHtml(d.tip)}</p>`;
+          }
+          document.getElementById('wfCheckBtnV65')?.addEventListener('click', check);
+          inp?.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+          document.getElementById('wfPrevBtnV65')?.addEventListener('click', () => { wfIdx = (wfIdx - 1 + wfDrills.length) % wfDrills.length; renderWfDrill(); });
+          document.getElementById('wfNextBtnV65')?.addEventListener('click', () => { wfIdx = (wfIdx + 1) % wfDrills.length; renderWfDrill(); });
+        }
+        renderWfDrill();
+
+        // --- Subtab 2: 20 Nominalization Upgrades ---
+        let nomIdx = 0;
+        function renderNomDrill() {
+          const d = nomDrills[nomIdx];
+          if (!d) return;
+          v2.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+              <span>Bài ${nomIdx + 1} / ${nomDrills.length} • Chủ đề: <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800">${escapeHtml(d.topic)}</span></span>
+              <div class="flex gap-1.5">
+                <button type="button" id="nomPrevBtnV65" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-50">← Trước</button>
+                <button type="button" id="nomNextBtnV65" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-50">Tiếp →</button>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+              <div class="rounded-lg bg-rose-50 border border-rose-200 p-3">
+                <p class="text-[11px] font-bold uppercase text-rose-700">Câu gốc Band 5.5–6.0 (Mệnh đề động từ dài dòng):</p>
+                <p class="text-sm font-medium text-slate-900 mt-0.5">${escapeHtml(d.band6)}</p>
+              </div>
+              <p class="text-xs font-bold text-indigo-800">🎯 ${escapeHtml(d.task)}</p>
+              <textarea id="nomInputV65" rows="2" placeholder="Viết lại câu đã danh từ hóa theo phong cách Band 8.0+..." class="w-full rounded-xl border border-slate-300 p-3 text-sm bg-white"></textarea>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="nomCheckBtnV65" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Chấm nhanh &amp; Xem mẫu Band 8.0+</button>
+              </div>
+              <div id="nomFeedbackV65" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/80 p-3.5 text-xs space-y-1.5"></div>
+            </div>`;
+          document.getElementById('nomCheckBtnV65')?.addEventListener('click', () => {
+            const val = (document.getElementById('nomInputV65')?.value || '').trim().toLowerCase();
+            const hits = d.mustAny.filter(k => val.includes(k.toLowerCase()));
+            const fb = document.getElementById('nomFeedbackV65');
+            if (!fb) return;
+            fb.classList.remove('hidden');
+            fb.innerHTML = `
+              <p class="font-bold ${hits.length ? 'text-emerald-800' : 'text-amber-800'}">${hits.length ? `✅ Tốt! Bạn đã dùng danh từ hóa chuẩn (${hits.join(', ')}).` : '💡 Gợi ý: Hãy thử đưa cụm danh từ học thuật (VD: ' + d.mustAny.slice(0, 3).join(', ') + ') vào câu.'}</p>
+              <p class="text-slate-900 text-sm"><strong>Mẫu Band 8.0+:</strong> ${formatBoldColloc(d.model)}</p>
+              <p class="text-slate-700">📌 ${escapeHtml(d.tip)}</p>`;
+          });
+          document.getElementById('nomPrevBtnV65')?.addEventListener('click', () => { nomIdx = (nomIdx - 1 + nomDrills.length) % nomDrills.length; renderNomDrill(); });
+          document.getElementById('nomNextBtnV65')?.addEventListener('click', () => { nomIdx = (nomIdx + 1) % nomDrills.length; renderNomDrill(); });
+        }
+        renderNomDrill();
+
+        // --- Subtab 3: 20 Register & Anti-Overuse Precision Quizzes ---
+        let regIdx = 0, regRight = 0;
+        function renderRegQuiz() {
+          const q = regQuizzes[regIdx];
+          if (!q) return;
+          v3.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+              <span>Tình huống ${regIdx + 1} / ${regQuizzes.length} • <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-800">${escapeHtml(q.context)}</span></span>
+              <div class="flex items-center gap-2">
+                <span>Đúng: ${regRight}</span>
+                <button type="button" id="regPrevBtnV65" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-50">←</button>
+                <button type="button" id="regNextBtnV65" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-50">→</button>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+              <p class="text-sm font-extrabold text-slate-900">${escapeHtml(q.prompt)}</p>
+              <div class="space-y-2">
+                ${q.options.map((opt, oi) => `<button type="button" data-oi="${oi}" class="reg-opt-v65 w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 text-xs sm:text-sm font-medium text-slate-800 transition-colors"><strong>${String.fromCharCode(65 + oi)}.</strong> ${escapeHtml(opt)}</button>`).join('')}
+              </div>
+              <div id="regExplainV65" class="hidden rounded-xl p-3 text-xs leading-relaxed"></div>
+            </div>`;
+          v3.querySelectorAll('.reg-opt-v65').forEach(btn => btn.addEventListener('click', () => {
+            const pick = Number(btn.dataset.oi);
+            const ok = pick === q.answer;
+            const exp = document.getElementById('regExplainV65');
+            if (ok && exp.dataset.counted !== '1') { regRight++; exp.dataset.counted = '1'; }
+            v3.querySelectorAll('.reg-opt-v65').forEach(b => {
+              b.disabled = true;
+              const bi = Number(b.dataset.oi);
+              if (bi === q.answer) b.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-900');
+              else if (bi === pick && !ok) b.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-900');
+            });
+            exp.className = `rounded-xl p-3 text-xs leading-relaxed border ${ok ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`;
+            exp.innerHTML = `<strong>${ok ? '✅ Chuẩn Band 8.0+!' : '⚠️ Chưa tối ưu:'}</strong> ${escapeHtml(q.explain)}`;
+          }));
+          document.getElementById('regPrevBtnV65')?.addEventListener('click', () => { regIdx = (regIdx - 1 + regQuizzes.length) % regQuizzes.length; renderRegQuiz(); });
+          document.getElementById('regNextBtnV65')?.addEventListener('click', () => { regIdx = (regIdx + 1) % regQuizzes.length; renderRegQuiz(); });
+        }
+        renderRegQuiz();
+      }
+
+      // 5) Wire up Mode Bar switching cleanly with all existing Vocab tabs
+      function wireVocabModeTabsV65() {
+        const activeCls = 'px-3 py-1.5 rounded-lg bg-white text-brand-700 shadow-sm text-xs font-bold transition-colors';
+        const idleCls = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-bold transition-colors';
+        const existingBtns = ['vocabModeCardsBtn', 'vocabModeFillBtn', 'vocabModeDrillBtn', 'vocabModeParaBtn', 'vocabModeDictBtn', 'vocabModeCore800Btn', 'vocabModeCollocBtn'];
+        const existingViews = ['vocabCardsView', 'vocabFillView', 'vocabDrillView', 'vocabParaView', 'vocabDictationView', 'vocabCore800Panel', 'vocabCollocView'];
+        const newPairs = [
+          ['vocabModeBridgeBtn', 'vocabBridgePanel'],
+          ['vocabModeWordFamilyBtn', 'vocabWordFamilyPanel']
+        ];
+
+        newPairs.forEach(([btnId, viewId]) => {
+          const btn = document.getElementById(btnId);
+          const view = document.getElementById(viewId);
+          if (!btn || !view) return;
+          btn.addEventListener('click', () => {
+            [...existingViews, ...newPairs.map(p => p[1])].forEach(id => {
+              const el = document.getElementById(id);
+              if (el) el.classList.add('hidden');
+            });
+            [...existingBtns, ...newPairs.map(p => p[0])].forEach(id => {
+              const b = document.getElementById(id);
+              if (b) b.className = idleCls;
+            });
+            btn.className = activeCls;
+            view.classList.remove('hidden');
+            if (viewId === 'vocabBridgePanel' && typeof window.renderBridgePageV65 === 'function') {
+              window.renderBridgePageV65();
+            }
+          });
+        });
+
+        existingBtns.forEach(id => {
+          const ob = document.getElementById(id);
+          if (ob) ob.addEventListener('click', () => {
+            newPairs.forEach(([bId, vId]) => {
+              const b = document.getElementById(bId);
+              const v = document.getElementById(vId);
+              if (b) b.className = idleCls;
+              if (v) v.classList.add('hidden');
+            });
+          });
+        });
+      }
+
+      // 6) Sync v64 Focus Mode (<5.5) with v65 advanced tabs & hide v65 panels on programmatic setVocabMode()
+      function syncFocusAndProgrammaticTabsV65() {
+        function hideV65Panels() {
+          const idleCls = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 text-xs font-bold transition-colors';
+          [['vocabModeBridgeBtn', 'vocabBridgePanel'], ['vocabModeWordFamilyBtn', 'vocabWordFamilyPanel']].forEach(([bId, vId]) => {
+            const b = document.getElementById(bId);
+            const v = document.getElementById(vId);
+            if (b) b.className = idleCls;
+            if (v) v.classList.add('hidden');
+          });
+        }
+        if (typeof window.setVocabMode === 'function') {
+          const origSetVocabMode = window.setVocabMode;
+          window.setVocabMode = function setVocabModeV65(mode) {
+            hideV65Panels();
+            return origSetVocabMode.apply(this, arguments);
+          };
+        }
+
+        function applyFocusToV65(isFocusOn) {
+          const brBtn = document.getElementById('vocabModeBridgeBtn');
+          const wfBtn = document.getElementById('vocabModeWordFamilyBtn');
+          if (brBtn) brBtn.classList.toggle('hidden', Boolean(isFocusOn));
+          if (wfBtn) wfBtn.classList.toggle('hidden', Boolean(isFocusOn));
+          if (isFocusOn) {
+            const brOpen = !document.getElementById('vocabBridgePanel')?.classList.contains('hidden');
+            const wfOpen = !document.getElementById('vocabWordFamilyPanel')?.classList.contains('hidden');
+            if (brOpen || wfOpen) {
+              hideV65Panels();
+              document.getElementById('vocabModeCardsBtn')?.click();
+            }
+          }
+        }
+        if (typeof window.setFocusModeV61 === 'function') {
+          const origFocus = window.setFocusModeV61;
+          window.setFocusModeV61 = function setFocusModeV65(enabled) {
+            const res = origFocus.apply(this, arguments);
+            applyFocusToV65(Boolean(enabled));
+            return res;
+          };
+        }
+        try {
+          applyFocusToV65(localStorage.getItem('ielts_focus_mode_v60') === 'on');
+        } catch {}
+      }
+
+      function bootV65() {
+        upgradeCore800DataAndRenderer();
+        upgradeFlashcardsRegisterV65();
+        initBridgePanelV65();
+        initWordFamilyLabV65();
+        wireVocabModeTabsV65();
+        syncFocusAndProgrammaticTabsV65();
+        if (typeof renderVocabLevelFilters === 'function') renderVocabLevelFilters();
+        if (typeof rebuildVocabQueue === 'function') rebuildVocabQueue();
+        if (typeof renderVocabCard === 'function') renderVocabCard();
+        if (typeof renderVocabList === 'function') renderVocabList();
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', bootV65);
+      } else {
+        bootV65();
+      }
+    })();
   </script>
 </body>
 </html>
