@@ -23,7 +23,7 @@ service cloud.firestore {
 ## Bước 3: Lấy `firebaseConfig` & Dán vào ứng dụng
 1. Vào **Project Settings** (biểu tượng bánh răng) -> kéo xuống **Your apps** -> bấm biểu tượng Web (`</>`) -> đặt tên app -> **Register app**.
 2. Copy khối `const firebaseConfig = { ... };`.
-3. Mở `index.html`, tìm `const DEFAULT_FIREBASE_CONFIG = {`, dán các dòng cấu hình `firebaseConfig` của bạn vào đó rồi lưu lại / đẩy lên GitHub Pages.
+3. Mở `index.html`, tìm `window.DEFAULT_FIREBASE_CONFIG` ở ngay phần đầu tệp (khoảng dòng 25), điền các giá trị từ `firebaseConfig` của bạn vào đó (hoặc dán trực tiếp trong mục Cài đặt Cloud ☁ trên giao diện ứng dụng), rồi chạy `node bump-cache.js` và đẩy lên GitHub Pages.
 
 ## Bước 4 (Tùy chọn): Bật quyền xem tiến độ học viên trong Cổng Quản trị
 1. Đăng nhập tài khoản Firebase Cloud của bạn (giáo viên/admin) trong biểu tượng **☁**.
