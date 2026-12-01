@@ -1,0 +1,43 @@
+{
+  "name": "IELTS Mastery Studio — Hệ thống Luyện thi IELTS Toàn diện",
+  "short_name": "IELTS Mastery",
+  "description": "Ứng dụng tự học IELTS All-in-One từ Mất gốc (0→4.5) lên 8.5+: Test Đầu vào Đa tầng, 60 Micro-Dictation, 35 chuyên đề Ngữ pháp / 320 bài tập, 800 Core + 638 B1–B2/AWL + 281 Collocations, Vòng lặp sửa bài Writing Hybrid AI Draft 1→2, Reading/Listening/Speaking/Mock Test.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
