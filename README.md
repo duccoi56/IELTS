@@ -16,6 +16,13 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, Firebase Cloud Sync tùy chọn và Cổng Quản trị viên.
 
 
+## Phiên bản v75.0 (Nâng cấp Sư phạm & Tối ưu Giao diện Mất gốc → 8.0+)
+- **Nâng chuẩn cổng Chặng 3 (Core 800):** Tăng mục tiêu từ 200 lên **500 từ** (cổng 80% = **400 từ**) để tránh sốc từ vựng khi chuyển sang bài đọc học thuật.
+- **Chế độ Cầu nối (Band 4.5–6.5):** Bổ sung tầng chuyển cấp mở dần **Reading & Listening Academic** (Pha 2A) trước **Writing & Speaking** (Pha 2B) và **Phòng Thi thử 180 phút** (Pha 3).
+- **Mini-Test 10 câu mở khóa sớm:** Mọi yêu cầu mở khóa sớm từng chặng Nền tảng hoặc nhảy tầng Cầu nối/Toàn phần đều yêu cầu vượt qua bài kiểm tra 10 câu (**≥ 8/10 = 80%**).
+- **Gom 4 tab con gọn gàng cho Listening & Từ vựng:** Thu gọn 65 nút Listening và 61 nút Từ vựng vào 4 tab con rõ ràng kèm ngăn thu gọn tùy chỉnh âm thanh.
+- **Thanh đáy iPhone 4 nút ở Chế độ Nền tảng:** Hiển thị trực tiếp 4 nút **Lộ trình · Từ vựng · Ngữ pháp · Nghe–Nói** (tích hợp chuyển nhanh giữa Micro-Dictation và 15 bài Nói A0–A2).
+
 ## Phiên bản v73.0 (Release — Mất gốc đến 8.0+ & Vá lỗi toàn diện)
 - **Chế độ Nền tảng (<4.5 / Mất gốc):** Tự động bật từ Onboarding, ẩn 5 tab nâng cao (Reading Academic, Writing, Speaking, Thi thử, Cẩm nang) và gộp Phonics → IPA → Core 800 → Micro-Dictation → Graded Readers → Stage 0 Grammar vào 1 đường ray tuần tự có cổng mở khóa **Mastery Gate ≥ 80%**.
 - **Chuẩn hóa 32 bài mẫu Speaking Part 2 (s21–s52):** Mở rộng từ ~83 từ lên **230–255 từ** (đủ 1,5–2 phút nói thực tế), lồng ghép tự nhiên các idioms mục tiêu.
