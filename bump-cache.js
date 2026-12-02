@@ -2,7 +2,7 @@
 /**
  * Automatic PWA Cache Version Bumper for IELTS Mastery Studio.
  * Usage: node bump-cache.js [versionTag]
- * Computes a deterministic build tag (v72.3-YYYYMMDD-<shortHash>) from core assets
+ * Computes a deterministic build tag (v73.0-YYYYMMDD-<shortHash>) from core assets
  * and updates BUILD_VERSION inside sw.js automatically.
  */
 const fs = require('fs');
@@ -25,7 +25,7 @@ for (const raw of assetMatches) {
 const shortHash = hash.digest('hex').slice(0, 6);
 const now = new Date();
 const ymd = now.toISOString().slice(0, 10).replace(/-/g, '');
-const prefix = process.argv[2] || 'v72.3';
+const prefix = process.argv[2] || 'v73.0';
 const newBuild = `${prefix}-${ymd}-${shortHash}`;
 
 const declRe = /const BUILD_VERSION = '[^']+';/;

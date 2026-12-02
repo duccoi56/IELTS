@@ -2,21 +2,30 @@
 
 Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pages**, cài đặt thành **Web App (PWA) trên màn hình chính iPhone/iPad (iOS)** và chạy mượt trên máy tính với giao diện mô phỏng phòng thi **Computer-Delivered IELTS (CD-IELTS)**.
 
-## Kho nội dung học thuật
-- **281 Collocations** phân 4 chặng (<5.0 → 5.0–6.0 → 6.5–7.0 → 7.5–8.5+) kèm thuật toán lặp lại ngắt quãng **SM-2 SRS**, 35 câu điền từ ngữ cảnh + điền từ động, 40 câu Nâng Band (tự động xáo trộn), phòng Ghép Collocation và **52 cặp Bảng Paraphrase học thuật Reading/Listening**.
-- **35 chuyên đề Ngữ pháp** (320 bài tập có giải thích chi tiết từ Chặng 0A/0B đến Band 8.5+, phòng Nâng cấp câu, phòng Sửa lỗi đoạn văn, xáo trộn đáp án trắc nghiệm, tự lưu nháp & nút Làm lại).
-- **66 bài Reading Academic (gồm đầy đủ 12 dạng bài, bài cầu nối <5.0, 10 bài Bridge và 36 bài Full-Length cho 12 đề thi 40 câu)**, giao diện chia đôi 50/50, thanh số câu + cờ Review, thanh Bôi vàng & Tra từ nổi tối ưu cho iPhone/iPad.
-- **160 bài Listening** (1.132 câu hỏi + **18 bộ Full Listening Test 40 câu = 720 câu**, gồm Map Labelling, Matching Opinions, hỗ trợ **nạp file audio MP3/M4A thật**) hội thoại 2 vai có bảng giải mã Paraphrase & Distractor, hỗ trợ Tạm dừng/Tiếp tục, chạm từng câu Transcript để nghe lại và đồng bộ 3 giọng chuẩn IELTS (UK / AU / US).
-- **25 đề Writing** (13 Task 1 gồm cả Mixed Charts có biểu đồ/bảng/quy trình/bản đồ + 12 Task 2), khung thi 50/50 chuẩn CD-IELTS, tắt spellcheck như thi thật, đếm từ góc phải, chấm nhanh Offline và tùy chọn **Chấm AI chuyên sâu (Gemini API Key cá nhân)**.
-- **52 bộ Speaking chuẩn 3 Part** (12 bộ cốt lõi + 8 bộ mở rộng v68 + 32 bộ mở rộng v70, kèm bài mẫu Band 8.0+, phòng Shadowing và Giám khảo AI hỏi vặn Part 3 đa lượt), giọng Giám khảo đọc câu hỏi, ghi âm tương thích iOS (`audio/mp4`), tải bản ghi và phân tích tốc độ nói (WPM) + từ đệm.
-- **Bài Đánh giá Năng lực Mở rộng (24 câu)** với 2 chế độ (16 câu xoay vòng / 12 phút hoặc 24 câu đầy đủ / 18 phút), 4 lựa chọn xáo trộn, giới hạn 2 lượt nghe, chữa bài chi tiết + mở Transcript và lưu lịch sử tiến bộ.
-- **Phòng Thi thử Full-Length (Mock Test Center):** **12 bộ đề thi thử trọn vẹn** (Reading Full 60 phút / 3 Passages / 40 câu, Listening Full 30 phút / 4 Sections đủ 40 câu thật nghe 1 lượt kèm 30s đọc đề, Writing Full 60 phút Part 1 + Part 2 tính trọng số 1/3–2/3) kèm Phiếu Báo Điểm TRF và lịch sử thi.
-- **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, và Cổng Quản trị viên.
+## Kho nội dung học thuật (Đã đồng bộ theo mã nguồn thực tế v73.0)
+- **Chế độ Nền tảng (Mất gốc / <4.5) với Mastery Gate ≥ 80%:** Tự động kích hoạt khi chọn trình độ Mất gốc / `<4.5` ở Onboarding — ẩn 5 tab nâng cao (*Reading Academic, Writing, Speaking Part 2–3, Thi thử, Cẩm nang*) và gộp **Phonics → 44 âm IPA → Core 800 → Micro-Dictation → Graded Readers → Stage 0 Grammar** thành 1 đường ray tuần tự có cổng mở khóa ≥ 80%.
+- **Hệ sinh thái Tiền IELTS cho người mất gốc (A0 → B1):** **30 bài Phonics** (chỉ rõ bẫy phát âm người Việt), **44 âm IPA**, **60 câu Micro-Dictation**, **Sentence Builder**, **50 bài Graded Readers** (25 A1 + 25 A2, 65–125 từ), **12 bài Paragraph Lab** (50–120 từ) và **Lộ trình 28 tuần A0 → B1**.
+- **1.719 mục Từ vựng & Collocations:** Gồm **800 từ cốt lõi (Core 800)**, **638 từ cầu nối B1–B2 AWL** và **281 Collocations học thuật** phân 4 chặng (<5.0 → 5.0–6.0 → 6.5–7.0 → 7.5–8.5+, tự động chọn mặc định đúng chặng hiện tại của học viên) kèm thuật toán **SM-2 SRS**, 35 câu điền từ ngữ cảnh + điền từ động, 40 câu Nâng Band, 45 bài Word Family, 20 bài Nominalization, 20 câu Register Precision, 8 cảnh báo từ sáo rỗng (Overuse Alerts), phòng Ghép Collocation và **52 cặp Paraphrase học thuật**.
+- **35 chuyên đề Ngữ pháp** (320 bài tập có giải thích chi tiết từ Chặng 0 đến Band 8.5+, kèm 6 bài Nâng cấp câu, 3 bài Sửa lỗi đoạn văn, xáo trộn đáp án trắc nghiệm, tự lưu nháp & nút Làm lại).
+- **69 bài Reading Academic** (gồm 42 bài nền tảng/cầu nối 174–734 từ, 3 bài Mock 4 v68 và **24 bài Cambridge Full-Length dài 751–828 từ cho Mock 5–12**, phủ đủ các dạng câu hỏi trọng tâm kèm trích dẫn bằng chứng & giải thích bẫy hedging), giao diện chia đôi 50/50, thanh số câu + cờ Review, thanh Bôi vàng & Tra từ nổi tối ưu cho iPhone/iPad.
+- **37 bài Listening** (gồm 13 bài luyện lẻ + 16 section thuộc **4 bộ Full Listening Test 40 câu độc lập** + 8 bài Authentic v68, hỗ trợ **nạp file audio MP3/M4A thật** hoặc đọc TTS 3 giọng UK/AU/US) kèm bảng giải mã Paraphrase & Distractor, Dictation và chạm từng câu Transcript để nghe lại. *(Lưu ý minh bạch: 4 bộ Full Listening Test 1–4 hiện được dùng chung xoay vòng cho các đề Thi thử Mock 5–12 và đã được gắn nhãn rõ trên giao diện).*
+- **25 đề Writing** (13 Task 1 đủ dạng Line/Bar/Pie/Table/Process/Map/Mixed/Future Forecast/Natural Cycle + 12 Task 2, bài mẫu chuẩn 156–273 từ, Logic Lab 10 bài và Band Ladders), khung thi 50/50 chuẩn CD-IELTS, tắt spellcheck như thi thật, đếm từ góc phải, kiểm tra nhanh Offline và tùy chọn **Chấm AI chuyên sâu (Gemini API Key cá nhân)**.
+- **52 bộ Speaking chuẩn 3 Part** (12 bộ cốt lõi + 8 bộ v68 + **32 bộ v70 đã mở rộng bài mẫu Part 2 chuẩn 230–270 từ / 1,5–2 phút nói thực tế**, kèm 10 bài Shadowing và Giám khảo AI hỏi vặn Part 3 đa lượt), giọng Giám khảo đọc câu hỏi, ghi âm tương thích iOS (`audio/mp4`), tải bản ghi và phân tích tốc độ nói (WPM) + từ đệm.
+- **Bài Đánh giá Năng lực Mở rộng (24 câu)** với 2 chế độ (16 câu xoay vòng / 12 phút hoặc 24 câu đầy đủ / 18 phút), chữa bài chi tiết + mở Transcript và lưu lịch sử tiến bộ.
+- **Phòng Thi thử Full-Length (Mock Test Center):** **12 bộ đề thi thử** (Mock 5–12 có 24 bài Reading Full-Length 40 câu riêng biệt; phần Listening gắn nhãn rõ dùng chung xoay vòng Audio Bộ 1–4; Writing Full 60 phút Part 1 + Part 2 tính trọng số 1/3–2/3) kèm Phiếu Báo Điểm TRF và lịch sử thi.
+- **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, Firebase Cloud Sync tùy chọn và Cổng Quản trị viên.
+
+
+## Phiên bản v73.0 (Release — Mất gốc đến 8.0+ & Vá lỗi toàn diện)
+- **Chế độ Nền tảng (<4.5 / Mất gốc):** Tự động bật từ Onboarding, ẩn 5 tab nâng cao (Reading Academic, Writing, Speaking, Thi thử, Cẩm nang) và gộp Phonics → IPA → Core 800 → Micro-Dictation → Graded Readers → Stage 0 Grammar vào 1 đường ray tuần tự có cổng mở khóa **Mastery Gate ≥ 80%**.
+- **Chuẩn hóa 32 bài mẫu Speaking Part 2 (s21–s52):** Mở rộng từ ~83 từ lên **230–255 từ** (đủ 1,5–2 phút nói thực tế), lồng ghép tự nhiên các idioms mục tiêu.
+- **Minh bạch Mock Listening & đồng bộ chặng Từ vựng:** Gắn nhãn rõ `[dùng chung Audio Bộ 1–4]` cho Mock 5–12 và tự động khớp `activeVocabLevel` theo lộ trình/điểm hiện tại (`currentBands`).
+- **Vá toàn bộ 7 lỗi kiểm định kỹ thuật:** Sửa khóa đọc tiến độ `v70A0.phonicsDone`, `v70A0.readersDone` (`scorePct >= 66`), `vocabSrs` + `vocabMastery`, Stage 0 Grammar (`grammarDone`/`completedItems`/`grammarScores`), sửa selector `data-gstage="stage0"`, loại bỏ race condition khởi động bằng sự kiện `ielts:runtime-ready`, chống rò rỉ `ObjectURL` ở Test Audio TTS và đồng bộ tắt `focus-stage0` khi mở đủ 10 tab.
 
 ## Cấu trúc thư mục
-- `index.html`: Toàn bộ ứng dụng IELTS Mastery Studio.
+- `index.html`: Toàn bộ ứng dụng IELTS Mastery Studio (`v73.0`).
 - `manifest.json`: Tệp cấu hình PWA chuẩn cho iOS, Android và máy tính.
-- `sw.js`: Service Worker (`v72.3`, tự động cập nhật hash bằng `node bump-cache.js`) hỗ trợ lưu bộ đệm ngoại tuyến cả mã nguồn lẫn thư viện giao diện/biểu đồ.
+- `sw.js`: Service Worker (`v73.0`, tự động cập nhật hash bằng `node bump-cache.js v73.0`) hỗ trợ lưu bộ đệm ngoại tuyến cả mã nguồn lẫn thư viện giao diện/biểu đồ.
 - `icons/`: Bộ biểu tượng ứng dụng chuẩn (`apple-touch-icon.png` 180x180 cho iOS, `icon-192.png`, `icon-512.png`, `icon.svg`).
 - `bump-cache.js`: Công cụ CLI tự động tính hash SHA-256 và nâng phiên bản cache trong `sw.js`.
 
