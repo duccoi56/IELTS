@@ -16,7 +16,7 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 ## Cấu trúc thư mục
 - `index.html`: Toàn bộ ứng dụng IELTS Mastery Studio.
 - `manifest.json`: Tệp cấu hình PWA chuẩn cho iOS, Android và máy tính.
-- `sw.js`: Service Worker (`v71.4`, tự động cập nhật hash bằng `node bump-cache.js`) hỗ trợ lưu bộ đệm ngoại tuyến cả mã nguồn lẫn thư viện giao diện/biểu đồ.
+- `sw.js`: Service Worker (`v72.3`, tự động cập nhật hash bằng `node bump-cache.js`) hỗ trợ lưu bộ đệm ngoại tuyến cả mã nguồn lẫn thư viện giao diện/biểu đồ.
 - `icons/`: Bộ biểu tượng ứng dụng chuẩn (`apple-touch-icon.png` 180x180 cho iOS, `icon-192.png`, `icon-512.png`, `icon.svg`).
 - `bump-cache.js`: Công cụ CLI tự động tính hash SHA-256 và nâng phiên bản cache trong `sw.js`.
 
