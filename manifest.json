@@ -1,13 +1,13 @@
 {
   "name": "IELTS Mastery Studio — Hệ thống Luyện thi IELTS Toàn diện",
   "short_name": "IELTS Mastery",
-  "description": "Ứng dụng tự học IELTS All-in-One v73.0 từ Mất gốc (0→4.5) lên 8.5+: Chế độ Nền tảng Mastery Gate ≥80%, 30 Phonics, 44 IPA, 60 Micro-Dictation, 50 Graded Readers, 1.719 từ & Collocations, 35 chuyên đề Ngữ pháp, 69 Reading, 37 Listening, 25 Writing, 52 Speaking chuẩn 1,5–2 phút và 12 đề Thi thử.",
+  "description": "Ứng dụng tự học IELTS All-in-One v74.2 từ Mất gốc (0→4.5) lên 8.5+: Chế độ Nền tảng Mastery Gate ≥80%, 30 Phonics, 44 IPA, 60 Micro-Dictation, 50 Graded Readers, 1.719 từ & Collocations, 35 chuyên đề Ngữ pháp, 66 Reading, 37 Listening, 25 Writing, 52 Speaking chuẩn 1,5–2 phút và 12 đề Thi thử.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f8fafc",
-  "theme_color": "#4f46e5",
+  "background_color": "#faf9f5",
+  "theme_color": "#cc785c",
   "icons": [
     {
       "src": "./icons/icon-192.png",
