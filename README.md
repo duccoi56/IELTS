@@ -16,6 +16,27 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, Firebase Cloud Sync tùy chọn và Cổng Quản trị viên.
 
 
+## Phiên bản v75.4 (Kiểm định & Vá lỗi Runtime/Logic Toàn diện)
+- **Sửa lỗi tab `🔤 Ngữ âm (IPA)` trong Từ vựng bật đè popup toàn màn hình:** Hiện thanh chọn nội tuyến *30 Bài Phonics* / *44 Âm IPA* và phòng IPA nội tuyến thay vì tự bung modal `#preIeltsHubModalV66` che màn hình.
+- **Tự động đóng mọi modal toàn màn hình khi chuyển tab (`switchTab`) & hỗ trợ phím `Esc`:** Ngăn tuyệt đối tình trạng modal cũ kẹt che thao tác ở tab mới.
+- **Xáo trộn đáp án Mini-Test 10 câu (Fisher-Yates):** Khắc phục lỗi 39/52 câu gốc đều nằm ở đáp án B khiến người học có thể bấm B hàng loạt để vượt cổng 8/10.
+- **Đồng bộ ngưỡng đạt Graded Readers 3 câu về `≥ 66%` (2/3 câu):** Sửa sự lệch chuẩn `≥ 80%` (ép đúng 3/3 = 100%) ở cả Đường ray Nền tảng lẫn dấu tích hoàn thành trong `pre-ielts-v70-ui.js`.
+- **Đồng bộ trực tiếp & chống XSS cho Phiên học tập trung 10 từ Core 800:** Escape HTML toàn bộ trường động và cập nhật tức thì bảng từ `#core800Grid` cùng bộ đếm SRS khi lưu từ.
+
+## Phiên bản v75.3 (Đợt 2 — Nâng cấp Nội dung, Trực quan Task 1 & Tinh gọn UI)
+- **Viết lại liền mạch 3 bài mẫu Speaking Part 2 (`s0`, `s1`, `s7`):** Loại bỏ hoàn toàn lỗi chắp đoạn lặp `"All in all"` 2 lần, giữ trọn idioms mục tiêu và độ dài chuẩn 1,5–2 phút (~245 từ).
+- **Nhãn Ngữ pháp động theo đúng Chặng (`stage0` → `stage3`):** Không còn gắn nhãn *"Band 7.5–8.5"* cho câu A1 ở Chặng 0; hiển thị đúng cấp độ từ *Câu đúng ngữ pháp nền tảng (A0–A2)* đến *Cấu trúc ăn điểm Band 7.5–8.5+*.
+- **Lọc ngữ cảnh thông minh cho `Active Output Loop`:** Tự tách bộ từ mô tả số liệu/bản đồ cho **Writing Task 1**, loại bỏ nhóm từ hay bị lạm dụng (`mitigate`, `double-edged sword`, `nowadays`...) và chỉ rút từ sắc thái tự nhiên cho **Speaking**.
+- **Vẽ sơ đồ SVG thật cho Writing Task 1 (`wt1-4`, `wt1-5`, `wt1-8`, `wt1-13`):** Bản đồ Meadowbrook Town Center 2005 vs 2025 kèm la bàn `N/E/S/W`, mặt cắt nhà máy địa nhiệt, chu trình vòng tròn đời cá hồi và lưu đồ tái chế PET 6 bước.
+- **Tinh gọn giao diện Từ vựng, Listening, KPI & Cẩm nang:** Thêm **Phiên học tập trung 10 từ/lượt** đầu Core 800 (thu gọn danh sách 800 từ để giảm tải nút trên Chế độ Nền tảng); ẩn 2 thanh thừa ở Listening Nền tảng và đồng bộ số liệu **37 bài Listening** / **1.719 từ gốc**; sửa KPI Ưu tiên Nền tảng và chống cắt chữ biểu đồ Cẩm nang.
+
+## Phiên bản v75.2 (Vá lỗi P0 Sư phạm & Khởi động Mất gốc)
+- **Khôi phục Đường ray 8 chặng Nền tảng & Đường ray Cầu nối trên `🎯 Hôm nay`:** Sửa lỗi xung đột CSS specificity từng ẩn `#foundationRailV728` và `#bridgeRailV75`, tự động đưa người mới vào `🎯 Hôm nay` sau Onboarding và ẩn các thẻ lặp cũ.
+- **Chuyển màn hình nhập mật khẩu mở khóa AI vào `Trung tâm Cài đặt API AI`:** Bỏ hoàn toàn màn hình chặn AES-256 khi mở app lần đầu; tự động vào chế độ học tập ngay và chỉ mở Cài đặt AI (có sẵn ô nhập mật khẩu Thành viên trực tiếp ngay trong modal) khi người dùng bấm **Chấm bài bằng AI**.
+- **Nâng cấp Onboarding Bước 1 cho người mất gốc:** Tích hợp **Test Tầng 1 A0–A2 (15 câu • 8 phút)** song song bài 24 câu (Band 5.0–8.0), đồng bộ nhãn 8 chặng và thang Band liên tục `4.5–6.0`.
+- **Tự động bật thanh đáy 4 nút trên mọi màn hình di động (`≤ 768px`):** Không còn yêu cầu bật thủ công chế độ iPhone; đồng thời dời toast di động lên trên thanh đáy để không che thanh công cụ.
+- **Thống nhất 1 thanh chuyển tầng v75 duy nhất & khóa lỗ hổng vượt Mini-Test:** Ẩn nút nổi góc dưới trái và nút Học Tập Trung thừa kế cũ, định tuyến mọi nút mở khóa sớm qua **Mini-Test 10 câu (≥ 8/10)**.
+
 ## Phiên bản v75.0 (Nâng cấp Sư phạm & Tối ưu Giao diện Mất gốc → 8.0+)
 - **Nâng chuẩn cổng Chặng 3 (Core 800):** Tăng mục tiêu từ 200 lên **500 từ** (cổng 80% = **400 từ**) để tránh sốc từ vựng khi chuyển sang bài đọc học thuật.
 - **Chế độ Cầu nối (Band 4.5–6.5):** Bổ sung tầng chuyển cấp mở dần **Reading & Listening Academic** (Pha 2A) trước **Writing & Speaking** (Pha 2B) và **Phòng Thi thử 180 phút** (Pha 3).
