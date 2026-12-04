@@ -25,7 +25,7 @@ for (const raw of assetMatches) {
 const shortHash = hash.digest('hex').slice(0, 6);
 const now = new Date();
 const ymd = now.toISOString().slice(0, 10).replace(/-/g, '');
-const prefix = process.argv[2] || 'v76.1';
+const prefix = process.argv[2] || 'v77.0';
 const newBuild = `${prefix}-${ymd}-${shortHash}`;
 
 const declRe = /const BUILD_VERSION = '[^']+';/;
