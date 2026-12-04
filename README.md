@@ -16,6 +16,18 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, Firebase Cloud Sync tùy chọn và Cổng Quản trị viên.
 
 
+## Phiên bản v75.7 (Đợt 3 — Phá trần Band 8.0+, Chấm phát âm STT Offline & Dịch ngược Chặng 0)
+- **4 Bộ Reading Killer Drills Band 7.5–8.5+ (`#readingV757KillerBar`):** Bổ sung trực tiếp trong *Reading → Luyện chuyên đề (Drills)* với 4 dạng câu hỏi gác cổng 8.0+:
+  - *6. Matching Information (5 bài • 20 đoạn học thuật)* kèm phân tích bẫy paraphrase.
+  - *7. Diagram / Flowchart Completion (2 sơ đồ SVG trực quan: Khử mặn Thẩm thấu ngược & Thủy điện Tích năng • 8 câu `NO MORE THAN TWO WORDS`)*.
+  - *8. Short Answer Questions (6 câu)* kèm bộ đếm cảnh báo đỏ tức thì nếu vượt giới hạn từ.
+  - *9. Multiple Choice — Choose TWO (5 bộ • 10 đáp án)* tự giới hạn chọn tối đa 2 đáp án và phân tích từng phương án nhiễu.
+  - Tích hợp `+15 XP`, thanh tiến độ `X / 4 bộ đạt ≥ 80%` và nút `+ Lưu vào Sổ lỗi SRS` ngay trên câu sai.
+- **Chấm phát âm Offline bằng Web Speech STT (`PronunciationSttV757`):** Tích hợp trực tiếp trong **30 Bài Phonics** và **15 Bài Nói Sinh tồn A0–A2** (không cần API key): tự tô màu từng từ (xanh = chuẩn, vàng = gần đúng, đỏ = cần sửa — chạm để nghe mẫu chậm `0.75x`), phát hiện bẫy rơi âm cuối tiếng Việt (`-s/-z/-t/-d`), tính % độ khớp và thưởng XP.
+- **Phòng So sánh Writing Trực diện `Band 6.0 → 7.0 → 8.0+` (`#writingLeftPaneBandLab`):** Tab thứ 5 ngay trong khung 50/50 của Writing với 4 bộ đề chuẩn (2 Task 2 + 2 Task 1), chuyển đổi giữa **Band 6.0 / 7.0 / 8.0+** và **Ma trận nâng cấp từng câu 6.0 vs 8.0+**, kèm mổ xẻ 4 tiêu chí giám khảo và nút chép khung tư duy sang ô viết.
+- **48 câu Dịch ngược Việt → Anh có Dẫn dắt cho 12 chuyên đề Ngữ pháp Chặng 0 (`#grammarStage0TransBoxV757`):** Hiển thị tự động trên mọi bài `stage0` (`g0e..g0l`, `g0a..g0d`) kèm chip gợi ý từ khóa, chấm đa đáp án chuẩn ngữ pháp, nghe câu mẫu TTS và lưu lỗi vào Sổ lỗi SRS.
+- **Đồng bộ tài khoản cũ & vá thêm 3 lỗi nền:** Chuẩn hóa di trú `v757ReadDrills`, `v757GramTrans`, `v757SttDone`, `v757BandLabSeen` trong `loadState()` và Smart Reset 3 chế độ; vá đọc đúng `dailyXp.xp` & `streak.count` trên thanh Tuần 1; sửa tự đóng modal `preIeltsV70Modal` khi chuyển tab; lọc đáp án trắc nghiệm Reading/Listening không tràn vào `Active Output Loop` của Writing/Speaking.
+
 ## Phiên bản v75.6 (Tối ưu Người mới bắt đầu, Đặt lại thông minh 3 chế độ, Tour 6 bước & Hướng dẫn Web)
 - **Đặt lại tiến độ thông minh 3 chế độ (`#smartResetModalV756`):** Thay thế hoàn toàn hộp thoại xóa mù `window.confirm` bằng bảng chọn 3 chế độ an toàn kèm nút **Tải sao lưu `.json`** trước khi xóa & xác nhận nội tuyến 2 bước:
   - *Chế độ A (Học lại từ đầu):* Xóa toàn bộ tiến độ, gỡ cờ Onboarding và mở lại ngay **Bảng chọn lộ trình 3 bước**.
