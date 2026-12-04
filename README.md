@@ -16,6 +16,22 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, Firebase Cloud Sync tùy chọn và Cổng Quản trị viên.
 
 
+## Phiên bản v75.6 (Tối ưu Người mới bắt đầu, Đặt lại thông minh 3 chế độ, Tour 6 bước & Hướng dẫn Web)
+- **Đặt lại tiến độ thông minh 3 chế độ (`#smartResetModalV756`):** Thay thế hoàn toàn hộp thoại xóa mù `window.confirm` bằng bảng chọn 3 chế độ an toàn kèm nút **Tải sao lưu `.json`** trước khi xóa & xác nhận nội tuyến 2 bước:
+  - *Chế độ A (Học lại từ đầu):* Xóa toàn bộ tiến độ, gỡ cờ Onboarding và mở lại ngay **Bảng chọn lộ trình 3 bước**.
+  - *Chế độ B (Reset điểm & bài luyện):* Xóa điểm bài tập/Mock/XP nhưng **giữ nguyên 100% Từ vựng SRS, từ tự thêm & Sổ lỗi sai**.
+  - *Chế độ C (Chỉ thu gọn về Nền tảng `<4.5`):* Không xóa dữ liệu nào, bật giao diện 5 tab tối giản & Checklist Ngày 1.
+- **Giao diện Ngày 1 tập trung (`#foundationDay1HeroV756`) & Thu gọn chặng khóa:** Người mới bắt đầu thấy ngay 1 thẻ lớn *Bài học đầu tiên (3 phút)* và Chặng 1 đang mở; 7 chặng khóa sau được gom gọn vào ngăn kéo đóng/mở (`#frailLockedStepsDetailsV756`).
+- **Tour chỉ dẫn tương tác 6 bước Spotlight (`startGuidedTourV756`) & Checklist Ngày 1 (`#day1ChecklistBannerV756`):** Chiếu spotlight chính xác từng khu vực (Thanh 3 Tầng → Đường ray/Nhiệm vụ → Phòng học/Thanh đáy iPhone → Cloud Sync → Từ điển & Cài đặt AI → Nút `❓ Hướng dẫn`), hỗ trợ phím mũi tên/`Esc`, kích hoạt ngay từ Onboarding Bước 3 hoặc nút `❓` trên thanh tiêu đề; kèm Checklist 4 bước tự động tích xanh.
+- **Trung tâm Hướng dẫn sử dụng Web 6 mục (`#webUserGuideModalV756`):** Gồm *Bắt đầu nhanh*, *Bản đồ 3 Tầng & 10 Phòng*, *Lịch tự học mẫu 30–90 phút*, *Lưu tiến độ / Cloud / Reset*, *Chấm AI / Giọng đọc / Phím tắt* và *Hỏi đáp sự cố có ô tìm kiếm trực tiếp*.
+- **Thanh tiến độ tối giản Tuần 1 (`#week1MiniKpiBarV756`):** Ở Chế độ Nền tảng (`<100 XP`), thay 4 thẻ KPI kỹ thuật bằng 1 thanh mục tiêu nhẹ nhàng *15 phút / 50 XP mỗi ngày*, có nút mở lại đủ 4 thẻ Band KPI bất kỳ lúc nào.
+
+## Phiên bản v75.5 (Sửa lỗi chí mạng Tài khoản cũ / Tải lại trang & Chống kẹt `focus-stage0`)
+- **Sửa tận gốc lỗi `TypeError: Cannot read properties of undefined (reading 'title')` trong `renderRoadmap()`:** Khắc phục triệt để lỗi sập `initApp()` khiến mọi tài khoản phiên bản cũ (`t0`, `starter`, `pre0a`, `pre0b`) hoặc học viên Band `< 5.0` tải lại trang bị tê liệt toàn bộ nhóm tính năng sau khởi động (*Hình đám mây Cloud Sync*, *Quiz nhanh 10 câu*, *Nhiệm vụ hôm nay*, *Onboarding*, *Sổ lỗi SRS*).
+- **Chuẩn hóa di trú dữ liệu tài khoản cũ (`loadState`):** Tự động ánh xạ `t0 → starter`, `t1 → foundation`, `t2 → accelerate`, `t3 → mastery`, lọc sạch giá trị `null`/sai kiểu ở mọi mảng & bản đồ tiến độ (`completedItems`, `errorLog`, `vocabSrs`, `practiceBands`, `grammarScores`, `v70A0`, `v67Drafts`...) và cô lập lỗi khởi động `safeInitApp()`.
+- **Dọn sạch lớp `body.focus-stage0` khi lên Cầu nối / Toàn phần:** Khắc phục lỗi tài khoản `< 5.0` chuyển lên chế độ Cầu nối hoặc Toàn phần vẫn bị ẩn mất nút *Cầu nối B1–B2 & AWL*, *Word Family*, *Nâng cấp câu* và *Sửa lỗi đoạn văn*.
+- **Đồng bộ nút Nhiệm vụ 30 phút `#step2ActionBtn` & xóa tham chiếu ID thừa cuối cùng (`#vocabModeIpaBtn`):** Không còn trỏ vào tab Reading/Writing đang khóa ở Chế độ Nền tảng/Cầu nối 2A; toàn bộ mã nguồn đạt `0` ID chết.
+
 ## Phiên bản v75.4 (Kiểm định & Vá lỗi Runtime/Logic Toàn diện)
 - **Sửa lỗi tab `🔤 Ngữ âm (IPA)` trong Từ vựng bật đè popup toàn màn hình:** Hiện thanh chọn nội tuyến *30 Bài Phonics* / *44 Âm IPA* và phòng IPA nội tuyến thay vì tự bung modal `#preIeltsHubModalV66` che màn hình.
 - **Tự động đóng mọi modal toàn màn hình khi chuyển tab (`switchTab`) & hỗ trợ phím `Esc`:** Ngăn tuyệt đối tình trạng modal cũ kẹt che thao tác ở tab mới.

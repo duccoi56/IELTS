@@ -1,7 +1,7 @@
 {
   "name": "IELTS Mastery Studio — Hệ thống Luyện thi IELTS Toàn diện",
   "short_name": "IELTS Mastery",
-  "description": "Ứng dụng tự học IELTS All-in-One v75.4 từ Mất gốc (0→4.5) qua Cầu nối (4.5–6.5) lên 8.5+: Đường ray 8 chặng Mastery Gate ≥80%, Phiên học tập trung 10 từ/lượt, Bản đồ & Quy trình SVG trực quan Task 1, Active Output Loop lọc đúng ngữ cảnh, Mini-Test xáo trộn đáp án, Test Tầng 1 A0–A2, mở khóa AI trong Cài đặt AI và thanh đáy di động 4 nút.",
+  "description": "Ứng dụng tự học IELTS All-in-One v75.6 từ Mất gốc (0→4.5) qua Cầu nối (4.5–6.5) lên 8.5+: Tour chỉ dẫn tương tác 6 bước spotlight, Trung tâm Hướng dẫn sử dụng Web 6 mục + Hỏi đáp tìm kiếm nhanh, Đặt lại tiến độ thông minh 3 chế độ (có sao lưu JSON & giữ SRS/Sổ lỗi), Giao diện Ngày 1 & Tuần 1 tối giản, Đường ray 8 chặng Mastery Gate ≥80%, tương thích tài khoản cũ & Cloud Sync.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
