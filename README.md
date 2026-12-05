@@ -17,8 +17,13 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai SM-2, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, Firebase Cloud Sync tùy chọn và Cổng Quản trị viên.
 
 
-## Phiên bản v79.0-p10 (Khôi phục kết nối Firebase Cloud Sync cho tên miền chính `duccoi56.github.io`)
-- Tự động kích hoạt cấu hình Firebase `ielts-mastery-5e170` khi chạy trên `duccoi56.github.io` và `localhost`/`127.0.0.1` để đăng nhập & đồng bộ Cloud hoạt động ngay, đồng thời vẫn để trống khi người khác tự host trên tên miền lạ (giữ an toàn P0-3).
+## Phiên bản v79.0-p10 (Vá trọn bộ lỗi P0–P3 hậu kiểm định Phương án A)
+- **Bản đồ điểm yếu Cross-Test (LT-3):** Lưu đầy đủ `typeStatsR` và `typeStatsL` vào `appState.mockHistory` khi chốt điểm Thi thử để biểu đồ tổng hợp chính xác tỷ lệ đúng/sai theo dạng câu hỏi từ các đề Mock, đồng thời nối nút **Luyện bù dạng yếu nhất →** điều hướng trực tiếp sang đúng phòng luyện (Reading Drills / Listening / Ngữ pháp / Từ vựng).
+- **Cuộn & tô sáng bằng chứng Reading:** Nối sự kiện bấm trích dẫn vào đúng nút `[data-ev]` và khung `#readingPassageBody` thật để tự cuộn mượt và tạo hiệu ứng nháy sáng `.v80-ev-pulse` trên đoạn văn chứa đáp án.
+- **CD-IELTS Bottom Navigator cập nhật live:** Lắng nghe sự kiện `input`/`change`/`click` ngay trong `#mockReadingQuestionsPane` để cập nhật tức thì số câu đã làm, phân biệt trạng thái chọn 1/2 (màu vàng) với đủ 2/2 (màu xanh) cho dạng **Choose TWO**, và cuộn chính xác tới thẻ câu hỏi vừa bấm.
+- **Test phân nhánh 8 phút (LT-4B):** Xáo trộn đáp án bằng thuật toán Fisher-Yates cho mọi nhánh (khắc phục lỗi 5/6 và 4/6 đáp án rơi vào B), cập nhật trạng thái chọn tại chỗ không làm mất vị trí cuộn trên di động, đồng bộ `roadmapTrack` (`pre0a`/`pre0b`/`accelerate`/`mastery`) và giữ nguyên điểm Mock thật nếu học viên đã từng thi thử.
+- **Giờ địa phương & Ngày thi mục tiêu:** Chuyển Check-in 2 tuần sang ngày địa phương (khắc phục lệch 1 ngày vào khung `00:00–06:59` UTC+7), cảnh báo khi chọn ngày thi quá khứ và tính số giờ học cần thiết động theo khoảng cách từ Band hiện tại tới Band mục tiêu.
+- **Đồng bộ tài liệu & PWA Cache:** Đồng bộ số liệu `manifest.json`, `README.md` và cập nhật `sw.js` lên `v79.0-p10`.
 
 ## Phiên bản v79.0-p9 (Sửa khẩn lỗi mất Tailwind CSS / Icon trên iOS Safari & GitHub Pages)
 - **Khắc phục triệt để lỗi vỡ giao diện trên iPhone/Safari:** Gỡ thuộc tính `crossorigin="anonymous"` và `<meta>` CSP gây chặn CORS với `cdn.tailwindcss.com` và `unpkg.com` (Lucide), đồng thời cho phép `sw.js` cache phản hồi opaque hợp lệ của CDN (`v79.0-p9-20261205`) và thêm `.sr-only` nội tuyến để tránh hiện chữ thừa khi mạng chậm.
@@ -237,9 +242,9 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Vá toàn bộ 7 lỗi kiểm định kỹ thuật:** Sửa khóa đọc tiến độ `v70A0.phonicsDone`, `v70A0.readersDone` (`scorePct >= 66`), `vocabSrs` + `vocabMastery`, Stage 0 Grammar (`grammarDone`/`completedItems`/`grammarScores`), sửa selector `data-gstage="stage0"`, loại bỏ race condition khởi động bằng sự kiện `ielts:runtime-ready`, chống rò rỉ `ObjectURL` ở Test Audio TTS và đồng bộ tắt `focus-stage0` khi mở đủ 10 tab.
 
 ## Cấu trúc thư mục
-- `index.html`: Toàn bộ ứng dụng IELTS Mastery Studio (`v73.0`).
+- `index.html`: Toàn bộ ứng dụng IELTS Mastery Studio (`v79.0-p10`).
 - `manifest.json`: Tệp cấu hình PWA chuẩn cho iOS, Android và máy tính.
-- `sw.js`: Service Worker (`v73.0`, tự động cập nhật hash bằng `node bump-cache.js v73.0`) hỗ trợ lưu bộ đệm ngoại tuyến cả mã nguồn lẫn thư viện giao diện/biểu đồ.
+- `sw.js`: Service Worker (`v79.0-p10`, tự động cập nhật hash bằng `node bump-cache.js v79.0-p10`) hỗ trợ lưu bộ đệm ngoại tuyến cả mã nguồn lẫn thư viện giao diện/biểu đồ.
 - `icons/`: Bộ biểu tượng ứng dụng chuẩn (`apple-touch-icon.png` 180x180 cho iOS, `icon-192.png`, `icon-512.png`, `icon.svg`).
 - `bump-cache.js`: Công cụ CLI tự động tính hash SHA-256 và nâng phiên bản cache trong `sw.js`.
 
