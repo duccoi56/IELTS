@@ -17,6 +17,16 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai SM-2, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, Firebase Cloud Sync tùy chọn và Cổng Quản trị viên.
 
 
+## Phiên bản v79.0-p12 (Tự động kích hoạt Firebase `ielts-mastery-5e170` theo đúng tên miền)
+- **Kích hoạt Firebase có kiểm soát theo tên miền:** Tự động nạp `firebaseConfig` của dự án `ielts-mastery-5e170` khi chạy trên `duccoi56.github.io`, `localhost` hoặc `127.0.0.1`; mọi tên miền khác vẫn giữ cấu hình trống để tránh đồng bộ nhầm dữ liệu khi tự host (vẫn có thể tự dán `firebaseConfig` riêng ngay trong khung **⚙️ Cấu hình Firebase Cloud** của cửa sổ đăng nhập).
+
+## Phiên bản v79.0-p11 (Vá lỗi báo Offline sai ở Firebase Cloud Sync & 4 lỗi Mục 1)
+- **Sửa lỗi báo Offline giả ở Tài khoản Cloud (Firebase):** Phân tách rõ 3 nguyên nhân (chưa cấu hình `firebaseConfig` vs. trình duyệt Offline vs. lỗi tải Firebase SDK) và bổ sung khung **⚙️ Cấu hình Firebase Cloud** ngay trong cửa sổ đăng nhập Cloud (hỗ trợ dán trực tiếp JSON hoặc đoạn `const firebaseConfig = {...}` từ Firebase Console, lưu bền vững vào `localStorage` để bật đồng bộ ngay mà không cần sửa mã nguồn).
+- **CD-IELTS Bottom Navigator nhảy đúng mọi dạng câu hỏi:** Bổ sung selector `#mrtxt-<id>`, `#mrsel-<id>` và `[data-mrwb-q]` để bấm số câu nhảy thẳng tới cả câu Điền từ, Word Bank, Select lẫn Trắc nghiệm.
+- **Bảo vệ Chế độ Nền tảng cho nút Luyện bù dạng yếu nhất:** Kiểm tra tầng đang học (`foundation`) trước khi mở tab Reading Academic đang khóa; tự động chuyển về Sổ lỗi kèm thông báo chính xác.
+- **Sửa bộ lọc Reading trong Tìm kiếm nhanh (`Ctrl+K`):** Thay ID chết `#readingLevelFilter` bằng đúng 2 bộ lọc thật `#rFilterBandSelect` và `#rFilterTypeSelect`.
+- **Chuẩn hóa tô sáng bằng chứng Reading ở Guided Mode:** Bỏ dấu ngắt cụm ` / ` khi so khớp chuỗi trong `highlightEvidenceV48` cho các bài nền tảng (`r-b1`, `r-b2`, `r-b4`).
+
 ## Phiên bản v79.0-p10 (Vá trọn bộ lỗi P0–P3 hậu kiểm định Phương án A)
 - **Bản đồ điểm yếu Cross-Test (LT-3):** Lưu đầy đủ `typeStatsR` và `typeStatsL` vào `appState.mockHistory` khi chốt điểm Thi thử để biểu đồ tổng hợp chính xác tỷ lệ đúng/sai theo dạng câu hỏi từ các đề Mock, đồng thời nối nút **Luyện bù dạng yếu nhất →** điều hướng trực tiếp sang đúng phòng luyện (Reading Drills / Listening / Ngữ pháp / Từ vựng).
 - **Cuộn & tô sáng bằng chứng Reading:** Nối sự kiện bấm trích dẫn vào đúng nút `[data-ev]` và khung `#readingPassageBody` thật để tự cuộn mượt và tạo hiệu ứng nháy sáng `.v80-ev-pulse` trên đoạn văn chứa đáp án.
@@ -242,9 +252,9 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Vá toàn bộ 7 lỗi kiểm định kỹ thuật:** Sửa khóa đọc tiến độ `v70A0.phonicsDone`, `v70A0.readersDone` (`scorePct >= 66`), `vocabSrs` + `vocabMastery`, Stage 0 Grammar (`grammarDone`/`completedItems`/`grammarScores`), sửa selector `data-gstage="stage0"`, loại bỏ race condition khởi động bằng sự kiện `ielts:runtime-ready`, chống rò rỉ `ObjectURL` ở Test Audio TTS và đồng bộ tắt `focus-stage0` khi mở đủ 10 tab.
 
 ## Cấu trúc thư mục
-- `index.html`: Toàn bộ ứng dụng IELTS Mastery Studio (`v79.0-p10`).
+- `index.html`: Toàn bộ ứng dụng IELTS Mastery Studio (`v79.0-p12`).
 - `manifest.json`: Tệp cấu hình PWA chuẩn cho iOS, Android và máy tính.
-- `sw.js`: Service Worker (`v79.0-p10`, tự động cập nhật hash bằng `node bump-cache.js v79.0-p10`) hỗ trợ lưu bộ đệm ngoại tuyến cả mã nguồn lẫn thư viện giao diện/biểu đồ.
+- `sw.js`: Service Worker (`v79.0-p10`, tự động cập nhật hash bằng `node bump-cache.js v79.0-p12`) hỗ trợ lưu bộ đệm ngoại tuyến cả mã nguồn lẫn thư viện giao diện/biểu đồ.
 - `icons/`: Bộ biểu tượng ứng dụng chuẩn (`apple-touch-icon.png` 180x180 cho iOS, `icon-192.png`, `icon-512.png`, `icon.svg`).
 - `bump-cache.js`: Công cụ CLI tự động tính hash SHA-256 và nâng phiên bản cache trong `sw.js`.
 
