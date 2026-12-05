@@ -7,7 +7,7 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Hệ sinh thái Tiền IELTS & Cầu nối B1 (A0 → B1):** **30 bài Phonics** (chỉ rõ bẫy phát âm người Việt), **44 âm IPA**, **60 câu Micro-Dictation nội tuyến**, **Sentence Builder**, **50 bài Graded Readers** (25 A1 + 25 A2, 65–125 từ), **6 bài Đọc Cầu nối B1 (`r-b1-7..12`, 230–270 từ)**, **12 bài Paragraph Lab** (50–120 từ) và **Lộ trình 12–28 tuần A0 → B1**.
 - **1.939 mục Từ vựng & Collocations:** Gồm **800 từ cốt lõi (Core 800)**, **858 từ cầu nối B1–B2 AWL & Speaking Natural** (2.057 họ từ, mới bổ sung 40 trạng từ nền tảng B1 + 120 từ B1 Oxford 3000 + 60 cụm Speaking Natural B1–B2) và **281 Collocations học thuật** phân 4 chặng kèm **SM-2 SRS**, 35 câu điền từ ngữ cảnh + điền từ động, 40 câu Nâng Band, 45 bài Word Family, 20 bài Nominalization (chấm đủ cấu trúc câu + động từ), 20 câu Register Precision (tất cả đều lưu tiến độ vào `appState` và kết nối Sổ lỗi SM-2 + nút `+ Lưu SRS`), 9 cảnh báo Overuse Alerts, phòng Ghép Collocation và **52 cặp Paraphrase học thuật**.
 - **39 chuyên đề Ngữ pháp** (360 bài tập + 48 câu Dịch ngược Việt → Anh có tab chuyển riêng cho Chặng 0, sắp xếp tăng tiến chuẩn Chặng 0 → 1 → 2 → 3 với `g16–g18` trước `g12–g15`, bổ sung 4 chuyên đề *Verb Patterns `V-ing/to V`, `So/Such/Too/Enough`, Past Perfect & Phối thì, Mixed Conditionals & Wish*, kèm **22 bài Nâng cấp câu** kiểm tra regex cấu trúc phủ đủ `g24–g27` & đảo ngữ, **10 đoạn Sửa lỗi đoạn văn Task 1/Task 2** lưu tiến độ vào `appState`, tự lưu nháp & nút Làm lại).
-- **72 bài Reading Academic** (gồm 48 bài nền tảng/cầu nối B1 174–734 từ, 3 bài Mock 4 v68 và **24 bài Cambridge Full-Length dài 751–828 từ cho Mock 5–12** có 100% trích dẫn bằng chứng nguyên văn), giao diện chia đôi 50/50, thanh số câu + cờ Review, thanh Bôi vàng & Tra từ nổi tối ưu cho iPhone/iPad.
+- **76 bài Reading** (gồm 49 bài nền tảng/cầu nối B1 & Academic 174–734 từ, 3 bài Mock 4 v68 và **24 bài Cambridge Full-Length dài 751–828 từ cho Mock 5–12** có 100% trích dẫn bằng chứng nguyên văn), giao diện chia đôi 50/50, thanh số câu + cờ Review, thanh Bôi vàng & Tra từ nổi tối ưu cho iPhone/iPad.
 - **47 bài/section Listening ĐỘC LẬP** (gồm 23 bài luyện lẻ — trong đó **10 Hội thoại chậm A2 → B1** mới ở v79.0 — + **24 section thuộc 6 bộ Full Listening Test 40 câu độc lập**, hỗ trợ nạp MP3/M4A thật & tốc độ đồng bộ chuẩn `0.85x / 1.0x / 1.1x / 1.15x / 1.2x / 1.25x` trên cả bài lẻ, Kho Audio Bản Xứ, Full Listening Test và Mock Listening). *(Mock 1–6 có 6 bộ Listening 40 câu riêng biệt; Mock 7–12 xoay vòng Bộ 1–6).*
 - **25 đề Writing** (13 Task 1 đủ dạng + 12 Task 2 chuẩn ≥ 255–285 từ, Logic Lab 10 bài, Band Ladders và Phòng so sánh 6.0 → 7.0 → 8.0+ đồng bộ bản đồ Meadowbrook), khung thi 50/50 chuẩn CD-IELTS, `Active Output Loop` lọc đúng chủ đề đề viết, tắt spellcheck, kiểm tra nhanh Offline và tùy chọn **Chấm AI chuyên sâu**.
 - **52 bộ Speaking chuẩn 3 Part** (đủ 3–4 câu Part 3 chuẩn **Band 8.0–8.5 dài 48–75 từ/câu**, 100% bài mẫu Part 2 chuẩn **219–270 từ / 1,5–2 phút nói** sau khi mở rộng đồng đều `s13–s20`, kèm 10 bài Shadowing và Giám khảo AI hỏi vặn Part 3 đa lượt), ghi âm tương thích iOS (`audio/mp4` nhất quán ở mọi mô-đun).
@@ -16,6 +16,55 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Phòng Thi thử Full-Length 4 Kỹ năng (Mock Test Center):** **12 bộ đề thi thử** tích hợp trọn vẹn **Reading (60') · Listening (30') · Writing (60') · Speaking (14')** cùng Phiếu Báo Điểm TRF tính đủ 4 kỹ năng và lịch sử thi.
 - **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai SM-2, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, Firebase Cloud Sync tùy chọn và Cổng Quản trị viên.
 
+
+## Phiên bản v79.0-p8 (Nâng cấp UI-1, UI-2 và LT-1, LT-2, LT-3, LT-4)
+- **UI-1 (Di động & Trợ năng):** Bỏ lặp 2 nút thoát toàn màn hình ở Mock, thu gọn vị trí nút nổi TTS và toast trên iPhone 390px, chống tràn ngang nút `#v67OpenAiCfgBtn` / hàng nút Listening, thêm `<h1>` chuẩn và `tabindex="0"` cho khung bài đọc Mock.
+- **UI-2 (Phòng thi CD-IELTS):** Bổ sung thanh điều hướng 40 câu cố định dưới đáy (`#cdBottomNavV80`) nhảy trực tiếp sang Passage tương ứng và tự cuộn/tô sáng `evidenceQuote` khi bấm vào trích dẫn bằng chứng.
+- **LT-1 (Khớp Onboarding & Tự mở bài theo Band):** Đồng bộ `roadmapPrefs.cur` theo Band chọn ở Onboarding, sửa Checklist Ngày 1 không tự tích bước 1 khi bấm "Để sau", và tự chọn bài Reading phù hợp trình độ khi vào tab Reading.
+- **LT-2 (Lộ trình hợp nhất & Ngày thi mục tiêu):** Thêm bộ chọn **Ngày thi mục tiêu** tính ngược số ngày/tuần và độ khả thi theo quỹ phút/ngày, đồng thời thu gọn Lộ trình 4 tuần cũ để giữ 1 bản đồ duy nhất.
+- **LT-3 & LT-4 (Vá điểm yếu Cross-Test, Test phân nhánh 8 phút & Check-in 2 tuần):** Bổ sung bản đồ độ chính xác theo dạng câu hỏi (`#v80ErrorAnalyticsCard`), Test phân nhánh 2 tầng 8 phút (`openAdaptivePlacementV80`) và Check-in mốc 2 tuần kèm xu hướng Band (`#v80BiweeklyCheckinCard`).
+
+## Phiên bản v79.0-p7 (Vá trọn bộ P0, P1, P2 từ báo cáo kiểm thử toàn diện)
+- **P0 (Toàn vẹn dữ liệu, Offline & Quyền riêng tư):**
+  - Tự động lưu & khôi phục đáp án Thi thử (Reading, Listening, Writing) theo `mockId` vào `localStorage` (`ielts_mock_drafts_v80`), chống mất bài khi F5 / iOS Safari tải lại tab.
+  - Thêm `crossorigin="anonymous"` cho các thẻ CDN để Service Worker lưu được cache ngoại tuyến, kèm `<meta http-equiv="Content-Security-Policy">`.
+  - Xóa cấu hình Firebase dự phòng viết cứng (`ielts-mastery-5e170`) để tránh gửi nhầm dữ liệu học viên khi tự host.
+- **P1 (Đa tab & Khóa Mini-Test):**
+  - Đồng bộ tiến độ giữa nhiều tab qua sự kiện `storage` (gộp XP, tiến độ bài làm và SRS, chống ghi đè).
+  - Ghi nhận lượt trượt Mini-Test ngay lúc bấm **Nộp bài** (< 8/10) vào `localStorage`, chặn triệt để việc đóng `✕` mở lại để né khóa 24 giờ.
+- **P2 & P3 (Chấm điểm, Bảo mật & Trợ năng):**
+  - Đưa quy tắc `^r-b1-` lên trước regex `4.5` trong `getDifficultyBandPolicyV80` để 6 bài Cầu nối B1 đạt đúng trần 5.5 và được tính cho cổng Cầu nối.
+  - Ẩn band giả định trên thanh trượt và hộp khuyến nghị khi người mới chưa đánh giá (`!hasAssessedBands`).
+  - Chống lách lặp câu/từ ở chấm Writing offline (giới hạn ≤ Band 3.0), chặn thưởng XP khi nộp bài Reading/Listening trống (< 50% câu), sửa XSS ở `renderWritingRevisions()`, chuyển khóa Gemini từ `?key=` sang header `x-goog-api-key`, đóng 3 modal v79 bằng `Esc`, sửa `rb1-q4` ≤ 2 từ và bổ sung `aria-label` cho các `<select>`.
+
+## Phiên bản v79.0-p6 (Sửa lỗi UI Dark Mode/Sub-tab & nối deep-link trỏ đúng bài/đề mục)
+- **Giao diện & Dark Mode:** Khắc phục tương phản nút `▶ Bắt đầu ngay` ở Dark Mode (`#v80NextActionHero .bg-white`), nâng độ ưu tiên CSS để `#foundationRailV728` / `#bridgeRailV75` không bị hiện lặp trên tab `Hôm nay` và tự làm mới dữ liệu khi chuyển sang `Lộ trình` / `Thống kê`.
+- **Deep-link Lộ trình & Đường ray Toàn phần:** Nâng cấp `executeRoadmapAction` + 16 nhiệm vụ lộ trình trỏ thẳng đúng bài đọc (Bridge / Full-Length chưa làm), đúng Section Listening, đúng Writing Task 1/Task 2 và đúng Speaking Part 1/2/3; các nút Đường ray Toàn phần mở thẳng **Upgrade Lab / Proofreading / Shadowing**.
+- **Tìm kiếm nhanh (`Ctrl+K`):** Tự nạp lười chỉ mục Ngữ pháp/Reading/Writing khi mở lần đầu và tự đặt lại bộ lọc trình độ trước khi chọn bài để không bị trượt chọn ngầm.
+
+## Phiên bản v79.0-p5 (Tái cấu trúc Dashboard 3 sub-tab, giữ nguyên bảng màu gốc)
+- **🎯 Hôm nay (`dash-view-today`):** Đặt 1 thẻ **Việc tiếp theo ưu tiên nhất** (`#v80NextActionHero`, giữ nguyên dải màu `brand-700 → brand-600 → indigo-600` của app) lên trên nếp gấp, kèm Kế hoạch hôm nay và Hàng ôn tập (tự ẩn hoàn toàn khi 0 mục đến hạn).
+- **🗺 Lộ trình (`dash-view-roadmap`):** Hiển thị **Trục lộ trình hợp nhất 0 → 8.0+ & Dự báo ngày đạt đích (ETA)** (`#v80UnifiedBackboneCard`) cùng đường ray chi tiết của tầng đang học (`foundationRailV728` / `bridgeRailV75` / `fullRailV79`).
+- **📊 Thống kê & Cài đặt (`dash-view-stats`):** Gom biểu đồ Radar 4 kỹ năng, Thống kê dạng câu hỏi, **Tổng kết tuần** (`#weeklyReviewV80`) và **Nhật ký Input ngoài app** (`#inputLogV79`) về cùng một nơi.
+
+## Phiên bản v79.0-p4 (Khắc phục triệt để nhóm lỗi hậu kiểm thử p3)
+- **Speaking Mock cho cổng 8.0+:** Thêm nút **👨‍🏫 Nhập điểm GV Speaking** ngay trên Phiếu điểm TRF và nối `saveTeacherScoreV79` / `__setMockSpeakingScoreV76(band, src)` để lưu đúng nguồn `'teacher'` / `'ai'`, mở thông đường hợp lệ vượt cổng `Về đích 8.0+`.
+- **Đồng hồ Thi thử an toàn khi đổi tab:** `switchTab()` tự động dừng và lưu lại giây còn lại (`stopMockTimer(true)`) khi rời tab `mocktest`, tránh chạy ngầm và tự nộp bài ngoài ý muốn.
+- **Đồng bộ hiển thị Kế hoạch hôm nay:** Khối chưa đủ số phút ước tính hiển thị trạng thái `⏳ x/y phút` thay vì gạch ngang đánh dấu ✓ sớm.
+- **Tương thích ngược điểm cũ (`practiceBandsFullV80`):** Tách cờ theo dõi riêng từng kỹ năng (`rTrackedV80`, `lTrackedV80`) để người học nâng cấp từ bản cũ không bị mất điểm Reading Academic khi làm bài Listening ngắn.
+- **Tiếp cận (Accessibility):** Mở rộng Focus Trap cho toàn bộ các modal lõi và bổ sung `aria-label` cho `#exportProgressBtn`.
+
+## Phiên bản v79.0-p3 (Khóa cổng điểm thật, bền vững hóa phòng thi & mở rộng Mini-Test)
+- **Đợt 1 (P1 — Sư phạm & Phòng thi thử):**
+  - Siết `getDifficultyBandPolicyV80` & `computeFullRailV79`: Reading B1 (`r-b1-*`) giới hạn trần Band 5.5 (chỉ tính cho Cầu nối, không tính vào `Reading 7.0`); `Listening 7.0` chỉ tính `Full Listening Test`; cổng `Về đích 8.0+` yêu cầu Speaking & Writing từ nguồn AI/giáo viên và 3 đề Mock có bộ Listening độc lập (không tính trùng vòng lặp Mock 7–12).
+  - Bền vững hóa đồng hồ Thi thử (`ielts_mock_timers_v80` trong `localStorage`): giữ nguyên thời gian còn lại và trạng thái khóa hết giờ (`readOnly`) kể cả khi tải lại trang; bổ sung **Chế độ thi thật** (tự chạy giờ, không tạm dừng) có thể chuyển đổi với Chế độ luyện tập.
+- **Đợt 2 (P2 — Dữ liệu & Trải nghiệm):**
+  - Xóa gợi ý vị trí trong ngoặc ở 5 câu Map Labelling của `l-full5-s2` (chỉ giữ `A–E` đồng bộ với bản đồ SVG).
+  - Kế hoạch hôm nay tính phút theo khối lượng bài làm thực tế trong ngày và tự chụp mốc đầu ngày ngay khi khởi chạy.
+  - Tách trạng thái **Chưa đánh giá** (`hasAssessedBands: false`) cho hồ sơ mới để không hiển thị giả định Band 6.0 trước khi làm test đầu vào.
+- **Đợt 3 (P3 — Chống học vẹt & Tài liệu):**
+  - Mở rộng toàn bộ 10 ngân hàng `MINI_TEST_BANKS` lên **30 câu/ngân hàng (300 câu)**, rút ngẫu nhiên 10 câu mỗi lượt và lưu thời gian chờ 24 giờ sau 2 lần trượt vào `localStorage`.
+  - Đồng bộ số liệu Reading trong `README.md` và cập nhật `BUILD_VERSION` trong `sw.js`.
 
 ## Phiên bản v79.0 (Kiểm định sư phạm: lộ trình tự học 0 → 8.0+ có cổng điểm thật)
 - **Sửa luồng học cho người Mất gốc:**

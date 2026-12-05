@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v79.0-20261205-f928a1';
+const BUILD_VERSION = 'v79.0-p8-20261205';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './index.html',
@@ -53,7 +53,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request).then((resp) => {
-        if (resp && (resp.status === 200 || resp.type === 'opaque')) {
+        if (resp && resp.status === 200 && resp.type !== 'opaque') {
           const clone = resp.clone();
           return caches.open(CACHE_NAME)
             .then((cache) => cache.put(event.request, clone))
@@ -63,13 +63,24 @@ self.addEventListener('fetch', (event) => {
         return resp;
       }).catch(() => cached);
 
-      // For HTML navigation, prefer network first so updates arrive quickly, fallback to cache or ./index.html on offline or HTTP error
+      // For HTML navigation, use network-first with a 3.5s timeout so slow mobile networks fall back to cached shell immediately
       if (event.request.mode === 'navigate') {
-        return networkFetch.then((resp) => {
+        const navTimeout = new Promise((resolve) => setTimeout(() => resolve(null), 3500));
+        return Promise.race([networkFetch, navTimeout]).then((resp) => {
           if (resp && resp.ok) return resp;
-          return cached || caches.match('./index.html').then((fallback) =>
-            fallback || resp || new Response('Offline — không thể tải trang.', { status: 503, statusText: 'Service Unavailable', headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
-          );
+          if (cached) {
+            event.waitUntil(networkFetch);
+            return cached;
+          }
+          return caches.match('./index.html').then((fallback) => {
+            if (fallback) {
+              event.waitUntil(networkFetch);
+              return fallback;
+            }
+            return networkFetch.then((netResp) =>
+              netResp || new Response('Offline — không thể tải trang.', { status: 503, statusText: 'Service Unavailable', headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+            );
+          });
         });
       }
 
