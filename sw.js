@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v79.0-p8-20261205';
+const BUILD_VERSION = 'v79.0-p9-20261205';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './index.html',
@@ -53,7 +53,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request).then((resp) => {
-        if (resp && resp.status === 200 && resp.type !== 'opaque') {
+        if (resp && (resp.status === 200 || resp.type === 'opaque')) {
           const clone = resp.clone();
           return caches.open(CACHE_NAME)
             .then((cache) => cache.put(event.request, clone))

@@ -17,6 +17,10 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai SM-2, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, Firebase Cloud Sync tùy chọn và Cổng Quản trị viên.
 
 
+## Phiên bản v79.0-p9 (Sửa khẩn lỗi mất Tailwind CSS / Icon trên iOS Safari & GitHub Pages)
+- **Khắc phục triệt để lỗi vỡ giao diện trên iPhone/Safari:** Gỡ thuộc tính `crossorigin="anonymous"` và `<meta>` CSP gây chặn CORS với `cdn.tailwindcss.com` và `unpkg.com` (Lucide), đồng thời cho phép `sw.js` cache phản hồi opaque hợp lệ của CDN (`v79.0-p9-20261205`) và thêm `.sr-only` nội tuyến để tránh hiện chữ thừa khi mạng chậm.
+- **Sửa độ chính xác CD-IELTS Bottom Navigator:** Ô số câu `1..40` tô xanh đúng theo ID từng câu đã trả lời thay vì theo tổng số câu.
+
 ## Phiên bản v79.0-p8 (Nâng cấp UI-1, UI-2 và LT-1, LT-2, LT-3, LT-4)
 - **UI-1 (Di động & Trợ năng):** Bỏ lặp 2 nút thoát toàn màn hình ở Mock, thu gọn vị trí nút nổi TTS và toast trên iPhone 390px, chống tràn ngang nút `#v67OpenAiCfgBtn` / hàng nút Listening, thêm `<h1>` chuẩn và `tabindex="0"` cho khung bài đọc Mock.
 - **UI-2 (Phòng thi CD-IELTS):** Bổ sung thanh điều hướng 40 câu cố định dưới đáy (`#cdBottomNavV80`) nhảy trực tiếp sang Passage tương ứng và tự cuộn/tô sáng `evidenceQuote` khi bấm vào trích dẫn bằng chứng.
