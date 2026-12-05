@@ -2,19 +2,86 @@
 
 Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pages**, cài đặt thành **Web App (PWA) trên màn hình chính iPhone/iPad (iOS)** và chạy mượt trên máy tính với giao diện mô phỏng phòng thi **Computer-Delivered IELTS (CD-IELTS)**.
 
-## Kho nội dung học thuật (Đã đồng bộ theo mã nguồn thực tế v77.0)
-- **Chế độ Nền tảng (Mất gốc / <4.5) với Mastery Gate ≥ 80%:** Tự động kích hoạt khi chọn trình độ Mất gốc / `<4.5` ở Onboarding — ẩn 5 tab nâng cao (*Reading Academic, Writing, Speaking Part 2–3, Thi thử, Cẩm nang*), lọc gọn Ngữ pháp Chặng 0 + mở thẳng Micro-Dictation A0–A2 nội tuyến và gộp **Phonics → 44 âm IPA → Core 800 → Micro-Dictation → Graded Readers → Stage 0 Grammar → Sentence/Paragraph → 15 Bài Nói A0–A2** thành 1 đường ray tuần tự có cổng mở khóa ≥ 80% (ngưỡng qua bài Graded Readers thống nhất ≥ 66%).
+## Kho nội dung học thuật (Đã đồng bộ theo mã nguồn thực tế v79.0)
+- **Chế độ Nền tảng (Mất gốc / <4.5) với Mastery Gate ≥ 80%:** Tự động kích hoạt khi chọn trình độ Mất gốc / `<4.5` ở Onboarding — ẩn 4 tab nâng cao (*Reading Academic, Writing, Speaking Part 2–3, Thi thử*; tab **Cẩm nang** luôn mở để xem bản đồ 0 → 8.0+), lọc gọn Ngữ pháp Chặng 0 + mở thẳng Micro-Dictation A0–A2 nội tuyến và gộp **Phonics → 44 âm IPA → Core 800 → Micro-Dictation → Graded Readers → Stage 0 Grammar → Sentence/Paragraph → 15 Bài Nói A0–A2** thành 1 đường ray tuần tự có cổng mở khóa ≥ 80% (ngưỡng qua bài Graded Readers thống nhất ≥ 66%).
 - **Hệ sinh thái Tiền IELTS & Cầu nối B1 (A0 → B1):** **30 bài Phonics** (chỉ rõ bẫy phát âm người Việt), **44 âm IPA**, **60 câu Micro-Dictation nội tuyến**, **Sentence Builder**, **50 bài Graded Readers** (25 A1 + 25 A2, 65–125 từ), **6 bài Đọc Cầu nối B1 (`r-b1-7..12`, 230–270 từ)**, **12 bài Paragraph Lab** (50–120 từ) và **Lộ trình 12–28 tuần A0 → B1**.
-- **1.899 mục Từ vựng & Collocations:** Gồm **800 từ cốt lõi (Core 800)**, **818 từ cầu nối B1–B2 AWL & Speaking Natural** (1.942 họ từ, mới bổ sung 120 từ B1 Oxford 3000 + 60 cụm Speaking Natural B1–B2) và **281 Collocations học thuật** phân 4 chặng kèm **SM-2 SRS**, 35 câu điền từ ngữ cảnh + điền từ động, 40 câu Nâng Band, 45 bài Word Family, 20 bài Nominalization (chấm đủ cấu trúc câu + động từ), 20 câu Register Precision (tất cả đều lưu tiến độ vào `appState` và kết nối Sổ lỗi SM-2 + nút `+ Lưu SRS`), 9 cảnh báo Overuse Alerts, phòng Ghép Collocation và **52 cặp Paraphrase học thuật**.
-- **39 chuyên đề Ngữ pháp** (360 bài tập + 48 câu Dịch ngược Việt → Anh có tab chuyển riêng cho Chặng 0, sắp xếp tăng tiến chuẩn Chặng 0 → 1 → 2 → 3 với `g16–g18` trước `g12–g15`, bổ sung 4 chuyên đề *Verb Patterns `V-ing/to V`, `So/Such/Too/Enough`, Past Perfect & Phối thì, Mixed Conditionals & Wish*, kèm 6 bài Nâng cấp câu kiểm tra regex cấu trúc & đảo ngữ, 3 bài Sửa lỗi đoạn văn, tự lưu nháp & nút Làm lại).
+- **1.939 mục Từ vựng & Collocations:** Gồm **800 từ cốt lõi (Core 800)**, **858 từ cầu nối B1–B2 AWL & Speaking Natural** (2.057 họ từ, mới bổ sung 40 trạng từ nền tảng B1 + 120 từ B1 Oxford 3000 + 60 cụm Speaking Natural B1–B2) và **281 Collocations học thuật** phân 4 chặng kèm **SM-2 SRS**, 35 câu điền từ ngữ cảnh + điền từ động, 40 câu Nâng Band, 45 bài Word Family, 20 bài Nominalization (chấm đủ cấu trúc câu + động từ), 20 câu Register Precision (tất cả đều lưu tiến độ vào `appState` và kết nối Sổ lỗi SM-2 + nút `+ Lưu SRS`), 9 cảnh báo Overuse Alerts, phòng Ghép Collocation và **52 cặp Paraphrase học thuật**.
+- **39 chuyên đề Ngữ pháp** (360 bài tập + 48 câu Dịch ngược Việt → Anh có tab chuyển riêng cho Chặng 0, sắp xếp tăng tiến chuẩn Chặng 0 → 1 → 2 → 3 với `g16–g18` trước `g12–g15`, bổ sung 4 chuyên đề *Verb Patterns `V-ing/to V`, `So/Such/Too/Enough`, Past Perfect & Phối thì, Mixed Conditionals & Wish*, kèm **22 bài Nâng cấp câu** kiểm tra regex cấu trúc phủ đủ `g24–g27` & đảo ngữ, **10 đoạn Sửa lỗi đoạn văn Task 1/Task 2** lưu tiến độ vào `appState`, tự lưu nháp & nút Làm lại).
 - **72 bài Reading Academic** (gồm 48 bài nền tảng/cầu nối B1 174–734 từ, 3 bài Mock 4 v68 và **24 bài Cambridge Full-Length dài 751–828 từ cho Mock 5–12** có 100% trích dẫn bằng chứng nguyên văn), giao diện chia đôi 50/50, thanh số câu + cờ Review, thanh Bôi vàng & Tra từ nổi tối ưu cho iPhone/iPad.
-- **37 bài/section Listening ĐỘC LẬP** (gồm 13 bài luyện lẻ + **24 section thuộc 6 bộ Full Listening Test 40 câu độc lập**, hỗ trợ nạp MP3/M4A thật & tốc độ đồng bộ chuẩn `0.85x / 1.0x / 1.1x / 1.15x / 1.2x / 1.25x` trên cả bài lẻ, Kho Audio Bản Xứ, Full Listening Test và Mock Listening). *(Mock 1–6 có 6 bộ Listening 40 câu riêng biệt; Mock 7–12 xoay vòng Bộ 1–6).*
+- **47 bài/section Listening ĐỘC LẬP** (gồm 23 bài luyện lẻ — trong đó **10 Hội thoại chậm A2 → B1** mới ở v79.0 — + **24 section thuộc 6 bộ Full Listening Test 40 câu độc lập**, hỗ trợ nạp MP3/M4A thật & tốc độ đồng bộ chuẩn `0.85x / 1.0x / 1.1x / 1.15x / 1.2x / 1.25x` trên cả bài lẻ, Kho Audio Bản Xứ, Full Listening Test và Mock Listening). *(Mock 1–6 có 6 bộ Listening 40 câu riêng biệt; Mock 7–12 xoay vòng Bộ 1–6).*
 - **25 đề Writing** (13 Task 1 đủ dạng + 12 Task 2 chuẩn ≥ 255–285 từ, Logic Lab 10 bài, Band Ladders và Phòng so sánh 6.0 → 7.0 → 8.0+ đồng bộ bản đồ Meadowbrook), khung thi 50/50 chuẩn CD-IELTS, `Active Output Loop` lọc đúng chủ đề đề viết, tắt spellcheck, kiểm tra nhanh Offline và tùy chọn **Chấm AI chuyên sâu**.
 - **52 bộ Speaking chuẩn 3 Part** (đủ 3–4 câu Part 3 chuẩn **Band 8.0–8.5 dài 48–75 từ/câu**, 100% bài mẫu Part 2 chuẩn **219–270 từ / 1,5–2 phút nói** sau khi mở rộng đồng đều `s13–s20`, kèm 10 bài Shadowing và Giám khảo AI hỏi vặn Part 3 đa lượt), ghi âm tương thích iOS (`audio/mp4` nhất quán ở mọi mô-đun).
 - **Bài Đánh giá Năng lực Mở rộng (24 câu)** + **Test Tầng 1 (15 câu A0–A2)** với chữa bài chi tiết + mở Transcript và lưu lịch sử tiến bộ.
+- **3 đường ray có cổng điểm thật (v79.0):** Nền tảng 8 chặng (0 → 4.5) → Cầu nối Pha 2A/2B/3 (cổng Reading & Listening ≥ 5.5 / ≥ 6.0) → **Đường ray Toàn phần 7 chặng (6.5 → 8.0+)**, cùng **Kế hoạch hôm nay**, **Hàng ôn tập thống nhất** và **Nhật ký Input ngoài app**.
 - **Phòng Thi thử Full-Length 4 Kỹ năng (Mock Test Center):** **12 bộ đề thi thử** tích hợp trọn vẹn **Reading (60') · Listening (30') · Writing (60') · Speaking (14')** cùng Phiếu Báo Điểm TRF tính đủ 4 kỹ năng và lịch sử thi.
 - **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai SM-2, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, Firebase Cloud Sync tùy chọn và Cổng Quản trị viên.
 
+
+## Phiên bản v79.0 (Kiểm định sư phạm: lộ trình tự học 0 → 8.0+ có cổng điểm thật)
+- **Sửa luồng học cho người Mất gốc:**
+  - Bấm "Để sau" ở Onboarding giờ vào đúng **Nền tảng** (không còn bị đẩy lên Cầu nối).
+  - Chọn "Mất gốc" gán lộ trình `pre0a`; chọn 4.5–5.5 không còn tự bật Nền tảng.
+  - Nhiệm vụ lộ trình không còn dẫn vào tab đang khóa: tự chuyển sang Graded Readers hoặc 15 Bài Nói A0–A2.
+  - Tab **Cẩm nang** mở ở mọi chế độ.
+  - XP và chuỗi ngày học tính theo **giờ địa phương**; 8/8 chặng Nền tảng đều cộng XP một lần.
+  - "Đánh dấu xong" không cộng XP khi chưa làm bài.
+  - Mini-Test mở khóa chỉ hiện đáp án khi đạt ≥ 8/10.
+- **Listening, Thi thử và AI:**
+  - Âm thanh TTS bị ngắt trên iPhone thì có nút **"Tiếp tục từ câu thoại đang dở"** (vẫn tính 1 lượt nghe), kèm tự phát hiện bị treo.
+  - Lượt nghe được giữ lại khi tải lại trang.
+  - Lọc giọng đọc "novelty" của Apple; mỗi người nói một giọng riêng.
+  - Chế độ thi tối thiểu 1.0x.
+  - Writing trong Thi thử: bản offline ghi rõ "ước lượng tối đa 6.5" và **không** kéo thấp lịch sử band. Có API key thì có nút **🤖 Chấm AI cả 2 Task** (trọng số T1 + 2×T2).
+  - Phiếu điểm (TRF) ghi rõ nguồn điểm (AI / giáo viên / tự đánh giá) và cảnh báo khi chưa đủ 4 kỹ năng.
+  - Hết giờ thì tự nộp Reading và Listening; Writing tự khóa ô viết.
+- **Sửa nội dung học thuật:**
+  - Speaking s9, s26, s41 (idiom dùng sai, dồn idiom).
+  - Bài mẫu Task 1 tự suy diễn nguyên nhân (wt1-6, wt1-7, wt1-9, wt1-10).
+  - Band Ladders, đề w1, đa dạng từ nối trong bài mẫu Task 2.
+  - Câu hỏi Ngữ pháp có 2 đáp án đúng (g3-q4, g4-q9, g12-q3, g2-q7, g15-q4).
+  - 5 câu T/F/NG dựa vào từ tuyệt đối; nhãn độ dài r18–r23.
+  - Nghĩa và từ loại từ vựng; 800 câu ví dụ Core 800 được ghi cứng vào dữ liệu gốc.
+  - Phonics ph-03, ph-24, ipa-g5; bảng quy đổi mini-quiz.
+- **Nâng cấp sư phạm mới:**
+  - **📅 Kế hoạch hôm nay** (đầu tab 🎯 Hôm nay, cả 3 chế độ):
+    - Chọn quỹ 30/45/60/90/120 phút.
+    - Tự chia ~20% ôn đến hạn • ~50% bài mới của chặng • ~20% nói/viết • ~10% input ngoài app.
+    - Dấu ✓ tự bật khi app ghi nhận tiến độ.
+    - Ở Nền tảng không bao giờ trỏ vào tab đang khóa.
+  - **🔁 Hàng ôn tập thống nhất:**
+    - Gộp từ vựng SRS và Sổ lỗi SRS.
+    - Nút "Bắt đầu ôn" mở lần lượt từng phòng ôn.
+    - Chỉ số "Ôn hôm nay" trên Tổng quan đếm đủ cả 2 nguồn.
+  - **🌉 Cổng Cầu nối xét điểm thật:**
+    - Mở Pha 2B khi trung bình 3 bài gần nhất Reading & Listening ≥ 5.5.
+    - Lên Toàn phần khi R/L ≥ 6.0 và đã làm 2 Writing + 2 Speaking.
+    - Người học cũ đã đạt mốc theo luật v78 được giữ nguyên quyền.
+    - Mở sớm phải xác nhận cảnh báo.
+  - **🏁 Đường ray Toàn phần 6.5 → 8.0+ (7 chặng):** Reading 7.0 → Listening 7.0 → Ngữ pháp & Từ vựng C1 → Writing 7.0 → Speaking 7.0 → Thi thử 7.5 → Về đích 8.0+ (3 đề liên tiếp ≥ 8.0, R/L ≥ 35/40). Mỗi chặng có nút "Học tiếp".
+  - **📥 Nhật ký Input ngoài app:**
+    - Ghi số phút nghe/đọc tiếng Anh thật.
+    - Mục tiêu tuần: Nền tảng 120 • Cầu nối 210 • Toàn phần 300 phút.
+    - 1 XP / 5 phút, tối đa 30 XP/ngày.
+    - Kèm danh sách nguồn miễn phí theo trình độ và cách dùng.
+  - **🐢 10 bài Hội thoại chậm A2 → B1** (`l-b1-1..10`, 2 giọng, mặc định 0.85x, 5 câu/bài có giải thích tiếng Việt). Có ở tab Listening, Pha 2A của Cầu nối, và từ Chặng 4 của Nền tảng.
+  - **Phản hồi Writing/Speaking trên 6.5 khi chưa có API key:**
+    - Hướng dẫn lấy key Gemini miễn phí (5 bước + lưu ý bảo mật).
+    - 🧾 Phiếu tự chấm 4 tiêu chí (mốc 6/7/8 diễn giải tiếng Việt).
+    - 📤 Xuất bài cho giáo viên/bạn học (.txt).
+    - 📥 Nhập điểm giáo viên (ghi vào lịch sử band có nhãn nguồn).
+  - **Xếp lớp 0B:** tự miễn Chặng 1–2 (Phonics/IPA), đường ray bắt đầu từ Core 800.
+  - **Nhãn CEFR tham khảo** trên thẻ từ vựng (thay "Band X" từng từ), kèm chú thích "IELTS không chấm band từng từ".
+- **Tài liệu:** `FIREBASE_SETUP.md` bổ sung Bước 5 (cấu hình Firebase dự phòng trong mã) và 6 lưu ý bảo mật.
+
+## Phiên bản v78.0 (Mở Rộng Kho Sản Sinh Active Output + 40 Trạng Từ Nền B1)
+- **Mở rộng Phòng Nâng Cấp Câu (`GRAMMAR_UPGRADE_LAB`: 6 → 22 bài):**
+  - Bổ sung 16 bài nâng Band mới (`up7–up22`), phủ đủ toàn bộ **4 chuyên đề mới `g24–g27`** (2 bài `g24` *Verb Patterns*, 2 bài `g25` *So/Such/Too/Enough*, 2 bài `g26` *Past Perfect Task 1 Trends & Maps*, 2 bài `g27` *Mixed Conditionals & Wish*) cùng **Đảo ngữ điều kiện `g12`, `Only by` `g13`, Câu chẻ `g15`, Academic Hedging `g10`, Task 1 Multipliers `g11`, Mệnh đề danh từ `g19`, Dangling Participle `g22` & Bị động Process**.
+  - Nâng cấp `UPGRADE_STRUCT_RULES_V78` kiểm tra regex cấu trúc cho đủ cả **22 bài**, kèm chẩn đoán lỗi cụ thể tiếng Việt, bộ lọc *Trọng điểm `g24–g27` / Band 8.0+ / Chưa đạt*, thanh tiến độ `X / 22`, thưởng `+5 XP` chống trùng và lưu bền vững vào `appState.grammarUpgradeDoneV78`.
+- **Mở rộng Phòng Sửa Lỗi Đoạn Văn (`GRAMMAR_PROOFREADING_LAB`: 3 → 10 đoạn Task 1 & Task 2):**
+  - Bổ sung 7 đoạn văn IELTS không bôi đỏ sẵn (`pr4–pr10`), phối hợp cân đối **3 đoạn Task 1** (Biểu đồ, Bản đồ `Map`, Quy trình `Process`) và **7 đoạn Task 2** thực chiến bẫy `g24–g27`, nội động từ bị động (`was happened / was remained`), Comma Splice, Parallelism và `are tend to`, mỗi đoạn gồm 4 lỗi đối chiếu + bản mẫu Band 8.0+.
+  - Bổ sung bộ lọc *Task 1 / Task 2 / Chưa rà soát*, bộ đếm `X / 10`, thưởng `+5 XP` và lưu tiến độ vào `appState.grammarProofDoneV78`.
+- **Bổ sung 40 Trạng từ nền tảng B1 (`adv`) vào Bridge (+40 → 858 mục Bridge · 1.939 mục Từ vựng · 2.057 họ từ):**
+  - Thêm 40 trạng từ cốt lõi Task 1/Task 2/Speaking B1 (`significantly, slightly, sharply, rapidly, dramatically, primarily, largely, widely, relatively, particularly, effectively, efficiently, directly, frequently, occasionally, regularly, consistently, properly, carefully, clearly, simply, nearly, almost, mainly, mostly, typically, generally, especially, specifically, extremely, fairly, quite, highly, strongly, increasingly, initially, ultimately, therefore, meanwhile, consequently`) ở cuối `B1_B2_AWL_BRIDGE_V65` (giữ nguyên ID `b65-001..b65-818`, 0 từ trùng lặp) kèm bộ lọc nhanh `B1 Trạng từ nền tảng (40 adv)`.
 
 ## Phiên bản v77.0 (Vá Toàn Diện Hồi Quy v76.1 + Nâng Cấp Sư Phạm Ngữ pháp · Từ vựng · Speaking)
 - **Vá triệt để lỗi kỹ thuật, âm thanh & giao diện:**
