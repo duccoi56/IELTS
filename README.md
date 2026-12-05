@@ -17,6 +17,13 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai SM-2, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, Firebase Cloud Sync tùy chọn và Cổng Quản trị viên.
 
 
+## Phiên bản v79.0-p14 (Chuẩn hóa toàn diện hệ thống tính tiến độ & đồng bộ tầng học Cloud)
+- **Chuẩn hóa thanh tổng tiến độ Đường ray Nền tảng (`0% → 100%`):** Quy đổi chặng đã đạt cổng ≥ 80% (gồm cả chặng miễn xếp lớp 0B & mở khóa sớm bằng Mini-Test) thành `100%` trên thanh tổng để `2/8` chặng hiển thị đúng `25%` và người học đạt đủ `100%` khi hoàn thành 8/8 chặng (khắc phục lỗi kẹt trần `95%` / `80%`).
+- **Đồng bộ tầng học & Onboarding qua Firebase Cloud Sync:** Lưu và khôi phục đầy đủ `ielts_learning_tier_v75`, `ielts_bridge_2b_v75`, `ielts_v64_onboarded`, `ielts_foundation_mode_v728` giữa điện thoại và máy tính.
+- **Chuẩn hóa cổng Ngữ pháp Chặng 0 (`≥ 80%` thực tế):** Tính theo tỷ lệ `số câu đúng / tổng số câu` của từng chuyên đề thay vì so cứng `>= 5` câu.
+- **Khử trùng lặp mảng tiến độ Pre-IELTS & minh bạch chặng làm trước:** Bọc `new Set(...)` cho `v66IpaDone`, `v66DictationDone`, `v66BuilderDone` và gắn nhãn `+X chặng đã làm trước` ngay trên tiêu đề ngăn kéo chặng khóa nếu người học đã làm trước bài qua thanh đáy.
+- **Siết chuẩn tiến độ Đường ray Toàn phần 6.5 → 8.0+:** `advVocab` chỉ đếm thẻ SRS đã ôn tối thiểu 1 lượt (`reps >= 1` hoặc `interval >= 1`) và `readDone` chỉ đếm bài Reading Academic/Full-Length (loại trừ bài nền tảng `r-b*`).
+
 ## Phiên bản v79.0-p13 (Sửa triệt để tab Lộ trình rỗng & 4 thẻ Thống kê bị ẩn + vá lỗi biên p12)
 - **Khắc phục hoàn toàn lỗi tab `🗺 Lộ trình` bị trắng trơn & 4 thẻ mới ở `📊 Thống kê & Cài đặt` bị ẩn:** Vá xung đột độ ưu tiên CSS (`:not(#...)`) tại dòng 154 cho `body.dash-view-roadmap` và `body.dash-view-stats` để hiển thị đầy đủ *Trục lộ trình hợp nhất 0 → 8.0+*, *Đường ray theo đúng tầng đang học* (`foundationRailV728` / `bridgeRailV75` / `fullRailV79`), *Bản đồ điểm yếu Cross-Test*, *Check-in 2 tuần*, *Tổng kết tuần* và *Nhật ký Input ngoài app*.
 - **Sửa bộ phân tích `firebaseConfig` khi có `databaseURL`:** Chỉ xóa comment `//` ở đầu dòng để không cắt nhầm `https://` bên trong chuỗi URL.
@@ -258,9 +265,9 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Vá toàn bộ 7 lỗi kiểm định kỹ thuật:** Sửa khóa đọc tiến độ `v70A0.phonicsDone`, `v70A0.readersDone` (`scorePct >= 66`), `vocabSrs` + `vocabMastery`, Stage 0 Grammar (`grammarDone`/`completedItems`/`grammarScores`), sửa selector `data-gstage="stage0"`, loại bỏ race condition khởi động bằng sự kiện `ielts:runtime-ready`, chống rò rỉ `ObjectURL` ở Test Audio TTS và đồng bộ tắt `focus-stage0` khi mở đủ 10 tab.
 
 ## Cấu trúc thư mục
-- `index.html`: Toàn bộ ứng dụng IELTS Mastery Studio (`v79.0-p13`).
+- `index.html`: Toàn bộ ứng dụng IELTS Mastery Studio (`v79.0-p14`).
 - `manifest.json`: Tệp cấu hình PWA chuẩn cho iOS, Android và máy tính.
-- `sw.js`: Service Worker (`v79.0-p10`, tự động cập nhật hash bằng `node bump-cache.js v79.0-p13`) hỗ trợ lưu bộ đệm ngoại tuyến cả mã nguồn lẫn thư viện giao diện/biểu đồ.
+- `sw.js`: Service Worker (`v79.0-p10`, tự động cập nhật hash bằng `node bump-cache.js v79.0-p14`) hỗ trợ lưu bộ đệm ngoại tuyến cả mã nguồn lẫn thư viện giao diện/biểu đồ.
 - `icons/`: Bộ biểu tượng ứng dụng chuẩn (`apple-touch-icon.png` 180x180 cho iOS, `icon-192.png`, `icon-512.png`, `icon.svg`).
 - `bump-cache.js`: Công cụ CLI tự động tính hash SHA-256 và nâng phiên bản cache trong `sw.js`.
 
