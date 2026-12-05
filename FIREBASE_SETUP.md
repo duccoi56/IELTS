@@ -45,10 +45,9 @@ service cloud.firestore {
 }
 ```
 
-## Bước 5 (Bắt buộc nếu bạn tự host bản riêng): Thay cả cấu hình Firebase dự phòng
-Ngoài `window.DEFAULT_FIREBASE_CONFIG` ở đầu `index.html`, mã runtime (gói `app-runtime.js` được nhúng trong khối `window.__INLINE_LEGACY_SCRIPTS__` của `index.html`) còn có **một cấu hình dự phòng viết cứng** `const DEFAULT_FIREBASE_CONFIG = { apiKey: ..., projectId: 'ielts-mastery-5e170', ... }`.
-- Nếu bạn tạo dự án Firebase riêng, hãy tìm chuỗi `ielts-mastery-5e170` trong `index.html` và thay **mọi chỗ** bằng cấu hình của bạn. Nếu không, khi cấu hình chính trống, app sẽ âm thầm đồng bộ về dự án của tác giả gốc.
-- Sau khi sửa, chạy `node bump-cache.js` để Service Worker tải bản mới.
+## Bước 5 (Khi tự host bản riêng trên tên miền khác)
+Từ bản `v79.0-p12`, cấu hình `ielts-mastery-5e170` ở đầu `index.html` **chỉ tự động kích hoạt** trên `duccoi56.github.io`, `localhost` và `127.0.0.1` (cấu hình dự phòng trong `app-runtime.js` đã để trống hoàn toàn).
+- Khi bạn tự host trên tên miền khác, ứng dụng mặc định không kết nối về dự án gốc; bạn có thể dán trực tiếp `firebaseConfig` của riêng mình ngay trong mục **⚙️ Cấu hình Firebase Cloud** của cửa sổ đăng nhập **☁** (hoặc sửa trực tiếp đầu `index.html` rồi chạy `node bump-cache.js`).
 
 ## Lưu ý bảo mật (v79.0)
 1. **API key web của Firebase không phải mật khẩu**, nhưng vẫn nên vào Google Cloud Console → *APIs & Services → Credentials* để giới hạn key theo **HTTP referrer** (chỉ tên miền GitHub Pages của bạn).

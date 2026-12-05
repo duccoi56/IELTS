@@ -17,6 +17,12 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai SM-2, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, Firebase Cloud Sync tùy chọn và Cổng Quản trị viên.
 
 
+## Phiên bản v79.0-p13 (Sửa triệt để tab Lộ trình rỗng & 4 thẻ Thống kê bị ẩn + vá lỗi biên p12)
+- **Khắc phục hoàn toàn lỗi tab `🗺 Lộ trình` bị trắng trơn & 4 thẻ mới ở `📊 Thống kê & Cài đặt` bị ẩn:** Vá xung đột độ ưu tiên CSS (`:not(#...)`) tại dòng 154 cho `body.dash-view-roadmap` và `body.dash-view-stats` để hiển thị đầy đủ *Trục lộ trình hợp nhất 0 → 8.0+*, *Đường ray theo đúng tầng đang học* (`foundationRailV728` / `bridgeRailV75` / `fullRailV79`), *Bản đồ điểm yếu Cross-Test*, *Check-in 2 tuần*, *Tổng kết tuần* và *Nhật ký Input ngoài app*.
+- **Sửa bộ phân tích `firebaseConfig` khi có `databaseURL`:** Chỉ xóa comment `//` ở đầu dòng để không cắt nhầm `https://` bên trong chuỗi URL.
+- **Đổi dự án Firebase ngay trong phiên:** Tự động hủy `firebase.apps[0]` cũ khi lưu `projectId` mới trong khung **⚙️ Cấu hình Firebase Cloud**.
+- **Hoàn thiện Dark Mode & tài liệu:** Bổ sung quy tắc Dark Mode cho `#cloudFbConfigPanel`, `#adaptivePlacementModalV80`, `#cdBottomNavV80` và đồng bộ Bước 5 trong `FIREBASE_SETUP.md`.
+
 ## Phiên bản v79.0-p12 (Tự động kích hoạt Firebase `ielts-mastery-5e170` theo đúng tên miền)
 - **Kích hoạt Firebase có kiểm soát theo tên miền:** Tự động nạp `firebaseConfig` của dự án `ielts-mastery-5e170` khi chạy trên `duccoi56.github.io`, `localhost` hoặc `127.0.0.1`; mọi tên miền khác vẫn giữ cấu hình trống để tránh đồng bộ nhầm dữ liệu khi tự host (vẫn có thể tự dán `firebaseConfig` riêng ngay trong khung **⚙️ Cấu hình Firebase Cloud** của cửa sổ đăng nhập).
 
@@ -252,9 +258,9 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Vá toàn bộ 7 lỗi kiểm định kỹ thuật:** Sửa khóa đọc tiến độ `v70A0.phonicsDone`, `v70A0.readersDone` (`scorePct >= 66`), `vocabSrs` + `vocabMastery`, Stage 0 Grammar (`grammarDone`/`completedItems`/`grammarScores`), sửa selector `data-gstage="stage0"`, loại bỏ race condition khởi động bằng sự kiện `ielts:runtime-ready`, chống rò rỉ `ObjectURL` ở Test Audio TTS và đồng bộ tắt `focus-stage0` khi mở đủ 10 tab.
 
 ## Cấu trúc thư mục
-- `index.html`: Toàn bộ ứng dụng IELTS Mastery Studio (`v79.0-p12`).
+- `index.html`: Toàn bộ ứng dụng IELTS Mastery Studio (`v79.0-p13`).
 - `manifest.json`: Tệp cấu hình PWA chuẩn cho iOS, Android và máy tính.
-- `sw.js`: Service Worker (`v79.0-p10`, tự động cập nhật hash bằng `node bump-cache.js v79.0-p12`) hỗ trợ lưu bộ đệm ngoại tuyến cả mã nguồn lẫn thư viện giao diện/biểu đồ.
+- `sw.js`: Service Worker (`v79.0-p10`, tự động cập nhật hash bằng `node bump-cache.js v79.0-p13`) hỗ trợ lưu bộ đệm ngoại tuyến cả mã nguồn lẫn thư viện giao diện/biểu đồ.
 - `icons/`: Bộ biểu tượng ứng dụng chuẩn (`apple-touch-icon.png` 180x180 cho iOS, `icon-192.png`, `icon-512.png`, `icon.svg`).
 - `bump-cache.js`: Công cụ CLI tự động tính hash SHA-256 và nâng phiên bản cache trong `sw.js`.
 
