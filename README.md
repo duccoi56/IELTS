@@ -17,6 +17,9 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai SM-2, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, Firebase Cloud Sync tùy chọn và Cổng Quản trị viên.
 
 
+## Phiên bản v79.0-p10 (Khôi phục kết nối Firebase Cloud Sync cho tên miền chính `duccoi56.github.io`)
+- Tự động kích hoạt cấu hình Firebase `ielts-mastery-5e170` khi chạy trên `duccoi56.github.io` và `localhost`/`127.0.0.1` để đăng nhập & đồng bộ Cloud hoạt động ngay, đồng thời vẫn để trống khi người khác tự host trên tên miền lạ (giữ an toàn P0-3).
+
 ## Phiên bản v79.0-p9 (Sửa khẩn lỗi mất Tailwind CSS / Icon trên iOS Safari & GitHub Pages)
 - **Khắc phục triệt để lỗi vỡ giao diện trên iPhone/Safari:** Gỡ thuộc tính `crossorigin="anonymous"` và `<meta>` CSP gây chặn CORS với `cdn.tailwindcss.com` và `unpkg.com` (Lucide), đồng thời cho phép `sw.js` cache phản hồi opaque hợp lệ của CDN (`v79.0-p9-20261205`) và thêm `.sr-only` nội tuyến để tránh hiện chữ thừa khi mạng chậm.
 - **Sửa độ chính xác CD-IELTS Bottom Navigator:** Ô số câu `1..40` tô xanh đúng theo ID từng câu đã trả lời thay vì theo tổng số câu.
