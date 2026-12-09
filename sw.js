@@ -1,7 +1,9 @@
-const BUILD_VERSION = 'v79.0-p15-20261205-a6c019';
+const BUILD_VERSION = 'v79.9-polish-20261209-145d51';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './index.html',
+  './assets/skill-data.js',
+  './assets/legacy-runtime.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
