@@ -1,7 +1,7 @@
 {
   "name": "IELTS Mastery Studio — Hệ thống Luyện thi IELTS Toàn diện",
   "short_name": "IELTS Mastery",
-  "description": "Ứng dụng tự học IELTS All-in-One v79.9 từ Mất gốc (0→4.5) qua Cầu nối (4.5–6.5) lên 8.5+: 1.939 mục Từ vựng & Collocations (858 Bridge B1–B2/AWL & 40 trạng từ nền B1), 39 chuyên đề Ngữ pháp (360 bài tập + 48 câu Dịch ngược + 22 bài Nâng cấp câu + 10 đoạn Proofreading), 76 bài Reading (nền tảng B1 + Academic & Mock 1–12) + 4 Reading Killer Drills 8.0+, 47 bài/section Listening độc lập (có 10 Hội thoại chậm A2→B1) (6 Full Test 40 câu + tốc độ áp lực 1.0x–1.25x), 25 đề Writing + Phòng So sánh 6.0→8.0+, 52 bộ Speaking 3-Part tích hợp Mock Test Center 4 kỹ năng & TRF; Kế hoạch học mỗi ngày, Đường ray Toàn phần 7 chặng 6.5→8.0+ và Nhật ký Input.",
+  "description": "IELTS Mastery Studio v79.9 — Academic English / Vietnamese Bilingual PWA with 4-Skill CD-IELTS Prep, SM-2 SRS, Speaking AI & Comprehensive Handbook.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -40,5 +40,5 @@
       "purpose": "any"
     }
   ],
-  "version": "79.14"
+  "version": "79.9.1"
 }
