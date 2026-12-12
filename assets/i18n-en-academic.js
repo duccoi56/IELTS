@@ -4677,4 +4677,39 @@
   ]
 ]
   };
+  Object.assign(window.IELTS_EN_ACADEMIC_PACK.EXACT_MAP, {
+    "Ưu tiên số 1 hôm nay": "Top Priority Today",
+    "📊 Biểu đồ 4 kỹ năng, Check-in 2 tuần & Nhật ký Input nằm tại tab Thống kê": "📊 4-Skill Radar, Biweekly Check-in & Input Log are in the Stats tab",
+    "Mở Thống kê →": "Open Stats →",
+    "Luyện lẻ (23) · Tổng 47 phần:": "Single Practice (23) · 47 Sections Total:",
+    "Tất cả (23)": "All (23)",
+    "🔍 Tìm chủ đề (23 bài lẻ)...": "🔍 Search topics (23 exercises)...",
+    "Chữa sâu 3 lần": "3-Pass Deep Review",
+    "▸ Xem 3 bước": "▸ View 3 steps",
+    "✓ Xác nhận đã chữa sâu (+1)": "✓ Mark Deep Review Done (+1)",
+    "Đang ở Lần 1: Làm như thi thật (1 lượt, không dừng)": "Pass 1: Exam conditions (single play, no pausing)",
+    "🎧 Kho Audio Bản Xứ": "🎧 Native Audio Hub",
+    "Bài mẫu 8.0+": "Band 8.0+ Model",
+    "Vi mô (3–5')": "Micro-Drills (3–5')",
+    "+ Tự nhập": "+ Custom",
+    "📊 6.0→8.0+": "📊 6.0→8.0+",
+    "Đổi": "Swap",
+    "Chốt SRS": "Commit SRS",
+    "Ghi âm, nghe lại, tự chấm 4 tiêu chí": "Record, review playback, and self-assess all 4 criteria",
+    "Output — Speaking: 1 bộ 3 Part + Shadowing": "Output — Speaking: 1 full 3-Part set + Shadowing",
+    "🗣️ Output — Speaking: 1 bộ 3 Part + Shadowing": "🗣️ Output — Speaking: 1 full 3-Part set + Shadowing",
+    "Output — Writing: 1 bài Task 2 (40 phút) hoặc sửa Draft 2": "Output — Writing: 1 Task 2 essay (40 min) or Draft 2 revision",
+    "✍️ Output — Writing: 1 bài Task 2 (40 phút) hoặc sửa Draft 2": "✍️ Output — Writing: 1 Task 2 essay (40 min) or Draft 2 revision",
+    "Không có AI? Dùng 🧾 Phiếu tự chấm hoặc 📤 gửi giáo viên": "No AI key? Use 🧾 Self-Assessment Rubric or 📤 Export for Teacher",
+    "Đã làm · Xem lại · Chưa làm": "Answered · Flagged · Unanswered",
+    "Mẹo thi máy:": "CD-IELTS Tip:"
+  });
+  window.IELTS_EN_ACADEMIC_PACK.REGEX_RULES.unshift(
+    [/^Hôm nay đã học (\d+)\/(\d+) phút$/, 'Completed $1/$2 min today'],
+    [/^Học (\d+) phút — làm lần lượt từ trên xuống$/, 'Study $1 min — follow steps in order'],
+    [/^Mục tiêu tuần (\d+) phút — ghi tại Thống kê → Nhật ký Input$/, 'Weekly target: $1 min — log under Stats → Input Log'],
+    [/^Input ngoài app: nghe\/đọc tiếng Anh thật (\d+) phút$/, 'External Input: $1 min authentic English listening/reading'],
+    [/^(\d+)\/(\d+) xong$/, '$1/$2 done'],
+    [/^\[Đoạn ([A-Z0-9]+)\]$/, '[Paragraph $1]']
+  );
 })();
