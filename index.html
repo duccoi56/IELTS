@@ -260,9 +260,9 @@ body.foundation-mode-v728 #vocabParaView,
 body.foundation-mode-v728 #vocabCollocView,
 body.foundation-mode-v728 #vocabDrillView,
 body.foundation-mode-v728 #vocabKpiTrackBtn,
-body.foundation-mode-v728 #vocabLevelFilters [data-vlevel="stage1"],
-body.foundation-mode-v728 #vocabLevelFilters [data-vlevel="stage2"],
-body.foundation-mode-v728 #vocabLevelFilters [data-vlevel="stage3"] {
+body.foundation-mode-v728 #vocabLevelFilters [data-level="stage1"],
+body.foundation-mode-v728 #vocabLevelFilters [data-level="stage2"],
+body.foundation-mode-v728 #vocabLevelFilters [data-level="stage3"] {
   display: none !important;
 }
 
@@ -5881,7 +5881,7 @@ html {
 (function () {
   'use strict';
 
-  const __APP_BUILD_VERSION__ = 'v79.0-roadmap-0-to-8';
+  const __APP_BUILD_VERSION__ = 'v81.0-tri-mode-studio';
   // PWA Service Worker managed by app-runtime.js (./sw.js)
 
 
@@ -6437,6 +6437,7 @@ html {
         callGlobalFn('bootVocabMasteryV65');
         callGlobalFn('forceRenderTab', 'vocab');
         callGlobalFn('renderCore800PageV61');
+        callGlobalFn('updateCore800ProgressV59');
         callGlobalFn('renderBridgePageV65');
         callGlobalFn('updateHeaderAndKPIs');
         break;
@@ -10717,22 +10718,36 @@ html {
     }
 
     function addWordToSrs(w) {
+      if (!w || !w.id) return;
       const st = getStateSafe();
       if (!st.vocabSrs || typeof st.vocabSrs !== 'object') st.vocabSrs = {};
+      if (!st.vocabMastery || typeof st.vocabMastery !== 'object') st.vocabMastery = {};
       if (!st.vocabSrs[w.id]) {
         st.vocabSrs[w.id] = { interval: 1, ease: 2.5, reps: 1, nextReviewAt: Date.now() + 86400000, addedAt: Date.now() };
         addedCount++;
       }
+      if (!st.vocabMastery[w.id]) st.vocabMastery[w.id] = 'learning';
+      try {
+        if (typeof window.ensureCore800CardInVocabV81 === 'function') window.ensureCore800CardInVocabV81(w);
+      } catch (e) {}
       saveStateSafe();
       try {
+        if (typeof rebuildVocabQueue === 'function') rebuildVocabQueue();
+        if (typeof renderVocabLevelFilters === 'function') renderVocabLevelFilters();
+        if (typeof renderVocabList === 'function') renderVocabList();
+        if (typeof window.refreshVocabStudioHeaderV724 === 'function') window.refreshVocabStudioHeaderV724();
         if (typeof updateHeaderAndKPIs === 'function') updateHeaderAndKPIs();
         if (typeof window.renderFoundationRailV728 === 'function') window.renderFoundationRailV728();
-        const progText = document.getElementById('core800ProgressText');
-        const progBar = document.getElementById('core800ProgressBar');
-        const words = (typeof CORE_800_WORDS_V58 !== 'undefined' && Array.isArray(CORE_800_WORDS_V58)) ? CORE_800_WORDS_V58 : [];
-        const cnt = words.filter(x => st.vocabSrs[x.id]).length;
-        if (progText) progText.textContent = 'Tiến độ Chặng 0: ' + cnt + ' / 800 từ đã đưa vào SRS (' + Math.round((cnt / 800) * 100) + '%)';
-        if (progBar) progBar.style.width = Math.min(100, Math.round((cnt / 800) * 100)) + '%';
+        if (typeof window.updateCore800ProgressV59 === 'function') {
+          window.updateCore800ProgressV59();
+        } else {
+          const progText = document.getElementById('core800ProgressText');
+          const progBar = document.getElementById('core800ProgressBar');
+          const words = (typeof CORE_800_WORDS_V58 !== 'undefined' && Array.isArray(CORE_800_WORDS_V58)) ? CORE_800_WORDS_V58 : [];
+          const cnt = words.filter(x => st.vocabSrs[x.id]).length;
+          if (progText) progText.textContent = 'Tiến độ Chặng 0: ' + cnt + ' / 800 từ đã đưa vào SRS (' + Math.round((cnt / 800) * 100) + '%)';
+          if (progBar) progBar.style.width = Math.min(100, Math.round((cnt / 800) * 100)) + '%';
+        }
         const stFilter = document.getElementById('core800StatusFilter');
         if (stFilter) stFilter.dispatchEvent(new Event('change'));
         if (window.VocabSrsV69 && typeof window.VocabSrsV69.refreshHub === 'function') window.VocabSrsV69.refreshHub();
@@ -19524,9 +19539,11 @@ html {
   }
   function isCloudSignedIn() {
     try {
-      const badge = document.getElementById('cloudSyncStatusText') || document.getElementById('openCloudSyncBtn');
+      const memberView = document.getElementById('cloudAuthMemberView');
+      if (memberView && !memberView.classList.contains('hidden')) return true;
+      const badge = document.getElementById('cloudSyncBadge') || document.getElementById('openCloudSyncBtn');
       const txt = badge ? (badge.getAttribute('title') || badge.textContent || '') : '';
-      return /đã đăng nhập|đồng bộ thành công|synced/i.test(txt) || Boolean(window.firebase && window.firebase.auth && window.firebase.auth().currentUser);
+      return /đã đăng nhập|đã kết nối|đồng bộ thành công|synced/i.test(txt) || Boolean(window.firebase && window.firebase.auth && window.firebase.auth().currentUser);
     } catch (e) { return false; }
   }
   function updateSaveStatusUI(justSaved) {
@@ -21612,7 +21629,9 @@ html {
       });
     }
 
-    setReadingViewV799('passage');
+    if (!grid.getAttribute('data-mobile-view')) {
+      setReadingViewV799('passage');
+    }
   }
 
   function upgradeWritingVerticalSplit() {
@@ -21656,7 +21675,9 @@ html {
       });
     }
 
-    setWritingViewV799('split');
+    if (!grid.getAttribute('data-mobile-view')) {
+      setWritingViewV799('split');
+    }
   }
 
   function bootV799() {
@@ -22189,7 +22210,7 @@ html {
     const tabRead = document.getElementById('tab-reading');
     const grid = document.getElementById('readingSplitGrid');
     const activePane = (grid && grid.dataset.mobileView === 'questions')
-      ? (document.getElementById('readingQuestionsPane') || grid.querySelector(':scope > .ielts-split-right'))
+      ? grid.querySelector(':scope > .ielts-split-right')
       : document.getElementById('readingPassagePane');
     if (!fill || !tabRead || !tabRead.classList.contains('active') || !activePane || activePane.offsetHeight <= 0) return;
     const rect = activePane.getBoundingClientRect();
@@ -23107,7 +23128,7 @@ html {
 
       const vocabPool = [];
       if (Array.isArray(window.VOCAB_DATA)) vocabPool.push(...window.VOCAB_DATA);
-      if (Array.isArray(window.CORE_800_VOCAB)) vocabPool.push(...window.CORE_800_VOCAB);
+      if (Array.isArray(window.CORE_800_WORDS_V58)) vocabPool.push(...window.CORE_800_WORDS_V58);
       if (!vocabPool.length) return;
 
       const map = new Map();
@@ -23262,25 +23283,31 @@ html {
       cardsBtn.click();
     };
 
-    // On initial boot, ensure 281 Cụm IELTS is active so SRS controls are immediately visible
+    const hasOtherVocabOpen = () => [
+      'vocabCore800Panel', 'vocabBridgePanel', 'vocabLearnedPanel',
+      'vocabSrsActiveRecallPanel', 'vocabWordFamilyPanel',
+      'vocabFillView', 'vocabDictationView', 'vocabDrillView',
+      'vocabCollocView', 'vocabParaView'
+    ].some(id => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('hidden');
+    });
+
+    // On initial boot, ensure 281 Cụm IELTS is active only if no vocab mode is currently visible
     setTimeout(() => {
-      const anyOtherOpen = ['vocabCore800Panel', 'vocabBridgePanel', 'vocabLearnedPanel'].some(id => {
-        const el = document.getElementById(id);
-        return el && !el.classList.contains('hidden');
-      });
-      if (cardsView.classList.contains('hidden') || anyOtherOpen) {
+      if (cardsView.classList.contains('hidden') && !hasOtherVocabOpen()) {
         activate281();
       }
     }, 260);
 
-    // Also on first navigation to Vocab tab in a session
+    // Also on first navigation to Vocab tab in a session (unless another vocab mode is already explicitly open)
     let firstVocabDone = false;
     document.addEventListener('click', (e) => {
       if (firstVocabDone) return;
       if (e.target && e.target.closest && e.target.closest('[data-tab="vocab"]')) {
         firstVocabDone = true;
         setTimeout(() => {
-          if (cardsView.classList.contains('hidden')) activate281();
+          if (cardsView.classList.contains('hidden') && !hasOtherVocabOpen()) activate281();
         }, 160);
       }
     });
@@ -24213,7 +24240,7 @@ html {
     vocabModeCore800Btn: { label: '🌱 800 Từ Cốt lõi', group: 'banks', view: 'vocabCore800Panel' },
     vocabModeBridgeBtn: { label: '🌉 Cầu nối B1–B2', group: 'banks', view: 'vocabBridgePanel' },
     vocabModeLearnedBtn: { label: '📖 Sổ từ đã học', group: 'banks', view: 'vocabLearnedPanel' },
-    vocabModeSrsActiveBtn: { label: '⚡ Ôn SRS chủ động', group: 'practice', view: 'vocabSrsActivePanelV69' },
+    vocabModeSrsActiveBtn: { label: '⚡ Ôn SRS chủ động', group: 'practice', view: 'vocabSrsActiveRecallPanel' },
     vocabModeFillBtn: { label: '✍️ Điền từ ngữ cảnh', group: 'practice', view: 'vocabFillView' },
     vocabModeDictBtn: { label: '🎧 Chép chính tả', group: 'practice', view: 'vocabDictationView' },
     vocabModeDrillBtn: { label: '🚀 Nâng Band', group: 'practice', view: 'vocabDrillView' },
@@ -25859,7 +25886,7 @@ html {
         const ta = document.getElementById('writingTextarea');
         if (ta && document.activeElement === ta) {
           e.preventDefault();
-          const btn = document.getElementById('gradeWritingOfflineBtn') || document.querySelector('#writingFooterActionsV80 button');
+          const btn = document.getElementById('analyzeWritingBtn') || document.querySelector('#writingFooterActionsV80 button');
           if (btn) btn.click();
           return;
         }
@@ -25868,8 +25895,8 @@ html {
       // Listening Ctrl+Space -> Play/Pause audio even while typing answer!
       if (e.ctrlKey && e.code === 'Space' && activeTab === 'listening') {
         e.preventDefault();
-        const pauseBtn = document.getElementById('pauseListeningBtn');
-        const playBtn = document.getElementById('playListeningBtn');
+        const pauseBtn = document.getElementById('listenPauseBtn');
+        const playBtn = document.getElementById('listenPlayBtn');
         if (pauseBtn && !pauseBtn.classList.contains('hidden')) pauseBtn.click();
         else if (playBtn) playBtn.click();
         return;

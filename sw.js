@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v81.0-20261212-73e158';
+const BUILD_VERSION = 'v81.0-20261212-715bc1';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './index.html',
