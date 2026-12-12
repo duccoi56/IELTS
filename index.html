@@ -24833,5 +24833,1155 @@ html {
   }
 </style>
 
+<!-- ==================== V81.0: TRI-MODE MINIMALIST STUDIO (PC · iPad · iPhone iOS) ==================== -->
+<style id="v81TriModeStudioCss">
+  :root {
+    --v81-side-w: 0px;
+    --v81-side-bg: #faf8f4;
+    --v81-side-border: #e6e0d5;
+    --v81-side-text: #4b4741;
+    --v81-side-muted: #7a756c;
+    --v81-side-hover: #f1ece2;
+    --v81-side-active-bg: #f6e7e0;
+    --v81-side-active-text: #9a4a30;
+  }
+  body.dark-mode {
+    --v81-side-bg: #1a1816;
+    --v81-side-border: #2e2b26;
+    --v81-side-text: #cfc9bf;
+    --v81-side-muted: #8f897f;
+    --v81-side-hover: #26231f;
+    --v81-side-active-bg: rgba(180, 91, 62, 0.22);
+    --v81-side-active-text: #f0b59f;
+  }
+
+  /* Left Studio Sidebar (hidden by default; shown in v81-mode-pc & v81-mode-ipad-land) */
+  #v81LeftSidebar {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--v81-side-w);
+    z-index: 44;
+    background: var(--v81-side-bg);
+    border-right: 1px solid var(--v81-side-border);
+    flex-direction: column;
+    transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s ease;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  body.v81-mode-pc {
+    --v81-side-w: 216px;
+  }
+  body.v81-mode-pc.v81-sidebar-collapsed,
+  body.v81-mode-pc.v81-mock-compact,
+  body.v81-mode-ipad-land {
+    --v81-side-w: 64px;
+  }
+  body.v81-focus-mode {
+    --v81-side-w: 0px !important;
+  }
+
+  body.v81-mode-pc:not(.v81-focus-mode) #v81LeftSidebar,
+  body.v81-mode-ipad-land:not(.v81-focus-mode) #v81LeftSidebar {
+    display: flex;
+  }
+
+  /* Shift header & main cleanly when sidebar is active */
+  body.v81-mode-pc > header,
+  body.v81-mode-pc > main,
+  body.v81-mode-ipad-land > header,
+  body.v81-mode-ipad-land > main {
+    margin-left: var(--v81-side-w) !important;
+    width: calc(100% - var(--v81-side-w)) !important;
+    max-width: none !important;
+    transition: margin-left 0.2s cubic-bezier(0.22, 1, 0.36, 1), width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.v81-mode-pc > main > section,
+  body.v81-mode-ipad-land > main > section {
+    max-width: 1280px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  body.v81-mode-pc > main,
+  body.v81-mode-ipad-land > main {
+    padding-top: 1rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+
+  /* Hide redundant Tier-2 top nav bar when Left Sidebar / Icon Rail is active */
+  html body.v81-mode-pc #desktopNavBar,
+  html body.v81-mode-ipad-land #desktopNavBar,
+  html body.v81-mode-ipad-port #desktopNavBar,
+  html body.v81-mode-iphone #desktopNavBar {
+    display: none !important;
+  }
+  /* Hide iPhone bottom nav on PC & iPad Landscape */
+  html body.v81-mode-pc #iphoneBottomNav,
+  html body.v81-mode-ipad-land #iphoneBottomNav {
+    display: none !important;
+  }
+
+  /* Slimmer calm top header in PC & iPad Landscape */
+  body.v81-mode-pc > header .h-14,
+  body.v81-mode-ipad-land > header .h-14 {
+    height: 3.1rem !important;
+  }
+  body.v81-mode-pc > header #logoHomeBtn,
+  body.v81-mode-ipad-land > header #logoHomeBtn {
+    display: none !important;
+  }
+  #v81HeaderTabContext {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  body.v81-mode-pc #v81HeaderTabContext,
+  body.v81-mode-ipad-land #v81HeaderTabContext {
+    display: flex;
+  }
+  #v81HeaderTabTitle {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #1c1917;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.dark-mode #v81HeaderTabTitle {
+    color: #ece8e0;
+  }
+
+  /* Sidebar internal anatomy */
+  .v81-side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    height: 3.15rem;
+    border-bottom: 1px solid var(--v81-side-border);
+    flex-shrink: 0;
+  }
+  .v81-side-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+  .v81-side-brand-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #b45b3e, #9a4a30);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(154, 74, 48, 0.25);
+  }
+  .v81-side-brand-text {
+    font-size: 13px;
+    font-weight: 800;
+    color: #1c1917;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.dark-mode .v81-side-brand-text {
+    color: #ece8e0;
+  }
+  #v81SideCollapseBtn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--v81-side-border);
+    background: transparent;
+    color: var(--v81-side-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  #v81SideCollapseBtn:hover {
+    background: var(--v81-side-hover);
+    color: var(--v81-side-active-text);
+  }
+  .v81-side-nav {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .v81-side-group-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--v81-side-muted);
+    padding: 10px 10px 4px;
+    white-space: nowrap;
+  }
+  .v81-side-group-lbl:first-child {
+    padding-top: 2px;
+  }
+  .v81-side-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 0;
+    background: transparent;
+    color: var(--v81-side-text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+  }
+  .v81-side-item:hover {
+    background: var(--v81-side-hover);
+  }
+  .v81-side-item.is-active {
+    background: var(--v81-side-active-bg);
+    color: var(--v81-side-active-text);
+    font-weight: 700;
+  }
+  .v81-side-item.is-active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    bottom: 7px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: #b45b3e;
+  }
+  .v81-side-item svg,
+  .v81-side-item i {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+  .v81-side-badge {
+    margin-left: auto;
+    padding: 1px 6px;
+    border-radius: 9999px;
+    background: #ffe4e6;
+    color: #be123c;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  body.dark-mode .v81-side-badge {
+    background: rgba(244, 63, 94, 0.24);
+    color: #fda4af;
+  }
+  .v81-side-foot {
+    padding: 8px;
+    border-top: 1px solid var(--v81-side-border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .v81-side-layout-seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--v81-side-hover);
+  }
+  .v81-side-layout-btn {
+    padding: 5px 2px;
+    border-radius: 7px;
+    border: 0;
+    background: transparent;
+    color: var(--v81-side-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .v81-side-layout-btn.is-active {
+    background: #fffefb;
+    color: #9a4a30;
+    box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
+    font-weight: 800;
+  }
+  body.dark-mode .v81-side-layout-btn.is-active {
+    background: #2a2723;
+    color: #f0b59f;
+  }
+
+  /* Collapsed Rail (64px) styling for PC collapsed, MockTest full-bleed, and iPad Landscape */
+  body.v81-sidebar-collapsed #v81LeftSidebar .v81-side-brand-text,
+  body.v81-sidebar-collapsed #v81LeftSidebar .v81-side-group-lbl,
+  body.v81-sidebar-collapsed #v81LeftSidebar .v81-side-lbl,
+  body.v81-sidebar-collapsed #v81LeftSidebar .v81-side-layout-seg,
+  body.v81-mock-compact #v81LeftSidebar .v81-side-brand-text,
+  body.v81-mock-compact #v81LeftSidebar .v81-side-group-lbl,
+  body.v81-mock-compact #v81LeftSidebar .v81-side-lbl,
+  body.v81-mock-compact #v81LeftSidebar .v81-side-layout-seg,
+  body.v81-mode-ipad-land #v81LeftSidebar .v81-side-brand-text,
+  body.v81-mode-ipad-land #v81LeftSidebar .v81-side-group-lbl,
+  body.v81-mode-ipad-land #v81LeftSidebar .v81-side-lbl,
+  body.v81-mode-ipad-land #v81LeftSidebar .v81-side-layout-seg {
+    display: none !important;
+  }
+  body.v81-sidebar-collapsed #v81LeftSidebar .v81-side-head,
+  body.v81-mock-compact #v81LeftSidebar .v81-side-head,
+  body.v81-mode-ipad-land #v81LeftSidebar .v81-side-head {
+    justify-content: center;
+    padding: 8px 6px;
+  }
+  body.v81-mode-ipad-land #v81SideCollapseBtn {
+    display: none !important;
+  }
+  body.v81-sidebar-collapsed #v81LeftSidebar .v81-side-brand,
+  body.v81-mock-compact #v81LeftSidebar .v81-side-brand {
+    display: none;
+  }
+  body.v81-sidebar-collapsed #v81LeftSidebar .v81-side-item,
+  body.v81-mock-compact #v81LeftSidebar .v81-side-item,
+  body.v81-mode-ipad-land #v81LeftSidebar .v81-side-item {
+    justify-content: center;
+    padding: 10px 0;
+  }
+  body.v81-sidebar-collapsed #v81LeftSidebar .v81-side-badge,
+  body.v81-mock-compact #v81LeftSidebar .v81-side-badge,
+  body.v81-mode-ipad-land #v81LeftSidebar .v81-side-badge {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    margin: 0;
+    padding: 0 4px;
+    font-size: 9px;
+  }
+  /* Foundation Mode lock respect in Sidebar */
+  body.foundation-mode-v728 #v81LeftSidebar .v81-side-item[data-v81-tab="reading"],
+  body.foundation-mode-v728 #v81LeftSidebar .v81-side-item[data-v81-tab="writing"],
+  body.foundation-mode-v728 #v81LeftSidebar .v81-side-item[data-v81-tab="speaking"],
+  body.foundation-mode-v728 #v81LeftSidebar .v81-side-item[data-v81-tab="mocktest"] {
+    opacity: 0.42;
+  }
+
+  /* Focus Mode (F hotkey) */
+  body.v81-focus-mode > header,
+  body.v81-focus-mode #v81LeftSidebar,
+  body.v81-focus-mode #iphoneBottomNav {
+    display: none !important;
+  }
+  body.v81-focus-mode > main {
+    margin-left: 0 !important;
+    width: 100% !important;
+    padding-top: 1rem !important;
+  }
+  #v81FocusExitPill {
+    display: none;
+    position: fixed;
+    top: 10px;
+    right: 14px;
+    z-index: 60;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    background: rgba(28, 25, 23, 0.88);
+    color: #fffefb;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+  body.v81-focus-mode #v81FocusExitPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ==================== iPAD PORTRAIT: FLOATING iPadOS BOTTOM DOCK ==================== */
+  html body.v81-mode-ipad-port[data-layout="ipad"] #iphoneBottomNav {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    bottom: 12px !important;
+    width: min(560px, calc(100% - 32px)) !important;
+    border-radius: 20px !important;
+    border: 1px solid #e4ded3 !important;
+    background: rgba(255, 254, 251, 0.94) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    box-shadow: 0 10px 30px rgba(28, 25, 23, 0.12) !important;
+    padding: 4px 6px !important;
+  }
+  html body.dark-mode.v81-mode-ipad-port[data-layout="ipad"] #iphoneBottomNav {
+    background: rgba(32, 30, 27, 0.94) !important;
+    border-color: #36322c !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+  }
+  html body.v81-mode-ipad-port[data-layout="ipad"] > main {
+    padding-bottom: 92px !important;
+  }
+  html body.v81-mode-ipad-port[data-layout="ipad"] #iphoneBottomNav .ios-tab-btn {
+    border-radius: 14px;
+    padding: 7px 4px !important;
+    font-size: 11px !important;
+  }
+
+  /* ==================== iPAD LANDSCAPE & PC: RIGHT SLIDE-OVER INSPECTOR SHEETS ==================== */
+  body.v81-mode-pc #v80VocabControlSheet,
+  body.v81-mode-ipad-land #v80VocabControlSheet {
+    left: auto !important;
+    right: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    width: min(400px, 92vw) !important;
+    max-width: 400px !important;
+    max-height: 100dvh !important;
+    border-radius: 20px 0 0 20px !important;
+    transform: translateX(104%) !important;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  body.v81-mode-pc #v80VocabControlSheet.is-open,
+  body.v81-mode-ipad-land #v80VocabControlSheet.is-open {
+    transform: translateX(0) !important;
+  }
+  body.v81-mode-pc #v80VocabControlSheet .v791-sheet-handle,
+  body.v81-mode-ipad-land #v80VocabControlSheet .v791-sheet-handle {
+    display: none !important;
+  }
+
+  /* ==================== iPHONE MODE ON WIDER SCREENS (CENTERED AUTHENTIC PHONE COLUMN) ==================== */
+  body.v81-iphone-preview-frame > main {
+    max-width: 440px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    padding-bottom: 84px !important;
+  }
+  body.v81-iphone-preview-frame > header > div {
+    max-width: 440px !important;
+  }
+  html body.v81-iphone-preview-frame #iphoneBottomNav {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: 440px !important;
+    border-radius: 18px 18px 0 0 !important;
+    border-left: 1px solid #e4ded3 !important;
+    border-right: 1px solid #e4ded3 !important;
+  }
+
+  /* ==================== MINIMALIST PER-TAB ERGONOMICS ==================== */
+  /* 1. Hide noisy repetitive intro banners across all study tabs */
+  #tab-grammar > .v795-room-guide,
+  #tab-listening > .v795-room-guide,
+  #tab-writing > .v795-room-guide,
+  #tab-speaking > .v795-room-guide,
+  #tab-mocktest > .v795-room-guide,
+  #tab-errorlog > .v795-room-guide {
+    display: none !important;
+  }
+
+  /* 2. Vocab Slim 3px Session Progress Bar & 1-Tap Undo Pill */
+  #v81VocabProgressTrack {
+    width: 100%;
+    height: 3px;
+    border-radius: 9999px;
+    background: #ebe6dc;
+    overflow: hidden;
+    margin-top: -8px;
+    margin-bottom: 2px;
+  }
+  body.dark-mode #v81VocabProgressTrack {
+    background: #2c2925;
+  }
+  #v81VocabProgressFill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #b45b3e, #d48367);
+    border-radius: 9999px;
+    transition: width 0.25s ease;
+  }
+  #v81VocabUndoBar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    background: #fdf6f2;
+    border: 1px solid #ecc6b6;
+    color: #7c3823;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  body.dark-mode #v81VocabUndoBar {
+    background: rgba(180, 91, 62, 0.16);
+    border-color: rgba(212, 131, 103, 0.35);
+    color: #f4c6b5;
+  }
+  #v81VocabUndoBar.is-visible {
+    display: flex;
+  }
+
+  /* 3. Writing 42% / 58% Calm Split on PC & iPad Landscape */
+  body.v81-mode-pc #tab-writing .ielts-split-grid,
+  body.v81-mode-ipad-land #tab-writing .ielts-split-grid {
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr) !important;
+    gap: 16px !important;
+  }
+  body.v81-mode-pc #tab-writing .ielts-split-grid > .ielts-split-left,
+  body.v81-mode-pc #tab-writing .ielts-split-grid > .ielts-split-right,
+  body.v81-mode-ipad-land #tab-writing .ielts-split-grid > .ielts-split-left,
+  body.v81-mode-ipad-land #tab-writing .ielts-split-grid > .ielts-split-right {
+    grid-column: auto !important;
+  }
+  body.v81-mode-pc #tab-reading #readingSplitGrid,
+  body.v81-mode-ipad-land #tab-reading #readingSplitGrid {
+    max-height: calc(100dvh - 148px) !important;
+  }
+
+  /* 4. Error Log Compact Collapsible Explanation Accordion */
+  .v81-err-explain-collapsed {
+    display: none !important;
+  }
+  .v81-err-explain-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #9a4a30;
+    background: transparent;
+    border: 0;
+    padding: 2px 0;
+    cursor: pointer;
+  }
+  body.dark-mode .v81-err-explain-toggle {
+    color: #e6a48c;
+  }
+  .v81-err-explain-toggle:hover {
+    text-decoration: underline;
+  }
+
+  /* 5. Handbook: iPhone Compact Single-Row Chapter Picker */
+  #v81HandbookMobilePickerWrap {
+    display: none;
+  }
+  body.v81-mode-iphone #v81HandbookMobilePickerWrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: sticky;
+    top: 56px;
+    z-index: 25;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: rgba(255, 254, 251, 0.96);
+    border: 1px solid #e6e0d5;
+    box-shadow: 0 4px 12px rgba(28, 25, 23, 0.06);
+  }
+  body.dark-mode.v81-mode-iphone #v81HandbookMobilePickerWrap {
+    background: rgba(32, 30, 27, 0.96);
+    border-color: #36322c;
+  }
+  body.v81-mode-iphone #handbookRootV72 > .lg\:hidden.sticky {
+    display: none !important;
+  }
+
+  /* 6. Mock Test iPhone subtle recommendation pill */
+  #v81MockPhoneHint {
+    display: none;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: #fef7ec;
+    border: 1px solid #f0d7a8;
+    color: #7c5115;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  body.dark-mode #v81MockPhoneHint {
+    background: rgba(217, 119, 6, 0.14);
+    border-color: rgba(251, 191, 36, 0.3);
+    color: #fcd34d;
+  }
+  body.v81-mode-iphone #v81MockPhoneHint {
+    display: block;
+  }
+</style>
+
+<script id="v81TriModeStudioSuite">
+(function () {
+  'use strict';
+  if (window.__V81_TRIMODE_INIT__) return;
+  window.__V81_TRIMODE_INIT__ = true;
+
+  const LS_COLLAPSE_KEY = 'ielts_v81_sidebar_collapsed';
+  const NAV_GROUPS = [
+    {
+      label: 'Học hằng ngày',
+      items: [
+        { id: 'dashboard', label: 'Tổng quan', icon: 'layout-dashboard' },
+        { id: 'vocab', label: 'Từ vựng', icon: 'book-open-check' },
+        { id: 'grammar', label: 'Ngữ pháp', icon: 'spell-check' }
+      ]
+    },
+    {
+      label: '4 Kỹ năng',
+      items: [
+        { id: 'reading', label: 'Reading', icon: 'file-search' },
+        { id: 'listening', label: 'Listening', icon: 'headphones' },
+        { id: 'writing', label: 'Writing', icon: 'pen-tool' },
+        { id: 'speaking', label: 'Speaking', icon: 'mic' }
+      ]
+    },
+    {
+      label: 'Thi & Tra cứu',
+      items: [
+        { id: 'mocktest', label: 'Thi thử', icon: 'award' },
+        { id: 'errorlog', label: 'Sổ lỗi', icon: 'bookmark-x', hasBadge: true },
+        { id: 'handbook', label: 'Cẩm nang', icon: 'compass' }
+      ]
+    }
+  ];
+
+  const TAB_LABEL_MAP = {
+    dashboard: 'Tổng quan',
+    vocab: 'Từ vựng',
+    grammar: 'Ngữ pháp',
+    reading: 'Reading',
+    listening: 'Listening',
+    writing: 'Writing',
+    speaking: 'Speaking',
+    mocktest: 'Thi thử',
+    errorlog: 'Sổ lỗi',
+    handbook: 'Cẩm nang'
+  };
+
+  function getActiveTabId() {
+    const activePanel = document.querySelector('section.tab-panel.active');
+    if (activePanel && activePanel.id && activePanel.id.startsWith('tab-')) {
+      return activePanel.id.replace('tab-', '');
+    }
+    return (window.appState && window.appState.activeTab) || 'dashboard';
+  }
+
+  function isTypingTarget(el) {
+    if (!el || !el.tagName) return false;
+    const tag = el.tagName.toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(el.isContentEditable);
+  }
+
+  function hasBlockingOverlayOpen() {
+    return Boolean(document.querySelector(
+      '#v80VocabControlSheet.is-open, #mobileMoreSheetV791.is-open, [id$="Modal"]:not(.hidden), #quickSearchModalV80:not(.hidden)'
+    ));
+  }
+
+  // ==================== 1. BUILD LEFT COLLAPSIBLE SIDEBAR & HEADER CONTROLS ====================
+  function mountLeftSidebar() {
+    if (document.getElementById('v81LeftSidebar')) return;
+
+    const aside = document.createElement('aside');
+    aside.id = 'v81LeftSidebar';
+    aside.setAttribute('aria-label', 'Thanh điều hướng Studio');
+
+    let navHtml = '';
+    for (const grp of NAV_GROUPS) {
+      navHtml += '<div class="v81-side-group-lbl">' + grp.label + '</div>';
+      for (const it of grp.items) {
+        navHtml +=
+          '<button type="button" class="v81-side-item" data-v81-tab="' + it.id + '" title="' + it.label + '">' +
+            '<i data-lucide="' + it.icon + '"></i>' +
+            '<span class="v81-side-lbl truncate">' + it.label + '</span>' +
+            (it.hasBadge ? '<span id="v81SideErrorBadge" class="v81-side-badge hidden">0</span>' : '') +
+          '</button>';
+      }
+    }
+
+    aside.innerHTML =
+      '<div class="v81-side-head">' +
+        '<button type="button" id="v81SideHomeBtn" class="v81-side-brand" title="Về Trang đầu">' +
+          '<span class="v81-side-brand-icon"><i data-lucide="graduation-cap" class="w-4 h-4"></i></span>' +
+          '<span class="v81-side-brand-text">IELTS Studio</span>' +
+        '</button>' +
+        '<button type="button" id="v81SideCollapseBtn" title="Thu gọn / Mở rộng thanh bên" aria-label="Thu gọn thanh bên">◀</button>' +
+      '</div>' +
+      '<nav class="v81-side-nav">' + navHtml + '</nav>' +
+      '<div class="v81-side-foot">' +
+        '<div class="v81-side-layout-seg" role="group" aria-label="Chế độ thiết bị">' +
+          '<button type="button" class="v81-side-layout-btn" data-v81-layout="web">PC</button>' +
+          '<button type="button" class="v81-side-layout-btn" data-v81-layout="ipad">iPad</button>' +
+          '<button type="button" class="v81-side-layout-btn" data-v81-layout="iphone">iPhone</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.prepend(aside);
+
+    // Floating Focus Mode exit button
+    if (!document.getElementById('v81FocusExitPill')) {
+      const exitPill = document.createElement('button');
+      exitPill.type = 'button';
+      exitPill.id = 'v81FocusExitPill';
+      exitPill.textContent = '✕ Thoát Tập trung (F)';
+      exitPill.addEventListener('click', () => setFocusMode(false));
+      document.body.appendChild(exitPill);
+    }
+
+    // Header slim tab title + Focus Mode trigger
+    const logoBtn = document.getElementById('logoHomeBtn');
+    if (logoBtn && logoBtn.parentNode && !document.getElementById('v81HeaderTabContext')) {
+      const ctx = document.createElement('div');
+      ctx.id = 'v81HeaderTabContext';
+      ctx.innerHTML = '<span id="v81HeaderTabTitle">Tổng quan</span>';
+      logoBtn.insertAdjacentElement('afterend', ctx);
+    }
+
+    const dictBtn = document.getElementById('openDictBtn');
+    if (dictBtn && dictBtn.parentNode && !document.getElementById('v81FocusModeBtn')) {
+      const fBtn = document.createElement('button');
+      fBtn.type = 'button';
+      fBtn.id = 'v81FocusModeBtn';
+      fBtn.title = 'Chế độ Tập trung — Ẩn thanh bên (Phím F)';
+      fBtn.className = 'hidden lg:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-600 transition-colors whitespace-nowrap shrink-0';
+      fBtn.innerHTML = '<span>🎯</span><span>Tập trung</span><kbd class="text-[10px] text-slate-400 font-sans">F</kbd>';
+      fBtn.addEventListener('click', () => toggleFocusMode());
+      dictBtn.parentNode.insertBefore(fBtn, dictBtn);
+    }
+
+    // Bind sidebar events
+    aside.querySelectorAll('[data-v81-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tid = btn.getAttribute('data-v81-tab');
+        if (typeof window.switchTab === 'function') {
+          window.switchTab(tid);
+        } else {
+          const orig = document.querySelector('#desktopNav [data-tab="' + tid + '"]');
+          if (orig) orig.click();
+        }
+        setTimeout(syncTriModeState, 30);
+      });
+    });
+
+    document.getElementById('v81SideHomeBtn')?.addEventListener('click', () => {
+      document.getElementById('logoHomeBtn')?.click();
+    });
+
+    document.getElementById('v81SideCollapseBtn')?.addEventListener('click', () => {
+      const next = !document.body.classList.contains('v81-sidebar-collapsed');
+      document.body.classList.toggle('v81-sidebar-collapsed', next);
+      try { localStorage.setItem(LS_COLLAPSE_KEY, next ? '1' : '0'); } catch (e) {}
+      syncCollapseButtonLabel();
+      setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 220);
+    });
+
+    aside.querySelectorAll('[data-v81-layout]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-v81-layout');
+        const orig = document.querySelector('#headerUtilityMenu .layout-mode-btn[data-layout-mode="' + mode + '"]');
+        if (orig) orig.click();
+        else {
+          document.body.setAttribute('data-layout', mode);
+          try { localStorage.setItem('ielts_layout_mode', mode); } catch (e) {}
+          syncTriModeState();
+        }
+      });
+    });
+
+    // Restore collapsed preference
+    try {
+      if (localStorage.getItem(LS_COLLAPSE_KEY) === '1') {
+        document.body.classList.add('v81-sidebar-collapsed');
+      }
+    } catch (e) {}
+    syncCollapseButtonLabel();
+
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      try { window.lucide.createIcons(); } catch (e) {}
+    }
+  }
+
+  function syncCollapseButtonLabel() {
+    const btn = document.getElementById('v81SideCollapseBtn');
+    if (!btn) return;
+    const col = document.body.classList.contains('v81-sidebar-collapsed');
+    btn.textContent = col ? '▶' : '◀';
+    btn.setAttribute('aria-label', col ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên');
+  }
+
+  function setFocusMode(on) {
+    document.body.classList.toggle('v81-focus-mode', Boolean(on));
+    const btn = document.getElementById('v81FocusModeBtn');
+    if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 120);
+  }
+  function toggleFocusMode() {
+    setFocusMode(!document.body.classList.contains('v81-focus-mode'));
+  }
+  window.toggleV81FocusMode = toggleFocusMode;
+
+  // ==================== 2. TRI-MODE RESPONSIVE CLASS ENGINE ====================
+  function syncTriModeState() {
+    const w = window.innerWidth || 1280;
+    const layout = document.body.getAttribute('data-layout') || 'web';
+    const activeTab = getActiveTabId();
+
+    const isIphone = layout === 'iphone' || w <= 768;
+    const isIpadLand = !isIphone && layout === 'ipad' && w >= 961;
+    const isIpadPort = !isIphone && layout === 'ipad' && w <= 960;
+    const isPc = !isIphone && layout === 'web' && w >= 1024;
+    const isIphonePreviewOnWide = layout === 'iphone' && w > 768;
+
+    document.body.classList.toggle('v81-mode-pc', isPc);
+    document.body.classList.toggle('v81-mode-ipad-land', isIpadLand);
+    document.body.classList.toggle('v81-mode-ipad-port', isIpadPort);
+    document.body.classList.toggle('v81-mode-iphone', isIphone);
+    document.body.classList.toggle('v81-iphone-preview-frame', isIphonePreviewOnWide);
+    document.body.classList.toggle('v81-mock-compact', isPc && activeTab === 'mocktest');
+
+    // Sync active tab highlight in sidebar + header title
+    document.querySelectorAll('#v81LeftSidebar [data-v81-tab]').forEach(btn => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-v81-tab') === activeTab);
+    });
+    const titleEl = document.getElementById('v81HeaderTabTitle');
+    if (titleEl) {
+      const rawTitle = TAB_LABEL_MAP[activeTab] || 'Tổng quan';
+      const isEn = window.IeltsI18nV799 && window.IeltsI18nV799.getLanguage && window.IeltsI18nV799.getLanguage() === 'en';
+      titleEl.textContent = (isEn && window.IeltsI18nV799.translate) ? window.IeltsI18nV799.translate(rawTitle) : rawTitle;
+    }
+
+    // Sync sidebar layout pills
+    document.querySelectorAll('#v81LeftSidebar [data-v81-layout]').forEach(btn => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-v81-layout') === layout);
+    });
+
+    // Sync sidebar error badge from #navErrorBadge
+    const origBadge = document.getElementById('navErrorBadge');
+    const sideBadge = document.getElementById('v81SideErrorBadge');
+    if (origBadge && sideBadge) {
+      const cnt = (origBadge.textContent || '0').trim();
+      const hidden = origBadge.classList.contains('hidden') || cnt === '0' || !cnt;
+      sideBadge.textContent = cnt;
+      sideBadge.classList.toggle('hidden', hidden);
+    }
+  }
+
+  // ==================== 3. VOCAB PROGRESS BAR + 1-TAP UNDO + KEYBOARD 1/2/3 ====================
+  let lastUndoSnap = null;
+  let undoHideTimer = null;
+
+  function mountVocabEnhancements() {
+    const bar = document.getElementById('v80VocabMinimalBar');
+    if (bar && !document.getElementById('v81VocabProgressTrack')) {
+      const track = document.createElement('div');
+      track.id = 'v81VocabProgressTrack';
+      track.innerHTML = '<div id="v81VocabProgressFill"></div>';
+      bar.insertAdjacentElement('afterend', track);
+    }
+
+    const cardBox = document.getElementById('vocabFlashcardBox');
+    if (cardBox && !document.getElementById('v81VocabUndoBar')) {
+      const undo = document.createElement('div');
+      undo.id = 'v81VocabUndoBar';
+      undo.innerHTML =
+        '<span id="v81VocabUndoMsg" class="truncate">Đã chấm thẻ vừa rồi</span>' +
+        '<button type="button" id="v81VocabUndoBtn" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-extrabold shrink-0">↩ Hoàn tác</button>';
+      cardBox.prepend(undo);
+
+      document.getElementById('v81VocabUndoBtn')?.addEventListener('click', () => {
+        if (!lastUndoSnap || !window.appState) return;
+        const snap = lastUndoSnap;
+        lastUndoSnap = null;
+        hideUndoBar();
+        if (snap.prevMastery === undefined) delete window.appState.vocabMastery[snap.id];
+        else window.appState.vocabMastery[snap.id] = snap.prevMastery;
+        if (snap.prevSrs === undefined) delete window.appState.vocabSrs[snap.id];
+        else window.appState.vocabSrs[snap.id] = snap.prevSrs;
+        if (typeof window.saveState === 'function') window.saveState();
+        // Navigate back to previous card cleanly
+        const prevBtn = document.getElementById('prevCardBtn');
+        if (prevBtn) prevBtn.click();
+        if (typeof window.refreshVocabStudioHeaderV724 === 'function') window.refreshVocabStudioHeaderV724();
+        if (typeof window.syncVocabMinimalUIV80 === 'function') window.syncVocabMinimalUIV80();
+        if (typeof window.showToast === 'function') window.showToast('Đã hoàn tác thẻ "' + snap.word + '".', 'info');
+      });
+    }
+
+    // Capture pre-rating snapshot BEFORE legacy .srs-rate-btn click mutates state
+    if (!window.__v81UndoCaptureBound) {
+      window.__v81UndoCaptureBound = true;
+      document.addEventListener('click', (e) => {
+        const rateBtn = e.target && e.target.closest ? e.target.closest('.srs-rate-btn') : null;
+        if (!rateBtn || !window.appState) return;
+        const wordTxt = (document.getElementById('cardWord')?.textContent || '').trim();
+        const vocabArr = Array.isArray(window.VOCAB_DATA) ? window.VOCAB_DATA : [];
+        const match = vocabArr.find(v => v && (v.word === wordTxt || v.meaning === wordTxt));
+        if (!match) return;
+        lastUndoSnap = {
+          id: match.id,
+          word: match.word,
+          rate: rateBtn.dataset.rate,
+          prevMastery: window.appState.vocabMastery ? window.appState.vocabMastery[match.id] : undefined,
+          prevSrs: (window.appState.vocabSrs && window.appState.vocabSrs[match.id]) ? Object.assign({}, window.appState.vocabSrs[match.id]) : undefined
+        };
+        const rateLabel = rateBtn.dataset.rate === 'mastered' ? 'Đã thuộc' : (rateBtn.dataset.rate === 'learning' ? 'Hơi nhớ' : 'Học lại');
+        showUndoBar('Đã đánh dấu "' + match.word + '" → ' + rateLabel);
+        setTimeout(syncVocabProgressBar, 60);
+      }, true);
+    }
+    syncVocabProgressBar();
+  }
+
+  function showUndoBar(msg) {
+    const bar = document.getElementById('v81VocabUndoBar');
+    const lbl = document.getElementById('v81VocabUndoMsg');
+    if (!bar) return;
+    if (lbl) lbl.textContent = msg;
+    bar.classList.add('is-visible');
+    clearTimeout(undoHideTimer);
+    undoHideTimer = setTimeout(hideUndoBar, 4500);
+  }
+  function hideUndoBar() {
+    const bar = document.getElementById('v81VocabUndoBar');
+    if (bar) bar.classList.remove('is-visible');
+  }
+
+  function syncVocabProgressBar() {
+    const fill = document.getElementById('v81VocabProgressFill');
+    const prog = document.getElementById('cardProgressText');
+    if (!fill || !prog) return;
+    const m = (prog.textContent || '').match(/(\d+)\s*\/\s*(\d+)/);
+    if (!m) return;
+    const cur = Number(m[1]) || 0;
+    const tot = Math.max(1, Number(m[2]) || 1);
+    fill.style.width = Math.min(100, Math.round((cur / tot) * 100)) + '%';
+  }
+
+  // ==================== 4. ERROR LOG COMPACT COLLAPSIBLE CARDS ====================
+  function enhanceErrorLogCards() {
+    const listEl = document.getElementById('errorLogList');
+    if (!listEl) return;
+    listEl.querySelectorAll(':scope > div').forEach(card => {
+      const explainEl = card.querySelector('p.bg-slate-50');
+      if (!explainEl || explainEl.dataset.v81Enhanced) return;
+      explainEl.dataset.v81Enhanced = '1';
+      explainEl.classList.add('v81-err-explain-collapsed');
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'v81-err-explain-toggle';
+      toggle.textContent = '💡 Xem giải thích ▾';
+      toggle.addEventListener('click', () => {
+        const collapsed = explainEl.classList.toggle('v81-err-explain-collapsed');
+        toggle.textContent = collapsed ? '💡 Xem giải thích ▾' : 'Thu gọn giải thích ▴';
+      });
+      explainEl.parentNode.insertBefore(toggle, explainEl);
+    });
+  }
+
+  // ==================== 5. HANDBOOK iPHONE SINGLE-ROW CHAPTER PICKER & MOCK PHONE HINT ====================
+  function enhanceHandbookMobilePicker() {
+    const root = document.getElementById('handbookRootV72');
+    if (!root) return;
+    const mobBar = root.querySelector('.lg\\:hidden.sticky');
+    if (!mobBar || document.getElementById('v81HandbookMobilePickerWrap')) return;
+    const btns = Array.from(mobBar.querySelectorAll('[data-hb-tab]'));
+    if (!btns.length) return;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'v81HandbookMobilePickerWrap';
+    const sel = document.createElement('select');
+    sel.id = 'v81HandbookChapterSelect';
+    sel.setAttribute('aria-label', 'Chọn chương Cẩm nang');
+    sel.className = 'flex-1 min-w-0 text-xs font-bold bg-transparent text-slate-900 dark:text-stone-100 focus:outline-none';
+    btns.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b.getAttribute('data-hb-tab');
+      opt.textContent = '📑 ' + b.textContent.trim();
+      if (b.classList.contains('bg-indigo-600') || b.classList.contains('bg-slate-900')) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', () => {
+      const target = mobBar.querySelector('[data-hb-tab="' + sel.value + '"]');
+      if (target) target.click();
+    });
+    wrap.appendChild(sel);
+    mobBar.insertAdjacentElement('beforebegin', wrap);
+  }
+
+  function mountMockPhoneHint() {
+    const mockTab = document.getElementById('tab-mocktest');
+    if (!mockTab || document.getElementById('v81MockPhoneHint')) return;
+    const hint = document.createElement('div');
+    hint.id = 'v81MockPhoneHint';
+    hint.textContent = '💡 Gợi ý: Trên iPhone hỗ trợ làm nhanh từng phần; hãy dùng iPad ngang hoặc PC để thi Full Test CD-IELTS 4 kỹ năng thoải mái nhất.';
+    mockTab.prepend(hint);
+  }
+
+  // ==================== 6. PC KEYBOARD-FIRST SHORTCUTS ====================
+  function bindPcKeyboardShortcuts() {
+    if (window.__v81KeysBound) return;
+    window.__v81KeysBound = true;
+
+    document.addEventListener('keydown', (e) => {
+      const activeTab = getActiveTabId();
+
+      // Writing Ctrl+Enter -> Fast Offline Grade (works INSIDE #writingTextarea!)
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && activeTab === 'writing') {
+        const ta = document.getElementById('writingTextarea');
+        if (ta && document.activeElement === ta) {
+          e.preventDefault();
+          const btn = document.getElementById('gradeWritingOfflineBtn') || document.querySelector('#writingFooterActionsV80 button');
+          if (btn) btn.click();
+          return;
+        }
+      }
+
+      // Listening Ctrl+Space -> Play/Pause audio even while typing answer!
+      if (e.ctrlKey && e.code === 'Space' && activeTab === 'listening') {
+        e.preventDefault();
+        const pauseBtn = document.getElementById('pauseListeningBtn');
+        const playBtn = document.getElementById('playListeningBtn');
+        if (pauseBtn && !pauseBtn.classList.contains('hidden')) pauseBtn.click();
+        else if (playBtn) playBtn.click();
+        return;
+      }
+
+      if (isTypingTarget(e.target) || hasBlockingOverlayOpen()) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      // Global Focus Mode toggle (F) on PC / iPad Landscape
+      if (String(e.key).toLowerCase() === 'f') {
+        if (document.body.classList.contains('v81-mode-pc') || document.body.classList.contains('v81-mode-ipad-land') || document.body.classList.contains('v81-focus-mode')) {
+          e.preventDefault();
+          toggleFocusMode();
+          return;
+        }
+      }
+
+      // Escape exits Focus Mode
+      if (e.key === 'Escape' && document.body.classList.contains('v81-focus-mode')) {
+        setFocusMode(false);
+        return;
+      }
+
+      // Vocab 1 / 2 / 3 quick SM-2 SRS grading
+      if (activeTab === 'vocab') {
+        const cardsView = document.getElementById('vocabCardsView');
+        if (cardsView && !cardsView.classList.contains('hidden')) {
+          const map = { '1': 'new', '2': 'learning', '3': 'mastered' };
+          if (map[e.key]) {
+            e.preventDefault();
+            const btn = document.querySelector('#vocabFlashcardBox .srs-rate-btn[data-rate="' + map[e.key] + '"]');
+            if (btn) btn.click();
+            return;
+          }
+        }
+      }
+
+      // Speaking T hotkey -> toggle Part 2 Prep Timer
+      if (activeTab === 'speaking' && String(e.key).toLowerCase() === 't') {
+        const prepBtn = document.getElementById('speakPrepBtn');
+        if (prepBtn) {
+          e.preventDefault();
+          prepBtn.click();
+        }
+      }
+    });
+  }
+
+  // ==================== 7. OBSERVERS & BOOT ====================
+  function attachObservers() {
+    // Watch ErrorLog list re-renders
+    const errList = document.getElementById('errorLogList');
+    if (errList && !errList.__v81Obs) {
+      errList.__v81Obs = true;
+      new MutationObserver(() => enhanceErrorLogCards()).observe(errList, { childList: true });
+    }
+    // Watch Handbook re-renders
+    const hbRoot = document.getElementById('handbookRootV72');
+    if (hbRoot && !hbRoot.__v81Obs) {
+      hbRoot.__v81Obs = true;
+      new MutationObserver(() => enhanceHandbookMobilePicker()).observe(hbRoot, { childList: true });
+    }
+    // Watch Vocab card progress text changes
+    const cardProg = document.getElementById('cardProgressText');
+    if (cardProg && !cardProg.__v81Obs) {
+      cardProg.__v81Obs = true;
+      new MutationObserver(() => syncVocabProgressBar()).observe(cardProg, { childList: true, characterData: true, subtree: true });
+    }
+    // Watch navErrorBadge updates
+    const navErr = document.getElementById('navErrorBadge');
+    if (navErr && !navErr.__v81Obs) {
+      navErr.__v81Obs = true;
+      new MutationObserver(() => syncTriModeState()).observe(navErr, { childList: true, attributes: true, subtree: true });
+    }
+    // Watch active tab changes via click & hashchange
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('[data-tab], [data-sheet-tab], .layout-mode-btn, [data-sheet-layout], [data-app-lang]')) {
+        setTimeout(() => {
+          syncTriModeState();
+          enhanceErrorLogCards();
+          enhanceHandbookMobilePicker();
+          syncVocabProgressBar();
+        }, 70);
+      }
+    });
+    window.addEventListener('resize', syncTriModeState, { passive: true });
+    window.addEventListener('ielts:layout-changed', () => setTimeout(syncTriModeState, 30));
+    window.addEventListener('hashchange', () => setTimeout(syncTriModeState, 50));
+  }
+
+  function bootV81() {
+    mountLeftSidebar();
+    mountVocabEnhancements();
+    mountMockPhoneHint();
+    enhanceErrorLogCards();
+    enhanceHandbookMobilePicker();
+    bindPcKeyboardShortcuts();
+    attachObservers();
+    syncTriModeState();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootV81, { once: true });
+  } else {
+    bootV81();
+  }
+  window.addEventListener('ielts:runtime-ready', () => {
+    bootV81();
+    setTimeout(syncTriModeState, 200);
+  }, { once: true });
+})();
+</script>
+
 </body>
 </html>

@@ -4743,7 +4743,16 @@
     "Bạn đang có": "You currently have",
     "ở dạng": "in",
     "— hãy luyện ngay 1 bài để vá lỗ hổng này!": "— practise 1 targeted set now to close this gap!",
-    "lỗi mở": "open errors"
+    "lỗi mở": "open errors",
+    "Học hằng ngày": "Daily Study",
+    "4 Kỹ năng": "4 IELTS Skills",
+    "Thi & Tra cứu": "Exams & Reference",
+    "Tập trung": "Focus",
+    "✕ Thoát Tập trung (F)": "✕ Exit Focus (F)",
+    "↩ Hoàn tác": "↩ Undo",
+    "💡 Xem giải thích ▾": "💡 Show rationale ▾",
+    "Thu gọn giải thích ▴": "Hide rationale ▴",
+    "💡 Gợi ý: Trên iPhone hỗ trợ làm nhanh từng phần; hãy dùng iPad ngang hoặc PC để thi Full Test CD-IELTS 4 kỹ năng thoải mái nhất.": "💡 Tip: iPhone supports quick per-section drills; use iPad Landscape or PC for the full 4-skill CD-IELTS exam experience."
   });
   window.IELTS_EN_ACADEMIC_PACK.REGEX_RULES.unshift(
     [/^Hôm nay đã học (\d+)\/(\d+) phút$/, 'Completed $1/$2 min today'],
