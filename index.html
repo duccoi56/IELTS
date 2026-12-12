@@ -24,6 +24,12 @@
   <script>
     // Tùy chọn Firebase Cloud Sync: dán firebaseConfig của bạn vào đây (xem FIREBASE_SETUP.md)
     (function () {
+      const host = (typeof window !== 'undefined' && window.location && window.location.hostname) ? window.location.hostname : '';
+      const isOfficialHost = host === 'duccoi56.github.io' || host === 'localhost' || host === '127.0.0.1';
+      if (!isOfficialHost) {
+        window.DEFAULT_FIREBASE_CONFIG = window.DEFAULT_FIREBASE_CONFIG || {};
+        return;
+      }
       window.DEFAULT_FIREBASE_CONFIG = window.DEFAULT_FIREBASE_CONFIG || {
         apiKey: "AIzaSyBdI7p-sbrSwLjdm7JGmzBk0Q8mopH4sZY",
         authDomain: "ielts-mastery-5e170.firebaseapp.com",
@@ -1088,6 +1094,9 @@ body.dash-view-today.bridge-mode-v75 #v70A0BridgeBanner {
 #floatingTtsAccentWidget {
   z-index: 35 !important;
 }
+body:has(#tab-mocktest.active):has(#mockReadingView:not(.hidden)):has(#cdBottomNavV80) #floatingTtsAccentWidget {
+  bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px)) !important;
+}
 body:has(.fixed.inset-0:not(.hidden)) #floatingTtsAccentWidget,
 body.reading-focus-mode #floatingTtsAccentWidget,
 body.writing-focus-mode #floatingTtsAccentWidget {
@@ -1595,7 +1604,7 @@ html {
             <button type="button" id="headerMoreMenuBtn" class="v799-header-icon-btn w-9 h-9 rounded-full inline-flex items-center justify-center bg-slate-100/90 hover:bg-slate-200/90 text-slate-700 border border-slate-200/80 shadow-2xs transition-all" title="Cài đặt &amp; Tiện ích" aria-label="Mở menu Cài đặt &amp; Tiện ích" aria-expanded="false">
               <i data-lucide="settings" class="w-[18px] h-[18px]"></i>
             </button>
-            <div id="headerUtilityMenu" class="hidden absolute right-0 mt-2 w-64 rounded-2xl border border-slate-200 bg-white shadow-xl p-2.5 space-y-2 z-50">
+            <div id="headerUtilityMenu" class="hidden absolute right-0 top-full mt-2 w-64 max-h-[calc(100vh-80px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-xl p-2.5 space-y-2 z-50">
               <div id="appLangSwitcherRow" class="px-2 pt-1 pb-2 border-b border-slate-100 space-y-1.5">
                 <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
                   <span class="flex items-center gap-1.5" data-i18n-static="lang-label"><i data-lucide="languages" class="w-3.5 h-3.5 text-brand-600"></i> Ngôn ngữ ứng dụng</span>
@@ -5959,9 +5968,59 @@ html {
       this.lastSavedAt = null;
       this.syncTimer = null;
       this._saveChain = Promise.resolve();
+      this._tabId = 'tab_' + Math.random().toString(36).slice(2) + '_' + Date.now();
+      this._bc = null;
+      this._crossTabInstalled = false;
+    }
+    installCrossTabSync() {
+      if (this._crossTabInstalled || typeof window === 'undefined') return;
+      this._crossTabInstalled = true;
+      const handleIncoming = async (msg) => {
+        if (!msg || msg.tabId === this._tabId) return;
+        try {
+          const incoming = await this.loadFullState();
+          if (!incoming || typeof incoming !== 'object') return;
+          const st = window.appState;
+          if (st && typeof st === 'object') {
+            st.xp = Math.max(Number(st.xp) || 0, Number(incoming.xp) || 0);
+            ['completedItems', 'readingScores', 'listeningScores', 'grammarScores', 'vocabSrs', 'vocabMastery', 'speakingDone', 'v70PhonicsDone', 'v70ReadersDone', 'v66DictationDone'].forEach(k => {
+              if (incoming[k] && typeof incoming[k] === 'object' && !Array.isArray(incoming[k])) {
+                st[k] = Object.assign({}, incoming[k], st[k] || {});
+              }
+            });
+            if (incoming.hasAssessedBands) st.hasAssessedBands = true;
+            this.kvCache.set('ielts_mastery_state_v2', JSON.stringify(st));
+            if (typeof window.updateHeaderAndKPIs === 'function') window.updateHeaderAndKPIs();
+            if (typeof window.refreshTodayV79 === 'function') window.refreshTodayV79();
+          }
+        } catch {}
+      };
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          this._bc = new BroadcastChannel('ielts_mastery_sync_v1');
+          this._bc.onmessage = (ev) => { void handleIncoming(ev && ev.data); };
+        }
+      } catch {}
+      window.addEventListener('storage', (ev) => {
+        if (!ev || ev.key !== 'ielts_sync_ping_v80' || !ev.newValue) return;
+        try { void handleIncoming(JSON.parse(ev.newValue)); } catch {}
+      });
+    }
+    notifyOtherTabs(updatedAt) {
+      const payload = { type: 'state-updated', tabId: this._tabId, updatedAt: updatedAt || Date.now() };
+      try { if (this._bc) this._bc.postMessage(payload); } catch {}
+      try {
+        const ls = safeLocalStorage();
+        if (ls) {
+          const raw = JSON.stringify(payload);
+          if (this._origSetItem) this._origSetItem.call(ls, 'ielts_sync_ping_v80', raw);
+          else ls.setItem('ielts_sync_ping_v80', raw);
+        }
+      } catch {}
     }
     async init() {
       try { this.db = await openDatabase(); } catch { this.db = null; }
+      this.installCrossTabSync();
       if (this.db) {
         try {
           const kvs = await txGetAll(this.db, STORES.KV_PREFS);
@@ -6153,6 +6212,9 @@ html {
           tx.onerror = () => reject(tx.error || new Error('IndexedDB transaction error'));
           tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
         });
+        if (!opts.fromCrossTab) {
+          this.notifyOtherTabs(now);
+        }
         if (!opts.skipSyncQueue) {
           this.scheduleCloudFlush(stamped);
         }
@@ -6310,6 +6372,7 @@ html {
       if (!code) throw new Error('Missing inline script: ' + src);
       const sEl = document.createElement('script'); sEl.textContent = code; document.body.appendChild(sEl);
       loadedScripts.add(src);
+      try { delete window.__INLINE_LEGACY_SCRIPTS__[src]; } catch {}
       inflightScripts.delete(src);
     }).catch(err => {
       inflightScripts.delete(src);
@@ -22806,7 +22869,7 @@ html {
     const onReading = tabRead.classList.contains('active');
     const sheetOpen = Boolean(sheet && sheet.classList.contains('is-open'));
     const focusOn = document.body.classList.contains('reading-focus-mode');
-    pill.classList.toggle('is-visible', onReading && !sheetOpen);
+    pill.classList.toggle('is-visible', onReading && focusOn && !sheetOpen);
     pill.classList.toggle('is-focus-on', focusOn);
     const lbl = document.getElementById('v799ReadingFocusLabel');
     if (lbl) {
@@ -22823,11 +22886,6 @@ html {
 
   function setReadingFocus(on) {
     document.body.classList.toggle('reading-focus-mode', Boolean(on));
-    document.addEventListener('click', (e) => {
-      if (e.target && e.target.closest && e.target.closest('[data-tab]')) {
-        setTimeout(syncFocusPill, 40);
-      }
-    });
     syncFocusPill();
   }
 
@@ -22845,6 +22903,14 @@ html {
       closeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         setReadingFocus(false);
+      });
+    }
+    if (!window.__v799FocusTabClickBound) {
+      window.__v799FocusTabClickBound = true;
+      document.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('[data-tab]')) {
+          setTimeout(syncFocusPill, 40);
+        }
       });
     }
     const tabRead = document.getElementById('tab-reading');
@@ -23249,9 +23315,21 @@ html {
 
   let isMutating = false;
   let observerStarted = false;
+  let activeObserver = null;
+  function stopObserver() {
+    if (activeObserver) {
+      try { activeObserver.disconnect(); } catch (e) {}
+      activeObserver = null;
+    }
+    observerStarted = false;
+  }
   function setLanguage(lang, opts) {
     const target = lang === 'en' ? 'en' : 'vi';
-    if (target === 'en' && !observerStarted && document.body) startObserver();
+    if (target === 'en') {
+      if (!observerStarted && document.body) startObserver();
+    } else {
+      stopObserver();
+    }
     currentLang = target;
     try { localStorage.setItem(LS_LANG_KEY, target); } catch (e) {}
     document.documentElement.lang = target;
@@ -23312,7 +23390,7 @@ html {
   }
 
   function startObserver() {
-    if (observerStarted || !document.body) return;
+    if (observerStarted || activeObserver || !document.body) return;
     observerStarted = true;
     const obs = new MutationObserver((mutations) => {
       if (currentLang !== 'en' || isMutating) return;
@@ -23342,6 +23420,7 @@ html {
         isMutating = false;
       }
     });
+    activeObserver = obs;
     obs.observe(document.body, {
       childList: true,
       subtree: true,
@@ -23360,7 +23439,6 @@ html {
       const target = btn.getAttribute('data-app-lang');
       if (target) setLanguage(target);
     });
-    startObserver();
     syncLangButtons();
     if (currentLang === 'en') {
       setTimeout(() => setLanguage('en', { silent: true }), 120);

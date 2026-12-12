@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v79.9-data-audit-20261211-183a45';
+const BUILD_VERSION = 'v79.9-p0-20261212-76b1a0';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './index.html',
@@ -25,7 +25,14 @@ const CACHEABLE_CDN_HOSTS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then((cache) => Promise.all(
+        CORE_ASSETS.map((asset) =>
+          fetch(new Request(asset, { cache: 'reload' }))
+            .then((resp) => {
+              if (resp && resp.ok) return cache.put(asset, resp);
+            })
+        )
+      ))
   );
 });
 
@@ -55,7 +62,10 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request).then((resp) => {
+      const networkFetch = (isSameOrigin
+        ? fetch(event.request.url, { cache: 'no-cache', credentials: 'same-origin' })
+        : fetch(event.request)
+      ).then((resp) => {
         if (resp && (resp.status === 200 || resp.type === 'opaque')) {
           const clone = resp.clone();
           return caches.open(CACHE_NAME)
