@@ -23535,5 +23535,251 @@ html {
 })();
 </script>
 
+<style id="v799SheetPullDownCss">
+  .v791-sheet-handle {
+    width: 44px;
+    height: 5px;
+    position: relative;
+    cursor: grab;
+    touch-action: none;
+    transition: width 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+  }
+  /* Generous invisible touch hit-area above/below grip pill for effortless 1-thumb pull-down */
+  .v791-sheet-handle::after {
+    content: "";
+    position: absolute;
+    inset: -14px -48px;
+  }
+  .v799-sheet-dragging .v791-sheet-handle {
+    width: 54px;
+    background: #cc785c !important;
+    cursor: grabbing;
+  }
+  .v799-sheet-dragging {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+</style>
+<script id="v799SheetPullDownSuite">
+(function () {
+  'use strict';
+  if (window.__V799_SHEET_PULLDOWN_INIT__) return;
+  window.__V799_SHEET_PULLDOWN_INIT__ = true;
+
+  function isMobileSheetMode() {
+    return Boolean(
+      (document.body && document.body.getAttribute('data-layout') === 'iphone') ||
+      (window.matchMedia && window.matchMedia('(max-width: 768px)').matches)
+    );
+  }
+
+  function attachSheetPullDown(sheet, getBackdrop, onClose, opts) {
+    if (!sheet || sheet.__v799PullDownBound) return;
+    sheet.__v799PullDownBound = true;
+    const onlyMobile = Boolean(opts && opts.onlyMobile);
+
+    let tracking = false;
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let lastY = 0;
+    let lastTs = 0;
+    let velocityY = 0;
+    let currentDy = 0;
+    let fromTopZone = false;
+
+    const isSheetOpen = () => {
+      if (onlyMobile && !isMobileSheetMode()) return false;
+      if (sheet.id === 'headerUtilityMenu') return !sheet.classList.contains('hidden');
+      return sheet.classList.contains('is-open');
+    };
+
+    const isInteractiveInput = (target) => {
+      if (!target || !target.closest) return false;
+      return Boolean(target.closest('input, select, textarea, [contenteditable="true"]'));
+    };
+
+    const cleanupInlineStyles = (backdrop) => {
+      sheet.classList.remove('v799-sheet-dragging');
+      sheet.style.transition = '';
+      sheet.style.transform = '';
+      if (backdrop) {
+        backdrop.style.transition = '';
+        backdrop.style.opacity = '';
+      }
+    };
+
+    const startGesture = (clientX, clientY, target) => {
+      if (!isSheetOpen()) return;
+      if (isInteractiveInput(target)) return;
+      const rect = sheet.getBoundingClientRect();
+      const relY = clientY - rect.top;
+      const hitHandle = Boolean(target && target.closest && target.closest('.v791-sheet-handle'));
+      fromTopZone = hitHandle || relY <= 84;
+      // Only track if starting in the top handle/header zone OR when content is scrolled to the very top
+      if (!fromTopZone && sheet.scrollTop > 2) return;
+      tracking = true;
+      dragging = false;
+      startX = clientX;
+      startY = clientY;
+      lastY = clientY;
+      lastTs = performance.now();
+      velocityY = 0;
+      currentDy = 0;
+    };
+
+    const moveGesture = (clientX, clientY, ev) => {
+      if (!tracking) return;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+
+      if (!dragging) {
+        if (dy < 6) {
+          // Upward scroll inside sheet: cancel pull-down tracking
+          if (dy < -6) tracking = false;
+          return;
+        }
+        if (Math.abs(dx) > dy * 0.9 && !fromTopZone) {
+          tracking = false;
+          return;
+        }
+        if (!fromTopZone && sheet.scrollTop > 2) {
+          tracking = false;
+          return;
+        }
+        dragging = true;
+        sheet.classList.add('v799-sheet-dragging');
+        sheet.style.transition = 'none';
+        const bd = typeof getBackdrop === 'function' ? getBackdrop() : null;
+        if (bd) bd.style.transition = 'none';
+      }
+
+      if (dragging) {
+        if (ev && ev.cancelable) ev.preventDefault();
+        const now = performance.now();
+        const dt = Math.max(1, now - lastTs);
+        velocityY = (clientY - lastY) / dt;
+        lastY = clientY;
+        lastTs = now;
+        currentDy = Math.max(0, dy);
+        sheet.style.transform = 'translate3d(0,' + currentDy.toFixed(1) + 'px,0)';
+        const bd = typeof getBackdrop === 'function' ? getBackdrop() : null;
+        if (bd) {
+          const fade = Math.max(0.12, 1 - currentDy / 380);
+          bd.style.opacity = String(fade.toFixed(3));
+        }
+      }
+    };
+
+    const endGesture = () => {
+      if (!tracking) return;
+      tracking = false;
+      if (!dragging) return;
+      dragging = false;
+
+      const bd = typeof getBackdrop === 'function' ? getBackdrop() : null;
+      const sheetH = Math.max(240, sheet.getBoundingClientRect().height || 400);
+      const distThreshold = Math.min(100, sheetH * 0.24);
+      const shouldDismiss = currentDy >= distThreshold || (currentDy >= 28 && velocityY >= 0.5);
+
+      if (shouldDismiss) {
+        sheet.style.transition = 'transform 0.18s cubic-bezier(0.32, 0.72, 0, 1)';
+        sheet.style.transform = 'translate3d(0,104%,0)';
+        if (bd) {
+          bd.style.transition = 'opacity 0.18s ease';
+          bd.style.opacity = '0';
+        }
+        window.setTimeout(() => {
+          try { if (typeof onClose === 'function') onClose(); } catch (e) {}
+          cleanupInlineStyles(bd);
+        }, 185);
+      } else {
+        sheet.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+        sheet.style.transform = 'translate3d(0,0,0)';
+        if (bd) {
+          bd.style.transition = 'opacity 0.2s ease';
+          bd.style.opacity = '';
+        }
+        window.setTimeout(() => cleanupInlineStyles(bd), 245);
+      }
+    };
+
+    // Touch events (iOS Safari / Android Chrome native)
+    sheet.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      startGesture(e.touches[0].clientX, e.touches[0].clientY, e.target);
+    }, { passive: true });
+    sheet.addEventListener('touchmove', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      moveGesture(e.touches[0].clientX, e.touches[0].clientY, e);
+    }, { passive: false });
+    sheet.addEventListener('touchend', endGesture, { passive: true });
+    sheet.addEventListener('touchcancel', endGesture, { passive: true });
+
+    // Mouse drag fallback on top handle/header zone (for iPad trackpad & desktop responsive testing)
+    sheet.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      const rect = sheet.getBoundingClientRect();
+      const hitHandle = Boolean(e.target && e.target.closest && e.target.closest('.v791-sheet-handle'));
+      if (!hitHandle && (e.clientY - rect.top) > 64) return;
+      if (e.target && e.target.closest && e.target.closest('button, a, input, select')) return;
+      startGesture(e.clientX, e.clientY, e.target);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!tracking) return;
+      moveGesture(e.clientX, e.clientY, e);
+    });
+    window.addEventListener('mouseup', () => {
+      if (tracking) endGesture();
+    });
+  }
+
+  window.attachSheetPullDownV799 = attachSheetPullDown;
+
+  function wireAllSheets() {
+    attachSheetPullDown(
+      document.getElementById('v799ListenControlSheet'),
+      () => document.getElementById('v799ListenSheetBackdrop'),
+      () => {
+        if (typeof window.closeIosListeningSheetV799 === 'function') window.closeIosListeningSheetV799();
+        else document.getElementById('v799CloseListenSheetBtn')?.click();
+      }
+    );
+    attachSheetPullDown(
+      document.getElementById('v798ReadControlSheet'),
+      () => document.getElementById('v798ReadSheetBackdrop'),
+      () => {
+        if (typeof window.closeIosReadingSheetV798 === 'function') window.closeIosReadingSheetV798();
+        else document.getElementById('v798CloseReadSheetBtn')?.click();
+      }
+    );
+    attachSheetPullDown(
+      document.getElementById('mobileMoreSheetV791'),
+      () => document.getElementById('v791SheetBackdrop'),
+      () => { document.getElementById('v791SheetBackdrop')?.click(); }
+    );
+    attachSheetPullDown(
+      document.getElementById('headerUtilityMenu'),
+      () => document.getElementById('v791SheetBackdrop'),
+      () => {
+        const m = document.getElementById('headerUtilityMenu');
+        if (m) m.classList.add('hidden');
+        const btn = document.getElementById('headerMoreMenuBtn');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+        document.getElementById('v791SheetBackdrop')?.classList.remove('is-open');
+      },
+      { onlyMobile: true }
+    );
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wireAllSheets, { once: true });
+  } else {
+    wireAllSheets();
+  }
+  window.addEventListener('ielts:runtime-ready', wireAllSheets, { once: true });
+})();
+</script>
+
 </body>
 </html>
