@@ -1572,7 +1572,7 @@ html {
           <div class="flex items-center rounded-full border border-slate-200 bg-slate-50 overflow-hidden text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0">
             <span class="flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 text-slate-700 border-r border-slate-200" title="Chuỗi ngày học liên tiếp (Study Streak)">
               <i data-lucide="flame" class="w-3.5 h-3.5 text-orange-500"></i>
-              <span id="streakCounter">0</span><span class="hidden sm:inline">ngày</span>
+              <span id="streakCounter">0</span><span id="streakUnitLabel" data-i18n-skip="true" class="hidden sm:inline">ngày</span>
             </span>
             <span class="flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 text-slate-700" title="Tổng điểm kinh nghiệm XP">
               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
@@ -2441,16 +2441,15 @@ html {
                 </button>
               </div>
               <p class="hidden sm:block text-[10px] text-slate-400 text-center mt-2">Phím tắt: <kbd class="px-1 py-0.5 rounded bg-slate-100 border border-slate-200">Space</kbd> lật thẻ • <kbd class="px-1 py-0.5 rounded bg-slate-100 border border-slate-200">←/→</kbd> chuyển thẻ • <kbd class="px-1 py-0.5 rounded bg-slate-100 border border-slate-200">A</kbd> nghe phát âm</p>
-              <p class="sm:hidden text-[11px] text-slate-400 text-center mt-2">👆 Vuốt trái/phải đổi thẻ • Chạm từ để lật nghĩa</p>
             </div>
           </div>
 
           <div id="vocabQueuePane" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
             <div id="vocabQueueHeader" class="flex items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-slate-900">Hàng đợi ôn tập &amp; My Deck</h3>
-              <div class="flex items-center gap-2">
-                <span id="vocabListCount" class="text-xs text-slate-500 font-medium">281 từ</span>
-                <button type="button" id="v80VocabQueueMobileToggle" class="lg:hidden px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Mở danh sách ▾</button>
+              <h3 class="text-sm font-bold text-slate-900 min-w-0 truncate">Hàng đợi ôn tập &amp; My Deck</h3>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="vocabListCount" class="text-xs text-slate-500 font-medium whitespace-nowrap">281 từ</span>
+                <button type="button" id="v80VocabQueueMobileToggle" class="lg:hidden px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold whitespace-nowrap shrink-0">Mở danh sách ▾</button>
               </div>
             </div>
             <div id="vocabQueueBody" class="space-y-3">
@@ -4891,7 +4890,7 @@ html {
   </div>
 
   <!-- Toast Container -->
-  <div id="toastContainer" class="fixed bottom-20 right-3 left-3 sm:bottom-5 sm:right-5 sm:left-auto z-50 flex flex-col items-end gap-2 pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-16 right-3 left-3 sm:top-16 sm:bottom-auto sm:right-5 sm:left-auto z-50 flex flex-col items-end gap-2 pointer-events-none"></div>
 
   <!-- Floating TTS Accent Picker Pop-up (Shown on TTS-enabled tabs: Vocab, Listening, Speaking, Mock Test) -->
   <div id="floatingTtsAccentWidget" class="hidden fixed z-30 flex flex-col items-end gap-2">
@@ -16404,8 +16403,8 @@ html {
     b.type = 'button';
     b.id = 'openQuickSearchBtnV80';
     b.title = 'Tìm nhanh toàn ứng dụng (Ctrl+K / ⌘K)';
-    b.className = 'hidden sm:inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-600 transition-colors';
-    b.innerHTML = '<span>🔎</span><kbd class="text-[10px] text-slate-500">⌘K</kbd>';
+    b.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-600 transition-colors whitespace-nowrap shrink-0';
+    b.innerHTML = '<span class="leading-none">🔎</span><kbd class="text-[10px] text-slate-500 leading-none font-sans">⌘K</kbd>';
     dictBtn.parentNode.insertBefore(b, dictBtn);
     b.addEventListener('click', window.openQuickSearchV80);
   }
@@ -17619,7 +17618,7 @@ html {
       <span>Từ điển</span>
     </button>
     <button type="button" data-sheet-action="theme" class="v799-util-mini-btn">
-      <i data-lucide="moon" class="w-4 h-4 text-slate-600 shrink-0"></i>
+      <span id="sheetThemeIconWrap" class="inline-flex items-center justify-center shrink-0"><i data-lucide="moon" class="w-4 h-4 text-slate-600 shrink-0"></i></span>
       <span id="sheetThemeLabel">Nền tối</span>
     </button>
     <button type="button" data-sheet-action="cloud" class="v799-util-mini-btn">
@@ -17655,7 +17654,8 @@ html {
   const MORE_TABS_FMODE = new Set(['errorlog', 'handbook']);
 
   function isMobileViewport() {
-    return window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+    return (document.body && document.body.getAttribute('data-layout') === 'iphone') ||
+      Boolean(window.matchMedia && window.matchMedia('(max-width: 768px)').matches);
   }
 
   function getActiveTabId() {
@@ -17741,16 +17741,26 @@ html {
 
   function syncThemeLabel() {
     const lbl = document.getElementById('sheetThemeLabel');
+    const iconWrap = document.getElementById('sheetThemeIconWrap');
+    const isDark = document.body.classList.contains('dark-mode') || document.documentElement.classList.contains('dark');
     if (lbl) {
-      const isDark = document.body.classList.contains('dark-mode') || document.documentElement.classList.contains('dark');
       const isEnTheme = window.IeltsI18nV799 && typeof window.IeltsI18nV799.getLanguage === 'function' && window.IeltsI18nV799.getLanguage() === 'en';
       lbl.textContent = isDark ? (isEnTheme ? 'Light Mode' : 'Nền sáng') : (isEnTheme ? 'Dark Mode' : 'Nền tối');
+    }
+    if (iconWrap) {
+      iconWrap.innerHTML = isDark
+        ? '<i data-lucide="sun" class="w-4 h-4 text-amber-400 shrink-0"></i>'
+        : '<i data-lucide="moon" class="w-4 h-4 text-slate-600 shrink-0"></i>';
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try { window.lucide.createIcons({ nameAttr: 'data-lucide' }); } catch (e) {}
+      }
     }
   }
 
   function openMoreSheet() {
     if (typeof window.closeIosReadingSheetV798 === 'function') window.closeIosReadingSheetV798();
     if (typeof window.closeIosListeningSheetV799 === 'function') window.closeIosListeningSheetV799();
+    if (typeof window.closeVocabControlSheetV80 === 'function') window.closeVocabControlSheetV80();
     const sheet = document.getElementById('mobileMoreSheetV791');
     const backdrop = document.getElementById('v791SheetBackdrop');
     const btn = document.getElementById('iosMoreDrawerBtn');
@@ -17771,6 +17781,7 @@ html {
   function closeAllSheets() {
     if (typeof window.closeIosReadingSheetV798 === 'function') window.closeIosReadingSheetV798();
     if (typeof window.closeIosListeningSheetV799 === 'function') window.closeIosListeningSheetV799();
+    if (typeof window.closeVocabControlSheetV80 === 'function') window.closeVocabControlSheetV80();
     const sheet = document.getElementById('mobileMoreSheetV791');
     const backdrop = document.getElementById('v791SheetBackdrop');
     const btn = document.getElementById('iosMoreDrawerBtn');
@@ -17780,13 +17791,15 @@ html {
       sheet.classList.remove('is-open');
       sheet.setAttribute('aria-hidden', 'true');
     }
-    if (utilMenu && isMobileViewport() && !utilMenu.classList.contains('hidden')) {
+    if (utilMenu && !utilMenu.classList.contains('hidden')) {
       utilMenu.classList.add('hidden');
       if (utilBtn) utilBtn.setAttribute('aria-expanded', 'false');
     }
     if (backdrop) backdrop.classList.remove('is-open');
     if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('v799-sheet-drag-lock');
   }
+  window.closeAllMobileSheetsV791 = closeAllSheets;
 
   function bindPhase1Events() {
     const moreBtn = document.getElementById('iosMoreDrawerBtn');
@@ -17841,6 +17854,7 @@ html {
       btn.addEventListener('click', () => {
         const mode = btn.dataset.sheetLayout;
         const origBtn = document.querySelector('#headerUtilityMenu .layout-mode-btn[data-layout-mode="' + mode + '"]');
+        closeAllSheets();
         if (origBtn) {
           origBtn.click();
         } else {
@@ -18243,7 +18257,8 @@ html {
   window.__V792_MOBILE_P2_INIT__ = true;
 
   function isMobileViewport() {
-    return window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+    return (document.body && document.body.getAttribute('data-layout') === 'iphone') ||
+      Boolean(window.matchMedia && window.matchMedia('(max-width: 768px)').matches);
   }
 
   // ==================== 1. READING MOBILE SPLIT TOGGLE & COLLAPSIBLE FILTER ====================
@@ -18756,7 +18771,13 @@ html {
   window.__V793_MOBILE_P3_INIT__ = true;
 
   function isMobileViewport() {
-    return window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+    return (document.body && document.body.getAttribute('data-layout') === 'iphone') ||
+      Boolean(window.matchMedia && window.matchMedia('(max-width: 768px)').matches);
+  }
+
+  function isSwipeCapableContext() {
+    const lay = document.body ? document.body.getAttribute('data-layout') : 'web';
+    return isMobileViewport() || lay === 'ipad' || lay === 'iphone';
   }
 
   // ==================== 1. VOCAB FLASHCARD SWIPE GESTURES ====================
@@ -18795,7 +18816,9 @@ html {
     let dy = 0;
     let tracking = false;
     let horizontalLocked = false;
-    const SWIPE_THRESHOLD = 85;
+    let isCommitting = false;
+    let activeInputSource = null;
+    const SWIPE_THRESHOLD = 80;
 
     function resetCardVisual() {
       card.classList.remove('is-swiping');
@@ -18807,42 +18830,50 @@ html {
     }
 
     function commitSwipe(direction) {
+      if (isCommitting) return;
+      isCommitting = true;
+      window.__v793JustSwipedAt = Date.now();
       card.classList.remove('is-swiping');
       card.style.transform = direction === 'right'
         ? 'translateX(120%) rotate(8deg)'
         : 'translateX(-120%) rotate(-8deg)';
       setTimeout(() => {
-        if (direction === 'right') {
-          const masteredBtn = card.querySelector('.srs-rate-btn[data-rate="mastered"]') || document.getElementById('nextCardBtn');
-          if (masteredBtn) masteredBtn.click();
-        } else {
-          const againBtn = card.querySelector('.srs-rate-btn[data-rate="new"]') || document.getElementById('prevCardBtn');
-          if (againBtn) againBtn.click();
+        try {
+          if (direction === 'right') {
+            const masteredBtn = card.querySelector('.srs-rate-btn[data-rate="mastered"]') || document.getElementById('nextCardBtn');
+            if (masteredBtn) masteredBtn.click();
+          } else {
+            const againBtn = card.querySelector('.srs-rate-btn[data-rate="new"]') || document.getElementById('prevCardBtn');
+            if (againBtn) againBtn.click();
+          }
+        } finally {
+          resetCardVisual();
+          isCommitting = false;
         }
-        resetCardVisual();
-      }, 160);
+      }, 150);
     }
 
-    card.addEventListener('touchstart', (e) => {
-      if (!isMobileViewport() || !e.touches || e.touches.length !== 1) return;
-      if (e.target && e.target.closest && e.target.closest('button, a, input, select, textarea')) return;
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
+    function beginSwipe(x, y, target, source) {
+      if (isCommitting || !isSwipeCapableContext()) return;
+      if (target && target.closest && target.closest('button, a, input, select, textarea')) return;
+      startX = x;
+      startY = y;
       dx = 0;
       dy = 0;
       tracking = true;
       horizontalLocked = false;
-    }, { passive: true });
+      activeInputSource = source;
+    }
 
-    card.addEventListener('touchmove', (e) => {
-      if (!tracking || !e.touches || e.touches.length !== 1) return;
-      dx = e.touches[0].clientX - startX;
-      dy = e.touches[0].clientY - startY;
+    function moveSwipe(x, y, source) {
+      if (!tracking || activeInputSource !== source) return;
+      dx = x - startX;
+      dy = y - startY;
 
       if (!horizontalLocked) {
         if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 12) {
-          // Vertical scroll intent -> abort swipe tracking
           tracking = false;
+          activeInputSource = null;
           resetCardVisual();
           return;
         }
@@ -18867,26 +18898,49 @@ html {
           if (rStamp) rStamp.style.opacity = '0';
         }
       }
-    }, { passive: true });
+    }
 
-    card.addEventListener('touchend', () => {
-      if (!tracking) return;
+    function endSwipe(source) {
+      if (!tracking || activeInputSource !== source) return;
       tracking = false;
-      if (horizontalLocked && dx >= SWIPE_THRESHOLD) {
-        commitSwipe('right');
-      } else if (horizontalLocked && dx <= -SWIPE_THRESHOLD) {
-        commitSwipe('left');
+      activeInputSource = null;
+      if (horizontalLocked) {
+        window.__v793JustSwipedAt = Date.now();
+        if (dx >= SWIPE_THRESHOLD) {
+          commitSwipe('right');
+        } else if (dx <= -SWIPE_THRESHOLD) {
+          commitSwipe('left');
+        } else {
+          resetCardVisual();
+        }
       } else {
         resetCardVisual();
       }
       horizontalLocked = false;
-    }, { passive: true });
+    }
 
-    card.addEventListener('touchcancel', () => {
-      tracking = false;
-      horizontalLocked = false;
-      resetCardVisual();
+    card.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      beginSwipe(e.touches[0].clientX, e.touches[0].clientY, e.target, 'touch');
     }, { passive: true });
+    card.addEventListener('touchmove', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      moveSwipe(e.touches[0].clientX, e.touches[0].clientY, 'touch');
+    }, { passive: true });
+    card.addEventListener('touchend', () => endSwipe('touch'), { passive: true });
+    card.addEventListener('touchcancel', () => { tracking = false; activeInputSource = null; horizontalLocked = false; resetCardVisual(); }, { passive: true });
+
+    // Pointer fallback for mouse/pen drag in mobile/iPad/iPhone layouts
+    card.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.button !== 0) return;
+      beginSwipe(e.clientX, e.clientY, e.target, 'pointer');
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (activeInputSource !== 'pointer') return;
+      moveSwipe(e.clientX, e.clientY, 'pointer');
+    });
+    window.addEventListener('pointerup', () => endSwipe('pointer'));
+    window.addEventListener('pointercancel', () => { if (activeInputSource === 'pointer') { tracking = false; activeInputSource = null; horizontalLocked = false; resetCardVisual(); } });
 
     // Expose programmatic helper for verification & accessibility
     window.__v793TriggerVocabSwipe = commitSwipe;
@@ -19093,7 +19147,7 @@ html {
     border-color: rgba(129, 140, 248, 0.4) !important;
     color: #e0e7ff !important;
   }
-  body.dark-mode #mobileMoreSheetV791 [data-sheet-action="quicksearch"] span:last-child {
+  body.dark-mode #mobileMoreSheetV791 [data-sheet-action="quicksearch"] > span:last-child {
     background: #1c1b19 !important;
     border-color: #4f46e5 !important;
     color: #c7d2fe !important;
@@ -23263,6 +23317,7 @@ html {
   } catch (e) {}
 
   const origTextMap = new WeakMap();
+  const lastTranslatedMap = new WeakMap();
   const origDocTitle = document.title;
   const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'CODE', 'PRE', 'TEXTAREA', 'SVG']);
   // Protect authentic English headwords and explicit skip markers; allow Vietnamese UI hints/glosses inside reading/listening to translate cleanly
@@ -23328,14 +23383,16 @@ html {
     if (isNodeProtected(tn)) return;
     if (!origTextMap.has(tn)) {
       origTextMap.set(tn, tn.nodeValue);
-    } else if (lang === 'en' && VI_DIACRITIC_RX.test(tn.nodeValue) && tn.nodeValue !== origTextMap.get(tn)) {
+    } else if (lang === 'en' && VI_DIACRITIC_RX.test(tn.nodeValue) && tn.nodeValue !== origTextMap.get(tn) && tn.nodeValue !== lastTranslatedMap.get(tn)) {
       origTextMap.set(tn, tn.nodeValue);
     }
     const orig = origTextMap.get(tn);
     if (lang === 'vi') {
       if (tn.nodeValue !== orig) tn.nodeValue = orig;
+      lastTranslatedMap.delete(tn);
     } else {
       const tr = translateViToEn(orig);
+      lastTranslatedMap.set(tn, tr);
       if (tr !== tn.nodeValue) tn.nodeValue = tr;
     }
   }
@@ -23347,15 +23404,18 @@ html {
     for (const attr of ATTRS) {
       if (!el.hasAttribute(attr)) continue;
       const key = 'i18nOrig_' + attr.replace(/[^a-z]/gi, '');
+      const lastKey = 'i18nLast_' + attr.replace(/[^a-z]/gi, '');
       const curVal = el.getAttribute(attr);
       if (!(key in el.dataset)) {
         el.dataset[key] = curVal;
-      } else if (lang === 'en' && VI_DIACRITIC_RX.test(curVal || '') && curVal !== el.dataset[key]) {
+      } else if (lang === 'en' && VI_DIACRITIC_RX.test(curVal || '') && curVal !== el.dataset[key] && curVal !== el.dataset[lastKey]) {
         // App JS dynamically updated attribute to a new Vietnamese string
         el.dataset[key] = curVal;
       }
       const orig = el.dataset[key];
       const next = lang === 'vi' ? orig : translateViToEn(orig);
+      if (lang === 'en') el.dataset[lastKey] = next;
+      else delete el.dataset[lastKey];
       if (el.getAttribute(attr) !== next) el.setAttribute(attr, next);
     }
   }
@@ -23392,6 +23452,12 @@ html {
       enBtn.className = isEn
         ? 'app-lang-btn px-2 py-1 rounded-full bg-white text-brand-700 shadow-sm font-extrabold transition-colors'
         : 'app-lang-btn px-2 py-1 rounded-full text-slate-600 hover:text-slate-900 font-bold transition-colors';
+    }
+    const streakNumEl = document.getElementById('streakCounter');
+    const streakUnitEl = document.getElementById('streakUnitLabel');
+    if (streakUnitEl) {
+      const n = Number((streakNumEl && streakNumEl.textContent) || 0);
+      streakUnitEl.textContent = isEn ? (n === 1 ? 'day' : 'days') : 'ngày';
     }
   }
 
@@ -23483,7 +23549,7 @@ html {
             if (n.nodeType === 1 || n.nodeType === 3) batch.add(n);
           });
         } else if (m.type === 'characterData' && m.target) {
-          if (VI_DIACRITIC_RX.test(m.target.nodeValue || '')) {
+          if (VI_DIACRITIC_RX.test(m.target.nodeValue || '') && m.target.nodeValue !== lastTranslatedMap.get(m.target)) {
             origTextMap.set(m.target, m.target.nodeValue);
             batch.add(m.target);
           }
@@ -24172,6 +24238,12 @@ html {
   function openVocabSheet() {
     if (typeof window.closeIosReadingSheetV798 === 'function') window.closeIosReadingSheetV798();
     if (typeof window.closeIosListeningSheetV799 === 'function') window.closeIosListeningSheetV799();
+    const moreSh = document.getElementById('mobileMoreSheetV791');
+    if (moreSh) { moreSh.classList.remove('is-open'); moreSh.setAttribute('aria-hidden', 'true'); }
+    const moreBd = document.getElementById('v791SheetBackdrop');
+    if (moreBd) moreBd.classList.remove('is-open');
+    const utilM = document.getElementById('headerUtilityMenu');
+    if (utilM) utilM.classList.add('hidden');
     syncVocabMinimalUI();
     const sheet = document.getElementById('v80VocabControlSheet');
     const bd = document.getElementById('v80VocabSheetBackdrop');
@@ -24728,6 +24800,35 @@ html {
     }
     body[data-layout="ipad"] #writingTextarea {
       min-height: 300px !important;
+    }
+  }
+
+  /* Vocab Control Sheet: wrap level/topic chips cleanly without right-edge clipping */
+  #v80VocabSheetLevelMount #vocabLevelFilters,
+  #v80VocabSheetTopicMount #vocabTopicFilters {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    gap: 6px !important;
+  }
+  #v80VocabSheetLevelMount #vocabLevelFilters > *,
+  #v80VocabSheetTopicMount #vocabTopicFilters > * {
+    flex-shrink: 1 !important;
+    white-space: normal !important;
+  }
+
+  /* Mobile Reading: prevent Paragraph A top clipping under sticky split bar */
+  @media (max-width: 768px) {
+    #readingSplitGrid {
+      margin-top: 8px !important;
+    }
+    #readingPassagePane {
+      padding-top: 1.15rem !important;
+      scroll-margin-top: 120px !important;
+    }
+    #readingPassagePane .r-para-wrap,
+    #readingPassagePane article {
+      scroll-margin-top: 120px !important;
     }
   }
 </style>

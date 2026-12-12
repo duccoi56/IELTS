@@ -4732,7 +4732,18 @@
     "Lặp lại sớm": "Repeat soon",
     "Thuộc": "Mastered",
     "Hơi nhớ": "Hard",
-    "Lọc": "Filter"
+    "Lọc": "Filter",
+    "⚡ Ôn": "⚡ Review",
+    "Phòng Thi thử 4 kỹ năng": "4-Skill Mock Test Room",
+    "Âm thanh": "Audio",
+    "⏹ Dừng chuẩn bị": "⏹ Stop Prep",
+    "⏹ Dừng nói": "⏹ Stop Speaking",
+    "Kỹ năng & Tiện ích": "Skills & Utilities",
+    "Tìm nhanh bài học, ngữ pháp, Reading/Writing…": "Quick-search lessons, grammar, Reading/Writing…",
+    "Bạn đang có": "You currently have",
+    "ở dạng": "in",
+    "— hãy luyện ngay 1 bài để vá lỗ hổng này!": "— practise 1 targeted set now to close this gap!",
+    "lỗi mở": "open errors"
   });
   window.IELTS_EN_ACADEMIC_PACK.REGEX_RULES.unshift(
     [/^Hôm nay đã học (\d+)\/(\d+) phút$/, 'Completed $1/$2 min today'],
@@ -4740,6 +4751,18 @@
     [/^Mục tiêu tuần (\d+) phút — ghi tại Thống kê → Nhật ký Input$/, 'Weekly target: $1 min — log under Stats → Input Log'],
     [/^Input ngoài app: nghe\/đọc tiếng Anh thật (\d+) phút$/, 'External Input: $1 min authentic English listening/reading'],
     [/^(\d+)\/(\d+) xong$/, '$1/$2 done'],
-    [/^\[Đoạn ([A-Z0-9]+)\]$/, '[Paragraph $1]']
+    [/^\[Đoạn ([A-Z0-9]+)\]$/, '[Paragraph $1]'],
+    [/^🔁\s*(\d+)\s*lỗi SRS đến hạn ôn hôm nay$/i, '🔁 $1 SRS errors due for review today'],
+    [/^Ôn tập đến hạn\s*\((\d+)\s*mục\)$/i, 'Due for Review ($1 items)'],
+    [/^Dạng yếu nhất hiện tại:\s*(.+)$/i, 'Current weakest question type: $1'],
+    [/Section\s*(\d+)\s*•\s*Hướng dẫn Bảo tàng/i, 'Section $1 • Museum Tour Guide'],
+    [/^1\s*lỗi mở$/i, '1 open error'],
+    [/^(\d+)\s*lỗi mở$/i, '$1 open errors'],
+    [/^1\s*ngày$/i, '1 day'],
+    [/^1\s*tuần$/i, '1 week'],
+    [/^1\s*lỗi$/i, '1 error'],
+    [/\b1\s*ngày\b/gi, '1 day'],
+    [/\b1\s*tuần\b/gi, '1 week'],
+    [/^Đạt\s*≥\s*(\d+\/\d+)\s*trong\s*(\d+)\s*bài\s*liên tiếp$/i, 'Score ≥$1 in $2 consecutive lessons']
   );
 })();
