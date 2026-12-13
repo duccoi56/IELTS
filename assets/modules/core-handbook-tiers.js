@@ -1666,7 +1666,36 @@
               <h4 class="text-sm font-extrabold text-slate-900">Biểu đồ Quỹ giờ chuẩn hóa (~200h thực hành trên app • ~530h tổng kèm tự nghe/đọc)</h4>
               <span class="text-[11px] font-mono font-semibold text-slate-500">Đồng bộ 100% với Tab Lộ trình</span>
             </div>
-            <div class="w-full overflow-x-auto">
+            <div class="v84-hb-mobile-cards">
+              <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">1. Nền tảng (0 → 4.5)</span>
+                  <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[11px] font-mono font-bold">90h app</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-indigo-500 rounded-full" style="width:45%"></div></div>
+                <p class="text-[11px] text-slate-600">8 chặng A0→B1 • <strong>~220h tổng</strong> (Phonics, Core 800, A1–A2)</p>
+              </div>
+              <div class="flex items-center justify-center">
+                <span class="px-3 py-1 rounded-full border border-amber-400 bg-amber-50 text-amber-900 text-[11px] font-extrabold">🔒 Cổng B1 Gate (sau 90h app)</span>
+              </div>
+              <div class="rounded-xl border border-sky-200 bg-sky-50/40 p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">2. Cầu nối (4.5 → 6.5)</span>
+                  <span class="px-2 py-0.5 rounded bg-sky-600 text-white text-[11px] font-mono font-bold">65h app</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-sky-500 rounded-full" style="width:77.5%; margin-left:0"></div></div>
+                <p class="text-[11px] text-slate-600">Pha 2A→2B (B1→B2) • <strong>~180h tổng</strong> (Bridge, Cổng 5.5/6.0)</p>
+              </div>
+              <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">3. Toàn phần (6.5 → 8.0+)</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-mono font-bold">45h app</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-emerald-600 rounded-full" style="width:100%"></div></div>
+                <p class="text-[11px] text-slate-600">7 chặng đích C1→C2 • <strong>~130h tổng</strong> (+12 Full Mock)</p>
+              </div>
+            </div>
+            <div class="w-full overflow-x-auto v84-hb-desktop-svg">
               <svg viewBox="0 0 880 286" class="w-full min-w-[540px] h-auto" role="img" aria-label="Biểu đồ 3 tầng lộ trình từ 0 lên 8.0+">
                 <rect x="370" y="6" width="166" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
                 <text x="453" y="21" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">🔒 Cổng B1 Gate (90h app)</text>
@@ -1707,6 +1736,12 @@
       }
 
       function renderAllocationSvg() {
+        const mobAlloc = [
+          { name: 'Tầng 1A (0→3.0)', parts: [['35%','bg-indigo-500',35], ['35%','bg-indigo-700',35], ['15%','bg-emerald-600',15], ['15%','bg-slate-900',15]] },
+          { name: 'Tầng 1B (3.0→4.5)', parts: [['25%','bg-indigo-500',25], ['30%','bg-indigo-700',30], ['25%','bg-emerald-600',25], ['20%','bg-slate-900',20]] },
+          { name: 'Tầng 2 Cầu nối (4.5→6.5)', parts: [['10%','bg-indigo-500',10], ['25%','bg-indigo-700',25], ['35%','bg-emerald-600',35], ['30%','bg-slate-900',30]] },
+          { name: 'Tầng 3 Toàn phần (6.5+)', parts: [['10%','bg-indigo-500',10], ['15%','bg-indigo-700',15], ['35%','bg-emerald-600',35], ['40%','bg-slate-900',40]] }
+        ];
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-2.5">
             <h4 class="text-sm font-extrabold text-slate-900">Tỷ trọng phân bổ thời gian dịch chuyển theo từng tầng học</h4>
@@ -1716,7 +1751,17 @@
               <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block"></span>Reading &amp; Listening</span>
               <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-900 inline-block"></span>Writing / Speaking Output &amp; Sổ lỗi</span>
             </div>
-            <div class="w-full overflow-x-auto">
+            <div class="v84-hb-mobile-cards">
+              ${mobAlloc.map(row => `
+                <div class="space-y-1">
+                  <div class="text-xs font-bold text-slate-800">${row.name}</div>
+                  <div class="w-full h-6 rounded-lg overflow-hidden flex text-[10px] font-mono font-bold text-white">
+                    ${row.parts.map(([lbl, cls, w]) => `<div class="${cls} flex items-center justify-center" style="width:${w}%">${lbl}</div>`).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="w-full overflow-x-auto v84-hb-desktop-svg">
               <svg viewBox="0 0 720 250" class="w-full min-w-[500px] h-auto" role="img" aria-label="Biểu đồ phân bổ thời gian học mỗi ngày theo 3 tầng">
                 <text x="150" y="32" text-anchor="end" font-size="13" font-weight="700" class="hb-svg-text-main">Tầng 1A (0→3.0)</text>
                 <rect x="162" y="12" width="182" height="28" rx="3" fill="#6366f1"/><text x="253" y="31" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">35%</text>

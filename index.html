@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#cc785c" />
+  <meta name="theme-color" id="metaThemeColorTag" content="#f4f1ea" />
+  <meta name="color-scheme" id="metaColorSchemeTag" content="light dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="IELTS Mastery" />
@@ -12,6 +13,22 @@
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <title>IELTS Mastery Studio — Hệ thống Luyện thi IELTS Toàn diện</title>
+  <script>
+    (function () {
+      try {
+        var isDark = localStorage.getItem('ielts_theme') === 'dark';
+        var bg = isDark ? '#151412' : '#f4f1ea';
+        var scheme = isDark ? 'dark' : 'light';
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.style.backgroundColor = bg;
+        document.documentElement.style.colorScheme = scheme;
+        var mt = document.querySelector('meta[name="theme-color"]');
+        if (mt) mt.setAttribute('content', bg);
+        var mc = document.querySelector('meta[name="color-scheme"]');
+        if (mc) mc.setAttribute('content', scheme);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet" />
@@ -10319,6 +10336,217 @@ body.dark-mode #cdNavToggleBtnV82 {
   border-color: #4b4640 !important;
   color: #ece8e0 !important;
 }
+</style>
+<style id="v84Option1PolishCss">
+  /* ==================== v84.0: iPhone Notch Sync + Option 1 UX & Touch Polish ==================== */
+  html {
+    background-color: #f4f1ea;
+    color-scheme: light;
+  }
+  html.dark {
+    background-color: #151412;
+    color-scheme: dark;
+  }
+  html body:not(.dark-mode) header,
+  html body:not(.dark-mode) header.bg-white\/95 {
+    background-color: #f4f1ea !important;
+    border-bottom-color: #e6dfd8 !important;
+  }
+  html body.dark-mode header,
+  html body.dark-mode header.bg-white\/95 {
+    background-color: #151412 !important;
+    border-bottom-color: #2e2c28 !important;
+  }
+
+  /* Responsive Handbook Ch.01 Cards (Mobile) vs SVGs (Desktop) */
+  .v84-hb-mobile-cards {
+    display: none;
+  }
+  .v84-hb-desktop-svg {
+    display: block;
+  }
+
+  @media (min-width: 1024px) {
+    #tab-writing .ielts-exam-bar {
+      padding: 0.45rem 0.9rem !important;
+    }
+    #tab-writing .ielts-split-pane.ielts-split-left,
+    #tab-writing .ielts-split-pane.ielts-split-right {
+      min-height: 430px !important;
+      padding: 0.85rem 1rem !important;
+    }
+    #writingTextarea {
+      min-height: 220px !important;
+      max-height: clamp(220px, 34vh, 340px) !important;
+    }
+  }
+
+  @media (max-width: 768px) {
+    /* 1. Seamless Notch + Header background + comfortable gap above #tierSwitcherBarV75 */
+    header {
+      padding-top: env(safe-area-inset-top, 0px) !important;
+    }
+    html body:not(.dark-mode) header,
+    html body:not(.dark-mode) header.bg-white\/95 {
+      background-color: #f4f1ea !important;
+    }
+    html body.dark-mode header,
+    html body.dark-mode header.bg-white\/95 {
+      background-color: #151412 !important;
+    }
+    body:not(.cd-exam-fullscreen):not(.mobile-kb-open) main {
+      padding-top: 0.72rem !important;
+    }
+
+    /* 2. Mobile Touch Targets >= 42px across all 10 tabs (without breaking dense grids or inline text) */
+    .tab-panel button:not(.ielts-q-pill):not([data-cd-q]):not(.v79-tiny-chip):not(#toggleIdeaBankBtn):not(#toggleBandLadderBtn):not(#toggleStartersBtn):not(#toggleOutlineBtn):not(#toggleProofreadCheckBtn):not(#exportWritingBtn):not(#clearWritingBtn),
+    #todayPlanV79 [data-v79-mins],
+    #v80VocabMinimalBar #v80VocabModePickerBtn,
+    #v80VocabMinimalBar .v80-vmini-stat,
+    #dashSubTabsBar .dash-sub-btn,
+    #readingMobileSplitBarV792 .v792-seg-btn,
+    #readingMobileSplitBarV792 .v792-filter-toggle-btn,
+    #writingMobileSplitBarV792 .v792-seg-btn,
+    #writingMobileSplitBarV792 .v792-filter-toggle-btn,
+    #mockTimerToggleBtn,
+    #mockStrictModeBtnV80,
+    #cdNavToggleBtnV82,
+    #fbBarV79W [data-fb],
+    #fbBarV79S [data-fb] {
+      min-height: 42px !important;
+    }
+    #todayPlanV79 [data-v79-mins] {
+      min-width: 42px !important;
+      padding: 0 10px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .tab-panel .ielts-q-pill {
+      min-width: 38px !important;
+      min-height: 38px !important;
+    }
+    #tab-writing #toggleIdeaBankBtn,
+    #tab-writing #toggleBandLadderBtn,
+    #tab-writing #toggleStartersBtn,
+    #tab-writing #toggleOutlineBtn,
+    #tab-writing #toggleProofreadCheckBtn,
+    #tab-writing #exportWritingBtn,
+    #tab-writing #clearWritingBtn {
+      min-height: 38px !important;
+      padding: 4px 8px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+    }
+
+    /* 3. Grammar mobile: unwrap level filters & Stage 0 sub-tabs cleanly so zero overflow */
+    #grammarModeTabs {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+    }
+    #grammarModeTabs .g-mode-btn {
+      min-width: 0 !important;
+      width: 100% !important;
+      padding: 8px 6px !important;
+      font-size: 12px !important;
+    }
+    #grammarLevelFilters {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      overflow-x: visible !important;
+      gap: 6px !important;
+    }
+    #grammarLevelFilters > span {
+      flex: 1 0 100% !important;
+      width: 100% !important;
+      white-space: normal !important;
+    }
+    #grammarLevelFilters > button {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      white-space: normal !important;
+      text-align: center !important;
+      padding: 6px 10px !important;
+      line-height: 1.25 !important;
+      min-height: 42px !important;
+    }
+    #grammarLevelFilters #startMixedGrammarBtn {
+      margin-left: 0 !important;
+      flex: 1 0 100% !important;
+    }
+    #grammarStage0SubTabBarV76 {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+    }
+    #grammarStage0SubTabBarV76 .v76-g0-subtab {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      white-space: normal !important;
+      text-align: center !important;
+      line-height: 1.25 !important;
+    }
+
+    /* 4. Writing mobile chrome compression: keep #writingPromptText high above the fold */
+    #tab-writing:not(.v84-write-tools-open) > details,
+    #tab-writing:not(.v84-write-tools-open) #writingTypeFilterBar,
+    #tab-writing:not(.v84-write-tools-open) #writingTimerWrap,
+    #tab-writing:not(.v84-write-tools-open) .ielts-exam-bar > div:last-child {
+      display: none !important;
+    }
+    #tab-writing.v84-write-tools-open #writingTypeFilterBar {
+      flex-wrap: wrap !important;
+      overflow-x: visible !important;
+    }
+    #tab-writing .ielts-exam-bar {
+      padding: 0.4rem 0.55rem !important;
+      gap: 0.35rem !important;
+    }
+    #tab-writing .ielts-exam-bar > div:first-child {
+      gap: 0.3rem !important;
+    }
+    #tab-writing .ielts-exam-bar > div:first-child > span:first-child {
+      display: none !important;
+    }
+    #writingMobileSplitBarV792 .v792-seg-btn {
+      font-size: 12px !important;
+      padding: 0 4px !important;
+      gap: 3px !important;
+    }
+    #writingMobileSplitBarV792 .v792-filter-toggle-btn {
+      padding: 0 8px !important;
+      font-size: 11.5px !important;
+    }
+    #tab-writing .ielts-split-pane.ielts-split-left,
+    #tab-writing .ielts-split-pane.ielts-split-right {
+      padding: 0.55rem 0.65rem !important;
+      gap: 0.45rem !important;
+    }
+    #tab-writing #writingLeftPanePrompt {
+      gap: 0.45rem !important;
+    }
+    #tab-writing #writingLeftPanePrompt .p-4 {
+      padding: 0.6rem 0.7rem !important;
+    }
+    #tab-writing #writingTypeBadge {
+      max-width: 175px !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+
+    /* 5. Handbook Ch.01 Mobile Vertical Cards instead of wide horizontal SVGs */
+    .v84-hb-mobile-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .v84-hb-desktop-svg {
+      display: none !important;
+    }
+  }
 </style>
   <script src="./assets/modules/core-handbook-tiers.js"></script>
   <script src="./assets/modules/roadmap-today-v82.js"></script>

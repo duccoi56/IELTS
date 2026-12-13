@@ -743,7 +743,7 @@
     },
     {
       q: 'Người mất gốc hoàn toàn (0 điểm) có thật sự tự học lên 8.0+ trên web này được không?',
-      a: 'Có, nếu bạn kiên trì đủ quỹ giờ. Lộ trình trong app khớp Bản đồ giờ học ở Cẩm nang (~90–120 phút/ngày, tổng ≈ <strong>1.000 giờ / khoảng 18 tháng</strong>): <strong>Giai đoạn 1 (Tuần 1–28, ~400 giờ, A0 → B1)</strong> đi hết Đường ray 8 chặng Nền tảng (Phonics → IPA → Core 800 → Micro-Dictation → Graded Readers → Grammar 0 → Viết câu → 15 bài Nói A0–A2). <strong>Giai đoạn 2 (Tháng 8–13, ~320 giờ, B1 → C1)</strong> lên Cầu nối 4.5–6.5 luyện Reading/Listening rồi Writing/Speaking. <strong>Giai đoạn 3 (Tháng 14–18, ~280 giờ)</strong> lên Toàn phần, đi Đường ray 6.5 → 8.0+, làm 12 đề Thi thử, xử lý Sổ lỗi và chấm Writing/Speaking (AI hoặc giáo viên). Học ít giờ hơn mỗi ngày thì thời gian sẽ dài hơn tương ứng; nên kết hợp thêm Input ngoài app (📥 Nhật ký Input).'
+      a: 'Có, nếu bạn kiên trì đủ quỹ giờ. Lộ trình trong app khớp Bản đồ giờ học ở Cẩm nang (~45–90 phút/ngày, tổng ≈ <strong>200 giờ thực hành trên app • ~530 giờ tổng kèm tự nghe/đọc</strong>): <strong>Tầng 1 Nền tảng (90h app / ~220h tổng, nhịp tham chiếu 28 tuần, A0 → B1)</strong> đi hết Đường ray 8 chặng Nền tảng (Phonics → IPA → Core 800 → Micro-Dictation → Graded Readers → Grammar 0 → Viết câu → 15 bài Nói A0–A2). <strong>Tầng 2 Cầu nối (65h app / ~180h tổng, 4.5 → 6.5)</strong> luyện Reading/Listening rồi Writing/Speaking qua Cổng B1/B2. <strong>Tầng 3 Toàn phần (45h app / ~130h tổng, 6.5 → 8.0+)</strong> đi Đường ray 7 chặng đích, làm 12 đề Thi thử, xử lý Sổ lỗi và chấm Writing/Speaking (AI hoặc giáo viên). Nhớ kết hợp Input ngoài app mỗi ngày (📥 Nhật ký Input).'
     }
   ];
 
@@ -4315,6 +4315,7 @@
     const estWeeks = hModel.estWeeks;
     const eta = new Date(Date.now() + estWeeks * 7 * 86400000);
     const etaText = '~' + hModel.appHours + 'h app (~' + estWeeks + ' tuần • tháng ' + (eta.getMonth() + 1) + '/' + eta.getFullYear() + ')';
+    const bandRangeNote = 'tính từ Band ' + hModel.curBand.toFixed(1) + ' → ' + hModel.tgtBand.toFixed(1);
     const tiers = [
       { key: 'foundation', label: '1. Nền tảng', sub: '0 → 4.5 (8 chặng • ~' + hModel.stages.foundation.appHours + 'h app)' },
       { key: 'bridge', label: '2. Cầu nối', sub: '4.5 → 6.5 (Pha 2A–2B • ~' + hModel.stages.bridge.appHours + 'h app)' },
@@ -4329,7 +4330,7 @@
           '<h2 class="text-sm sm:text-base font-extrabold text-slate-900">Bản đồ tiến độ 3 tầng &amp; Dự báo ngày đạt đích</h2>' +
         '</div>' +
         '<div class="text-right">' +
-          '<span class="block text-[11px] font-bold text-slate-500">Quỹ ' + M + ' phút/ngày (tổng gồm input ~' + hModel.totalStudyHours + 'h)</span>' +
+          '<span class="block text-[11px] font-bold text-slate-500">Quỹ ' + M + ' phút/ngày (' + bandRangeNote + ' • tổng ~' + hModel.totalStudyHours + 'h)</span>' +
           '<strong class="text-xs sm:text-sm font-extrabold text-emerald-700">' + etaText + '</strong>' +
         '</div>' +
       '</div>' +
@@ -5681,7 +5682,8 @@
       ? window.computeRoadmapHoursEstimateV82({ tier: t, curBand, tgtBand, mins: M })
       : { appHours: Math.max(40, Math.min(200, Math.round(Math.max(0.5, tgtBand - curBand) * 35))), totalStudyHours: 120 };
     const remHours = hModel.appHours;
-    let statusHtml = '<span class="text-[11px] text-slate-500">Chọn ngày thi để tính ngược số buổi/tuần (~' + remHours + 'h trên app • ~' + hModel.totalStudyHours + 'h tổng tự học).</span>';
+    const bandRangeStr = 'Band ' + curBand.toFixed(1) + ' → ' + tgtBand.toFixed(1);
+    let statusHtml = '<span class="text-[11px] text-slate-500">Chọn ngày thi để tính ngược số buổi/tuần (~' + remHours + 'h app • ~' + hModel.totalStudyHours + 'h tổng cho ' + bandRangeStr + ').</span>';
     if (examDate) {
       const todayMid = new Date();
       todayMid.setHours(0, 0, 0, 0);

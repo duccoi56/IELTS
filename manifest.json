@@ -1,13 +1,13 @@
 {
   "name": "IELTS Mastery Studio — Hệ thống Luyện thi IELTS Toàn diện",
   "short_name": "IELTS Mastery",
-  "description": "IELTS Mastery Studio v82.0 — Academic English / Vietnamese Bilingual PWA with 4-Skill CD-IELTS Prep, SM-2 SRS, Speaking AI & Comprehensive Handbook.",
+  "description": "IELTS Mastery Studio v84.0 — Academic English / Vietnamese Bilingual PWA with 4-Skill CD-IELTS Prep, SM-2 SRS, Speaking AI & Comprehensive Handbook.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#faf9f5",
-  "theme_color": "#cc785c",
+  "background_color": "#f4f1ea",
+  "theme_color": "#f4f1ea",
   "icons": [
     {
       "src": "./icons/icon-192.png",
@@ -40,5 +40,5 @@
       "purpose": "any"
     }
   ],
-  "version": "82.0.0"
+  "version": "84.0.0"
 }

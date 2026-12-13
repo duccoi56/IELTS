@@ -525,10 +525,22 @@
     bar.setAttribute('aria-label', 'Chuyển nhanh Đề bài và Khung viết');
     bar.innerHTML =
       '<button type="button" data-wview="prompt" class="v792-seg-btn is-active" aria-pressed="true">📋 Đề bài &amp; Dàn ý</button>' +
-      '<button type="button" data-wview="editor" class="v792-seg-btn" aria-pressed="false">✍️ Viết bài <span id="v792WriteWordBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-900/15 font-extrabold">0 từ</span></button>';
+      '<button type="button" data-wview="editor" class="v792-seg-btn" aria-pressed="false">✍️ Viết bài <span id="v792WriteWordBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-900/15 font-extrabold">0 từ</span></button>' +
+      '<button type="button" id="v84WriteFilterToggleBtn" class="v792-filter-toggle-btn" aria-expanded="false" aria-label="Mở bộ lọc và đồng hồ Writing">⚙️ Lọc</button>';
 
     grid.parentNode.insertBefore(bar, grid);
     setWritingMobileView('prompt');
+
+    const tabWriteEl = document.getElementById('tab-writing');
+    if (tabWriteEl) tabWriteEl.classList.remove('v84-write-tools-open');
+    const writeFilterBtn = document.getElementById('v84WriteFilterToggleBtn');
+    if (writeFilterBtn && tabWriteEl) {
+      writeFilterBtn.addEventListener('click', () => {
+        const isOpen = tabWriteEl.classList.toggle('v84-write-tools-open');
+        writeFilterBtn.classList.toggle('is-open', isOpen);
+        writeFilterBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    }
 
     bar.querySelectorAll('[data-wview]').forEach(btn => {
       btn.addEventListener('click', () => {
