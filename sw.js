@@ -1,10 +1,15 @@
-const BUILD_VERSION = 'v82.0-20261212-96c4c1';
+const BUILD_VERSION = 'v83.0-20261213-8b28a9';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './index.html',
   './assets/skill-data.js',
+  './assets/mock-writing-data-v82.js',
   './assets/legacy-runtime.js',
   './assets/i18n-en-academic.js',
+  './assets/modules/core-handbook-tiers.js',
+  './assets/modules/roadmap-today-v82.js',
+  './assets/modules/mobile-skills-ux.js',
+  './assets/modules/i18n-vocab-studio.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
