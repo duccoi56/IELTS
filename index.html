@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet" />
-  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script defer src="./assets/chart.umd.min.js"></script>
   <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -225,6 +225,12 @@
           return false;
         }
       };
+      document.addEventListener('click', function (ev) {
+        var notice = ev.target && ev.target.closest ? ev.target.closest('#fmodeVocabNoticeV74, #grammarFoundationNoticeV76') : null;
+        if (notice && !(ev.target.closest && ev.target.closest('button'))) {
+          notice.classList.toggle('is-expanded');
+        }
+      });
     })();
   </script>
   <link rel="stylesheet" href="./assets/tailwind-base.css" />
@@ -1914,7 +1920,7 @@
               <button type="button" id="listenStudyModeBtn" class="px-2 py-0.5 rounded-md bg-white text-slate-900 shadow-sm">🎓 Luyện sâu</button>
               <button type="button" id="listenExamModeBtn" class="px-2 py-0.5 rounded-md text-slate-300 hover:text-white">⏱ Thi thật (1 lượt)</button>
             </div>
-            <span id="listeningPartBadge" class="text-[11px] font-bold uppercase tracking-wider text-brand-200 bg-white/10 px-2 py-0.5 rounded-full"></span>
+            <span id="listeningPartBadge" class="hidden text-[11px] font-bold uppercase tracking-wider text-brand-200 bg-white/10 px-2 py-0.5 rounded-full"></span>
             <span id="listeningStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-amber-300">Sẵn sàng</span>
           </div>
         </div>
@@ -2412,10 +2418,10 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5"><span id="writingTypeBadge" class="text-[11px] font-extrabold uppercase tracking-wider text-brand-700 bg-white px-2.5 py-0.5 rounded-full border border-slate-200"></span><button type="button" id="toggleWritingDoneBtn" class="px-2 py-0.5 rounded-full border border-slate-200 bg-white hover:bg-emerald-50 text-slate-600 text-[11px] font-bold">○ Chưa làm</button></div>
               <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="toggleIdeaBankBtn" class="text-xs font-bold text-indigo-700 hover:underline">Ý tưởng</button>
-                <button type="button" id="toggleBandLadderBtn" class="text-xs font-bold text-emerald-700 hover:underline">5.0→8.5</button>
-                <button type="button" id="toggleStartersBtn" class="text-xs font-bold text-amber-700 hover:underline">Khung câu</button>
-                <button type="button" id="toggleOutlineBtn" class="text-xs font-bold text-brand-700 hover:underline">Dàn ý</button>
+                <button type="button" id="toggleIdeaBankBtn" class="px-2 py-0.5 rounded-md border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-xs font-bold text-indigo-700 transition-colors">Ý tưởng</button>
+                <button type="button" id="toggleBandLadderBtn" class="px-2 py-0.5 rounded-md border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-xs font-bold text-emerald-700 transition-colors">5.0→8.5</button>
+                <button type="button" id="toggleStartersBtn" class="px-2 py-0.5 rounded-md border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-xs font-bold text-amber-800 transition-colors">Khung câu</button>
+                <button type="button" id="toggleOutlineBtn" class="px-2 py-0.5 rounded-md border border-brand-200 bg-brand-50/70 hover:bg-brand-100 text-xs font-bold text-brand-700 transition-colors">Dàn ý</button>
               </div>
             </div>
             <p id="writingPromptText" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed"></p>
@@ -2577,7 +2583,7 @@
                 <option value="plus1">🎯 AI nâng +1.0 Band (dễ thấm)</option>
                 <option value="band85">🏆 AI nâng chuẩn Band 8.5+</option>
               </select>
-              <button type="button" id="loadSampleIntoViewBtn" class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold shrink-0">
+              <button type="button" id="loadSampleIntoViewBtn" class="hidden px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold shrink-0">
                 Bài mẫu 8.0+
               </button>
             </div>
@@ -4943,6 +4949,7 @@
   <script src="./assets/modules/mobile-skills-ux.js"></script>
   <script src="./assets/i18n-en-academic.js"></script>
   <script src="./assets/modules/i18n-vocab-studio.js"></script>
+  <script defer src="./assets/modules/polish-v845.js"></script>
 
 
 <script id="v841LucideSvgFallback">

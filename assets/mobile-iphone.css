@@ -2674,3 +2674,127 @@ body.dark-mode #cdNavToggleBtnV82 {
     scrollbar-width: none;
   }
 }
+
+/* ==================== v84.4 FINAL IPHONE UX & Z-INDEX SHEET POLISH ==================== */
+#iphoneBottomNav { z-index: var(--z-nav, 60) !important; }
+#mobileSpeakingDockV793 { z-index: var(--z-dock, 62) !important; }
+#v791SheetBackdrop { z-index: var(--z-backdrop, 65) !important; }
+#mobileMoreSheetV791 { z-index: var(--z-sheet, 70) !important; }
+#v798ReadControlSheet,
+#v799ListenControlSheet,
+#v80VocabControlSheet { z-index: var(--z-sheet-top, 73) !important; }
+
+/* Ensure closed bottom sheets never intercept touches or leak into hit-testing */
+#mobileMoreSheetV791:not(.is-open),
+#v798ReadControlSheet:not(.is-open),
+#v799ListenControlSheet:not(.is-open),
+#v80VocabControlSheet:not(.is-open) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#mobileMoreSheetV791.is-open,
+#v798ReadControlSheet.is-open,
+#v799ListenControlSheet.is-open,
+#v80VocabControlSheet.is-open {
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+@media (max-width: 768px) {
+  /* 1. Ultra-compact 1-row Foundation banners on iPhone (tap to expand) -> SM-2 SRS fits in 1 screen! */
+  #fmodeVocabNoticeV74:not(.is-expanded),
+  #grammarFoundationNoticeV76:not(.is-expanded) {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    padding: 0.35rem 0.6rem !important;
+    margin-bottom: 0.4rem !important;
+    gap: 0.45rem !important;
+    cursor: pointer;
+  }
+  #fmodeVocabNoticeV74:not(.is-expanded) > span,
+  #grammarFoundationNoticeV76:not(.is-expanded) > div {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: 11.5px !important;
+  }
+  #fmodeVocabNoticeV74:not(.is-expanded) button,
+  #grammarFoundationNoticeV76:not(.is-expanded) button {
+    flex-shrink: 0 !important;
+    min-height: 30px !important;
+    padding: 0.2rem 0.55rem !important;
+    font-size: 11px !important;
+  }
+
+  /* 2. Wrap Listening Foundation quick bar so "15 Bài Nói A0-A2" never clips off right edge */
+  #listeningV75DictQuickBar {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+  }
+  #listeningV75DictQuickBar > button {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    min-height: 36px !important;
+    font-size: 11.5px !important;
+  }
+
+  /* 3. Writing sub-tab scroll fade cue & wider #writingTypeBadge */
+  #tab-writing #writingTypeBadge {
+    max-width: 220px !important;
+  }
+  #tab-writing .overflow-x-auto {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+    padding-right: 1.25rem !important;
+  }
+}
+
+
+/* ==================== v84.5 MOBILE 390px POLISH ==================== */
+@media (max-width: 768px) {
+  /* P2.8: Discoverable label on Reading mode gear button */
+  #v798ReadSheetOpenBtn {
+    width: auto !important;
+    min-width: 72px !important;
+    padding: 0 10px !important;
+    gap: 5px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+  }
+  .v845-read-gear-lbl {
+    display: inline-block;
+    line-height: 1;
+  }
+
+  /* P2.8: Enlarge tiny touch targets (Dashboard checkboxes & Mock Test A-/A+) */
+  #tab-dashboard button[data-v80-plan-check],
+  #tab-dashboard .v80-plan-check-btn,
+  #tab-dashboard button.w-6.h-6 {
+    min-width: 36px !important;
+    min-height: 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+  }
+  #tab-mocktest #mockReadFontDecBtn,
+  #tab-mocktest #mockReadFontIncBtn,
+  #tab-mocktest button[title*="chữ" i],
+  #tab-mocktest button[aria-label*="chữ" i] {
+    min-width: 36px !important;
+    min-height: 36px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  /* P0.3: Keep Floating TTS compact and above bottom tab bar on mobile */
+  #floatingTtsAccentWidget {
+    bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px)) !important;
+    right: 10px !important;
+  }
+  #floatingTtsAccentBtn {
+    padding: 0.4rem 0.7rem !important;
+    font-size: 11px !important;
+  }
+}

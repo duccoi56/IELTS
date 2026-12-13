@@ -1262,7 +1262,7 @@
         const overall = Math.round(avg * 2) / 2;
         if (activeTier === 'foundation') return { id: 'foundation', label: 'Nền tảng (0 → 4.5)', overall };
         if (activeTier === 'bridge') return { id: 'bridge', label: 'Cầu nối (4.5 → 6.5)', overall };
-        return { id: 'full', label: 'Toàn phần (6.5 → 8.0+)', overall };
+        return { id: 'full', label: 'Toàn phần (6.5 → 8.5+)', overall };
       }
 
       async function runDeepLink(action) {

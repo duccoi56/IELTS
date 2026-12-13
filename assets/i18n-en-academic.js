@@ -4774,4 +4774,124 @@
     [/\b1\s*tuần\b/gi, '1 week'],
     [/^Đạt\s*≥\s*(\d+\/\d+)\s*trong\s*(\d+)\s*bài\s*liên tiếp$/i, 'Score ≥$1 in $2 consecutive lessons']
   );
+
+  // ==================== v84.5 COMPLETE EN ACADEMIC PATCH ====================
+  Object.assign(window.IELTS_EN_ACADEMIC_PACK.EXACT_MAP, {
+    // Vocab / Listening / Writing / Reading controls
+    "🔤 Ngữ âm / IPA": "🔤 Phonetics / IPA",
+    "🎵 Nạp MP3": "🎵 Load MP3",
+    "Chấm nhanh": "Quick Score",
+    "Lọc:": "Filter:",
+    "📝 Ghi chú": "📝 Notes",
+    "🇻🇳 Dịch ý": "🌐 Meaning",
+    "🐢 Mới:": "🐢 New:",
+    "Toàn phần (6.5 → 8.5+)": "Full Mastery (6.5 → 8.5+)",
+    "Toàn phần (6.5 → 8.0+)": "Full Mastery (6.5 → 8.5+)",
+    "TOÀN PHẦN • 6.5 → 8.5+": "FULL MASTERY • 6.5 → 8.5+",
+    "3. Toàn phần (6.5 → 8.5+)": "3. Full Mastery (6.5 → 8.5+)",
+    "3. Toàn phần (6.5 → 8.0+)": "3. Full Mastery (6.5 → 8.5+)",
+
+    // All 27 Grammar module titles (prevents partial regex like "Hiện tại completed")
+    "1. Hòa hợp Chủ–Vị & Danh từ không đếm được": "1. Subject–Verb Agreement & Uncountable Nouns",
+    "2. Thì Quá khứ đơn vs. Hiện tại hoàn thành": "2. Past Simple vs. Present Perfect",
+    "3. Mạo từ chuẩn học thuật (a / an / the / Không mạo từ)": "3. Academic Articles (a / an / the / Zero Article)",
+    "4. Giới từ Học thuật cốt lõi hay sai trong IELTS": "4. Core Academic Prepositions Frequently Missed in IELTS",
+    "5. Sửa lỗi câu ghép phẩy (Comma Splice & Run-on)": "5. Fixing Comma Splices & Run-on Sentences",
+    "6. Danh động từ làm Chủ ngữ & Cấu trúc Song song": "6. Gerund Subjects & Parallel Structure",
+    "7. Mệnh đề Nhượng bộ & Tương phản (Although / Whereas / Despite)": "7. Concession & Contrast Clauses (Although / Whereas / Despite)",
+    "8. Mệnh đề Quan hệ ăn điểm (which / whose / whereby)": "8. High-Scoring Relative Clauses (which / whose / whereby)",
+    "9. Câu Bị động chuẩn cho Task 1 (Process & Map)": "9. Academic Passive Voice for Task 1 (Process & Map)",
+    "10. Động từ Khuyết thiếu & Ngôn ngữ Rào đón (Hedging)": "10. Modal Verbs & Academic Hedging",
+    "11. Ngôn ngữ So sánh & Tỷ lệ số liệu Writing Task 1": "11. Comparison & Proportion Language for Writing Task 1",
+    "12. Câu Điều kiện & Đảo ngữ lược 'If' (Should / Were / Had)": "12. Conditionals & Inverted 'If' Clauses (Should / Were / Had)",
+    "13. Đảo ngữ Nhấn mạnh (Not only... / Only by... / Rarely...)": "13. Emphatic Inversion (Not only... / Only by... / Rarely...)",
+    "14. Mệnh đề Phân từ rút gọn (V-ing / V3-ed Clauses)": "14. Reduced Participle Clauses (V-ing / Past Participle)",
+    "15. Câu Chẻ Nhấn mạnh (Cleft Sentences: It is... that / What... is)": "15. Emphatic Cleft Sentences (It is... that / What... is)",
+    "16. Danh từ hóa Học thuật (Nominalization)": "16. Academic Nominalization",
+    "17. Ngôn ngữ Dự báo & Tương lai (Task 1 Projections)": "17. Future Projections & Forecasting Language (Task 1)",
+    "18. Cấu trúc Nguyên nhân – Kết quả & Thereby": "18. Cause–Effect Structures & 'Thereby'",
+    "19. Mệnh đề Danh ngữ (That / Whether / What / The fact that)": "19. Noun Clauses (That / Whether / What / The fact that)",
+    "20. Bị động Khách quan & Tường thuật Học thuật": "20. Impersonal Passive & Academic Reporting",
+    "21. Lượng từ học thuật & So sánh chính xác (Fewer / Proportion / Little)": "21. Academic Quantifiers & Precise Comparisons (Fewer / Proportion / Little)",
+    "22. Tránh lỗi Lệch chủ ngữ rút gọn (Dangling Modifiers)": "22. Avoiding Dangling Modifiers",
+    "23. Thay thế & Quy chiếu mạch lạc (that of / those of / do so / such + N)": "23. Cohesive Substitution & Reference (that of / those of / do so / such + N)",
+    "24. Mẫu Động từ bắt buộc: V-ing vs. to V & allow / prevent / stop": "24. Verb Patterns: V-ing vs. to-Infinitive & allow / prevent / stop",
+    "25. Cấu trúc Mức độ & Kết quả: So... that / Such... that / Too... to / Enough": "25. Degree & Result Structures: So... that / Such... that / Too... to / Enough",
+    "26. Thì Quá khứ Hoàn thành (Past Perfect) & Phối thì Biểu đồ / Kể chuyện": "26. Past Perfect & Tense Coordination for Charts / Narratives",
+    "27. Điều kiện Hỗn hợp (Mixed Conditionals) & Wish / If only (Giả định Sắc thái)": "27. Mixed Conditionals & Wish / If Only (Subjunctive Nuance)",
+
+    // Handbook Chapter 1 & Core UI strings
+    "3 Tầng & B1 Gate": "3 Tiers & B1 Gate",
+    "CHAPTER 01 • KIẾN TRÚC LỘ TRÌNH 3 TẦNG": "CHAPTER 01 • 3-TIER ROADMAP ARCHITECTURE",
+    "CHƯƠNG 01 • KIẾN TRÚC LỘ TRÌNH 3 TẦNG": "CHAPTER 01 • 3-TIER ROADMAP ARCHITECTURE",
+    "Ba tầng học từ 0 lên 8.0+ và Cổng kiểm định thực lực": "Three learning tiers from 0 to 8.5+ and Mastery Gates",
+    "Đồng bộ 100% với Tab Lộ trình": "100% synced with the Roadmap tab",
+    "Đồng bộ 100% với Tab Roadmap": "100% synced with the Roadmap tab",
+    "🔒 Cổng B1 Gate (90h app)": "🔒 B1 Mastery Gate (90h in-app)",
+    "8 chặng • A0→B1": "8 stages • A0→B1",
+    "7 chặng đích • C1→C2": "7 target stages • C1→C2",
+    "~220h tổng (Phonics, Core 800, A1–A2)": "~220h total (Phonics, Core 800, A1–A2)",
+    "~180h tổng (Bridge, A2→B1, Cổng 5.5/6.0)": "~180h total (Bridge, A2→B1, 5.5/6.0 Gate)",
+    "~130h tổng (+12 Mock)": "~130h total (+12 Mocks)",
+    "~90h trên app (~220h tổng gồm tự học) • A0 → B1": "~90h in-app (~220h total self-study) • A0 → B1",
+    "~65h trên app (~180h tổng gồm tự học) • B1 → B2": "~65h in-app (~180h total self-study) • B1 → B2",
+    "~45h trên app + Mock (~130h tổng gồm tự học) • C1 → C2": "~45h in-app + Mocks (~130h total self-study) • C1 → C2",
+    "Tầng 1 — Nền tảng: 8 chặng xây gốc âm, từ vựng & câu đơn": "Tier 1 — Foundation: 8 stages for phonics, core vocabulary & simple sentences",
+    "Tầng 1 — Core: 8 chặng xây gốc âm, từ vựng & câu đơn": "Tier 1 — Foundation: 8 stages for phonics, core vocabulary & simple sentences",
+    "Tầng 2 — Cầu nối: Pha 2A → 2B làm chủ đề IELTS thực chiến": "Tier 2 — Bridge: Phase 2A → 2B to master authentic IELTS tasks",
+    "Tầng 2 — Bridge: Pha 2A → 2B làm chủ đề IELTS thực chiến": "Tier 2 — Bridge: Phase 2A → 2B to master authentic IELTS tasks",
+    "Tầng 3 — Toàn phần: 7 chặng tối ưu học thuật & Thi thử CD-IELTS": "Tier 3 — Full Mastery: 7 academic stages & CD-IELTS Mock Exams",
+    "8 Chặng Core": "8 Core Stages",
+    "Core 800 từ SM-2": "Core 800 SM-2 Words",
+    "15 bài Nói A0–A2": "15 Speaking A0–A2 Lessons",
+    "15 lessons Nói A0–A2": "15 Speaking A0–A2 Lessons",
+    "🧰 TÍNH NĂNG HỌC TỐI ƯU CHO TẦNG 01 & ƯU ĐIỂM": "🧰 OPTIMAL STUDY TOOLS FOR TIER 01 & BENEFITS",
+    "🧰 TÍNH NĂNG HỌC TỐI ƯU CHO TẦNG 02 & ƯU ĐIỂM": "🧰 OPTIMAL STUDY TOOLS FOR TIER 02 & BENEFITS",
+    "🧰 TÍNH NĂNG HỌC TỐI ƯU CHO TẦNG 03 & ƯU ĐIỂM": "🧰 OPTIMAL STUDY TOOLS FOR TIER 03 & BENEFITS",
+    "Phonics 30 bài & 44 âm IPA": "30 Phonics Lessons & 44 IPA Sounds",
+    "Phonics 30 lessons & 44 âm IPA": "30 Phonics Lessons & 44 IPA Sounds",
+    "Hoàn tất đủ 8 chặng Đường ray Core (≥80%/chặng)": "Complete all 8 Foundation Rail stages (≥80%/stage)",
+    "Viết đạt đoạn ≥120 từ chuẩn TEE & nói 15 tình huống A0–A2": "Write ≥120-word TEE paragraphs & complete 15 A0–A2 speaking scenarios",
+    "Đạt Cổng B1 Gate trước khi mở Reading/Listening IELTS thật": "Pass the B1 Gate before unlocking full IELTS Reading/Listening",
+    "Mở Test phân nhánh (8') →": "Open Placement Test (8') →",
+    "10 Hội thoại chậm A2→B1": "10 Slow A2→B1 Dialogues",
+    "Listening 23 bài lẻ + Full 1–6": "23 Listening Sections + Full Tests 1–6",
+    "Listening 23 lessons lẻ + Full 1–6": "23 Listening Sections + Full Tests 1–6",
+    "Bước đệm 2A→2B (Mini-Essay)": "2A→2B Bridge (Mini-Essay)",
+    "858 từ Bridge B1–B2/AWL + 281 Cụm IELTS + Word Family": "858 B1–B2/AWL Bridge Words + 281 IELTS Collocations + Word Family",
+    "Nâng cấp từ vựng sinh hoạt sang đúng văn phong học thuật (register) và cụm từ ăn điểm Lexical Resource 6.5–8.0+.": "Upgrade everyday vocabulary to academic register and high-scoring Band 6.5–8.5+ Lexical Resource collocations.",
+    "Cổng Pha 2A→2B: trung bình 3 lần Reading & Listening gần nhất ≥ 5.5": "Phase 2A→2B Gate: recent 3-attempt Reading & Listening average ≥ 5.5",
+    "Cổng lên Toàn phần: R & L ≥ 6.0 (kèm 2 bài Writing + 2 bài Speaking thật)": "Full Mastery Gate: R & L ≥ 6.0 (plus 2 graded Writing + 2 Speaking tasks)",
+    "Cổng lên Toàn phần: R & L ≥ 6.0 (kèm 2 lessons Writing + 2 lessons Speaking thật)": "Full Mastery Gate: R & L ≥ 6.0 (plus 2 graded Writing + 2 Speaking tasks)",
+    "Duy trì ≥300 phút/tuần Input tiếng Anh ngoài app": "Maintain ≥300 min/week of external authentic English input",
+    "Duy trì ≥300 min/tuần Input tiếng Anh ngoài app": "Maintain ≥300 min/week of external authentic English input",
+    "BẠN ĐANG Ở TẦNG NÀY": "YOUR CURRENT TIER"
+  });
+
+  window.IELTS_EN_ACADEMIC_PACK.REGEX_RULES.unshift(
+    [/Bài ngắn\s*~(\d+)\s*từ/gi, 'Short passage ~$1 words'],
+    [/Bridge\s*~(\d+)\s*từ/gi, 'Bridge ~$1 words'],
+    [/(\d+)\s*từ\b/gi, '$1 words'],
+    [/^✍️\s*Output\s*—\s*Writing:\s*Lập dàn ý Task 2 & 3 cụm từ\s*\((\d+)\s*(?:phút|min)\)\s*hoặc rà lỗi Draft 1$/i, '✍️ Output — Writing: Task 2 outline & 3 collocations ($1 min) or review Draft 1'],
+    [/^🌱\s*Hành trình Foundation A0\s*→\s*B1\s*\(Tầng 1 Core 90h app\s*•\s*Lịch 28\s*(?:tuần|weeks)\)$/i, '🌱 Foundation Journey A0 → B1 (Tier 1 Core 90h in-app • 28-week schedule)'],
+    [/^🎯\s*(?:Cẩm nang|Handbook) này đồng bộ trực tiếp với Kế hoạch hôm nay & (?:Lộ trình|Roadmap) 3 tầng \(90h → 65h → 45h trên app\)\.$/i, '🎯 This handbook syncs directly with your Today Plan & 3-Tier Roadmap (90h → 65h → 45h in-app).'],
+    [/^(?:Lộ trình|Roadmap) 3 Tầng \(~200h thực hành trên app · ~530h tổng tự học\) • 1\.939 từ SM-2 • 39 chuyên đề (?:Ngữ pháp|Grammar) • 6 Full Listening \+ 12 Full Mock CD-IELTS\.$/i, '3-Tier Roadmap (~200h in-app practice · ~530h total self-study) • 1,939 SM-2 words • 39 Grammar topics • 6 Full Listening + 12 CD-IELTS Mocks.'],
+    [/^Biểu đồ Quỹ giờ chuẩn hóa \(~200h thực hành trên app • ~530h tổng kèm tự nghe\/đọc\)$/i, 'Standardized Study Hours Chart (~200h in-app practice • ~530h total incl. external input)'],
+    [/Ôn SRS đến hạn → Học mới đúng tầng → Sản xuất đầu ra \(Output\) → Ghi Input ngoài app & nạp lỗi vào Sổ SM-2\. Không vượt tầng trước khi qua Cổng kiểm định\./g, 'Due SRS Review → Tier-Matched New Lesson → Active Output → Log External Input & SM-2 Errors. Do not skip tiers before passing the Mastery Gate.']
+  );
+
+  Object.assign(window.IELTS_EN_ACADEMIC_PACK.EXACT_MAP, {
+    "🏆 TOÀN PHẦN • 6.5 → 8.5+": "🏆 FULL MASTERY • 6.5 → 8.5+",
+    "🏆 Toàn phần (6.5 → 8.5+)": "🏆 Full Mastery (6.5 → 8.5+)"
+  });
+  window.IELTS_EN_ACADEMIC_PACK.REGEX_RULES.unshift(
+    [/~(\d+(?:\.\d+)?)\s*từ/gi, '~$1 words'],
+    [/\(Xu hướng theo thời gian\)/gi, '(Trends Over Time)'],
+    [/\(So sánh theo nhóm\)/gi, '(Group Comparison)'],
+    [/\(Cơ cấu tỷ trọng (\d+)\)/gi, '(Proportional Breakdown $1)'],
+    [/\(Bảng số liệu[^)]*\)/gi, '(Data Table)'],
+    [/\(Quy trình[^)]*\)/gi, '(Process Diagram)'],
+    [/\(Bản đồ[^)]*\)/gi, '(Map Comparison)'],
+    [/\(Biểu đồ kết hợp[^)]*\)/gi, '(Mixed Charts)']
+  );
 })();

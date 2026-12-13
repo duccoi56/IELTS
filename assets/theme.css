@@ -1,3 +1,15 @@
+/* ==================== v84.4 SEMANTIC Z-INDEX ARCHITECTURE TOKENS ==================== */
+:root {
+  --z-sticky: 30;
+  --z-nav: 60;
+  --z-dock: 62;
+  --z-backdrop: 65;
+  --z-sheet: 70;
+  --z-sheet-top: 73;
+  --z-modal: 80;
+  --z-toast: 9990;
+}
+
 /* IELTS Mastery Studio v84.2 — Core Theme, Dark Mode & Ergonomics */
 
 /* ==================== [1] unnamed-1 ==================== */
@@ -3245,3 +3257,88 @@ body.dark-mode .text-rose-700 {
       max-height: clamp(220px, 34vh, 340px) !important;
     }
   }
+
+
+/* ==================== v84.5 P0–P2 UI/UX POLISH ==================== */
+/* P0.2: Prevent CD-IELTS bottom navigator bar from overlapping Mock Test reading passage & Q3-Q4 */
+#mockReadingPassagePane,
+#mockReadingQuestionsPane {
+  padding-bottom: 6.5rem !important;
+}
+#mockReadingPane {
+  padding-bottom: 0.75rem;
+}
+
+/* P0.3: Dock Floating TTS Accent Widget cleanly on PC bottom-left rail so it never overlaps content cards */
+@media (min-width: 1024px) {
+  body.v81-mode-pc #floatingTtsAccentWidget {
+    left: 14px !important;
+    right: auto !important;
+    bottom: 60px !important;
+    align-items: flex-start !important;
+  }
+  body.v81-mode-pc.sidebar-collapsed #floatingTtsAccentWidget,
+  body.v81-mode-pc.v81-rail-collapsed #floatingTtsAccentWidget {
+    left: 72px !important;
+    bottom: 14px !important;
+  }
+  body.v81-mode-pc #floatingTtsAccentBtn {
+    padding: 0.45rem 0.85rem !important;
+    font-size: 11.5px !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16) !important;
+  }
+}
+
+/* P1.7: Clear visual lock indicator for locked tabs in Foundation Mode (<4.5) */
+body.foundation-mode-v728 .nav-btn[data-tab="reading"],
+body.foundation-mode-v728 .nav-btn[data-tab="writing"],
+body.foundation-mode-v728 .nav-btn[data-tab="speaking"],
+body.foundation-mode-v728 .nav-btn[data-tab="mocktest"] {
+  opacity: 0.56;
+  position: relative;
+}
+body.foundation-mode-v728 .nav-btn[data-tab="reading"]::after,
+body.foundation-mode-v728 .nav-btn[data-tab="writing"]::after,
+body.foundation-mode-v728 .nav-btn[data-tab="speaking"]::after,
+body.foundation-mode-v728 .nav-btn[data-tab="mocktest"]::after {
+  content: "🔒";
+  margin-left: auto;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* P2.9: Dark Mode warm charcoal consistency for Dashboard Today Plan card */
+body.dark-mode #v80TodayPlanCard,
+body.dark-mode #todayPlanCardV80,
+body.dark-mode [id*="TodayPlan" i].rounded-2xl,
+body.dark-mode #tab-dashboard .border-emerald-200 {
+  background-color: #1f1c19 !important;
+  border-color: #3a332c !important;
+}
+body.dark-mode #tab-dashboard .bg-white\/90,
+body.dark-mode #tab-dashboard [id*="TodayPlan" i] .bg-white {
+  background-color: #26221e !important;
+  border-color: #3a332c !important;
+}
+
+/* P2.9: Widen Writing & Speaking prompt selects on Desktop */
+@media (min-width: 1024px) {
+  #writingPromptSelect,
+  #speakingTopicSelect {
+    max-width: 440px !important;
+  }
+}
+
+/* True CD-IELTS split-pane scroll on Desktop so #cdBottomNavV80 sits cleanly below with ZERO overlap */
+@media (min-width: 1024px) {
+  #mockReadingPassagePane,
+  #mockReadingQuestionsPane {
+    max-height: calc(100vh - 355px) !important;
+    overflow-y: auto !important;
+    padding-bottom: 1.5rem !important;
+  }
+  #cdBottomNavV80 {
+    position: static !important;
+    margin-top: 0.75rem !important;
+  }
+}

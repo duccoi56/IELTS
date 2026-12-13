@@ -3934,7 +3934,7 @@
     el.className = 'rounded-2xl border-2 border-brand-200 bg-white p-4 sm:p-5 space-y-3 shadow-sm';
     el.innerHTML =
       '<div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-2.5">' +
-        '<div class="space-y-1"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-brand-100 text-brand-800">🏁 ĐƯỜNG RAY TOÀN PHẦN • 6.5 → 8.0+</span>' +
+        '<div class="space-y-1"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-brand-100 text-brand-800">🏁 ĐƯỜNG RAY TOÀN PHẦN • 6.5 → 8.5+</span>' +
         '<h2 class="text-sm sm:text-base font-extrabold text-slate-900">7 chặng có cổng điểm thật — học theo thứ tự, chặng sau dùng kết quả chặng trước</h2></div>' +
         '<span class="text-xs font-extrabold text-brand-800">' + rail.passedCount + '/7 chặng • ' + pct + '%</span>' +
       '</div>' +
@@ -4205,7 +4205,7 @@
     const doneMin = Math.min(M, Math.max(manualBonus, realActOnly + manualBonus));
     const pct = Math.min(100, Math.round((doneMin / M) * 100));
     const t = tier();
-    const tierLbl = t === 'foundation' ? '🌱 Nền tảng (0 → 4.5)' : t === 'bridge' ? '🌉 Cầu nối (4.5 → 6.5)' : '🏆 Toàn phần (6.5 → 8.0+)';
+    const tierLbl = t === 'foundation' ? '🌱 Nền tảng (0 → 4.5)' : t === 'bridge' ? '🌉 Cầu nối (4.5 → 6.5)' : '🏆 Toàn phần (6.5 → 8.5+)';
     el.className = 'rounded-2xl border-2 border-emerald-200 bg-white p-4 sm:p-5 space-y-3 shadow-sm';
     el.innerHTML =
       '<div class="flex flex-wrap items-start justify-between gap-3">' +
@@ -4286,7 +4286,7 @@
     const M = getDailyMins();
     const blocks = lastPlanBlocks.length ? lastPlanBlocks : buildPlanBlocks(M);
     const nextBlk = blocks.find(b => !b.done) || blocks[0];
-    const tierLbl = t === 'foundation' ? '🌱 NỀN TẢNG • 0 → 4.5' : t === 'bridge' ? '🌉 CẦU NỐI • 4.5 → 6.5' : '🏆 TOÀN PHẦN • 6.5 → 8.0+';
+    const tierLbl = t === 'foundation' ? '🌱 NỀN TẢNG • 0 → 4.5' : t === 'bridge' ? '🌉 CẦU NỐI • 4.5 → 6.5' : '🏆 TOÀN PHẦN • 6.5 → 8.5+';
     el.className = 'bg-gradient-to-r from-brand-900 via-brand-800 to-brand-700 rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 text-white shadow-sm';
     el.innerHTML =
       '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
@@ -5002,7 +5002,7 @@
     const bar = document.createElement('div');
     bar.id = 'listenSlowBtnV79';
     bar.className = 'rounded-2xl border border-sky-200 bg-sky-50/70 px-3 py-2 flex flex-wrap items-center justify-between gap-2';
-    bar.innerHTML = '<p class="text-xs text-sky-900"><strong>🐢 Mới v79:</strong> 10 hội thoại chậm A2 → B1 (2 giọng, 0.85x) — cầu nối trước Section 1–2 thật.</p>' +
+    bar.innerHTML = '<p class="text-xs text-sky-900"><strong>🐢 Mới:</strong> 10 hội thoại chậm A2 → B1 (2 giọng, 0.85x) — cầu nối trước Section 1–2 thật.</p>' +
       '<button type="button" data-v79-slow="1" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">Luyện ngay →</button>';
     panel.insertBefore(bar, panel.firstChild);
   }
@@ -6109,7 +6109,7 @@
     if (!bar) {
       bar = document.createElement('div');
       bar.id = 'cdBottomNavV80';
-      bar.className = 'sticky bottom-2 z-20 rounded-2xl border border-slate-300 bg-white/95 backdrop-blur px-3 py-2 shadow-lg flex flex-wrap items-center justify-between gap-2';
+      bar.className = 'sticky bottom-2 z-20 mt-3 rounded-2xl border border-slate-300 bg-white/95 backdrop-blur px-3 py-2 shadow-lg flex flex-wrap items-center justify-between gap-2';
       mrView.appendChild(bar);
     }
     const ansObj = (typeof mockReadAnswers !== 'undefined' && mockReadAnswers) ? mockReadAnswers : {};
