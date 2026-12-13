@@ -616,7 +616,7 @@
 
     head.innerHTML =
       '<div class="min-w-0">' +
-        '<div class="text-[10.5px] font-extrabold uppercase tracking-wider text-amber-300">💡 Cẩm nang Ngữ cảnh • v87</div>' +
+        '<div class="text-[10.5px] font-extrabold uppercase tracking-wider text-amber-300">💡 Cẩm nang Ngữ cảnh • Tương tác</div>' +
         '<h3 class="text-sm font-extrabold truncate">' + esc(pb.title) + '</h3>' +
       '</div>' +
       '<button type="button" data-v87-close="1" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center font-extrabold text-sm" aria-label="Đóng">✕</button>';
@@ -651,6 +651,7 @@
           '<ol class="list-decimal pl-4 space-y-1 text-slate-700 dark:text-slate-200 leading-relaxed">' +
             (qt.steps || []).map(s => '<li>' + esc(s) + '</li>').join('') +
           '</ol>' +
+          (typeof window.renderPlaybookExtrasV88 === 'function' ? window.renderPlaybookExtrasV88(qt) : '') +
         '</div>';
       }).join('');
     } else if (activeTab === 'matrix') {
@@ -678,11 +679,11 @@
           '</div>'
         ).join('') +
         ((activeSkill === 'speaking' && window.SPEAKING_RHYTHM_GUIDE_V87)
-          ? '<div class="rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 p-3 space-y-2">' +
+          ? '<div class="v88-rhythm-box rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 p-3 space-y-2">' +
               '<div class="font-extrabold text-sky-950 dark:text-sky-200">🎙️ Minh bạch STT Offline &amp; Luyện Trọng âm / Ngắt nhịp</div>' +
               '<p class="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">' + esc(window.SPEAKING_RHYTHM_GUIDE_V87.sttNotice) + '</p>' +
               window.SPEAKING_RHYTHM_GUIDE_V87.samples.map(sm =>
-                '<div class="rounded-lg bg-white dark:bg-slate-800 border border-sky-200/80 p-2 space-y-0.5">' +
+                '<div class="v88-rhythm-card rounded-lg bg-white dark:bg-slate-800 border border-sky-200/80 p-2 space-y-0.5">' +
                   '<div class="text-[10.5px] font-extrabold text-indigo-700 dark:text-indigo-300">' + esc(sm.level) + ' • ' + esc(sm.topic) + '</div>' +
                   '<div class="font-mono text-[11px] text-slate-900 dark:text-slate-100 leading-relaxed">' + esc(sm.rhythm) + '</div>' +
                 '</div>'
@@ -718,4 +719,698 @@
     if (!btn) return;
     window.openContextPlaybookV87(btn.getAttribute('data-v87-playbook'), btn.getAttribute('data-v87-subtype') || '');
   });
+})();
+
+
+/* ==================== V88.0 GÓI 2: INTERACTIVE PLAYBOOKS (28 QUY TRÌNH) & WEAKNESS LOOP ==================== */
+(function () {
+  if (window.__V88_PLAYBOOKS_INTERACTIVE__) return;
+  window.__V88_PLAYBOOKS_INTERACTIVE__ = true;
+
+  const root = window.IELTS_PLAYBOOKS_V87;
+  if (!root || !root.skills) return;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // 1. Biên soạn thủ công Đối chiếu 30s (Sai -> Đúng) & Micro-Check cho đủ 22 sub-ID hiện có
+  const EXTRAS_22 = {
+    'v-core': {
+      beforeAfter: {
+        bad: 'Học rời: "depend = phụ thuộc" → viết: "It depends your choice."',
+        good: 'Học theo cụm: "depend ON sth" → "It depends on your choice."',
+        why: 'Gắn giới từ & ví dụ 5–8 từ giúp dùng đúng ngay khi nói/viết mà không phải dịch từng từ.'
+      },
+      microCheck: {
+        q: 'Cách nào giúp chuyển từ Core 800 sang trí nhớ sản sinh nhanh nhất?',
+        opts: [
+          'Chép lại nghĩa tiếng Việt 10 lần vào vở',
+          'Nghe phát âm, nhớ cả cụm giới từ và gõ lại trong ngữ cảnh SRS hôm sau',
+          'Đọc lướt danh sách 50 từ mới mỗi tối trước khi ngủ'
+        ],
+        ans: 1,
+        exp: 'Gọi lại từ trong ngữ cảnh (Active Recall + Collocation) tạo dấu vết trí nhớ dài hạn mạnh gấp nhiều lần việc đọc lướt thụ động.'
+      }
+    },
+    'v-awl': {
+      beforeAfter: {
+        bad: 'Lặp một dạng từ: "The government should analyze the problem. This analyze is important."',
+        good: 'Linh hoạt họ từ: "The government should analyze the issue, as such analysis informs policy."',
+        why: 'Chủ động đổi động từ ↔ danh từ ↔ tính từ giúp paraphrase tự nhiên và nâng điểm Lexical Resource.'
+      },
+      microCheck: {
+        q: 'Khi học từ AWL "allocate" (phân bổ), bạn nên lưu thêm thông tin nào vào SRS?',
+        opts: [
+          'Chỉ cần nghĩa tiếng Việt "phân bổ"',
+          'Collocation chuẩn ("allocate funding/resources to") và họ từ ("allocation")',
+          '3 từ đồng nghĩa C2 hiếm gặp nhất trong từ điển'
+        ],
+        ans: 1,
+        exp: 'Trong IELTS Writing/Speaking, biết ghép đúng cụm "allocate funding to public transit" ăn điểm hơn hẳn biết nghĩa đơn lẻ.'
+      }
+    },
+    'v-register': {
+      beforeAfter: {
+        bad: 'Nhồi từ C2 sáo rỗng: "Technology is a double-edged sword with a ubiquitous plethora of pros."',
+        good: 'Sắc thái chính xác (Band 8.0): "Digital tools expand access to information, yet they also fragment attention."',
+        why: 'Giám khảo trừ điểm cliché học thuộc lòng và từ hiếm dùng sai sắc thái; độ chính xác ngữ cảnh mới là chìa khóa Band 7.5–8.5.'
+      },
+      microCheck: {
+        q: 'Câu nào thể hiện sắc thái học thuật (Academic Register) tự nhiên nhất cho Writing Task 2?',
+        opts: [
+          'Kids nowadays are totally hooked on gadgets.',
+          'Prolonged screen exposure can adversely affect adolescents’ sleep quality.',
+          'Juveniles are ubiquitously ensnared by digital contraptions.'
+        ],
+        ans: 1,
+        exp: 'Câu B chính xác, tự nhiên và đúng sắc thái học thuật; câu A quá khẩu ngữ (kids, hooked on), câu C gượng gạo vì nhồi từ hiếm.'
+      }
+    },
+    'g-stage0': {
+      beforeAfter: {
+        bad: 'Dịch từng chữ Việt → Anh: "In my city have many coffee shops very nice."',
+        good: 'Khung S–V–O chuẩn: "There are many pleasant coffee shops in my city."',
+        why: 'Tiếng Anh luôn cần chủ ngữ giả ("There is/are") và tính từ đứng trước danh từ thay vì dịch nguyên trật tự tiếng Việt.'
+      },
+      microCheck: {
+        q: 'Câu nào đúng cấu trúc S–V–O chuẩn khi diễn đạt "Ở gần nhà tôi có một công viên lớn"?',
+        opts: [
+          'Near my house has a big park.',
+          'There is a large park near my house.',
+          'It have a large park near my house.'
+        ],
+        ans: 1,
+        exp: 'Không bao giờ dùng trạng ngữ nơi chốn ("Near my house") làm chủ ngữ cho động từ "have"; hãy dùng "There is/are".'
+      }
+    },
+    'g-complex': {
+      beforeAfter: {
+        bad: 'Chuỗi câu đơn rời rạc (Band 5.5): "Traffic is bad. People waste time. Air gets polluted."',
+        good: 'Câu phức tự nhiên (Band 7.5): "Severe traffic congestion not only wastes commuting time but also worsens urban air quality."',
+        why: 'Gộp ý nhân–quả bằng cấu trúc song song hoặc mệnh đề quan hệ giúp mạch văn chặt và đạt tiêu chí đa dạng cấu trúc (GRA).'
+      },
+      microCheck: {
+        q: 'Lỗi phổ biến nhất khi người học Band 6.0 cố viết câu phức là gì?',
+        opts: [
+          'Viết câu ghép quá dài thiếu liên từ chuẩn (comma splice) hoặc sai hòa hợp chủ–vị',
+          'Dùng quá nhiều dấu chấm câu',
+          'Không dùng đảo ngữ trong mọi câu'
+        ],
+        ans: 0,
+        exp: 'Band 7.0+ đòi hỏi phần lớn câu sạch lỗi (error-free sentences). Một câu phức sai ngữ pháp kéo tụt điểm hơn câu ghép gọn mà đúng.'
+      }
+    },
+    'g-proof': {
+      beforeAfter: {
+        bad: 'Chưa soát lỗi cuối giờ: "The number of student have rise sharply since 2015."',
+        good: 'Sau 3 phút soát 5 điểm nóng: "The number of students has risen sharply since 2015."',
+        why: '"The number of + N số nhiều + V số ít" và phân từ II "risen" là 2 lỗi mất điểm GRA cực phổ biến.'
+      },
+      microCheck: {
+        q: 'Trong 3 phút cuối giờ Writing, thứ tự soát lỗi nào tiết kiệm điểm nhất?',
+        opts: [
+          'Đổi toàn bộ từ thường sang từ C2 hiếm gặp',
+          'Soát theo checklist: Hòa hợp S–V, thì động từ, số ít/nhiều, mạo từ a/an/the và chính tả',
+          'Viết thêm 1 đoạn kết bài thứ hai cho dài hơn'
+        ],
+        ans: 1,
+        exp: 'Rà nhanh 5 nhóm lỗi hệ thống giúp tăng mạnh tỷ lệ câu sạch lỗi — yếu tố quyết định ranh giới Band 6.5 lên 7.0+ ở tiêu chí GRA.'
+      }
+    },
+    'l-p1': {
+      beforeAfter: {
+        bad: 'Nghe thấy số đầu tiên liền chốt: "It’s 15... oh sorry, 50 pounds" → ghi nhầm 15.',
+        good: 'Giữ bút đợi hết cụm câu sửa lại (self-correction) → chốt chuẩn "50" và kiểm tra giới hạn từ.',
+        why: 'Part 1 thường cài bẫy tự đính chính (sorry, actually, I mean) ở số nhà, giá tiền và ngày tháng.'
+      },
+      microCheck: {
+        q: 'Khi đề ghi "NO MORE THAN TWO WORDS AND/OR A NUMBER", đáp án nào hợp lệ?',
+        opts: [
+          '"three big suitcases" (3 từ)',
+          '"14 Green Street" (1 số + 2 từ)',
+          '"on the 14th of May" (5 từ)'
+        ],
+        ans: 1,
+        exp: '"14 Green Street" gồm đúng 1 số và 2 từ, khớp hoàn toàn giới hạn đề bài; vượt dù chỉ 1 từ cũng bị tính 0 điểm.'
+      }
+    },
+    'l-p2': {
+      beforeAfter: {
+        bad: 'Nghe từ đầu mà chưa định vị "You are here" → lạc hướng ngay từ ngã rẽ đầu tiên.',
+        good: 'Trong 30 giây đầu xác định mốc "Main Entrance", hướng Bắc–Nam và đọc tên các phòng đã có sẵn trên bản đồ.',
+        why: 'Bản đồ Part 2 luôn dẫn theo mạch không gian liên tục; nắm vững điểm xuất phát giúp bám sát từng cụm "just past / opposite / on your far left".'
+      },
+      microCheck: {
+        q: 'Cụm "just before you reach the bridge, turn right" chỉ vị trí nào?',
+        opts: [
+          'Đi qua hẳn cây cầu rồi mới rẽ phải',
+          'Rẽ phải ngay trước khi tới cây cầu',
+          'Rẽ trái ở phía đối diện cây cầu'
+        ],
+        ans: 1,
+        exp: '"Just before you reach X" nghĩa là chưa đi qua X — một trong những bẫy giới từ không gian kinh điển của Map Labelling.'
+      }
+    },
+    'l-p3': {
+      beforeAfter: {
+        bad: 'Chọn đáp án A vì nghe thấy nguyên cụm từ khóa giống hệt phương án A.',
+        good: 'Nghe hết phản hồi của người thứ hai ("That sounds good in theory, though...") để xác định họ có ĐỒNG Ý hay không.',
+        why: 'Part 3 kiểm tra thái độ & sự thống nhất của 2 sinh viên; phương án lặp nguyên từ khóa thường là mồi bị bác bỏ ngay sau đó.'
+      },
+      microCheck: {
+        q: 'Khi người nói A đề xuất ý X và người nói B đáp "Fair enough, I hadn’t thought of that", kết luận đúng là gì?',
+        opts: [
+          'B phản đối hoàn toàn ý X',
+          'B chấp nhận / đồng thuận với ý X',
+          'Cả hai quyết định bỏ qua chủ đề này'
+        ],
+        ans: 1,
+        exp: '"Fair enough" trong hội thoại học thuật Anh–Úc mang nghĩa thừa nhận hợp lý và đồng ý với lập luận của đối phương.'
+      }
+    },
+    'l-p4': {
+      beforeAfter: {
+        bad: 'Mải chép câu 32 bị lỡ, mất tập trung và trôi luôn cả câu 33–35.',
+        good: 'Bỏ qua câu lỡ ngay lập tức, nhìn tiêu đề phụ (subheading) tiếp theo và nghe từ báo hiệu chuyển ý ("Turning now to...").',
+        why: 'Part 4 đọc một mạch không dừng; các tiêu đề in đậm trên đề bài chính là "phao cứu sinh" để bắt lại nhịp bài giảng.'
+      },
+      microCheck: {
+        q: 'Trước khi audio Part 4 chạy, việc quan trọng nhất cần làm với mỗi chỗ trống là gì?',
+        opts: [
+          'Đoán trước từ loại (danh từ số ít/nhiều, tính từ, động từ) và gạch từ neo ngay trước/sau chỗ trống',
+          'Dịch toàn bộ bài nghe sang tiếng Việt',
+          'Đọc ngược từ câu 40 lên câu 31'
+        ],
+        ans: 0,
+        exp: 'Dự đoán trước từ loại giúp tai tự động lọc đúng từ cần điền (ví dụ có "a/an" thì chắc chắn là danh từ số ít đếm được).'
+      }
+    },
+    'r-tfng': {
+      beforeAfter: {
+        bad: 'Thấy câu đề hợp lý ngoài đời thực (hoặc không có trong bài) liền chọn TRUE hoặc FALSE theo suy đoán.',
+        good: 'Đối chiếu đúng 1 câu bằng chứng: Khớp nghĩa = TRUE; Trái ngược trực tiếp = FALSE; Không đủ dữ kiện so sánh = NOT GIVEN.',
+        why: 'Lỗi lớn nhất của TFNG là suy diễn bằng kiến thức nền; chỉ chọn FALSE khi có thể chỉ ra chính xác vế phủ định trong bài đọc.'
+      },
+      microCheck: {
+        q: 'Bài đọc ghi: "The museum opened in 1920 and attracted local visitors." Câu hỏi: "The museum was the most popular attraction in the city." Đáp án đúng là:',
+        opts: ['TRUE', 'FALSE', 'NOT GIVEN'],
+        ans: 2,
+        exp: 'Bài đọc chỉ nói bảo tàng thu hút khách địa phương, hoàn toàn không có thông tin so sánh nhất ("most popular") → NOT GIVEN.'
+      }
+    },
+    'r-headings': {
+      beforeAfter: {
+        bad: 'Thấy một từ trùng ở câu đầu đoạn văn liền chọn tiêu đề đó (word-spotting).',
+        good: 'Đọc câu chủ đề + câu chuyển hướng ("However/Yet") + câu chốt để tóm ý chính toàn đoạn rồi mới đối chiếu danh sách tiêu đề.',
+        why: 'Tiêu đề đúng phải bao quát ý chính cả đoạn, không phải một ví dụ nhỏ xuất hiện thoáng qua.'
+      },
+      microCheck: {
+        q: 'Khi một đoạn văn mở đầu bằng quan điểm cũ nhưng từ câu 2 dùng "However, recent evidence contradicts this...", ý chính nằm ở đâu?',
+        opts: [
+          'Ở câu đầu tiên (quan điểm cũ)',
+          'Ở phần sau "However" (bằng chứng phản bác mới)',
+          'Ở tên tác giả được nhắc trong ví dụ'
+        ],
+        ans: 1,
+        exp: 'Cấu trúc "Quan điểm cũ → However → Luận điểm thật" cực kỳ phổ biến trong IELTS Reading; tiêu đề luôn bám theo vế sau từ chuyển hướng.'
+      }
+    },
+    'r-matchinfo': {
+      beforeAfter: {
+        bad: 'Làm Matching Information đầu tiên nên phải đọc đi đọc lại cả bài đọc mất 15 phút.',
+        good: 'Làm dạng câu theo thứ tự (TFNG/Completion) trước để nắm bản đồ đoạn A–G, rồi mới quay lại giải Matching Information cực nhanh.',
+        why: 'Matching Information KHÔNG theo thứ tự bài đọc; để cuối cùng giúp bạn đã nhớ sẵn đoạn nào nói về chủ đề gì.'
+      },
+      microCheck: {
+        q: 'Vì sao nên làm Matching Information SAU các dạng câu hỏi có thứ tự (như TFNG, Summary)?',
+        opts: [
+          'Vì Matching Information luôn nằm ở đoạn A',
+          'Vì lúc đó bạn đã nắm sơ đồ nội dung từng đoạn A–G, giảm một nửa thời gian tìm kiếm',
+          'Vì Matching Information ít điểm hơn các câu khác'
+        ],
+        ans: 1,
+        exp: 'Mỗi câu Reading đều có giá trị 1 điểm như nhau; xếp Matching Information sau giúp tận dụng trí nhớ bản đồ đoạn văn.'
+      }
+    },
+    'r-matchfeat': {
+      beforeAfter: {
+        bad: 'Đọc cả bài từ đầu đến cuối để tìm ý của từng câu hỏi.',
+        good: 'Scan và khoanh toàn bộ vị trí xuất hiện của các tên riêng (nhà nghiên cứu/mốc năm) trước, sau đó đọc kỹ vùng xung quanh từng tên.',
+        why: 'Tên riêng viết hoa không thể bị paraphrase nên scan cực nhanh, khoanh vùng chính xác nơi chứa đáp án.'
+      },
+      microCheck: {
+        q: 'Một nhà nghiên cứu (ví dụ "Dr. Patel") có thể xuất hiện ở nhiều đoạn khác nhau trong bài. Bạn nên làm gì?',
+        opts: [
+          'Chỉ đọc lần xuất hiện đầu tiên của tên đó',
+          'Đánh dấu tất cả vị trí tên đó xuất hiện (kể cả đại từ thay thế "he/she/the team") trước khi chốt',
+          'Bỏ qua tên đó và đoán bằng loại trừ'
+        ],
+        ans: 1,
+        exp: 'Đáp án thường nằm ở lần xuất hiện thứ 2 hoặc câu kế tiếp dùng đại từ thay thế; bỏ sót lần xuất hiện sau rất dễ chọn nhầm.'
+      }
+    },
+    'r-summary': {
+      beforeAfter: {
+        bad: 'Điền đại một danh từ xuất hiện gần từ khóa mà không kiểm tra ngữ pháp câu tóm tắt.',
+        good: 'Xác định chỗ trống cần danh từ/động từ/tính từ, tìm đoạn tương ứng rồi kiểm tra lại câu sau khi điền xem có trơn ngữ pháp không.',
+        why: 'Đáp án Summary Completion phải vừa đúng nghĩa, vừa khớp ngữ pháp và đúng giới hạn số từ (ONE WORD ONLY / Word Bank).'
+      },
+      microCheck: {
+        q: 'Trong câu tóm tắt: "The system relies on _____ to prevent overheating." Trước khi tìm trong bài, bạn dự đoán từ loại nào?',
+        opts: ['Một trạng từ (adverb)', 'Một danh từ hoặc cụm danh từ (noun/noun phrase)', 'Một động từ nguyên mẫu'],
+        ans: 1,
+        exp: 'Sau giới từ "on" phải là danh từ / V-ing; xác định trước từ loại giúp loại ngay 70% phương án nhiễu trong Word Bank.'
+      }
+    },
+    'w-t1-chart': {
+      beforeAfter: {
+        bad: 'Band 5.5 (chép số liệu rời rạc, thiếu Overview): "In 2000 A was 10%. In 2005 A was 20%. In 2010 A was 35%..."',
+        good: 'Band 7.5 (Overview rõ xu hướng + nhóm số liệu): "Overall, A rose steadily to overtake B, while C remained the lowest throughout."',
+        why: 'Thiếu đoạn Overview rõ xu hướng chính/so sánh nổi bật sẽ bị chặn trần Task Achievement ở Band 5.0–5.5.'
+      },
+      microCheck: {
+        q: 'Đoạn Overview trong Writing Task 1 KHÔNG nên chứa yếu tố nào?',
+        opts: [
+          'Xu hướng tăng/giảm chủ đạo của biểu đồ',
+          'Nhóm cao nhất / thấp nhất nổi bật',
+          'Chi tiết số liệu phần trăm cụ thể của từng năm lẻ'
+        ],
+        ans: 2,
+        exp: 'Overview chỉ khái quát bức tranh lớn (xu hướng chính, điểm nổi bật); số liệu chi tiết dành cho 2 đoạn Body.'
+      }
+    },
+    'w-t1-map-proc': {
+      beforeAfter: {
+        bad: 'Dùng thì chủ động đơn điệu cho Process: "Workers wash the bottles. Then workers crush them."',
+        good: 'Kết hợp bị động + từ nối trình tự (Band 7.5): "Once washed and sorted, the bottles are crushed into fine flakes before being melted."',
+        why: 'Quy trình nhân tạo (man-made process) cần thể bị động hiện tại đơn + phân từ rút gọn để đạt điểm GRA cao.'
+      },
+      microCheck: {
+        q: 'Khi miêu tả Bản đồ (Map) so sánh năm 1995 và năm 2025 (hiện tại/quá khứ), nên chia cặp thì nào cho chuẩn?',
+        opts: [
+          'Quá khứ đơn (cho 1995) + Hiện tại đơn / Hiện tại hoàn thành bị động (cho sự thay đổi tới 2025)',
+          'Tương lai đơn cho cả hai bản đồ',
+          'Hiện tại tiếp diễn cho toàn bài'
+        ],
+        ans: 0,
+        exp: 'Dùng quá khứ đơn tả trạng thái cũ (1995) và hiện tại hoàn thành bị động ("has been replaced by") để nhấn mạnh sự biến đổi.'
+      }
+    },
+    'w-t2-opinion': {
+      beforeAfter: {
+        bad: 'Lập trường mờ nhạt: "This issue has both advantages and disadvantages, so it depends on each person."',
+        good: 'Lập trường nhất quán từ Mở đến Kết: "While free transit strains municipal budgets, I firmly believe its environmental gains outweigh the cost."',
+        why: 'Đề Opinion ("To what extent do you agree or disagree?") yêu cầu lập trường xuyên suốt; kết luận nước đôi sẽ bị kéo tụt Task Response.'
+      },
+      microCheck: {
+        q: 'Với đề "Discuss both views and give your own opinion", cấu trúc nào an toàn nhất cho Band 7.0+?',
+        opts: [
+          'Chỉ viết về quan điểm mình đồng ý để bài sâu hơn',
+          'Body 1 phân tích khách quan vế 1, Body 2 phân tích vế 2 (nêu rõ vì sao mình nghiêng về vế này) và chốt nhất quán ở Mở/Kết',
+          'Chỉ nêu ý kiến cá nhân ở câu cuối cùng của Kết bài'
+        ],
+        ans: 1,
+        exp: 'Phải phát triển đầy đủ cả 2 vế VÀ thể hiện rõ lập trường cá nhân xuyên suốt (không giấu đến tận kết bài).'
+      }
+    },
+    'w-t2-prob': {
+      beforeAfter: {
+        bad: 'Liệt kê 4 giải pháp chung chung trong 1 đoạn ("Government should raise awareness, make laws, give money...").',
+        good: 'Chọn 2 giải pháp gắn trực tiếp với nguyên nhân đã nêu ở Body 1, giải thích cơ chế tác động (PEEL) và ví dụ cụ thể.',
+        why: 'Band 7.5+ ưu tiên 2 ý phát triển sâu, có cơ chế nhân–quả rõ ràng hơn là liệt kê 4–5 ý nông như gạch đầu dòng.'
+      },
+      microCheck: {
+        q: 'Nguyên tắc vàng để đoạn Solutions (Body 2) đạt Task Response ≥ 7.0 là gì?',
+        opts: [
+          'Càng liệt kê nhiều giải pháp càng tốt (4–5 ý/đoạn)',
+          'Mỗi giải pháp phải trả lời trực tiếp cho nguyên nhân đã nêu ở Body 1 và chỉ rõ cách thực thi',
+          'Viết ngắn hơn Body 1 một nửa để tiết kiệm thời gian'
+        ],
+        ans: 1,
+        exp: 'Sự tương ứng 1–1 giữa Nguyên nhân (Body 1) và Giải pháp (Body 2) tạo độ mạch lạc rất cao cho bài Problem–Solution.'
+      }
+    },
+    's-p1': {
+      beforeAfter: {
+        bad: 'Trả lời cụt 1 câu: "Yes, I like reading books because it is interesting."',
+        good: 'Trả lời tự nhiên 3 câu: "Definitely—I usually read for twenty minutes before bed. Lately I’ve been into biographies because they help me unwind without looking at a screen."',
+        why: 'Công thức Trả lời thẳng → Chi tiết/Tần suất → Lý do cụ thể (15–25 giây) vừa tự nhiên vừa khoe được thì và từ vựng.'
+      },
+      microCheck: {
+        q: 'Độ dài lý tưởng cho mỗi câu trả lời Speaking Part 1 là bao nhiêu?',
+        opts: [
+          '1 câu ngắn khoảng 5 giây để giám khảo hỏi được nhiều hơn',
+          '2–4 câu tự nhiên (khoảng 15–25 giây), đủ ý trực tiếp + 1 chi tiết mở rộng',
+          'Độc thoại liên tục hơn 1 phút như Part 2'
+        ],
+        ans: 1,
+        exp: 'Part 1 là hội thoại khởi động tự nhiên; quá ngắn sẽ thiếu dữ liệu chấm điểm, còn quá dài dễ bị giám khảo ngắt lời.'
+      }
+    },
+    's-p2': {
+      beforeAfter: {
+        bad: 'Chỉ đọc lướt 4 gạch đầu dòng trong 50 giây rồi im lặng nhìn giám khảo.',
+        good: 'Chia mạch 3 hồi (Bối cảnh quá khứ 30s → Chi tiết cốt lõi 50s → Cảm xúc & tác động hiện tại 30s) để nói mượt 1,5–2 phút.',
+        why: 'Cấu trúc 3 hồi giúp bạn tự động dùng đa dạng thì (Quá khứ – Hiện tại – Điều kiện) và không bao giờ bí ý giữa chừng.'
+      },
+      microCheck: {
+        q: 'Trong 1 phút chuẩn bị Part 2 (Cue Card), cách ghi chú nào hiệu quả nhất?',
+        opts: [
+          'Viết thành từng câu văn hoàn chỉnh rồi đọc lại',
+          'Chỉ ghi 6–8 từ khóa neo theo 3 hồi (Bối cảnh – Chi tiết – Cảm xúc/Bài học) và 2–3 cụm từ đắt',
+          'Không ghi gì cả để nói tự nhiên'
+        ],
+        ans: 1,
+        exp: 'Ghi từ khóa neo giúp giữ giao tiếp mắt và giọng nói tự nhiên, đồng thời đảm bảo đủ ý để nói trọn vẹn 1,5–2 phút.'
+      }
+    },
+    's-p3': {
+      beforeAfter: {
+        bad: 'Kể chuyện cá nhân như Part 1: "In my family, my dad always cooks dinner because he likes it."',
+        good: 'Khái quát xã hội theo P–R–E–N: "Broadly speaking, younger couples tend to share chores more equally, largely because both partners work full-time..."',
+        why: 'Part 3 kiểm tra khả năng thảo luận trừu tượng ở tầm xã hội/thế hệ; cần tránh sa đà vào câu chuyện cá nhân nhỏ lẻ.'
+      },
+      microCheck: {
+        q: 'Trong khung P–R–E–N cho Speaking Part 3, chữ "N" (Nuance — Sắc thái/Điều kiện) giúp ăn điểm ở tiêu chí nào?',
+        opts: [
+          'Giúp kéo dài thời gian bằng cách lặp lại ý cũ',
+          'Thể hiện tư duy phản biện, ngôn ngữ nhượng bộ ("That said, it depends on...") nâng điểm FC và GRA lên 7.5–8.0',
+          'Giúp tránh phải trả lời trực tiếp câu hỏi của giám khảo'
+        ],
+        ans: 1,
+        exp: 'Thêm một vế nhượng bộ/điều kiện ở cuối câu trả lời cho thấy khả năng phát triển chủ đề sâu và sử dụng câu phức tự nhiên.'
+      }
+    }
+  };
+
+  // Gắn EXTRAS_22 vào đúng từng questionType trong 6 mảng hiện có
+  Object.values(root.skills).forEach(sk => {
+    (sk.questionTypes || []).forEach(qt => {
+      if (EXTRAS_22[qt.id]) {
+        qt.beforeAfter = EXTRAS_22[qt.id].beforeAfter;
+        qt.microCheck = EXTRAS_22[qt.id].microCheck;
+      }
+    });
+  });
+
+  // 2. Bổ sung 2 Playbook mới biên soạn thủ công: Tiền IELTS (preielts) & Phòng thi CD-IELTS (exam)
+  root.skills.preielts = {
+    key: 'preielts',
+    title: 'Playbook Tiền IELTS & Mất gốc (A0 → B1)',
+    subtitle: 'Trị lỗi phát âm người Việt, quy trình Micro-Dictation 4 bước và chốt cổng Core 400 / B1 Gate',
+    tierFocus: {
+      foundation: 'Đây là kim chỉ nam trực tiếp cho Tầng 1: học đồng bộ Âm – Từ – Nghe – Câu trong 4 Cụm Xoắn ốc, tuyệt đối không nhảy cóc sang giải đề Academic.',
+      bridge: 'Dùng để vá nhanh lỗi âm cuối, nối âm cơ bản hoặc khoảng trống Core 400 nếu Listening vẫn dưới 5.5.',
+      full: 'Tham khảo nhanh phần lỗi phát âm người Việt (/θ-ð/, âm cuối -s/-ed) để làm sạch tiêu chí Pronunciation.'
+    },
+    questionTypes: [
+      {
+        id: 'pre-phonics',
+        name: 'Phonics & Trị 5 lỗi âm cuối người Việt (/s-z/, /t-d/, /θ-ð/, /tʃ-ʃ/)',
+        minTier: 'foundation',
+        steps: [
+          'Luyện theo cặp tối thiểu (Minimal Pairs: ship/sheep, think/sink, back/bag) — nghe 2 lượt trước khi nhại lại.',
+          'Ghi âm 5 từ có âm đuôi rõ (/k, t, s, d, z/) rồi nghe lại để kiểm tra xem mình có vô thức nuốt âm cuối không.',
+          'Đặt tay lên cổ họng để phân biệt âm hữu thanh (rung: /z, d, v, ð/) và vô thanh (chỉ ra hơi: /s, t, f, θ/).'
+        ],
+        beforeAfter: {
+          bad: 'Đọc nuốt âm cuối: "five rice" nghe thành "fai rai", "think" đọc thành "thinh".',
+          good: 'Bật nhẹ âm đuôi đúng vị trí lưỡi: /faɪv/ (răng trên chạm môi dưới) và /θɪŋk/ (đầu lưỡi giữa hai răng + bật /k/).',
+          why: 'Sửa đúng âm gốc ngay từ A0 giúp tai tự nghe ra được âm cuối khi làm Listening và tránh mất điểm Pronunciation về sau.'
+        },
+        microCheck: {
+          q: 'Vì sao người Việt mất gốc thường nghe không ra các từ đơn giản trong câu tiếng Anh tự nhiên?',
+          opts: [
+            'Vì vốn từ C1 chưa đủ nhiều',
+            'Vì trong đầu lưu sai âm phát âm (thiếu âm cuối, sai trọng âm) nên não không khớp được với âm thanh bản xứ',
+            'Vì chưa học thuộc 12 thì ngữ pháp'
+          ],
+          ans: 1,
+          exp: 'Nghe và Phát âm là hai mặt của cùng một kỹ năng; chuẩn hóa 44 âm IPA & trọng âm sớm giúp tốc độ tiến bộ Listening tăng gấp đôi.'
+        }
+      },
+      {
+        id: 'pre-dictation',
+        name: 'Quy trình 4 bước Micro-Dictation A0–A2 không lệ thuộc Transcript',
+        minTier: 'foundation',
+        steps: [
+          'Lượt 1 (Không nhìn chữ): Nghe trọn câu ở tốc độ 0.85x–1.0x để nắm ý tổng thể.',
+          'Lượt 2–3: Nghe lại và gõ toàn bộ những từ bắt được; chỗ không nghe ra để dấu gạch ngang thay vì mở đáp án ngay.',
+          'Lượt 4: Đối chiếu đáp án, khoanh đúng 1–2 chỗ bị trượt (thường là nối âm hoặc từ chức năng a/the/to/of) rồi đọc to lại theo audio.'
+        ],
+        beforeAfter: {
+          bad: 'Mở sẵn transcript đọc theo audio ngay từ đầu → tưởng mình hiểu nhưng tắt chữ đi lại không nghe được.',
+          good: 'Ép tai tự giải mã 2–3 lượt rồi mới đối chiếu transcript để phát hiện đúng điểm mù âm thanh của bản thân.',
+          why: 'Chính khoảnh khắc phát hiện "à, cụm *want to* họ đọc nối thành *wanna*" mới giúp não nâng cấp khả năng nghe thật.'
+        },
+        microCheck: {
+          q: 'Khi chép chính tả gặp 1 từ nghe 3 lần vẫn không ra, bước xử lý đúng nhất là gì?',
+          opts: [
+            'Nghe lặp lại 20 lần cho tới khi đoán ra',
+            'Mở đối chiếu, xem nguyên nhân (từ mới hay nối âm), đọc to lại cụm đó theo audio rồi chuyển câu tiếp theo',
+            'Bỏ luôn bài Dictation chuyển sang học Reading'
+          ],
+          ans: 1,
+          exp: 'Quá 3 lượt mà không nhận ra nghĩa là từ đó nằm ngoài kho âm thanh hiện tại — đối chiếu nhanh và nhại lại là cách nạp mới hiệu quả nhất.'
+        }
+      },
+      {
+        id: 'pre-core400',
+        name: 'Chốt mốc Core 400 & Khung câu S–V–O sạch lỗi trước khi lên Cầu nối',
+        minTier: 'foundation',
+        steps: [
+          'Học mỗi ngày đúng 10 từ Core 800 theo phiên tập trung (nghe → đọc câu ví dụ → gõ lại vào SRS), chốt mốc 400 từ đầu tiên trong 6–7 tuần.',
+          'Mỗi khi học xong 1 chuyên đề Ngữ pháp Chặng 0, tự viết 3 câu ngắn 6–10 từ dùng chính từ Core vừa học.',
+          'Chỉ chuyển sang Tầng Cầu nối khi đạt B1 Gate (Graded Readers ≥ 66%, Ngữ pháp Chặng 0 ≥ 80%, Core 400).'
+        ],
+        beforeAfter: {
+          bad: 'Cố học 50 từ/ngày không ôn SRS, sau 1 tuần quên 85% và vẫn không viết nổi 1 câu hoàn chỉnh.',
+          good: 'Duy trì đều 10 từ/ngày + ôn SRS đến hạn + ghép ngay thành câu S–V–O ngắn trong Sentence Builder.',
+          why: '400 từ cốt lõi kết hợp khung câu S–V–O sạch lỗi đã đủ phủ hơn 70% giao tiếp và bài đọc trình độ A2–B1.'
+        },
+        microCheck: {
+          q: 'Tốc độ nạp từ Core 800 bền vững nhất cho người mất gốc bận rộn là bao nhiêu?',
+          opts: [
+            '50 từ mới/ngày để xong trong 16 ngày',
+            '8–12 từ mới/ngày kèm ôn SRS đều đặn và đặt câu ngắn',
+            'Chỉ học từ khi nào rảnh cuối tuần'
+          ],
+          ans: 1,
+          exp: 'Đều đặn 10 từ/ngày giữ tải ôn SRS trong ngưỡng dễ chịu (10–15 phút/ngày), tránh dồn ứ gây bỏ cuộc.'
+        }
+      }
+    ],
+    decisionMatrix: [
+      {
+        pair: 'Học Xoắn ốc (Spiral) vs. Học Tuyến tính cứng (Linear)',
+        left: 'Kết hợp song song Âm – Từ – Nghe – Đọc ngắn – Nói A0 ngay từ tuần đầu theo 4 cụm.',
+        right: 'Cày hết 100% Phonics/Ngữ pháp trong nhiều tuần mới được nghe/nói → dễ chán và thiếu phản xạ.',
+        example: 'Tuần 1: 10 bài Phonics + 100 từ Core + 15 câu Dictation + 3 bài Nói A0 giúp thấy tiến bộ thực ngay lập tức.'
+      }
+    ],
+    vnTraps: [
+      { wrong: 'Nhảy thẳng sang giải đề Cambridge khi chưa có Core 400 và khung câu S–V–O.', right: 'Đi qua 4 Cụm Xoắn ốc (A0 → B1) với cổng 75–80% rồi mới vào Cầu nối.', why: 'Giải đề quá sớm khi nền từ/âm rỗng chỉ tạo cảm giác đoán mò và kẹt cứng ở Band 4.0–4.5.' }
+    ],
+    templates: [
+      { name: 'Công thức phiên học 45 phút cho người mất gốc', body: '10\' Ôn SRS Core 800 → 15\' Phonics/IPA hoặc Micro-Dictation → 10\' Graded Reader / Ngữ pháp Chặng 0 → 10\' Đọc to & ghi âm 1 bài Nói A0–A2.' }
+    ]
+  };
+
+  root.skills.exam = {
+    key: 'exam',
+    title: 'Playbook Chiến thuật Phòng thi CD-IELTS 180 phút',
+    subtitle: 'Quản lý thời gian 3 kỹ năng liên tục, tận dụng công cụ máy tính và quy trình cấp cứu khi gặp sự cố',
+    tierFocus: {
+      foundation: 'Đọc lướt để biết trước cấu trúc phòng thi máy tính; chưa cần áp dụng bấm giờ 180 phút ở Tầng 1.',
+      bridge: 'Áp dụng từ Mock 1–3: làm quen nhịp chia thời gian Reading 17–20–23 phút và tắt spellcheck khi gõ Writing.',
+      full: 'Thực hành nghiêm ngặt 100% quy trình này trong Mock 4–12 buổi sáng ở chế độ Toàn màn hình.'
+    },
+    questionTypes: [
+      {
+        id: 'ex-pacing',
+        name: 'Phân bổ 180 phút thực chiến (L 30\'+2\' • R 17\'/20\'/23\' • W 20\'/40\')',
+        minTier: 'bridge',
+        steps: [
+          'Listening CD-IELTS chỉ có 2 phút kiểm tra cuối giờ (không phải 10 phút như thi giấy): gõ thẳng đáp án vào ô ngay khi nghe.',
+          'Reading chia cứng 17 phút (Passage 1) – 20 phút (Passage 2) – 23 phút (Passage 3); hết mốc là đánh cờ Review và chuyển bài, không sa lầy 1 câu khó.',
+          'Writing luôn giữ cứng 5 phút lập dàn ý + 3 phút cuối giờ soát lỗi; không bao giờ để Task 1 lấn quá phút thứ 22 làm hụt thời gian Task 2 (chiếm 2/3 số điểm).'
+        ],
+        beforeAfter: {
+          bad: 'Dành 30 phút cho Writing Task 1 rồi cuống cuồng viết Task 2 trong 25 phút, bỏ dở kết bài.',
+          good: 'Dừng Task 1 đúng phút thứ 20 (đủ 160–180 từ + Overview rõ), dành trọn 40 phút cho Task 2 (265–290 từ + 3 phút soát lỗi).',
+          why: 'Task 2 chiếm gấp đôi trọng số Task 1; bỏ dở Task 2 hoặc thiếu kết bài gây thiệt hại điểm nặng hơn rất nhiều.'
+        },
+        microCheck: {
+          q: 'Trên kỳ thi IELTS trên máy tính (CD-IELTS), bạn có bao nhiêu thời gian kiểm tra đáp án sau khi audio Listening kết thúc?',
+          opts: ['10 phút như thi giấy', 'Chỉ khoảng 2 phút', 'Không có giây nào, nộp bài ngay lập tức'],
+          ans: 1,
+          exp: 'CD-IELTS chỉ cho ~2 phút rà chính tả/số ít–nhiều sau khi hết audio; vì vậy phải gõ trực tiếp đáp án vào ô trong lúc nghe.'
+        }
+      },
+      {
+        id: 'ex-cdtools',
+        name: 'Khai thác công cụ CD-IELTS (Highlight, Note, Flag Review & Không Spellcheck)',
+        minTier: 'bridge',
+        steps: [
+          'Trong Reading, chỉ Highlight 2 thứ: từ khóa định vị (tên riêng, năm, thuật ngữ) và từ chuyển hướng (however, despite, although) — tránh bôi vàng cả đoạn làm rối mắt.',
+          'Dùng cờ Review cho câu phân vân quá 45 giây để quay lại sau bằng thanh số câu phía dưới.',
+          'Luyện gõ Writing với chế độ tắt tự sửa lỗi chính tả (spellcheck off) giống 100% phần mềm phòng thi thật.'
+        ],
+        beforeAfter: {
+          bad: 'Bôi vàng gần như cả đoạn văn Reading và phụ thuộc gạch đỏ kiểm tra chính tả khi luyện Writing.',
+          good: 'Chỉ đánh dấu 2–3 từ neo/đoạn để mắt quét lại trong 2 giây; tự rà chính tả bằng mắt ở 3 phút cuối Writing.',
+          why: 'Highlight có kỷ luật biến màn hình 50/50 thành bản đồ trực quan, tiết kiệm 5–7 phút quý giá ở Passage 3.'
+        },
+        microCheck: {
+          q: 'Khi luyện Reading trên máy tính, nguyên tắc Highlight nào giúp tăng tốc tìm bằng chứng tốt nhất?',
+          opts: [
+            'Bôi vàng toàn bộ những câu có vẻ quan trọng',
+            'Chỉ bôi vàng tên riêng, mốc số liệu và từ khóa chuyển hướng lập luận',
+            'Không bao giờ dùng Highlight vì tốn thời gian'
+          ],
+          ans: 1,
+          exp: 'Highlight chọn lọc giúp mắt định vị ngay ranh giới ý chính và mốc thông tin mà không gây nhiễu thị giác.'
+        }
+      },
+      {
+        id: 'ex-recovery',
+        name: 'Quy trình cấp cứu khi "trôi" câu Listening hoặc bí ý Writing phút thứ 10',
+        minTier: 'bridge',
+        steps: [
+          'Nếu bị trôi 1 câu Listening: bỏ ngay câu đó (không hối tiếc), lập tức nhìn câu kế tiếp + tiêu đề mục kế tiếp để bắt lại mạch audio.',
+          'Nếu bí ý Writing Task 2: áp dụng trục P–E–S–T (Cá nhân – Kinh tế – Xã hội – Công nghệ/Môi trường) để chọn nhanh 2 góc nhìn đối lập trong 60 giây.',
+          'Nếu Speaking Part 2 hết ý ở giây thứ 75: mở rộng bằng 1 câu so sánh quá khứ–hiện tại hoặc 1 câu giả định ("If I had the chance again...").'
+        ],
+        beforeAfter: {
+          bad: 'Hoảng loạn khi lỡ câu 24 Listening → mất tập trung kéo theo sai dây chuyền câu 25–28.',
+          good: 'Chấp nhận bỏ 1 câu (vẫn đạt 39/40 = Band 8.5–9.0), giữ bình tĩnh bám ngay câu 25.',
+          why: 'Trong IELTS, sai 1–2 câu hầu như không đổi Band, nhưng hoảng loạn dây chuyền mất 5–6 câu sẽ làm rớt 1.0–1.5 Band.'
+        },
+        microCheck: {
+          q: 'Đang làm Listening Part 3 thì bạn nhận ra mình đã bỏ lỡ đáp án câu 23. Hành động đúng nhất ngay giây đó là gì?',
+          opts: [
+            'Cố nhớ lại câu vừa nghe trong 10 giây xem có đoán ra câu 23 không',
+            'Bỏ qua câu 23 ngay lập tức, chuyển mắt sang từ khóa câu 24–25 để bám kịp audio, cuối giờ quay lại đoán hợp lý',
+            'Tạm dừng làm bài để ghi chú phàn nàn'
+          ],
+          ans: 1,
+          exp: 'Cắt lỗ ngay lập tức bảo vệ toàn bộ các câu phía sau — kỹ năng tâm lý sống còn giúp giữ vững phong độ Band 7.5–8.5.'
+        }
+      }
+    ],
+    decisionMatrix: [
+      {
+        pair: 'Quản lý thời gian cứng (Time-boxing) vs. Làm xong tuyệt đối từng câu',
+        left: 'Chấp nhận đánh cờ bỏ qua 1 câu quá khó sau 45s để ăn trọn 10 câu dễ phía sau.',
+        right: 'Cố giải bằng được 1 câu Passage 2 trong 5 phút → thiếu giờ phải đánh lụi cả nửa Passage 3.',
+        example: 'Bỏ 1 câu khó ở P2 giúp bạn đủ thời gian ăn thêm 4–5 câu đúng ở P3.'
+      }
+    ],
+    vnTraps: [
+      { wrong: 'Luyện đề rời từng kỹ năng nhưng chưa bao giờ ngồi liền 2 tiếng 40 phút trước ngày thi.', right: 'Thi tối thiểu 3–4 buổi Full Mock (L→R→W liền mạch) vào khung giờ 9h sáng trước kỳ thi 3 tuần.', why: 'Sức bền tập trung ở giờ thứ 3 (Writing Task 2) chỉ có được nhờ rèn luyện thể lực trí não trước đó.' }
+    ],
+    templates: [
+      { name: 'Checklist 5 phút trước khi bấm Start phòng thi', body: '1) Kiểm tra tai nghe & âm lượng chuẩn • 2) Đặt nhịp thở chậm 4–4–4 • 3) Nhớ mốc Reading 17–20–23 phút • 4) Nhớ 2 phút rà Listening cuối giờ • 5) Nhớ 5\' lập dàn ý + 3\' soát lỗi Writing.' }
+    ]
+  };
+
+  // 3. Shared Minimalist Renderer cho Đối chiếu 30s + Micro-Check (dùng chung ở Cẩm nang & Drawer)
+  window.renderPlaybookExtrasV88 = function (qt) {
+    if (!qt || (!qt.beforeAfter && !qt.microCheck)) return '';
+    const ba = qt.beforeAfter;
+    const mc = qt.microCheck;
+    const baHtml = ba ? (
+      '<div class="v88-ba-grid">' +
+        '<div class="v88-ba-bad"><strong>✗ Sai / Band 5.5:</strong> ' + esc(ba.bad) + '</div>' +
+        '<div class="v88-ba-good"><strong>✓ Chuẩn / Band 7.5+:</strong> ' + esc(ba.good) + '</div>' +
+        '<div class="v88-ba-why">' + esc(ba.why) + '</div>' +
+      '</div>'
+    ) : '';
+    const mcHtml = mc ? (
+      '<div class="v88-mc-box" data-v88-mc-id="' + esc(qt.id) + '" data-v88-mc-ans="' + Number(mc.ans) + '">' +
+        '<div class="v88-mc-q">⚡ <strong>Kiểm chứng nhanh:</strong> ' + esc(mc.q) + '</div>' +
+        '<div class="v88-mc-opts">' +
+          (mc.opts || []).map((opt, idx) =>
+            '<button type="button" class="v88-mc-opt" data-v88-mc-pick="' + idx + '">' +
+              '<span class="v88-mc-letter">' + String.fromCharCode(65 + idx) + '</span>' +
+              '<span>' + esc(opt) + '</span>' +
+            '</button>'
+          ).join('') +
+        '</div>' +
+        '<div class="v88-mc-fb hidden" data-v88-mc-fb="' + esc(qt.id) + '" data-v88-mc-exp="' + esc(mc.exp || '') + '"></div>' +
+      '</div>'
+    ) : '';
+    return (
+      '<details class="v88-pb-extras">' +
+        '<summary class="v88-pb-extras-sum">' +
+          '<span>⚖️ Ví dụ 30s (Sai → Đúng) &amp; Kiểm chứng 1 câu</span>' +
+          '<span class="v88-pb-extras-caret">Mở ▾</span>' +
+        '</summary>' +
+        '<div class="v88-pb-extras-body">' + baHtml + mcHtml + '</div>' +
+      '</details>'
+    );
+  };
+
+  // Event delegation duy nhất cho Micro-Check (0 MutationObserver!)
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest && e.target.closest('[data-v88-mc-pick]');
+    if (!btn) return;
+    const box = btn.closest('[data-v88-mc-id]');
+    if (!box) return;
+    const pick = Number(btn.getAttribute('data-v88-mc-pick'));
+    const ans = Number(box.getAttribute('data-v88-mc-ans'));
+    const ok = pick === ans;
+    box.querySelectorAll('[data-v88-mc-pick]').forEach(b => {
+      const i = Number(b.getAttribute('data-v88-mc-pick'));
+      b.classList.remove('is-right', 'is-wrong');
+      if (i === ans) b.classList.add('is-right');
+      else if (i === pick && !ok) b.classList.add('is-wrong');
+    });
+    const fb = box.querySelector('[data-v88-mc-fb]');
+    if (fb) {
+      const exp = fb.getAttribute('data-v88-mc-exp') || '';
+      fb.classList.remove('hidden', 'is-right', 'is-wrong');
+      fb.classList.add(ok ? 'is-right' : 'is-wrong');
+      fb.innerHTML = '<strong>' + (ok ? '✓ Chính xác!' : '✗ Chưa đúng — xem đáp án ' + String.fromCharCode(65 + ans) + ':') + '</strong> ' + esc(exp);
+    }
+  });
+
+  // 4. Vòng lặp khép kín: Ánh xạ Sổ lỗi / Weakness Detector -> đúng Playbook cần ôn
+  window.getRecommendedPlaybooksV88 = function () {
+    const out = [];
+    const seen = new Set();
+    const rows = (typeof window.computeQuestionTypeWeaknessesV80 === 'function')
+      ? window.computeQuestionTypeWeaknessesV80()
+      : [];
+    const mapType = (raw) => {
+      const t = String(raw || '').toLowerCase();
+      if (/true|false|yes|no|not given|tfng|ynng/.test(t)) return { skillKey: 'reading', subId: 'r-tfng', label: 'TFNG / YNNG' };
+      if (/heading/.test(t)) return { skillKey: 'reading', subId: 'r-headings', label: 'Matching Headings' };
+      if (/matching info/.test(t)) return { skillKey: 'reading', subId: 'r-matchinfo', label: 'Matching Information' };
+      if (/matching feat|sentence end/.test(t)) return { skillKey: 'reading', subId: 'r-matchfeat', label: 'Matching Features' };
+      if (/summary|diagram|flowchart|table|note|short answer/.test(t)) return { skillKey: 'reading', subId: 'r-summary', label: 'Summary / Diagram' };
+      if (/map|plan/.test(t)) return { skillKey: 'listening', subId: 'l-p2', label: 'Listening Map (Part 2)' };
+      if (/part 3|opinion|multiple choice|mcq|choose two/.test(t)) return { skillKey: 'listening', subId: 'l-p3', label: 'Listening Part 3' };
+      if (/part 4|lecture/.test(t)) return { skillKey: 'listening', subId: 'l-p4', label: 'Listening Part 4' };
+      if (/form|part 1|listen|dictation/.test(t)) return { skillKey: 'listening', subId: 'l-p1', label: 'Listening Part 1' };
+      if (/grammar|tense|clause|passive|inversion|conditional|article|preposition|verb/.test(t)) return { skillKey: 'grammar', subId: 'g-proof', label: 'Soát lỗi Ngữ pháp' };
+      if (/vocab|collocation|paraphrase|word family|register/.test(t)) return { skillKey: 'vocab', subId: 'v-register', label: 'Sắc thái Từ vựng' };
+      if (/writing|task 1|task 2|vietlish/.test(t)) return { skillKey: 'writing', subId: 'w-t2-opinion', label: 'Writing Task 2' };
+      if (/speaking|part 2|part 3/.test(t)) return { skillKey: 'speaking', subId: 's-p3', label: 'Speaking Part 3' };
+      return null;
+    };
+    rows.forEach(r => {
+      if (!r || (r.total < 2 && r.pct >= 70)) return;
+      if (r.pct >= 75) return;
+      const hit = mapType(r.type);
+      if (hit && !seen.has(hit.subId)) {
+        seen.add(hit.subId);
+        out.push({ skillKey: hit.skillKey, subId: hit.subId, label: hit.label, pct: r.pct, total: r.total });
+      }
+    });
+    return out.slice(0, 4);
+  };
 })();

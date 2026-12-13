@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v87.2-20261214-polish';
+const BUILD_VERSION = 'v88.1-20261214-full';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -12,6 +12,8 @@ const CORE_ASSETS = [
   './assets/iphone-pedagogical-v85.css',
   './assets/skill-data.js',
   './assets/modules/content-enrichment-v87.js',
+  './assets/modules/content-enrichment-v88.js',
+  './assets/modules/content-enrichment-v88-pkg4.js',
   './assets/mock-writing-data-v82.js',
   './assets/legacy-runtime.js',
   './assets/i18n-en-academic.js',

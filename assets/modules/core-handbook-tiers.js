@@ -1657,6 +1657,28 @@
             { label: 'Part 3 Đa lượt', action: 'pro_part3' },
             { label: 'Shadowing', action: 'pro_shadow' }
           ]
+        },
+        {
+          key: 'preielts', tag: 'Tiền IELTS & Mất gốc (A0 → B1)', accent: 'border-t-emerald-600',
+          badge: '30 Phonics • 44 IPA • 60 Micro-Dictation • Core 400',
+          chips: ['4 Cụm Xoắn ốc', 'Trị âm cuối người Việt', 'Dictation 4 bước', 'B1 Gate'],
+          avoid: 'Nhảy thẳng sang giải đề Cambridge khi chưa chốt Core 400 và khung câu S–V–O, hoặc mở transcript đọc theo audio ngay lượt nghe đầu.',
+          links: [
+            { label: 'Mở Đường ray Nền tảng', action: 'dashboard', primary: true },
+            { label: 'Core 800', action: 'vocab_core' },
+            { label: 'Ngữ pháp Chặng 0', action: 'grammar' }
+          ]
+        },
+        {
+          key: 'exam', tag: 'Chiến thuật Phòng thi CD-IELTS 180 phút', accent: 'border-t-slate-700',
+          badge: '12 Mock Full • Pacing 17/20/23 • Cấp cứu phòng thi',
+          chips: ['Listening 30\'+2\'', 'Reading 17\'/20\'/23\'', 'Writing 20\'/40\'', 'Highlight kỷ luật'],
+          avoid: 'Để Task 1 lấn sang giờ Task 2, bôi vàng cả đoạn Reading hoặc hoảng loạn dây chuyền khi lỡ 1 câu Listening.',
+          links: [
+            { label: 'Phòng Thi thử 12 Mock', action: 'mocktest', primary: true },
+            { label: 'Reading Studio', action: 'reading' },
+            { label: 'Writing Lab', action: 'writing' }
+          ]
         }
       ];
 
@@ -1812,11 +1834,21 @@
               <button type="button" data-hb-go="dashboard" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold transition-colors">Mở Lộ trình trên Tổng quan →</button>
             </div>
 
-            <div class="rounded-2xl border-l-4 border-l-indigo-600 border border-slate-200 bg-white p-4 sm:p-5 space-y-1.5">
-              <p class="text-sm font-extrabold text-slate-900">Học viên mất gốc không trượt vì thiếu tài liệu — họ kẹt ở 5.0–5.5 vì giải đề trước khi có âm thanh, cấu trúc câu và kỷ luật sửa lỗi.</p>
-              <p class="hb-prose text-slate-600">Mỗi buổi học trên app phải khép kín đủ 4 nhịp: <strong>Ôn SRS đến hạn → Học mới đúng tầng → Sản xuất đầu ra (Output) → Ghi Input ngoài app &amp; nạp lỗi vào Sổ SM-2</strong>. Không vượt tầng trước khi qua Cổng kiểm định.</p>
+            <div class="v88-hb-summary-card rounded-2xl border p-4 space-y-2.5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Tóm tắt quyết định (30 giây)</div>
+              <ol class="list-decimal pl-4 space-y-1 text-xs leading-relaxed">
+                <li><strong>Đúng tầng mới học nhanh:</strong> Mất gốc đi qua <em>4 Cụm Xoắn ốc</em> (A0→B1) trước khi đụng đề Academic.</li>
+                <li><strong>Đủ 4 nhịp mỗi buổi:</strong> Ôn SRS đến hạn → Học mới đúng kỹ năng yếu nhất → Output → Ghi lỗi vào Sổ SM-2.</li>
+                <li><strong>Lệch kỹ năng thì tách tầng:</strong> Dùng thanh <em>Spiky-Profile</em> trên Tổng quan để mở riêng từng kỹ năng mạnh hơn.</li>
+              </ol>
             </div>
 
+            <details class="v88-hb-fold rounded-2xl border p-3.5" open>
+              <summary class="cursor-pointer text-xs font-extrabold flex items-center justify-between gap-2 select-none">
+                <span>🗺️ Sơ đồ &amp; Chi tiết 3 Tầng học (0 → 8.0+)</span>
+                <span class="text-[11px] opacity-70">Thu gọn / Mở ▾</span>
+              </summary>
+              <div class="pt-3 space-y-4">
             ${renderRoadmapSvg()}
 
             <!-- Vertical Stepper Timeline for 3 Unified Tiers -->
@@ -1888,6 +1920,8 @@
               </div>
               <button type="button" data-hb-go="gates" class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-extrabold shadow-sm">Kiểm tra B1 Gate →</button>
             </div>
+              </div>
+            </details>
           </div>`;
       }
 
@@ -1972,6 +2006,11 @@
               </div>
             </div>
 
+            <div class="v88-hb-summary-card rounded-2xl border p-4 space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Quy tắc vàng mỗi ngày (30 giây)</div>
+              <p class="text-xs leading-relaxed">Luôn <strong>xả SRS &amp; Sổ lỗi trước</strong> (20%), dành nửa thời lượng cho <strong>kỹ năng yếu nhất</strong> (50%), chốt bằng <strong>Output nói/viết</strong> (20%) và <strong>Input ngoài app</strong> (10%). Nếu bận hoặc nghỉ ≥ 3 ngày, bật ngay <strong>Ngày nhẹ 15 phút</strong> để giữ chuỗi.</p>
+            </div>
+
             <!-- Visual Proportional Session Timeline -->
             <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5">
               <div class="flex items-center justify-between text-xs font-bold text-slate-600">
@@ -2011,14 +2050,19 @@
         const scopedOnly = hbTierScope === 'current';
         const pbRoot = (window.IELTS_PLAYBOOKS_V87 && window.IELTS_PLAYBOOKS_V87.skills) ? window.IELTS_PLAYBOOKS_V87.skills : {};
 
+        const recWeak = (typeof window.getRecommendedPlaybooksV88 === 'function') ? window.getRecommendedPlaybooksV88() : [];
+        const weakSkillSet = new Set(recWeak.map(x => x.skillKey));
+        const weakSubSet = new Set(recWeak.map(x => x.subId));
         const filters = [
-          { id: 'all', label: 'Tất cả 6 mảng' },
+          { id: 'all', label: 'Tất cả 8 mảng' },
+          { id: 'preielts', label: 'Tiền IELTS' },
           { id: 'vocab', label: 'Từ vựng & IPA' },
           { id: 'grammar', label: 'Ngữ pháp' },
           { id: 'listening', label: 'Listening' },
           { id: 'reading', label: 'Reading' },
           { id: 'writing', label: 'Writing' },
-          { id: 'speaking', label: 'Speaking' }
+          { id: 'speaking', label: 'Speaking' },
+          { id: 'exam', label: 'Phòng thi CD' }
         ];
         const visible = hbSkillFilter === 'all' ? SKILLS_GUIDE : SKILLS_GUIDE.filter(x => x.key === hbSkillFilter);
 
@@ -2037,11 +2081,15 @@
               </summary>
               <div class="px-3 pb-3 pt-1 space-y-2.5">
                 ${qTypes.map(qt => `
-                  <div class="rounded-lg bg-white border border-indigo-100 p-2.5 space-y-1">
-                    <div class="text-xs font-extrabold text-slate-900">${esc(qt.name)}</div>
+                  <div class="rounded-lg bg-white border ${weakSubSet.has(qt.id) ? 'border-amber-400 ring-1 ring-amber-300/60' : 'border-indigo-100'} p-2.5 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                      <div class="text-xs font-extrabold text-slate-900">${esc(qt.name)}</div>
+                      ${weakSubSet.has(qt.id) ? '<span class="v88-weak-badge">🔥 Cần ôn theo Sổ lỗi</span>' : ''}
+                    </div>
                     <ol class="list-decimal pl-4 space-y-1 text-[11.5px] text-slate-700 leading-relaxed">
                       ${(qt.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}
                     </ol>
+                    ${typeof window.renderPlaybookExtrasV88 === 'function' ? window.renderPlaybookExtrasV88(qt) : ''}
                   </div>`).join('')}
               </div>
             </details>` : '';
@@ -2138,7 +2186,7 @@
         return `
           <div class="space-y-5">
             <div class="border-b border-slate-200 pb-3.5">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Chương 03 • Playbook Thực chiến 6 Mảng</span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Chương 03 • Playbook Thực chiến 8 Mảng</span>
               <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Quy trình làm bài, Bẫy người Việt &amp; Band Descriptors tự chấm</h3>
             </div>
 
@@ -2153,7 +2201,7 @@
                 <div class="rounded-2xl border border-slate-200 border-t-4 ${sk.accent} bg-white p-4 sm:p-5 flex flex-col justify-between gap-4">
                   <div class="space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                      <h4 class="text-base font-extrabold text-slate-900">${esc(sk.tag)}</h4>
+                      <h4 class="text-base font-extrabold text-slate-900 flex flex-wrap items-center gap-2">${esc(sk.tag)}${weakSkillSet.has(sk.key) ? '<span class="v88-weak-badge">🔥 Cần ôn</span>' : ''}</h4>
                       <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">${esc(sk.badge)}</span>
                     </div>
                     ${renderPlaybookBlock(sk.key)}
@@ -3820,8 +3868,12 @@
         if (typeof renderVocabCard === 'function') renderVocabCard();
         if (typeof renderVocabList === 'function') renderVocabList();
       } catch (e) {}
+      if (typeof window.syncSpikyTabUnlocksV88 === 'function') {
+        try { window.syncSpikyTabUnlocksV88(); } catch (e) {}
+      }
       const activePanel = document.querySelector('.tab-panel.active');
-      if (activePanel && HIDDEN_TABS.some(t => activePanel.id === 'tab-' + t)) {
+      const spikyUnlockedTab = (tabId) => document.body && document.body.classList.contains('v88-spiky-unlock-' + tabId);
+      if (activePanel && HIDDEN_TABS.some(t => activePanel.id === 'tab-' + t && !spikyUnlockedTab(t))) {
         try { if (typeof switchTab === 'function') switchTab('dashboard'); } catch (e) {}
       }
       setTimeout(syncBeginnerSafeSubViews, 90);

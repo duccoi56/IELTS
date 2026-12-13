@@ -3494,3 +3494,407 @@ body.dark-mode .dark\:bg-indigo-950\/40 { background-color: rgba(30, 27, 75, 0.4
 body.dark-mode .dark\:bg-rose-950\/40 { background-color: rgba(76, 5, 25, 0.40); }
 body.dark-mode .dark\:bg-sky-950\/40 { background-color: rgba(8, 47, 73, 0.40); }
 body.dark-mode .dark\:bg-slate-800\/60 { background-color: rgba(30, 41, 59, 0.60); }
+
+/* ==================== V88.0 GÓI 1: UI/UX TỐI GIẢN LỘ TRÌNH & SPIKY-PROFILE ==================== */
+/* 1. Tối giản màn hình Hôm nay về 3 lớp (Hero -> Kế hoạch hôm nay -> Thanh Spiky-Profile + Đường ray active) */
+body.dash-view-today #v79TodayStack > #unifiedReviewV79,
+body.dash-view-today #v79TodayStack > #v80UnifiedBackboneCard,
+body.dash-view-today #v79TodayStack > #v80ErrorAnalyticsCard,
+body.dash-view-today #v79TodayStack > #v80BiweeklyCheckinCard,
+body.dash-view-today #v79TodayStack > #weeklyReviewV80,
+body.dash-view-today #v79TodayStack > #inputLogV79 {
+  display: none !important;
+}
+body.dash-view-roadmap #v79TodayStack > #v80NextActionHero,
+body.dash-view-roadmap #v79TodayStack > #unifiedReviewV79,
+body.dash-view-roadmap #v79TodayStack > #todayPlanV79,
+body.dash-view-roadmap #v79TodayStack > #v80ErrorAnalyticsCard,
+body.dash-view-roadmap #v79TodayStack > #v80BiweeklyCheckinCard,
+body.dash-view-roadmap #v79TodayStack > #weeklyReviewV80,
+body.dash-view-roadmap #v79TodayStack > #inputLogV79 {
+  display: none !important;
+}
+body.dash-view-stats #v79TodayStack > #v80NextActionHero,
+body.dash-view-stats #v79TodayStack > #unifiedReviewV79,
+body.dash-view-stats #v79TodayStack > #todayPlanV79,
+body.dash-view-stats #v79TodayStack > #v88SpikyStrip,
+body.dash-view-stats #v79TodayStack > #v80UnifiedBackboneCard,
+body.dash-view-stats #v79TodayStack > #fullRailV79 {
+  display: none !important;
+}
+
+/* 2. Thẻ Checklist Ngày 1 dạng gọn (Progressive Disclosure) */
+.v88-day1-compact {
+  background: var(--claude-surface-card, #ffffff);
+  border-color: var(--claude-hairline, #e2e8f0);
+  color: var(--claude-ink, #1e293b);
+}
+.v88-day1-compact summary::-webkit-details-marker { display: none; }
+body.dark-mode .v88-day1-compact {
+  background: var(--claude-surface-dark-elevated, #1e293b);
+  border-color: rgba(148, 163, 184, 0.22);
+  color: var(--claude-on-dark, #f1f5f9);
+}
+
+/* 3. Thanh Chế độ Ngày nhẹ / Phục hồi 15 phút */
+.v88-catchup-bar {
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  background: rgba(16, 185, 129, 0.08);
+  color: #065f46;
+}
+.v88-catchup-btn {
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.6rem;
+  font-size: 11px;
+  font-weight: 800;
+  background: #059669;
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v88-catchup-btn:hover { background: #047857; }
+body.dark-mode .v88-catchup-bar {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #a7f3d0;
+}
+body.dark-mode .v88-catchup-btn {
+  background: #10b981;
+  color: #022c22;
+}
+
+/* 4. Thanh Spiky-Profile 4 kỹ năng tối giản */
+.v88-spiky-strip {
+  background: var(--claude-surface-card, #ffffff);
+  border-color: var(--claude-hairline, #e2e8f0);
+  color: var(--claude-ink, #0f172a);
+}
+.v88-spiky-cell {
+  background: var(--claude-surface-soft, #f8fafc);
+  border-color: var(--claude-hairline-soft, #e2e8f0);
+}
+.v88-spiky-cell.v88-spiky-focus {
+  border-color: var(--claude-primary, #4f46e5);
+}
+.v88-band-pill {
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--claude-primary, #4338ca);
+}
+.v88-spiky-select {
+  background: var(--claude-surface-card, #ffffff);
+  border-color: var(--claude-hairline, #cbd5e1);
+  color: var(--claude-ink, #0f172a);
+  width: 100%;
+}
+body.dark-mode .v88-spiky-strip {
+  background: var(--claude-surface-dark-elevated, #1e293b);
+  border-color: rgba(148, 163, 184, 0.22);
+  color: var(--claude-on-dark, #f1f5f9);
+}
+body.dark-mode .v88-spiky-cell {
+  background: var(--claude-surface-dark-soft, #0f172a);
+  border-color: rgba(148, 163, 184, 0.2);
+}
+body.dark-mode .v88-band-pill {
+  background: rgba(129, 140, 248, 0.2);
+  color: #c7d2fe;
+}
+body.dark-mode .v88-spiky-select {
+  background: var(--claude-surface-dark-elevated, #1e293b);
+  border-color: rgba(148, 163, 184, 0.3);
+  color: var(--claude-on-dark, #f1f5f9);
+}
+
+/* 5. Spiky-Profile mở khóa riêng từng tab kỹ năng ngay cả khi tầng tổng là Nền tảng */
+body.foundation-mode-v728.v88-spiky-unlock-reading #desktopNav [data-tab="reading"],
+body.foundation-mode-v728.v88-spiky-unlock-reading .nav-btn[data-tab="reading"],
+body.foundation-mode-v728.v88-spiky-unlock-reading #v81LeftSidebar .v81-side-item[data-v81-tab="reading"],
+body.foundation-mode-v728.v88-spiky-unlock-writing #desktopNav [data-tab="writing"],
+body.foundation-mode-v728.v88-spiky-unlock-writing .nav-btn[data-tab="writing"],
+body.foundation-mode-v728.v88-spiky-unlock-writing #v81LeftSidebar .v81-side-item[data-v81-tab="writing"],
+body.foundation-mode-v728.v88-spiky-unlock-speaking #desktopNav [data-tab="speaking"],
+body.foundation-mode-v728.v88-spiky-unlock-speaking .nav-btn[data-tab="speaking"],
+body.foundation-mode-v728.v88-spiky-unlock-speaking #v81LeftSidebar .v81-side-item[data-v81-tab="speaking"],
+body.foundation-mode-v728.v88-spiky-unlock-mocktest #desktopNav [data-tab="mocktest"],
+body.foundation-mode-v728.v88-spiky-unlock-mocktest .nav-btn[data-tab="mocktest"],
+body.foundation-mode-v728.v88-spiky-unlock-mocktest #v81LeftSidebar .v81-side-item[data-v81-tab="mocktest"] {
+  display: inline-flex !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+body.foundation-mode-v728.v88-spiky-unlock-reading .nav-btn[data-tab="reading"]::after,
+body.foundation-mode-v728.v88-spiky-unlock-writing .nav-btn[data-tab="writing"]::after,
+body.foundation-mode-v728.v88-spiky-unlock-speaking .nav-btn[data-tab="speaking"]::after,
+body.foundation-mode-v728.v88-spiky-unlock-mocktest .nav-btn[data-tab="mocktest"]::after {
+  content: none !important;
+}
+
+@media (max-width: 640px) {
+  .v88-spiky-strip { padding: 0.75rem !important; }
+  .v88-catchup-bar { padding: 0.55rem 0.7rem; }
+}
+
+/* ==================== V88.0 GÓI 2: INTERACTIVE PLAYBOOKS & HANDBOOK MINIMALISM ==================== */
+.v88-hb-summary-card {
+  background: var(--claude-surface-soft, #f8fafc);
+  border-color: var(--claude-hairline, #e2e8f0);
+  color: var(--claude-ink, #0f172a);
+}
+.v88-hb-fold {
+  background: var(--claude-surface-card, #ffffff);
+  border-color: var(--claude-hairline, #e2e8f0);
+  color: var(--claude-ink, #0f172a);
+}
+.v88-hb-fold summary::-webkit-details-marker,
+.v88-pb-extras summary::-webkit-details-marker { display: none; }
+
+.v88-weak-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+.v88-pb-extras {
+  margin-top: 0.45rem;
+  border-radius: 0.7rem;
+  border: 1px solid var(--claude-hairline, #e2e8f0);
+  background: var(--claude-surface-soft, #f8fafc);
+}
+.v88-pb-extras-sum {
+  cursor: pointer;
+  padding: 0.45rem 0.65rem;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--claude-primary, #4338ca);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  user-select: none;
+}
+.v88-pb-extras-caret { font-size: 10px; opacity: 0.75; }
+.v88-pb-extras-body {
+  padding: 0.5rem 0.65rem 0.65rem;
+  border-top: 1px solid var(--claude-hairline-soft, #e2e8f0);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.v88-ba-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.v88-ba-bad {
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.5rem;
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.22);
+  color: #9f1239;
+}
+.v88-ba-good {
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.5rem;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  color: #065f46;
+}
+.v88-ba-why {
+  font-size: 10.5px;
+  color: var(--claude-muted, #475569);
+  padding-left: 0.15rem;
+}
+.v88-mc-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--claude-hairline, #cbd5e1);
+}
+.v88-mc-q {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--claude-ink, #0f172a);
+}
+.v88-mc-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.v88-mc-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  text-align: left;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--claude-hairline, #cbd5e1);
+  background: var(--claude-surface-card, #ffffff);
+  color: var(--claude-ink, #1e293b);
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.v88-mc-opt:hover { border-color: var(--claude-primary, #4f46e5); }
+.v88-mc-letter {
+  font-family: var(--claude-font-mono, monospace);
+  font-weight: 800;
+  font-size: 10px;
+  padding: 0.08rem 0.35rem;
+  border-radius: 0.35rem;
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--claude-primary, #4338ca);
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+}
+.v88-mc-opt.is-right {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.12);
+  color: #065f46;
+}
+.v88-mc-opt.is-wrong {
+  border-color: #f43f5e;
+  background: rgba(244, 63, 94, 0.1);
+  color: #9f1239;
+}
+.v88-mc-fb {
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.5rem;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.v88-mc-fb.is-right { background: rgba(16, 185, 129, 0.12); color: #065f46; }
+.v88-mc-fb.is-wrong { background: rgba(245, 158, 11, 0.14); color: #92400e; }
+
+/* Dark Mode sync */
+body.dark-mode .v88-hb-summary-card,
+body.dark-mode .v88-hb-fold {
+  background: var(--claude-surface-dark-elevated, #1e293b);
+  border-color: rgba(148, 163, 184, 0.22);
+  color: var(--claude-on-dark, #f1f5f9);
+}
+body.dark-mode .v88-pb-extras {
+  background: var(--claude-surface-dark-soft, #0f172a);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+body.dark-mode .v88-pb-extras-sum { color: #a5b4fc; }
+body.dark-mode .v88-ba-bad { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
+body.dark-mode .v88-ba-good { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+body.dark-mode .v88-ba-why { color: #cbd5e1; }
+body.dark-mode .v88-mc-q { color: #f1f5f9; }
+body.dark-mode .v88-mc-opt {
+  background: var(--claude-surface-dark-elevated, #1e293b);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #e2e8f0;
+}
+body.dark-mode .v88-mc-letter { background: rgba(129, 140, 248, 0.22); color: #c7d2fe; }
+body.dark-mode .v88-mc-opt.is-right { background: rgba(16, 185, 129, 0.22); color: #a7f3d0; }
+body.dark-mode .v88-mc-opt.is-wrong { background: rgba(244, 63, 94, 0.22); color: #fecdd3; }
+body.dark-mode .v88-mc-fb.is-right { background: rgba(16, 185, 129, 0.2); color: #a7f3d0; }
+body.dark-mode .v88-mc-fb.is-wrong { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+body.dark-mode .v88-weak-badge { background: rgba(245, 158, 11, 0.22); color: #fde68a; border-color: rgba(251, 191, 36, 0.45); }
+
+/* ==================== v88.0 Package 4: Writing 4-Paragraph Checklist & Band 6->7->8 Comparison ==================== */
+.v88-w-checklist,
+.v88-w-compare {
+  background: var(--claude-surface-soft, #f8fafc);
+  border-color: var(--claude-hairline, #e2e8f0);
+  color: var(--claude-ink, #1e293b);
+}
+.v88-w-compare > summary {
+  list-style: none;
+}
+.v88-w-compare > summary::-webkit-details-marker {
+  display: none;
+}
+.v88-bcomp-tab {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--claude-hairline, #cbd5e1);
+  background: var(--claude-surface-card, #ffffff);
+  color: var(--claude-ink, #334155);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.v88-bcomp-tab:hover {
+  border-color: var(--claude-primary, #4f46e5);
+}
+.v88-bcomp-tab.is-active {
+  background: var(--claude-primary, #4f46e5);
+  border-color: var(--claude-primary, #4f46e5);
+  color: #ffffff;
+}
+.v88-b70-box {
+  background: rgba(99, 102, 241, 0.08);
+  color: #3730a3;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+body.dark-mode .v88-w-checklist,
+body.dark-mode .v88-w-compare {
+  background: var(--claude-surface-dark-soft, #0f172a);
+  border-color: rgba(148, 163, 184, 0.22);
+  color: var(--claude-on-dark, #f1f5f9);
+}
+body.dark-mode .v88-bcomp-tab {
+  background: var(--claude-surface-dark-elevated, #1e293b);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #e2e8f0;
+}
+body.dark-mode .v88-bcomp-tab.is-active {
+  background: #6366f1;
+  border-color: #6366f1;
+  color: #ffffff;
+}
+body.dark-mode .v88-b70-box {
+  background: rgba(129, 140, 248, 0.16);
+  color: #c7d2fe;
+}
+
+/* v88.1 Dark Mode Polish: Speaking Rhythm Cards & v88 Border Tokens */
+body.dark-mode .v88-rhythm-box {
+  background: rgba(14, 116, 144, 0.14) !important;
+  border-color: rgba(56, 189, 248, 0.3) !important;
+  color: #e2e8f0 !important;
+}
+body.dark-mode .v88-rhythm-box > div:first-child {
+  color: #7dd3fc !important;
+}
+body.dark-mode .v88-rhythm-box p {
+  color: #cbd5e1 !important;
+}
+body.dark-mode .v88-rhythm-card {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(56, 189, 248, 0.22) !important;
+}
+body.dark-mode .v88-rhythm-card > div:first-child {
+  color: #a5b4fc !important;
+}
+body.dark-mode .v88-rhythm-card > div:last-child {
+  color: #f1f5f9 !important;
+}
+body.dark-mode .v88-spiky-focus {
+  border-color: #818cf8 !important;
+  background: rgba(99, 102, 241, 0.14) !important;
+}
+body.dark-mode .v88-mc-box {
+  border-top-color: rgba(148, 163, 184, 0.25) !important;
+}
+body.dark-mode .v88-pb-extras-body {
+  border-top-color: rgba(148, 163, 184, 0.2) !important;
+}

@@ -410,30 +410,37 @@
     }
     box.classList.remove('hidden');
 
+    box.className = 'v88-day1-compact rounded-2xl border px-3.5 py-2.5 shadow-2xs';
     box.innerHTML =
-      '<div class="flex flex-wrap items-center justify-between gap-2">' +
-        '<div class="flex flex-wrap items-center gap-2">' +
-          '<span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold">🚀 CHECKLIST NGƯỜI MỚI • ' + doneCnt + '/4</span>' +
-          '<span class="text-xs font-extrabold text-slate-800">' + (doneCnt === 4 ? '🎉 Bạn đã làm chủ hoàn toàn ứng dụng!' : '4 bước làm quen nhanh trong ngày đầu tiên') + '</span>' +
+      '<details class="group">' +
+        '<summary class="flex flex-wrap items-center justify-between gap-2 cursor-pointer list-none select-none">' +
+          '<div class="flex flex-wrap items-center gap-2 min-w-0">' +
+            '<span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10.5px] font-extrabold">🚀 Ngày đầu • ' + doneCnt + '/4</span>' +
+            '<span class="text-xs font-bold text-slate-700 truncate">' + (doneCnt === 4 ? '🎉 Đã hoàn tất 4 bước làm quen!' : '4 bước làm quen nhanh (chạm để mở)') + '</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-2">' +
+            '<span class="text-[11px] font-bold text-indigo-600">' + pct + '%</span>' +
+            '<button type="button" id="clDismissBtnV756" class="px-1.5 py-0.5 rounded-md text-slate-400 hover:text-slate-700 text-[11px] font-bold" title="Ẩn checklist này">✕</button>' +
+          '</div>' +
+        '</summary>' +
+        '<div class="pt-3 mt-2.5 border-t border-slate-200/70 space-y-2.5">' +
+          '<div class="w-full h-1.5 rounded-full bg-slate-200/80 overflow-hidden"><div class="h-full rounded-full bg-indigo-600 transition-all" style="width:' + pct + '%"></div></div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">' +
+            items.map((it, i) =>
+              '<button type="button" data-cl-idx="' + i + '" class="v756-check-item text-left rounded-xl border ' + (it.done ? 'border-emerald-200 bg-emerald-50/70' : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40') + ' px-3 py-2 transition-all flex items-start gap-2">' +
+                '<span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 mt-0.5 ' + (it.done ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 border border-slate-300') + '">' + (it.done ? '✓' : (i + 1)) + '</span>' +
+                '<div class="min-w-0">' +
+                  '<p class="text-xs font-extrabold ' + (it.done ? 'text-emerald-900 line-through opacity-80' : 'text-slate-900') + ' leading-snug">' + esc(it.title) + '</p>' +
+                  '<p class="text-[11px] text-slate-500 truncate mt-0.5">' + esc(it.sub) + '</p>' +
+                '</div>' +
+              '</button>'
+            ).join('') +
+          '</div>' +
         '</div>' +
-        '<div class="flex flex-wrap items-center gap-1.5">' +
-          '<button type="button" id="clDismissBtnV756" class="px-2 py-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-[11px] font-bold" title="Ẩn checklist này">✕ Ẩn</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="w-full h-1.5 rounded-full bg-slate-200/80 overflow-hidden"><div class="h-full rounded-full bg-indigo-600 transition-all" style="width:' + pct + '%"></div></div>' +
-      '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">' +
-        items.map((it, i) =>
-          '<button type="button" data-cl-idx="' + i + '" class="v756-check-item text-left rounded-xl border ' + (it.done ? 'border-emerald-200 bg-emerald-50/70' : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40') + ' px-3 py-2.5 transition-all flex items-start gap-2.5">' +
-            '<span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-extrabold shrink-0 mt-0.5 ' + (it.done ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 border border-slate-300') + '">' + (it.done ? '✓' : (i + 1)) + '</span>' +
-            '<div class="min-w-0">' +
-              '<p class="text-xs font-extrabold ' + (it.done ? 'text-emerald-900 line-through opacity-80' : 'text-slate-900') + ' leading-snug">' + esc(it.title) + '</p>' +
-              '<p class="text-[11px] text-slate-500 truncate mt-0.5">' + esc(it.sub) + '</p>' +
-            '</div>' +
-          '</button>'
-        ).join('') +
-      '</div>';
+      '</details>';
 
-    box.querySelector('#clDismissBtnV756')?.addEventListener('click', () => {
+    box.querySelector('#clDismissBtnV756')?.addEventListener('click', (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
       try { localStorage.setItem(LS_CHECKLIST_DISMISSED, '1'); } catch (e) {}
       box.classList.add('hidden');
       if (typeof showToast === 'function') showToast('Đã ẩn Checklist Ngày 1. Bạn luôn có thể mở lại trong nút ❓ Hướng dẫn.', 'info');
@@ -4030,6 +4037,43 @@
       S: valid(s.skillTiersV87.S)
     };
   };
+  window.syncSpikyTabUnlocksV88 = function () {
+    if (!document.body) return;
+    const sTiers = window.getSkillTiersV87();
+    const rOpen = sTiers.R !== 'foundation';
+    const wOpen = sTiers.W !== 'foundation';
+    const sOpen = sTiers.S !== 'foundation';
+    const nonFndCnt = ['R', 'L', 'W', 'S'].filter(k => sTiers[k] !== 'foundation').length;
+    document.body.classList.toggle('v88-spiky-unlock-reading', rOpen);
+    document.body.classList.toggle('v88-spiky-unlock-writing', wOpen);
+    document.body.classList.toggle('v88-spiky-unlock-speaking', sOpen);
+    document.body.classList.toggle('v88-spiky-unlock-mocktest', nonFndCnt >= 2);
+  };
+
+  window.autoSeedSkillTiersFromBandsV88 = function (force) {
+    const s = st();
+    if (!force && s.skillTiersV87 && typeof s.skillTiersV87 === 'object') {
+      window.syncSpikyTabUnlocksV88();
+      return s.skillTiersV87;
+    }
+    const cb = (s.currentBands && typeof s.currentBands === 'object') ? s.currentBands : {};
+    const base = tier();
+    const toTier = (b) => {
+      const n = Number(b);
+      if (!Number.isFinite(n) || n <= 0) return base;
+      if (n < 4.5) return 'foundation';
+      if (n < 6.5) return 'bridge';
+      return 'full';
+    };
+    const hasAny = ['R', 'L', 'W', 'S'].some(k => Number(cb[k]) > 0);
+    if (hasAny) {
+      s.skillTiersV87 = { R: toTier(cb.R), L: toTier(cb.L), W: toTier(cb.W), S: toTier(cb.S) };
+      save({ silentSync: true });
+    }
+    window.syncSpikyTabUnlocksV88();
+    return window.getSkillTiersV87();
+  };
+
   window.setSkillTiersV87 = function (partial) {
     const s = st();
     const cur = window.getSkillTiersV87();
@@ -4040,8 +4084,87 @@
       W: valid(partial && partial.W, cur.W),
       S: valid(partial && partial.S, cur.S)
     };
+    window.syncSpikyTabUnlocksV88();
     save();
     return s.skillTiersV87;
+  };
+
+  // v88.0 Gói 1: Động cơ ưu tiên kỹ năng thông minh (thay dayOdd chẵn/lẻ)
+  window.pickPrioritySkillV88 = function () {
+    const s = st();
+    const t = tier();
+    const sTiers = window.getSkillTiersV87();
+    const cb = (s.currentBands && typeof s.currentBands === 'object') ? s.currentBands : {};
+    const pb = (s.practiceBands && typeof s.practiceBands === 'object') ? s.practiceBands : {};
+    const tgt = Number((s.roadmapPrefs && s.roadmapPrefs.target) || s.targetBand || (t === 'foundation' ? 5.0 : t === 'bridge' ? 6.5 : 7.5));
+    const latestBand = (k) => {
+      const arr = Array.isArray(pb[k]) ? pb[k].map(Number).filter(n => Number.isFinite(n) && n > 0) : [];
+      if (arr.length) {
+        const tail = arr.slice(-3);
+        return Math.round((tail.reduce((a, b) => a + b, 0) / tail.length) * 10) / 10;
+      }
+      const c = Number(cb[k]);
+      if (Number.isFinite(c) && c > 0) return c;
+      return sTiers[k] === 'foundation' ? 3.5 : sTiers[k] === 'bridge' ? 5.0 : 6.5;
+    };
+    const bands = { R: latestBand('R'), L: latestBand('L'), W: latestBand('W'), S: latestBand('S') };
+    const tierWeight = (tk) => (tk === 'foundation' ? 0.6 : tk === 'bridge' ? 0.3 : 0);
+    const scoreOf = (k) => Math.max(0, tgt - bands[k]) + tierWeight(sTiers[k]);
+
+    const rScore = scoreOf('R'), lScore = scoreOf('L');
+    const wScore = scoreOf('W'), sScore = scoreOf('S');
+    const dayOdd = new Date().getDate() % 2 === 1;
+
+    let primaryReceptive = 'R';
+    let reasonReceptive = '';
+    if (Math.abs(lScore - rScore) >= 0.2) {
+      primaryReceptive = lScore > rScore ? 'L' : 'R';
+      const win = primaryReceptive === 'L' ? 'Listening' : 'Reading';
+      const lose = primaryReceptive === 'L' ? 'Reading' : 'Listening';
+      reasonReceptive = 'Ưu tiên ' + win + ' (' + bands[primaryReceptive].toFixed(1) + ') đang cách đích xa hơn ' + lose + ' (' + bands[primaryReceptive === 'L' ? 'R' : 'L'].toFixed(1) + ')';
+    } else {
+      primaryReceptive = dayOdd ? 'R' : 'L';
+      reasonReceptive = 'Reading (' + bands.R.toFixed(1) + ') & Listening (' + bands.L.toFixed(1) + ') đang cân bằng — luân phiên đều';
+    }
+
+    let primaryProductive = 'W';
+    let reasonProductive = '';
+    if (Math.abs(wScore - sScore) >= 0.2) {
+      primaryProductive = wScore > sScore ? 'W' : 'S';
+      const win = primaryProductive === 'W' ? 'Writing' : 'Speaking';
+      const lose = primaryProductive === 'W' ? 'Speaking' : 'Writing';
+      reasonProductive = 'Ưu tiên ' + win + ' (' + bands[primaryProductive].toFixed(1) + ') đang thấp hơn ' + lose + ' (' + bands[primaryProductive === 'W' ? 'S' : 'W'].toFixed(1) + ')';
+    } else {
+      const wCnt = cnt(s.v67RevisionHistory);
+      const sCnt = cnt(s.speakingDone);
+      primaryProductive = wCnt <= sCnt ? 'W' : 'S';
+      reasonProductive = 'Writing (' + bands.W.toFixed(1) + ') & Speaking (' + bands.S.toFixed(1) + ') cân bằng — ưu tiên kỹ năng ít bài hơn';
+    }
+
+    return { bands, primaryReceptive, primaryProductive, reasonReceptive, reasonProductive };
+  };
+
+  // v88.0 Gói 1: Phát hiện cần Chế độ Ngày nhẹ / Phục hồi (Catch-up 15')
+  window.computeCatchupStatusV88 = function () {
+    const s = st();
+    const due = window.getUnifiedDueCountV79();
+    const today = todayStr();
+    const lastDate = s.lastActiveDateV88 || (s.todayPlanV79 && s.todayPlanV79.date !== today ? s.todayPlanV79.date : '') || '';
+    let daysAway = 0;
+    if (lastDate && lastDate !== today) {
+      const d1 = new Date(lastDate + 'T00:00:00');
+      const d2 = new Date(today + 'T00:00:00');
+      const diff = Math.floor((d2.getTime() - d1.getTime()) / 86400000);
+      if (Number.isFinite(diff) && diff > 0) daysAway = diff;
+    }
+    const backlogHeavy = due.total > 30;
+    const awayLong = daysAway >= 3;
+    const recommended = backlogHeavy || awayLong;
+    let reason = '';
+    if (awayLong && backlogHeavy) reason = 'Nghỉ ' + daysAway + ' ngày & tồn ' + due.total + ' mục ôn';
+    else if (awayLong) reason = 'Bạn vừa quay lại sau ' + daysAway + ' ngày nghỉ';
+    else if (backlogHeavy) reason = 'Đang tồn ' + due.total + ' mục SRS/Sổ lỗi đến hạn';
+    return { recommended, daysAway, dueTotal: due.total, reason };
   };
 
   window.computeRoadmapHoursEstimateV82 = function (opts) {
@@ -4152,14 +4275,46 @@
   function buildPlanBlocks(M) {
     const t = tier();
     const sTiers = window.getSkillTiersV87();
+    const prio = window.pickPrioritySkillV88();
     const hModel = window.computeRoadmapHoursEstimateV82({ tier: t, mins: M });
     const phase = hModel.examPhase || 'foundation';
     const due = window.getUnifiedDueCountV79();
-    const sp = window.splitDailyMinutesV79(M, due.total > 0);
+    const pState = planState();
     const blocks = [];
-    const dayOdd = new Date().getDate() % 2 === 1;
 
-    // v87.0 Sprint 3: Pha 3 Nước rút (< 30 ngày) — tắt nạp từ mới, dồn 25% Sổ lỗi/SRS cũ + 50% Mock/Bấm giờ + 25% Draft 2/Speaking
+    // v88.0 Gói 1: Chế độ Ngày nhẹ / Phục hồi 15 phút
+    if (pState.catchupMode === true) {
+      const topN = Math.min(15, Math.max(10, due.total || 15));
+      blocks.push({
+        id: 'review', icon: '🌿', title: 'Ngày nhẹ • Xả nhanh ' + topN + ' thẻ SRS / Sổ lỗi ưu tiên',
+        sub: 'Không cần xử lý hết trong 1 ngày — chỉ giữ nhịp nhớ và duy trì chuỗi học',
+        mins: 10, metric: 'review', action: window.startUnifiedReviewV79, label: 'Ôn 10 phút'
+      });
+      if (t === 'foundation') {
+        const steps = (typeof window.computeFoundationRailStepsV728 === 'function') ? window.computeFoundationRailStepsV728() : [];
+        const cur = steps.find(x => x.unlocked && !x.passed) || steps[0] || { key: 'core800', num: 1, title: 'Core 800' };
+        blocks.push({
+          id: 'fresh', icon: '✨', title: 'Ngày nhẹ • 1 bài ngắn Chặng ' + cur.num + ' (' + String(cur.title || '').split(' — ')[0] + ')',
+          sub: 'Hoàn thành 1 bài ngắn để chốt tiến độ hôm nay',
+          mins: 5, metric: 'frail:' + cur.key, action: () => { if (typeof window.launchFoundationStepV79 === 'function') window.launchFoundationStepV79(cur.key); }, label: 'Làm 5 phút'
+        });
+      } else {
+        const recTab = prio.primaryReceptive === 'L' ? 'listening' : 'reading';
+        blocks.push({
+          id: 'fresh', icon: recTab === 'listening' ? '🎧' : '📖',
+          title: 'Ngày nhẹ • 1 mini-drill ' + (recTab === 'listening' ? 'Listening' : 'Reading'),
+          sub: prio.reasonReceptive,
+          mins: 5, metric: 'rl', action: () => go(recTab), label: 'Làm 5 phút'
+        });
+      }
+      return blocks;
+    }
+
+    const sp = window.splitDailyMinutesV79(M, due.total > 0);
+    const preferR = prio.primaryReceptive === 'R';
+    const preferW = prio.primaryProductive === 'W';
+
+    // v87.0 Sprint 3 + v88.0 Smart Priority: Pha 3 Nước rút (< 30 ngày)
     if (phase === 'sprint' && t !== 'foundation') {
       const r5 = (x) => Math.max(5, Math.round(x / 5) * 5);
       const revM = r5(M * 0.25);
@@ -4171,15 +4326,15 @@
         mins: revM, metric: 'review', action: window.startUnifiedReviewV79, label: 'Xả Sổ lỗi ngay'
       });
       blocks.push({
-        id: 'fresh', icon: '🧪', title: 'Nước rút • Bấm giờ phòng thi (Mock Section / Kỹ năng yếu nhất)',
-        sub: dayOdd ? 'Ưu tiên 1 bộ Reading/Listening bấm giờ nghiêm ngặt 1 lượt' : 'Ưu tiên 1 section Mock Test hoặc Killer Drills cho dạng < 75%',
-        mins: mockM, metric: 'mock', action: () => go(t === 'full' ? 'mocktest' : (dayOdd ? 'reading' : 'listening')), label: 'Vào bấm giờ'
+        id: 'fresh', icon: '🧪', title: 'Nước rút • Bấm giờ ' + (t === 'full' ? 'Mock Section' : (preferR ? 'Reading' : 'Listening')),
+        sub: prio.reasonReceptive + ' • Bấm giờ nghiêm ngặt 1 lượt',
+        mins: mockM, metric: 'mock', action: () => go(t === 'full' ? 'mocktest' : (preferR ? 'reading' : 'listening')), label: 'Vào bấm giờ'
       });
       blocks.push({
-        id: 'output', icon: dayOdd ? '✍️' : '🗣️',
-        title: 'Nước rút • ' + (dayOdd ? 'Sửa Draft 2 Writing & soát lỗi GRA 3 phút' : 'Thu âm lại Speaking Part 2–3 (giữ nhịp 120–145 WPM)'),
-        sub: 'Tối ưu điểm thực chiến — đối chiếu trực tiếp Bảng Band Descriptors trong Cẩm nang',
-        mins: outM, metric: dayOdd ? 'ws_w' : 'ws_s', action: () => go(dayOdd ? 'writing' : 'speaking'), label: 'Luyện ngay'
+        id: 'output', icon: preferW ? '✍️' : '🗣️',
+        title: 'Nước rút • ' + (preferW ? 'Sửa Draft 2 Writing & soát lỗi GRA 3 phút' : 'Thu âm lại Speaking Part 2–3 (giữ nhịp 120–145 WPM)'),
+        sub: prio.reasonProductive,
+        mins: outM, metric: preferW ? 'ws_w' : 'ws_s', action: () => go(preferW ? 'writing' : 'speaking'), label: 'Luyện ngay'
       });
       return blocks;
     }
@@ -4209,7 +4364,7 @@
       blocks.push({ id: 'output', icon: '🗣️', title: 'Output — ' + out.title, sub: 'Chưa mở Writing/Speaking chính thức: luyện nói–viết ở mức A0–A2', mins: sp.output, metric: (out.key === cur.key ? 'ws_fnd_early' : 'ws'), action: launch(out.key), label: 'Bắt đầu' });
     } else if (t === 'bridge') {
       const prog = (typeof window.computeBridgeProgressV79 === 'function') ? window.computeBridgeProgressV79() : {};
-      const lWeak = (prog.lAvg || 0) < (prog.rAvg || 0) || ((prog.lAvg || 0) === (prog.rAvg || 0) && (prog.listenCount || 0) <= (prog.readCount || 0) && !dayOdd);
+      const lWeak = (prog.lAvg || 0) < (prog.rAvg || 0) || ((prog.lAvg || 0) === (prog.rAvg || 0) && !preferR);
       if ((sTiers.L === 'foundation' || (lWeak && (prog.lAvg || 0) < 5.5)) && slowDoneCount() < 10) {
         blocks.push({ id: 'fresh', icon: '🐢', title: 'Bài mới — Listening: Hội thoại chậm A2→B1', sub: 'Listening TB ' + fmtBand(prog.lAvg) + ' (< 5.5): luyện nghe chậm trước, rồi làm 1 bài Listening Section 1–2', mins: sp.fresh, metric: 'rl', action: () => window.openSlowDialogueV79(), label: 'Bắt đầu', extra: { label: 'Mở tab Listening', action: () => go('listening') } });
       } else if (lWeak) {
@@ -4231,7 +4386,7 @@
       const cur = rail.current || rail.stages[6];
       const metricOf = { reading7: 'rl', listening7: 'rl', lexgram: 'gv', writing7: 'ws_w', speaking7: 'ws_s', mock75: 'mock', final8: 'mock' };
       blocks.push({ id: 'fresh', icon: cur.icon, title: 'Bài mới — Chặng ' + cur.num + '/7: ' + cur.title, sub: (cur.checks.find(c => !c.ok) || cur.checks[0]).label, mins: sp.fresh, metric: metricOf[cur.key] || 'rl', action: cur.action, label: 'Học tiếp' });
-      let w = dayOdd;
+      let w = preferW;
       if (cur.key === 'writing7') w = false; else if (cur.key === 'speaking7') w = true;
       const writeOutputTitle = sp.output >= 30
         ? 'Writing: 1 bài Task 1/2 bấm giờ (' + sp.output + ' phút) hoặc hoàn thiện Draft 2'
@@ -4275,7 +4430,10 @@
     const s = st();
     const d = todayStr();
     if (!s.todayPlanV79 || typeof s.todayPlanV79 !== 'object' || s.todayPlanV79.date !== d) {
-      s.todayPlanV79 = { date: d, base: {}, baseCounts: snapshotActivityCountsV80(), done: {}, manual: {} };
+      if (s.todayPlanV79 && s.todayPlanV79.date && s.todayPlanV79.date !== d) {
+        s.lastActiveDateV88 = s.todayPlanV79.date;
+      }
+      s.todayPlanV79 = { date: d, base: {}, baseCounts: snapshotActivityCountsV80(), done: {}, manual: {}, catchupMode: false };
     }
     const p = s.todayPlanV79;
     ['base', 'done', 'manual'].forEach(k => { if (!p[k] || typeof p[k] !== 'object') p[k] = {}; });
@@ -4325,27 +4483,44 @@
     if (newlyDone.length && renderPlan.__booted) toast('✓ Kế hoạch hôm nay: xong “' + newlyDone.map(b => b.title.split(' — ')[0]).join('”, “') + '”', 'success');
     renderPlan.__booted = true;
     const manualBonus = blocks.filter(b => p.manual[b.id] === true).reduce((a, b) => a + b.mins, 0);
-    const doneMin = Math.min(M, Math.max(manualBonus, realActOnly + manualBonus));
-    const pct = Math.min(100, Math.round((doneMin / M) * 100));
+    const effM = p.catchupMode === true ? 15 : M;
+    const doneMin = Math.min(effM, Math.max(manualBonus, realActOnly + manualBonus));
+    const pct = Math.min(100, Math.round((doneMin / effM) * 100));
     const t = tier();
     const tierLbl = t === 'foundation' ? '🌱 Nền tảng (0 → 4.5)' : t === 'bridge' ? '🌉 Cầu nối (4.5 → 6.5)' : '🏆 Toàn phần (6.5 → 8.5+)';
-    el.className = 'rounded-2xl border-2 border-emerald-200 bg-white p-4 sm:p-5 space-y-3 shadow-sm';
+    const catchup = window.computeCatchupStatusV88();
+    const catchupBarHtml = (catchup.recommended || p.catchupMode === true)
+      ? '<div class="v88-catchup-bar flex flex-wrap items-center justify-between gap-2">' +
+          '<p class="text-[11px] font-semibold">' + (p.catchupMode === true
+            ? '🌿 <strong>Đang bật Chế độ Ngày nhẹ 15 phút</strong> — giữ nhịp nhẹ nhàng không lo ngợp.'
+            : '🌿 <strong>' + esc(catchup.reason) + '</strong> — nên bật Ngày nhẹ 15 phút để giữ chuỗi.') + '</p>' +
+          '<button type="button" data-v88-catchup-toggle class="v88-catchup-btn">' + (p.catchupMode === true ? 'Quay lại lịch ' + M + '\'' : 'Bật Ngày nhẹ 15\'') + '</button>' +
+        '</div>'
+      : '';
+    el.className = 'rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3 shadow-sm';
     el.innerHTML =
       '<div class="flex flex-wrap items-start justify-between gap-3">' +
         '<div class="space-y-1"><div class="flex flex-wrap items-center gap-2"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">📅 KẾ HOẠCH HÔM NAY</span><span class="text-[11px] font-bold text-slate-500">' + tierLbl + '</span></div>' +
-        '<h2 class="text-base sm:text-lg font-extrabold text-slate-900">Học ' + M + ' phút — làm lần lượt từ trên xuống</h2></div>' +
+        '<h2 class="text-base sm:text-lg font-extrabold text-slate-900">' + (p.catchupMode === true ? 'Phiên phục hồi 15 phút — 2 bước gọn nhẹ' : ('Học ' + M + ' phút — làm lần lượt từ trên xuống')) + '</h2></div>' +
         '<div class="flex flex-wrap items-center gap-1" role="group" aria-label="Quỹ thời gian mỗi ngày"><span class="text-[11px] font-bold text-slate-500 mr-1">Quỹ thời gian:</span>' +
-          MINS_CHOICES.map(x => '<button type="button" data-v79-mins="' + x + '" class="px-2 py-1 rounded-lg text-[11px] font-extrabold ' + (x === M ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200') + '">' + x + '\'</button>').join('') +
+          MINS_CHOICES.map(x => '<button type="button" data-v79-mins="' + x + '" class="px-2 py-1 rounded-lg text-[11px] font-extrabold ' + (x === M && !p.catchupMode ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200') + '">' + x + '\'</button>').join('') +
         '</div>' +
       '</div>' +
-      '<div class="space-y-1"><div class="flex justify-between text-[11px] font-extrabold text-slate-700"><span id="todayPlanSummaryV79">Hôm nay đã học ' + doneMin + '/' + M + ' phút</span><span>' + pct + '%</span></div>' +
+      catchupBarHtml +
+      '<div class="space-y-1"><div class="flex justify-between text-[11px] font-extrabold text-slate-700"><span id="todayPlanSummaryV79">Hôm nay đã học ' + doneMin + '/' + effM + ' phút</span><span>' + pct + '%</span></div>' +
       '<div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full bg-emerald-500" style="width:' + pct + '%"></div></div></div>' +
       (() => {
         const wk = (typeof window.detectWeaknessV80 === 'function' && t !== 'foundation') ? window.detectWeaknessV80() : null;
         if (!wk) return '';
+        const recPbs = (typeof window.getRecommendedPlaybooksV88 === 'function') ? window.getRecommendedPlaybooksV88() : [];
+        const topPb = recPbs[0] || null;
+        const pbBtnHtml = topPb
+          ? '<button type="button" data-v87-playbook="' + esc(topPb.skillKey) + '" data-v87-subtype="' + esc(topPb.subId) + '" class="px-2.5 py-1 rounded-lg border border-amber-400 bg-white hover:bg-amber-100 text-amber-900 text-[11px] font-extrabold">💡 Playbook: ' + esc(topPb.label) + '</button>'
+          : '';
         return '<div id="adaptiveHintV80" class="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 flex flex-wrap items-center justify-between gap-2">' +
           '<p class="text-[11px] text-amber-900"><strong>🎯 Đề xuất theo lỗi sai gần đây:</strong> ' + esc(wk.text) + '</p>' +
-          '<button type="button" id="adaptiveHintGoV80" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-extrabold">' + esc(wk.cta) + ' →</button></div>';
+          '<div class="flex flex-wrap items-center gap-1.5">' + pbBtnHtml +
+          '<button type="button" id="adaptiveHintGoV80" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-extrabold">' + esc(wk.cta) + ' →</button></div></div>';
       })() +
       '<ol class="space-y-2" id="todayPlanListV79">' + blocks.map(b =>
         '<li class="rounded-xl border ' + (b.done ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-white') + ' p-2.5 flex flex-wrap items-center gap-2.5" data-v79-block="' + b.id + '" data-mins="' + b.mins + '" data-done="' + (b.done ? '1' : '0') + '">' +
@@ -4359,7 +4534,19 @@
       '<p class="text-[11px] text-slate-500">Cách chia: ~20% ôn đến hạn • ~50% bài mới của chặng • ~20% nói/viết • ~10% input ngoài app. Dấu ✓ tự bật khi app ghi nhận tiến độ; bạn cũng có thể tự đánh dấu.</p>';
     const adBtn = el.querySelector('#adaptiveHintGoV80');
     if (adBtn) adBtn.addEventListener('click', () => { const wk = window.detectWeaknessV80 && window.detectWeaknessV80(); if (wk && wk.action) wk.action(); });
-    el.querySelectorAll('[data-v79-mins]').forEach(b => b.addEventListener('click', () => window.setDailyMinsV79(Number(b.dataset.v79Mins))));
+    el.querySelectorAll('[data-v79-mins]').forEach(b => b.addEventListener('click', () => {
+      const pp = planState();
+      if (pp.catchupMode) { pp.catchupMode = false; save({ silentSync: true }); }
+      window.setDailyMinsV79(Number(b.dataset.v79Mins));
+    }));
+    const cuBtn = el.querySelector('[data-v88-catchup-toggle]');
+    if (cuBtn) cuBtn.addEventListener('click', () => {
+      const pp = planState();
+      pp.catchupMode = !pp.catchupMode;
+      save();
+      scheduleRefresh(10);
+      toast(pp.catchupMode ? '🌿 Đã bật Chế độ Ngày nhẹ 15 phút.' : '📅 Đã quay lại lịch đầy đủ hôm nay.', 'info');
+    });
     el.querySelectorAll('[data-v79-start]').forEach(b => b.addEventListener('click', () => { const x = lastPlanBlocks.find(z => z.id === b.dataset.v79Start); if (x) x.action(); }));
     el.querySelectorAll('[data-v79-extra]').forEach(b => b.addEventListener('click', () => { const x = lastPlanBlocks.find(z => z.id === b.dataset.v79Extra); if (x && x.extra) x.extra.action(); }));
     el.querySelectorAll('[data-v79-tick]').forEach(b => b.addEventListener('click', () => {
@@ -4421,7 +4608,7 @@
           '<h2 class="text-base sm:text-lg font-extrabold leading-snug text-white">' + (nextBlk ? (nextBlk.icon + ' ' + esc(nextBlk.title)) : 'Hoàn thành kế hoạch hôm nay') + '</h2>' +
           '<p class="text-xs text-white/95">' + (nextBlk ? esc(nextBlk.sub) : 'Bạn đã hoàn thành các khối học hôm nay!') + '</p>' +
         '</div>' +
-        '<button type="button" id="v80HeroStartNowBtn" class="shrink-0 px-4 py-2.5 rounded-xl bg-white text-brand-700 hover:bg-slate-50 text-xs sm:text-sm font-extrabold shadow-sm transition-colors">▶ Bắt đầu ngay</button>' +
+        '<button type="button" id="v80HeroStartNowBtn" class="shrink-0 px-4 py-2.5 rounded-xl bg-white text-brand-700 hover:bg-slate-50 text-xs sm:text-sm font-extrabold shadow-sm transition-colors">▶ Bắt đầu ngay' + (nextBlk && nextBlk.mins ? ' • ' + nextBlk.mins + '\'' : '') + '</button>' +
       '</div>';
     const startBtn = el.querySelector('#v80HeroStartNowBtn');
     if (startBtn && nextBlk && typeof nextBlk.action === 'function') {
@@ -4474,6 +4661,59 @@
       '</div>';
   }
 
+  // v88.0 Gói 1 — Lớp 3 Tối giản: Thanh Spiky-Profile 4 kỹ năng độc lập
+  function renderSpikyStripV88() {
+    const el = document.getElementById('v88SpikyStrip');
+    if (!el) return;
+    window.syncSpikyTabUnlocksV88();
+    const sTiers = window.getSkillTiersV87();
+    const prio = window.pickPrioritySkillV88();
+    const skills = [
+      { k: 'R', icon: '📖', name: 'Reading', tab: 'reading' },
+      { k: 'L', icon: '🎧', name: 'Listening', tab: 'listening' },
+      { k: 'W', icon: '✍️', name: 'Writing', tab: 'writing' },
+      { k: 'S', icon: '🗣️', name: 'Speaking', tab: 'speaking' }
+    ];
+    const optHtml = (val) =>
+      '<option value="foundation"' + (val === 'foundation' ? ' selected' : '') + '>Nền tảng</option>' +
+      '<option value="bridge"' + (val === 'bridge' ? ' selected' : '') + '>Cầu nối</option>' +
+      '<option value="full"' + (val === 'full' ? ' selected' : '') + '>Toàn phần</option>';
+
+    el.className = 'v88-spiky-strip rounded-2xl border p-3.5 sm:p-4 shadow-sm space-y-2.5';
+    el.innerHTML =
+      '<div class="flex flex-wrap items-center justify-between gap-2">' +
+        '<div class="flex items-center gap-2">' +
+          '<span class="text-xs font-extrabold tracking-tight">🎯 Tầng từng kỹ năng (Spiky-Profile)</span>' +
+        '</div>' +
+        '<span class="text-[11px] font-medium opacity-75">Đổi tầng để mở khóa riêng từng phòng học</span>' +
+      '</div>' +
+      '<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">' +
+        skills.map(sk => {
+          const b = prio.bands[sk.k];
+          const isFocus = sk.k === prio.primaryReceptive || sk.k === prio.primaryProductive;
+          return '<div class="v88-spiky-cell rounded-xl border px-2.5 py-2 flex flex-col gap-1.5' + (isFocus ? ' v88-spiky-focus' : '') + '">' +
+            '<div class="flex items-center justify-between gap-1">' +
+              '<button type="button" data-v88-go-skill="' + sk.tab + '" class="text-xs font-extrabold hover:underline text-left truncate">' + sk.icon + ' ' + sk.name + '</button>' +
+              '<span class="v88-band-pill text-[10.5px] font-extrabold px-1.5 py-0.5 rounded-md">' + b.toFixed(1) + '</span>' +
+            '</div>' +
+            '<select aria-label="Tầng ' + sk.name + '" data-v88-strip-tier="' + sk.k + '" class="v88-spiky-select text-[11px] font-bold rounded-lg px-2 py-1 border">' + optHtml(sTiers[sk.k]) + '</select>' +
+          '</div>';
+        }).join('') +
+      '</div>';
+
+    el.querySelectorAll('[data-v88-strip-tier]').forEach(sel => sel.addEventListener('change', (ev) => {
+      const sk = sel.getAttribute('data-v88-strip-tier');
+      if (!sk) return;
+      const p = {}; p[sk] = ev.target.value;
+      window.setSkillTiersV87(p);
+      scheduleRefresh(20);
+      toast('🎯 Đã cập nhật ' + sk + ' → ' + (ev.target.value === 'foundation' ? 'Nền tảng' : ev.target.value === 'bridge' ? 'Cầu nối' : 'Toàn phần'), 'success');
+    }));
+    el.querySelectorAll('[data-v88-go-skill]').forEach(btn => btn.addEventListener('click', () => {
+      go(btn.getAttribute('data-v88-go-skill'));
+    }));
+  }
+
   // ------------------------------------------------------------------ mount + refresh
   function ensureStack() {
     const dash = document.getElementById('tab-dashboard');
@@ -4483,7 +4723,13 @@
       stack = document.createElement('div');
       stack.id = 'v79TodayStack';
       stack.className = 'space-y-4';
-      stack.innerHTML = '<section id="v80NextActionHero"></section><section id="unifiedReviewV79"></section><section id="todayPlanV79"></section><section id="v80UnifiedBackboneCard"></section><section id="fullRailV79" class="hidden"></section><section id="v80ErrorAnalyticsCard"></section><section id="v80BiweeklyCheckinCard"></section><section id="weeklyReviewV80"></section><section id="inputLogV79"></section>';
+      stack.innerHTML = '<section id="v80NextActionHero"></section><section id="unifiedReviewV79"></section><section id="todayPlanV79"></section><section id="v88SpikyStrip"></section><section id="v80UnifiedBackboneCard"></section><section id="fullRailV79" class="hidden"></section><section id="v80ErrorAnalyticsCard"></section><section id="v80BiweeklyCheckinCard"></section><section id="weeklyReviewV80"></section><section id="inputLogV79"></section>';
+    } else if (!stack.querySelector('#v88SpikyStrip')) {
+      const tp = stack.querySelector('#todayPlanV79');
+      const sp = document.createElement('section');
+      sp.id = 'v88SpikyStrip';
+      if (tp && tp.parentNode === stack) stack.insertBefore(sp, tp.nextSibling);
+      else stack.appendChild(sp);
     }
     const bar = document.getElementById('dashSubTabsBar');
     if (bar && bar.parentNode === dash) {
@@ -4515,8 +4761,10 @@
     try {
       dirtyWhileHidden = false;
       ensureStack();
+      try { window.autoSeedSkillTiersFromBandsV88(false); } catch (e) {}
       try { renderPlan(); } catch (e) { console.warn('[v79] plan', e); }
       try { renderNextActionHeroV80(); } catch (e) { console.warn('[v80] hero', e); }
+      try { renderSpikyStripV88(); } catch (e) { console.warn('[v88] spiky strip', e); }
       try { renderUnifiedBackboneV80(); if (typeof window.enhanceUnifiedBackboneV80 === 'function') window.enhanceUnifiedBackboneV80(true); } catch (e) { console.warn('[v80] backbone', e); }
       try { renderReview(); } catch (e) { console.warn('[v79] review', e); }
       try { if (typeof window.renderWeeklyReviewV80 === 'function') window.renderWeeklyReviewV80(); } catch (e) { console.warn('[v80] weekly', e); }
@@ -5919,7 +6167,8 @@
     const isVocab = /vocab|collocation|paraphrase|word family|register|nominalization/.test(t);
     if (typeof switchTab !== 'function') return;
     if (isRead) {
-      if (tier === 'foundation') {
+      const rTierV88 = (typeof window.getSkillTiersV87 === 'function') ? window.getSkillTiersV87().R : tier;
+      if (tier === 'foundation' && rTierV88 === 'foundation') {
         switchTab('errorlog');
         toast('🎯 Đang ở chế độ Nền tảng (Reading Academic đang khóa) — đã mở Sổ lỗi để ôn dạng: ' + weakType, 'info');
         return;
