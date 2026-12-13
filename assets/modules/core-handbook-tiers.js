@@ -948,7 +948,7 @@
       }
       let missionOffset = 0;
       let currentSet = generateActiveOutputMissions(state, cfg.mode, 3, 2, missionOffset);
-      let isDetailsOpen = cfg.mode !== 'writing';
+      let isDetailsOpen = cfg.mode !== 'writing' && !((window.innerWidth || 1280) <= 768 || (document.body && document.body.getAttribute('data-layout') === 'iphone'));
       const box = document.createElement('details');
       box.id = cfg.boxId;
       box.className = 'dash-collapsible bg-teal-50/80 border border-teal-200 rounded-xl px-3.5 py-2';
@@ -3052,25 +3052,32 @@
         }
         spkA0Stream = localStream;
         spkA0Chunks = [];
-        const mime = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+        const canCheckMime = typeof MediaRecorder.isTypeSupported === 'function';
+        const mime = canCheckMime
+          ? (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : ''))
+          : '';
         spkA0Recorder = mime ? new MediaRecorder(spkA0Stream, { mimeType: mime }) : new MediaRecorder(spkA0Stream);
         spkA0Recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) spkA0Chunks.push(ev.data); };
         spkA0Recorder.onstop = () => {
           try { if (spkA0Stream) { spkA0Stream.getTracks().forEach(t => t.stop()); spkA0Stream = null; } } catch (e) {}
           if (mySeq !== spkA0RenderSeq) return;
           if (spkA0Chunks.length) {
-            clearSpkA0BlobUrl();
-            const blob = new Blob(spkA0Chunks, { type: (spkA0Recorder && spkA0Recorder.mimeType) || 'audio/webm' });
-            spkA0BlobUrl = URL.createObjectURL(blob);
-            if (audioEl && document.body.contains(audioEl)) {
-              audioEl.src = spkA0BlobUrl;
-              audioEl.classList.remove('hidden');
+            const finalMime = (spkA0Recorder && spkA0Recorder.mimeType) || mime || 'audio/mp4';
+            const blob = new Blob(spkA0Chunks, { type: finalMime });
+            if (blob.size >= 100) {
+              clearSpkA0BlobUrl();
+              spkA0BlobUrl = URL.createObjectURL(blob);
+              if (audioEl && document.body.contains(audioEl)) {
+                audioEl.src = spkA0BlobUrl;
+                audioEl.load();
+                audioEl.classList.remove('hidden');
+              }
             }
           }
           if (document.body.contains(recBtn)) recBtn.textContent = '🎙 Ghi âm lại';
           if (document.body.contains(recStatus)) recStatus.textContent = 'Đã lưu bản ghi! Hãy bấm Play để nghe lại và kiểm tra âm cuối.';
         };
-        spkA0Recorder.start();
+        try { spkA0Recorder.start(1000); } catch (_) { spkA0Recorder.start(); }
         recBtn.textContent = '⏹ Dừng ghi âm';
         recStatus.textContent = 'Đang ghi âm... Hãy nói chậm, rõ và đầy đủ 2–3 câu.';
       } catch (err) {

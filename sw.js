@@ -1,6 +1,7 @@
-const BUILD_VERSION = 'v84.0-20261213-201002';
+const BUILD_VERSION = 'v84.1-20261213-dee37a';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
+  './',
   './index.html',
   './assets/skill-data.js',
   './assets/mock-writing-data-v82.js',
@@ -19,7 +20,6 @@ const CORE_ASSETS = [
 
 // Whitelisted CDN hosts for offline styling, icons, charts, and fonts
 const CACHEABLE_CDN_HOSTS = [
-  'cdn.tailwindcss.com',
   'cdn.jsdelivr.net',
   'unpkg.com',
   'fonts.googleapis.com',
@@ -36,6 +36,7 @@ self.addEventListener('install', (event) => {
             .then((resp) => {
               if (resp && resp.ok) return cache.put(asset, resp);
             })
+            .catch(() => {})
         )
       ))
   );

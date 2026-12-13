@@ -50,12 +50,16 @@
     navBtns.forEach(btn => btn.classList.remove('v791-nav-active'));
 
     const moreSet = isFmode ? MORE_TABS_FMODE : MORE_TABS_NORMAL;
-    if (moreSet.has(activeTab)) {
-      const moreBtn = document.getElementById('iosMoreDrawerBtn');
-      if (moreBtn) moreBtn.classList.add('v791-nav-active');
-    } else if (isFmode && (activeTab === 'listening' || activeTab === 'speaking')) {
+    const lsBtnVisible = (() => {
+      const ls = document.getElementById('iosFmodeListenSpeakBtn');
+      return ls && getComputedStyle(ls).display !== 'none';
+    })();
+    if (lsBtnVisible && (activeTab === 'listening' || activeTab === 'speaking')) {
       const lsBtn = document.getElementById('iosFmodeListenSpeakBtn');
       if (lsBtn) lsBtn.classList.add('v791-nav-active');
+    } else if (moreSet.has(activeTab)) {
+      const moreBtn = document.getElementById('iosMoreDrawerBtn');
+      if (moreBtn) moreBtn.classList.add('v791-nav-active');
     } else {
       const matchBtn = document.querySelector('#iphoneBottomNav .ios-tab-btn[data-tab="' + activeTab + '"]');
       if (matchBtn) matchBtn.classList.add('v791-nav-active');
@@ -895,10 +899,13 @@
     const tabSpk = document.getElementById('tab-speaking');
     if (!dock) return;
 
+    const ipaCard = document.getElementById('spkIpaCard');
+    const inIpa = Boolean(ipaCard && !ipaCard.classList.contains('hidden'));
     const inSpeaking = Boolean(tabSpk && tabSpk.classList.contains('active'));
-    const shouldShow = isMobileViewport() && inSpeaking;
+    const shouldShow = isMobileViewport() && inSpeaking && !inIpa;
     dock.classList.toggle('is-visible', shouldShow);
     document.body.classList.toggle('v793-spk-dock-shown', shouldShow);
+    document.body.classList.toggle('v841-spk-in-ipa', inSpeaking && inIpa);
     if (!shouldShow) return;
 
     const stopBtn = document.getElementById('miniStopRecBtn');
@@ -913,19 +920,27 @@
     const statusSrc = document.getElementById('miniRecStatus');
     const statusDst = document.getElementById('v793DockRecStatus');
     if (statusSrc && statusDst) {
-      statusDst.textContent = statusSrc.textContent.trim() || 'Sẵn sàng thu âm';
-    }
-
-    const levelSrc = document.getElementById('spkMicLevelBar');
-    const levelDst = document.getElementById('v793DockMicBar');
-    if (levelSrc && levelDst) {
-      levelDst.style.width = levelSrc.style.width || '0%';
+      const rawTxt = statusSrc.textContent.trim();
+      statusDst.textContent = rawTxt.replace(' (Part 1/2/3)', '') || 'Sẵn sàng thu âm';
     }
 
     const timerSrc = document.getElementById('speakingTimerDisplay');
     const timerDst = document.getElementById('v793DockTimerVal');
+    const timerBtn = document.getElementById('v793DockTimerBtn');
     if (timerSrc && timerDst) {
       timerDst.textContent = timerSrc.textContent.trim() || '01:00';
+    }
+    if (timerBtn) {
+      const activeKey = window.__speakingTimerActiveKey || null;
+      timerBtn.classList.toggle('is-running', Boolean(activeKey));
+      timerBtn.title = activeKey ? 'Chạm để dừng đồng hồ' : 'Chạm để bắt đầu đồng hồ (Chuẩn bị 1:00 / Nói 2:00)';
+    }
+
+    const reviewBtn = document.getElementById('v793DockReviewBtn');
+    if (reviewBtn) {
+      const metricsBox = document.getElementById('speakingSpeechMetrics');
+      const hasRec = Boolean(window.__hasSpeakingRecordingV841 || (metricsBox && !metricsBox.classList.contains('hidden')));
+      reviewBtn.classList.toggle('has-recording', hasRec);
     }
   }
 
@@ -942,24 +957,53 @@
         const isRec = Boolean(stopSrc && !stopSrc.classList.contains('hidden'));
         if (isRec && stopSrc) stopSrc.click();
         else if (startSrc) startSrc.click();
-        setTimeout(syncSpeakingDock, 40);
+        setTimeout(syncSpeakingDock, 50);
       });
     }
 
     if (timerBtn && !timerBtn.__v793Bound) {
       timerBtn.__v793Bound = true;
       timerBtn.addEventListener('click', () => {
+        const activeKey = window.__speakingTimerActiveKey || null;
+        const prepBtn = document.getElementById('speakPrepBtn');
         const talkBtn = document.getElementById('speakTalkBtn');
-        if (talkBtn) talkBtn.click();
-        setTimeout(syncSpeakingDock, 40);
+        if (activeKey === 'prep' && prepBtn) prepBtn.click();
+        else if (activeKey === 'talk' && talkBtn) talkBtn.click();
+        else {
+          const dispTxt = (document.getElementById('speakingTimerDisplay')?.textContent || '').trim();
+          if (dispTxt === '01:00' && prepBtn) prepBtn.click();
+          else if (talkBtn) talkBtn.click();
+        }
+        setTimeout(syncSpeakingDock, 50);
       });
     }
 
     if (reviewBtn && !reviewBtn.__v793Bound) {
       reviewBtn.__v793Bound = true;
       reviewBtn.addEventListener('click', () => {
-        const target = document.getElementById('aiGradeSpeakingBtn') || document.getElementById('startRecBtn');
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const metricsBox = document.getElementById('speakingSpeechMetrics');
+        const audioEl = document.getElementById('speakingAudioPlayback');
+        const hasAudio = Boolean(window.__hasSpeakingRecordingV841 || (audioEl && !audioEl.classList.contains('hidden')) || (metricsBox && !metricsBox.classList.contains('hidden')));
+        if (!hasAudio) {
+          if (typeof window.showToast === 'function') {
+            window.showToast('Hãy bấm nút Mic đỏ để ghi âm bài nói trước khi chấm điểm AI!', 'info');
+          }
+          const micEl = document.getElementById('v793DockMicBtn');
+          if (micEl) {
+            micEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 360 });
+          }
+          return;
+        }
+        const p2Card = document.getElementById('spkPart2Card');
+        if (p2Card && p2Card.classList.contains('hidden')) {
+          const allTabBtn = document.querySelector('.spk-part-tab[data-spk-part="all"]');
+          if (allTabBtn) allTabBtn.click();
+        }
+        if (metricsBox) metricsBox.classList.remove('hidden');
+        setTimeout(() => {
+          const target = document.getElementById('speakingSpeechMetrics') || document.getElementById('aiGradeSpeakingBtn');
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 80);
       });
     }
 
@@ -968,10 +1012,11 @@
     const mo = new MutationObserver(() => syncSpeakingDock());
     const tabSpkEl = document.getElementById('tab-speaking');
     if (tabSpkEl) mo.observe(tabSpkEl, { attributes: true, attributeFilter: ['class'] });
+    const ipaEl = document.getElementById('spkIpaCard');
+    if (ipaEl) mo.observe(ipaEl, { attributes: true, attributeFilter: ['class'] });
     const targets = [
       document.getElementById('miniStopRecBtn'),
       document.getElementById('miniRecStatus'),
-      document.getElementById('spkMicLevelBar'),
       document.getElementById('speakingTimerDisplay')
     ].filter(Boolean);
     targets.forEach(el => mo.observe(el, { attributes: true, childList: true, characterData: true, subtree: true }));

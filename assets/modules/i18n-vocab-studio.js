@@ -1125,7 +1125,12 @@
   // ==================== 2. TRI-MODE RESPONSIVE CLASS ENGINE ====================
   function syncTriModeState() {
     const w = window.innerWidth || 1280;
-    const layout = document.body.getAttribute('data-layout') || 'web';
+    let layout = document.body.getAttribute('data-layout') || 'web';
+    const savedLayoutPref = (() => { try { return localStorage.getItem('ielts_layout_mode') || ''; } catch (_) { return ''; } })();
+    if (w <= 768 && layout === 'web' && !savedLayoutPref) {
+      layout = 'iphone';
+      document.body.setAttribute('data-layout', 'iphone');
+    }
     const activeTab = getActiveTabId();
 
     const isIphone = layout === 'iphone' || w <= 768;
