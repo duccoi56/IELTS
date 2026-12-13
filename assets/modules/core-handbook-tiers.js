@@ -1200,6 +1200,7 @@
       let hbFeatTierFilter = 'all';  // 'all' | 'foundation' | 'bridge' | 'full' | 'core'
       let hbFeatSkillFilter = 'all'; // 'all' | 'vocab' | 'grammar' | 'reading' | 'listening' | 'writing' | 'speaking' | 'mock'
       let hbFontSize = 'md';    // 'sm' | 'md' | 'lg'
+      let hbTierScope = 'current'; // 'current' | 'all' (v87.0 Sprint 1)
 
       function esc(s) {
         return String(s == null ? '' : s)
@@ -1799,8 +1800,10 @@
       }
 
       function renderRoadmapTab(stageInfo) {
+        const isFndMock = stageInfo && stageInfo.id === 'foundation';
         return `
           <div class="space-y-5">
+            ${isFndMock ? `<div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-950 leading-relaxed">🌱 <strong>Bạn đang ở Tầng 1 (Nền tảng):</strong> Chưa cần thi Mock Full 4 kỹ năng. Hãy ưu tiên hoàn tất B1 Gate và làm <strong>Test phân nhánh (8')</strong>; các quy tắc Mock bên dưới sẽ áp dụng từ Tầng 2 (Cầu nối).</div>` : ''}
             <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-3.5">
               <div>
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Chương 01 • Kiến trúc lộ trình 3 tầng</span>
@@ -1888,35 +1891,69 @@
           </div>`;
       }
 
-      function renderDailyTab() {
+      function renderDailyTab(stageInfo) {
         const is90 = hbDailyMode === '90';
+        const curTier = (stageInfo && stageInfo.id) ? stageInfo.id : 'bridge';
+        const isFnd = curTier === 'foundation';
         const segs = is90
           ? [ { n: '01', lbl: 'SRS', m: 15, pct: 17, cls: 'bg-indigo-600' }, { n: '02', lbl: 'Input sâu', m: 35, pct: 39, cls: 'bg-emerald-600' }, { n: '03', lbl: 'Output', m: 25, pct: 28, cls: 'bg-amber-500' }, { n: '04', lbl: 'Sổ lỗi', m: 15, pct: 16, cls: 'bg-rose-600' } ]
           : [ { n: '01', lbl: 'SRS', m: 12, pct: 20, cls: 'bg-indigo-600' }, { n: '02', lbl: 'Input', m: 22, pct: 37, cls: 'bg-emerald-600' }, { n: '03', lbl: 'Output', m: 16, pct: 27, cls: 'bg-amber-500' }, { n: '04', lbl: 'Sổ lỗi', m: 10, pct: 16, cls: 'bg-rose-600' } ];
-        const steps = [
+
+        const steps = isFnd ? [
           {
             num: '01', mins: is90 ? '15 phút' : '12 phút', topBorder: 'border-t-indigo-600',
-            title: 'Khởi động & Xả hàng đợi SRS',
-            desc: 'Bấm "Ôn SRS hôm nay" (Điền ngữ cảnh 100%) xử lý hết thẻ đến hạn SM-2 + 5 phút Phonics/IPA hoặc Micro-Dictation làm nóng tai. Tuyệt đối không nạp từ mới khi thẻ cũ đang tồn.',
+            title: 'Khởi động & Xả hàng đợi SRS Core 400',
+            desc: is90
+              ? '10 phút ôn hết thẻ Core 800 (Mốc 1: 400 từ) đến hạn SM-2 + 5 phút Micro-Dictation Lv1 làm nóng tai. Không nạp từ mới khi thẻ cũ đang tồn.'
+              : '8 phút ôn hết thẻ Core 800 đến hạn SM-2 + 4 phút nghe lại âm IPA/Micro-Dictation làm nóng tai.',
             btns: [{ label: 'Ôn SRS ngay →', action: 'srs' }, { label: 'Micro-Dictation', action: 'dictation3' }]
           },
           {
             num: '02', mins: is90 ? '35 phút' : '22 phút', topBorder: 'border-t-emerald-600',
-            title: 'Học sâu — Nền tảng / Input',
+            title: 'Học sâu Nền tảng — Âm, Từ & Đọc ngắn',
             desc: is90
-              ? 'Tầng Nền tảng: Phonics/IPA (25\') + Core 800/Readers A1–A2 (20\'). Cầu nối & Toàn phần: ngày chẵn làm 1 bài Reading (Skim 90s + Margin Notes), ngày lẻ làm 1 section Listening (nghe đúng 1 lần).'
-              : 'Lịch 60 phút luân phiên: Thứ 2–4–6 tập trung Reading + Writing (dàn ý/1 đoạn PEEL); Thứ 3–5–7 tập trung Listening + Speaking; Chủ nhật tổng ôn Sổ lỗi SM-2 và Ngữ pháp.',
+              ? 'Phonics & 44 IPA (15 phút) + Core 800 / Graded Readers A1–A2 (20 phút) — tổng đúng 35 phút, vừa đủ không quá tải nhận thức.'
+              : 'Phonics / IPA (10 phút) + Core 800 hoặc 1 truyện Graded Readers A1–A2 (12 phút) — tổng đúng 22 phút.',
+            btns: [{ label: 'Phòng Cầu nối A0→B1', action: 'a0bridge' }, { label: '44 âm IPA', action: 'ipa' }, { label: 'Ngữ pháp Chặng 0', action: 'grammar' }]
+          },
+          {
+            num: '03', mins: is90 ? '25 phút' : '16 phút', topBorder: 'border-t-amber-500',
+            title: 'Sản xuất đầu ra A0–A2 (Chưa mở Writing/Speaking full)',
+            desc: is90
+              ? 'Sentence Builder / Paragraph Lab viết đoạn 80–120 từ (15 phút) + thu âm 1 bài trong 15 Bài Nói Sinh tồn A0–A2 (10 phút).'
+              : 'Luân phiên ngày chẵn Sentence Builder / Paragraph Lab (16 phút), ngày lẻ thu âm 1–2 Bài Nói A0–A2 (16 phút).',
+            btns: [{ label: '15 Bài Nói A0–A2 →', action: 'speaking_a0' }, { label: 'Paragraph Lab', action: 'paragraphs' }, { label: 'Sentence Builder', action: 'builder' }]
+          },
+          {
+            num: '04', mins: is90 ? '15 phút' : '10 phút', topBorder: 'border-t-rose-600',
+            title: 'Khóa sổ — Sổ lỗi SM-2 & Đồng bộ Cloud',
+            desc: 'Lưu lại các câu dịch ngược/đọc sai vào Sổ lỗi SM-2 để thuật toán tự nhắc ôn sau 1–3–7 ngày, kiểm tra tiến độ B1 Gate và sao lưu Cloud.',
+            btns: [{ label: 'Mở Sổ lỗi SM-2 →', action: 'errorlog' }, { label: 'Kiểm tra Cloud', action: 'cloud' }]
+          }
+        ] : [
+          {
+            num: '01', mins: is90 ? '15 phút' : '12 phút', topBorder: 'border-t-indigo-600',
+            title: 'Khởi động & Xả hàng đợi SRS',
+            desc: 'Bấm "Ôn SRS hôm nay" (Điền ngữ cảnh 100%) xử lý hết thẻ Bridge/Collocation đến hạn SM-2 + 5 phút làm nóng tai. Tuyệt đối không nạp từ mới khi thẻ cũ đang tồn.',
+            btns: [{ label: 'Ôn SRS ngay →', action: 'srs' }, { label: 'Bridge AWL', action: 'vocab_bridge' }]
+          },
+          {
+            num: '02', mins: is90 ? '35 phút' : '22 phút', topBorder: 'border-t-emerald-600',
+            title: 'Học sâu — Input Học thuật (Đọc / Nghe)',
+            desc: is90
+              ? 'Ngày chẵn làm 1 bài Reading Academic (Skim 90s + Margin Notes + đối chiếu dẫn chứng); ngày lẻ làm 1–2 section Listening (đọc đề 30s, nghe đúng 1 lượt 1.0x).'
+              : 'Lịch 60 phút luân phiên: Thứ 2–4–6 Reading + dàn ý Writing; Thứ 3–5–7 Listening + Speaking; Chủ nhật tổng ôn Sổ lỗi SM-2 và Proofreading.',
             btns: [{ label: 'Reading', action: 'reading' }, { label: 'Listening', action: 'listening' }, { label: 'Ngữ pháp', action: 'grammar' }]
           },
           {
             num: '03', mins: is90 ? '25 phút' : '16 phút', topBorder: 'border-t-amber-500',
-            title: 'Sản xuất đầu ra — Active Output',
-            desc: 'Mở Writing hoặc Speaking, quan sát hộp Active Output Loop ở đầu trang (tự rút 3 từ SRS + 2 lỗi cũ). Ép bản thân đưa đúng 5 mục đó vào bài viết/nói rồi bấm "Chốt & Thăng hạng SRS".',
+            title: 'Sản xuất đầu ra — Active Output Loop',
+            desc: 'Mở Writing hoặc Speaking, quan sát hộp Active Output Loop ở đầu trang (tự rút 3 từ SRS + 2 lỗi cũ). Đưa trực tiếp 5 mục đó vào bài Draft 1→2 hoặc bản thu âm rồi chốt thăng hạng SRS.',
             btns: [{ label: 'Writing Studio', action: 'writing' }, { label: 'Speaking Studio', action: 'speaking' }]
           },
           {
             num: '04', mins: is90 ? '15 phút' : '10 phút', topBorder: 'border-t-rose-600',
-            title: 'Khóa sổ — Sổ lỗi SM-2 & Cloud',
+            title: 'Khóa sổ — Sổ lỗi SM-2 & Heatmap P2',
             desc: 'Lưu mọi câu sai vào Sổ lỗi SM-2 để thuật toán hẹn lịch ôn 1–3–7–14 ngày, kiểm tra Heatmap P2 và xác nhận chấm xanh Cloud Sync (hoặc xuất Backup JSON vào Chủ nhật).',
             btns: [{ label: 'Mở Sổ lỗi SM-2 →', action: 'errorlog' }, { label: 'Heatmap P2', action: 'pro_heatmap' }]
           }
@@ -1926,7 +1963,7 @@
           <div class="space-y-5">
             <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-3.5">
               <div>
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Chương 02 • Kỷ luật hằng ngày</span>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Chương 02 • Kỷ luật hằng ngày (${esc(stageInfo ? stageInfo.label : 'Chuẩn')})</span>
                 <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Hệ điều hành tự học 4 khối mỗi ngày</h3>
               </div>
               <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1 border border-slate-200">
@@ -1938,8 +1975,8 @@
             <!-- Visual Proportional Session Timeline -->
             <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5">
               <div class="flex items-center justify-between text-xs font-bold text-slate-600">
-                <span>Thanh phân bổ phiên học (${is90 ? '90' : '60'} phút × 6 ngày/tuần • kết hợp Pomodoro 25')</span>
-                <span class="font-mono text-indigo-700">100% khép kín</span>
+                <span>Thanh phân bổ phiên học (${is90 ? '90' : '60'} phút × 6 ngày/tuần • khớp 100% theo ${esc(stageInfo ? stageInfo.label : 'tầng học')})</span>
+                <span class="font-mono text-indigo-700">${segs.reduce((a, g) => a + g.m, 0)} phút khép kín</span>
               </div>
               <div class="flex w-full h-9 rounded-xl overflow-hidden gap-0.5 font-mono text-[11px] font-extrabold text-white">
                 ${segs.map(g => `<div class="${g.cls} flex items-center justify-center px-1 truncate" style="width:${g.pct}%" title="Khối ${g.n}: ${g.lbl} (${g.m} phút)">${g.lbl} ${g.m}'</div>`).join('')}
@@ -1967,7 +2004,13 @@
           </div>`;
       }
 
-      function renderSkillsTab() {
+      function renderSkillsTab(stageInfo) {
+        const curTier = (stageInfo && stageInfo.id) ? stageInfo.id : 'bridge';
+        const tierRank = { foundation: 1, bridge: 2, full: 3 };
+        const myRank = tierRank[curTier] || 2;
+        const scopedOnly = hbTierScope === 'current';
+        const pbRoot = (window.IELTS_PLAYBOOKS_V87 && window.IELTS_PLAYBOOKS_V87.skills) ? window.IELTS_PLAYBOOKS_V87.skills : {};
+
         const filters = [
           { id: 'all', label: 'Tất cả 6 mảng' },
           { id: 'vocab', label: 'Từ vựng & IPA' },
@@ -1978,11 +2021,125 @@
           { id: 'speaking', label: 'Speaking' }
         ];
         const visible = hbSkillFilter === 'all' ? SKILLS_GUIDE : SKILLS_GUIDE.filter(x => x.key === hbSkillFilter);
+
+        function renderPlaybookBlock(skKey) {
+          const pb = pbRoot[skKey];
+          if (!pb) return '';
+          const focusTxt = (pb.tierFocus && pb.tierFocus[curTier]) ? pb.tierFocus[curTier] : '';
+          const qTypes = (pb.questionTypes || []).filter(qt => !scopedOnly || (tierRank[qt.minTier || 'foundation'] || 1) <= myRank);
+          const hiddenCount = (pb.questionTypes || []).length - qTypes.length;
+
+          const qHtml = qTypes.length ? `
+            <details class="rounded-xl border border-indigo-200/80 bg-indigo-50/40" open>
+              <summary class="cursor-pointer px-3 py-2 text-xs font-extrabold text-indigo-950 flex items-center justify-between gap-2">
+                <span>📘 Quy trình giải từng dạng đề (${qTypes.length} dạng${hiddenCount > 0 ? ' • đã ẩn ' + hiddenCount + ' dạng nâng cao' : ''})</span>
+                <span class="text-[10px] font-bold text-indigo-600">Thu gọn ▾</span>
+              </summary>
+              <div class="px-3 pb-3 pt-1 space-y-2.5">
+                ${qTypes.map(qt => `
+                  <div class="rounded-lg bg-white border border-indigo-100 p-2.5 space-y-1">
+                    <div class="text-xs font-extrabold text-slate-900">${esc(qt.name)}</div>
+                    <ol class="list-decimal pl-4 space-y-1 text-[11.5px] text-slate-700 leading-relaxed">
+                      ${(qt.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}
+                    </ol>
+                  </div>`).join('')}
+              </div>
+            </details>` : '';
+
+          const dmHtml = (pb.decisionMatrix && pb.decisionMatrix.length) ? `
+            <details class="rounded-xl border border-slate-200 bg-slate-50/60">
+              <summary class="cursor-pointer px-3 py-2 text-xs font-extrabold text-slate-800 flex items-center justify-between gap-2">
+                <span>⚖️ Bảng phân biệt bẫy dễ nhầm (${pb.decisionMatrix.length} cặp)</span>
+                <span class="text-[10px] font-bold text-slate-500">Mở rộng ▾</span>
+              </summary>
+              <div class="px-3 pb-3 pt-1 space-y-2">
+                ${pb.decisionMatrix.map(dm => `
+                  <div class="rounded-lg bg-white border border-slate-200 p-2.5 space-y-1.5 text-[11.5px]">
+                    <div class="font-extrabold text-indigo-900">${esc(dm.pair)}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div class="rounded-md bg-emerald-50/70 border border-emerald-200/70 p-2 text-slate-700"><strong class="text-emerald-900">Vế 1:</strong> ${esc(dm.left)}</div>
+                      <div class="rounded-md bg-amber-50/70 border border-amber-200/70 p-2 text-slate-700"><strong class="text-amber-900">Vế 2:</strong> ${esc(dm.right)}</div>
+                    </div>
+                    <div class="text-[11px] text-slate-600 italic">Ví dụ: ${esc(dm.example)}</div>
+                  </div>`).join('')}
+              </div>
+            </details>` : '';
+
+          const vnHtml = (pb.vnTraps && pb.vnTraps.length) ? `
+            <details class="rounded-xl border border-rose-200/80 bg-rose-50/40">
+              <summary class="cursor-pointer px-3 py-2 text-xs font-extrabold text-rose-950 flex items-center justify-between gap-2">
+                <span>🇻🇳 Lỗi người Việt hay mắc &amp; Khung triển khai (${pb.vnTraps.length} lỗi)</span>
+                <span class="text-[10px] font-bold text-rose-600">Mở rộng ▾</span>
+              </summary>
+              <div class="px-3 pb-3 pt-1 space-y-2">
+                ${pb.vnTraps.map(tr => `
+                  <div class="rounded-lg bg-white border border-rose-100 p-2.5 space-y-1 text-[11.5px]">
+                    <div class="text-rose-700"><span class="font-extrabold">✗ Sai:</span> ${esc(tr.wrong)}</div>
+                    <div class="text-emerald-800"><span class="font-extrabold">✓ Chuẩn:</span> ${esc(tr.right)}</div>
+                    <div class="text-slate-600 text-[11px]">${esc(tr.why)}</div>
+                  </div>`).join('')}
+                ${(pb.templates || []).map(tp => `
+                  <div class="rounded-lg bg-indigo-50 border border-indigo-200 p-2.5 text-[11.5px] text-indigo-950">
+                    <div class="font-extrabold mb-0.5">🧩 ${esc(tp.name)}</div>
+                    <div class="leading-relaxed">${esc(tp.body)}</div>
+                  </div>`).join('')}
+              </div>
+            </details>` : '';
+
+          const showRubric = pb.bandDescriptors && (!scopedOnly || myRank >= 2);
+          const bdHtml = showRubric ? `
+            <details class="rounded-xl border border-amber-300/80 bg-amber-50/40">
+              <summary class="cursor-pointer px-3 py-2 text-xs font-extrabold text-amber-950 flex items-center justify-between gap-2">
+                <span>🎯 ${esc(pb.bandDescriptors.title)} (Dùng để tự chấm không cần AI)</span>
+                <span class="text-[10px] font-bold text-amber-700">Mở bảng ▾</span>
+              </summary>
+              <div class="px-3 pb-3 pt-1 space-y-2">
+                <div class="md:hidden space-y-2">
+                  ${pb.bandDescriptors.criteria.map(c => `
+                    <div class="rounded-lg bg-white border border-amber-200 p-2.5 space-y-1 text-[11px]">
+                      <div class="font-extrabold text-slate-900">${esc(c.code)} — ${esc(c.name)}</div>
+                      <div><strong class="text-slate-600">5.5:</strong> ${esc(c.b55)}</div>
+                      <div><strong class="text-indigo-700">6.5:</strong> ${esc(c.b65)}</div>
+                      <div><strong class="text-emerald-700">7.5:</strong> ${esc(c.b75)}</div>
+                      <div><strong class="text-amber-700">8.0:</strong> ${esc(c.b80)}</div>
+                    </div>`).join('')}
+                </div>
+                <div class="hidden md:block overflow-x-auto rounded-lg border border-amber-200 bg-white">
+                  <table class="w-full text-left border-collapse text-[11px]">
+                    <thead>
+                      <tr class="bg-amber-50 border-b border-amber-200 text-slate-800">
+                        <th class="p-2 font-extrabold w-28">Tiêu chí</th>
+                        <th class="p-2 font-extrabold">Band 5.5</th>
+                        <th class="p-2 font-extrabold">Band 6.5</th>
+                        <th class="p-2 font-extrabold">Band 7.5</th>
+                        <th class="p-2 font-extrabold">Band 8.0</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-slate-700">
+                      ${pb.bandDescriptors.criteria.map(c => `
+                        <tr>
+                          <td class="p-2 font-extrabold text-slate-900 align-top">${esc(c.code)}<div class="text-[10px] font-semibold text-slate-500">${esc(c.name)}</div></td>
+                          <td class="p-2 align-top">${esc(c.b55)}</td>
+                          <td class="p-2 align-top">${esc(c.b65)}</td>
+                          <td class="p-2 align-top">${esc(c.b75)}</td>
+                          <td class="p-2 align-top">${esc(c.b80)}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>` : '';
+
+          return `
+            ${focusTxt ? `<div class="rounded-xl bg-emerald-50/80 border border-emerald-200 px-3 py-2 text-xs text-emerald-950 leading-relaxed"><strong>🎯 Trọng tâm tầng của bạn:</strong> ${esc(focusTxt)}</div>` : ''}
+            <div class="space-y-2">${qHtml}${dmHtml}${vnHtml}${bdHtml}</div>`;
+        }
+
         return `
           <div class="space-y-5">
             <div class="border-b border-slate-200 pb-3.5">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Chương 03 • Khai thác kho nội dung</span>
-              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Chiến thuật chuyên sâu cho 6 mảng năng lực</h3>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Chương 03 • Playbook Thực chiến 6 Mảng</span>
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Quy trình làm bài, Bẫy người Việt &amp; Band Descriptors tự chấm</h3>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
@@ -1991,7 +2148,7 @@
               `).join('')}
             </div>
 
-            <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 gap-4">
               ${visible.map(sk => `
                 <div class="rounded-2xl border border-slate-200 border-t-4 ${sk.accent} bg-white p-4 sm:p-5 flex flex-col justify-between gap-4">
                   <div class="space-y-3">
@@ -1999,40 +2156,20 @@
                       <h4 class="text-base font-extrabold text-slate-900">${esc(sk.tag)}</h4>
                       <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">${esc(sk.badge)}</span>
                     </div>
-                    <div class="flex flex-wrap gap-1.5">
-                      ${sk.chips.map(c => `<span class="hb-chip">${esc(c)}</span>`).join('')}
-                    </div>
-                    <ol class="hb-prose text-slate-700 space-y-1.5 list-decimal pl-4">
-                      ${sk.steps.map(st => `<li>${esc(st)}</li>`).join('')}
-                    </ol>
-                    ${(() => {
-                      const skFeats = FEATURES_CATALOG_V795.filter(f => f.skill === sk.key);
-                      if (!skFeats.length) return '';
-                      return `
-                        <div class="rounded-xl bg-sky-50/70 border border-sky-200/80 p-3 space-y-1.5">
-                          <div class="text-[11px] font-extrabold uppercase tracking-wide text-sky-900">✨ Tính năng trên app &amp; Ưu điểm thực chiến</div>
-                          <ul class="space-y-1.5 text-xs text-slate-700">
-                            ${skFeats.map(f => `
-                              <li class="leading-snug">
-                                <strong class="text-slate-900">${esc(f.name)}:</strong> ${esc(f.benefit)}
-                                <button type="button" data-hb-go="${f.action}" class="ml-1 inline-block font-extrabold text-indigo-700 hover:underline">${esc(f.cta)}</button>
-                              </li>`).join('')}
-                          </ul>
-                        </div>`;
-                    })()}
+                    ${renderPlaybookBlock(sk.key)}
                     <div class="rounded-xl bg-rose-50 border border-rose-200/80 px-3 py-2 text-xs text-rose-900 leading-relaxed">
                       <strong>Điểm nghẽn cần tránh:</strong> ${esc(sk.avoid)}
                     </div>
                   </div>
                   <div class="flex flex-wrap gap-1.5 pt-2.5 border-t border-slate-100">
-                    ${sk.links.map(l => `<button type="button" data-hb-go="${l.action}" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${l.primary ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200'}">${esc(l.label)}</button>`).join('')}
+                    ${sk.links.filter(l => !scopedOnly || myRank >= 2 || !/^pro_|vocab_bridge|vocab_wf/.test(l.action)).map(l => `<button type="button" data-hb-go="${l.action}" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${l.primary ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200'}">${esc(l.label)}</button>`).join('')}
                   </div>
                 </div>`).join('')}
             </div>
           </div>`;
       }
 
-      function renderMockTab() {
+      function renderMockTab(stageInfo) {
         const freq = [
           { band: '0 → 4.5', stage: 'Tầng 1 Nền tảng', rule: 'Chưa thi Mock Full', detail: 'Chỉ làm Test Tầng 1 & kiểm tra B1 Gate.' },
           { band: '4.5 → 6.0', stage: 'Tầng 2 Cầu nối', rule: '2–3 tuần / đề', detail: 'Làm quen Full Listening 4 sections & Mock 1–3.' },
@@ -2041,7 +2178,8 @@
         ];
         const prescriptions = [
           { red: 'Reading • TFNG/YNNG & Matching', cause: 'Suy diễn ngoài văn bản hoặc chỉ đọc câu đầu đoạn.', fix: '1 bài Reading/ngày + Micro-Drills TFNG/YNNG, bắt buộc gạch bằng chứng trước khi chọn.', cta: 'Reading Lab', action: 'reading' },
-          { red: 'Listening • Distractor & Chính tả', cause: 'Bỏ lỡ tín hiệu đổi ý (actually, wait, instead) hoặc thiếu -s/-ed.', fix: '3 bài Micro-Dictation Bậc 2–3/ngày + Đọc đề 30s gạch giới hạn từ, nghe lại câu sai 0.85x.', cta: 'Dictation Lv3', action: 'dictation3' },
+          { red: 'Listening (< 5.5) • Âm cuối & Chính tả', cause: 'Chưa quen tốc độ nối âm, bỏ sót âm cuối -s/-ed và số/đánh vần ở Part 1.', fix: '3 bài Micro-Dictation Bậc 2–3/ngày + 10 Hội thoại chậm A2→B1 (0.85x) trước khi lên tốc độ thật.', cta: 'Hội thoại chậm', action: 'slow_dialogues' },
+          { red: 'Listening (≥ 5.5) • Bẫy Distractor Part 3–4', cause: 'Bị lừa bởi thông tin mồi trước từ chuyển hướng (actually, wait, though) hoặc lặp nguyên từ khóa.', fix: 'Luyện Part 3–4 tốc độ 1.0x–1.15x đúng 1 lượt, mở bảng Paraphrase đối chiếu và ghi lại cụm chuyển hướng vào Sổ lỗi.', cta: 'Full Listening', action: 'listening_full' },
           { red: 'Writing • Lạc đề (TR) / Đứt mạch / GRA', cause: 'Luận điểm chưa rõ, ví dụ lệch đề hoặc lặp lỗi ngữ pháp nền.', fix: '2 bài Writing Logic Lab 8.0+ và bắt buộc viết Draft 2 sau khi AI chấm.', cta: 'Logic Lab', action: 'pro_logic' },
           { red: 'Speaking • Ngập ngừng / Ý nông Part 3', cause: 'Dịch từ tiếng Việt khi nói và thiếu khung phản biện–nhượng bộ.', fix: '10 phút Shadowing 7.5–8.5 + 1 phiên Part 3 AI Đa lượt (3 vòng hỏi vặn) mỗi ngày.', cta: 'Part 3 AI', action: 'pro_part3' }
         ];
@@ -2289,11 +2427,11 @@
 
         let bodyHtml = '';
         if (hbSubTab === 'all') {
-          bodyHtml = [renderRoadmapTab(stageInfo), renderDailyTab(), renderSkillsTab(), renderMockTab(), renderTrapsTab(), renderFeaturesTab()].join('<div class="border-t-2 border-dashed border-slate-200 my-8"></div>');
+          bodyHtml = [renderRoadmapTab(stageInfo), renderDailyTab(stageInfo), renderSkillsTab(stageInfo), renderMockTab(stageInfo), renderTrapsTab(), renderFeaturesTab()].join('<div class="border-t-2 border-dashed border-slate-200 my-8"></div>');
         } else if (hbSubTab === 'roadmap') bodyHtml = renderRoadmapTab(stageInfo);
-        else if (hbSubTab === 'daily') bodyHtml = renderDailyTab();
-        else if (hbSubTab === 'skills') bodyHtml = renderSkillsTab();
-        else if (hbSubTab === 'mock') bodyHtml = renderMockTab();
+        else if (hbSubTab === 'daily') bodyHtml = renderDailyTab(stageInfo);
+        else if (hbSubTab === 'skills') bodyHtml = renderSkillsTab(stageInfo);
+        else if (hbSubTab === 'mock') bodyHtml = renderMockTab(stageInfo);
         else if (hbSubTab === 'features') bodyHtml = renderFeaturesTab();
         else bodyHtml = renderTrapsTab();
 
@@ -2325,6 +2463,10 @@
                 <p class="text-xs sm:text-sm text-slate-300">Lộ trình 3 Tầng (~200h thực hành trên app · ~530h tổng tự học) • 1.939 từ SM-2 • 39 chuyên đề Ngữ pháp • 6 Full Listening + 12 Full Mock CD-IELTS.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <div class="inline-flex rounded-xl bg-white/10 p-1 gap-1 border border-white/15">
+                  <button type="button" data-hb-scope="current" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors ${hbTierScope === 'current' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-200 hover:text-white'}">🎯 Tầng của bạn</button>
+                  <button type="button" data-hb-scope="all" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors ${hbTierScope === 'all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-200 hover:text-white'}">🗺️ Toàn bộ 0→8.0+</button>
+                </div>
                 <button type="button" data-hb-go="${curStageObj.ctaAction}" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-sm transition-colors">Học theo chặng của bạn →</button>
                 <button type="button" data-hb-go="srs" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition-colors">Ôn SRS (${dueSrs})</button>
               </div>
@@ -2436,6 +2578,14 @@
         root.querySelectorAll('[data-hb-fs]').forEach(btn => {
           btn.addEventListener('click', () => {
             hbFontSize = btn.getAttribute('data-hb-fs') || 'md';
+            renderHandbookV72();
+          });
+        });
+        root.querySelectorAll('[data-hb-scope]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            hbTierScope = btn.getAttribute('data-hb-scope') || 'current';
+            if (hbTierScope === 'current') hbFeatTierFilter = stageInfo.id;
+            else hbFeatTierFilter = 'all';
             renderHandbookV72();
           });
         });
@@ -2702,7 +2852,7 @@
     if (st.vocabMastery && typeof st.vocabMastery === 'object') {
       Object.entries(st.vocabMastery).forEach(([k, v]) => { if (v && isCoreId(k)) c800Set.add(k); });
     }
-    const coreTarget = 500;
+    const coreTarget = 400; // v87.0 Sprint 2: Mốc 1 bắt buộc (Kho 800)
     const coreDone = c800Set.size;
     const corePctRaw = Math.min(100, Math.round((coreDone / coreTarget) * 100));
     const corePct = overrides.core800 ? Math.max(80, corePctRaw) : corePctRaw;
@@ -2780,8 +2930,8 @@
       {
         key: 'core800', num: 3,
         title: 'Core 800 — Từ vựng Cốt lõi A1–A2',
-        subtitle: 'Nắm vững 500 từ tần suất cao cốt lõi (cổng 80% = 400 từ) kèm thẻ ôn lặp ngắt quãng (SRS)',
-        progressText: coreDone + '/' + coreTarget + ' từ mốc (cần ≥ 400 từ / kho 800)',
+        subtitle: 'Core 800 theo 2 mốc: Mốc 1 bắt buộc ≥ 400 từ (cổng 80%) → Mốc 2 hoàn thiện 800 từ kèm SRS',
+        progressText: coreDone + '/400 từ Mốc 1 (Kho 800 • Mốc 2: 800 từ)',
         pct: corePct, actionLabel: 'Mở Từ vựng Chặng 0'
       },
       {
@@ -2824,12 +2974,104 @@
       }
     ];
 
-    let prevAllPassed = true;
+    // v87.0 Sprint 2: Tính 4 Cụm Xoắn Ốc (Spiral Blocks) thay cho khóa cứng tuyến tính 1-1
+    const capPct = (val, target) => Math.min(100, Math.round((Math.min(val, target) / Math.max(1, target)) * 100));
+    const avgPcts = (arr) => Math.round(arr.reduce((a, b) => a + b, 0) / Math.max(1, arr.length));
+
+    const b1PctRaw = avgPcts([
+      exempt0BV79 ? 100 : capPct(phPassed, 10),
+      exempt0BV79 ? 100 : capPct(ipaArr.length, 3),
+      capPct(coreDone, 100),
+      capPct(dictArr.length, 15),
+      capPct(spkDone, 3)
+    ]);
+    const b1Pct = isAdminV7912 ? 100 : b1PctRaw;
+    const b1Passed = b1Pct >= 75 || exempt0BV79;
+
+    const b2PctRaw = avgPcts([
+      exempt0BV79 ? 100 : capPct(phPassed, 20),
+      exempt0BV79 ? 100 : capPct(ipaArr.length, 6),
+      capPct(coreDone, 220),
+      capPct(grPassed, 15),
+      capPct(gramDone, 6),
+      capPct(spkDone, 7)
+    ]);
+    const b2Pct = isAdminV7912 ? 100 : b2PctRaw;
+    const b2Unlocked = b1Passed || isAdminV7912;
+    const b2Passed = b2Unlocked && b2Pct >= 75;
+
+    const b3PctRaw = avgPcts([
+      exempt0BV79 ? 100 : capPct(phPassed, 24),
+      capPct(coreDone, 320),
+      capPct(dictArr.length, 40),
+      capPct(grPassed, 30),
+      capPct(gramDone, 10),
+      capPct(bldArr.length, 16),
+      capPct(spkDone, 11)
+    ]);
+    const b3Pct = isAdminV7912 ? 100 : b3PctRaw;
+    const b3Unlocked = b2Passed || isAdminV7912;
+    const b3Passed = b3Unlocked && b3Pct >= 80;
+
+    const b4PctRaw = avgPcts([
+      capPct(coreDone, 400),
+      capPct(dictArr.length, 48),
+      capPct(grPassed, 40),
+      capPct(gramDone, 10),
+      capPct(paraPassed, 10),
+      capPct(spkDone, 12)
+    ]);
+    const b4Pct = isAdminV7912 ? 100 : b4PctRaw;
+    const b4Unlocked = b3Passed || isAdminV7912;
+    const b4Passed = b4Unlocked && b4Pct >= 80;
+
+    const spiralBlocks = [
+      {
+        id: 'spiral1', num: 1, cefr: 'A0 → A1-', title: 'Cụm 1: Mở tai & Âm gốc', gate: 75,
+        desc: 'Phonics 1–10 • 3 nhóm IPA • Core 100 từ • 15 Dictation • 3 Bài Nói A0',
+        pct: b1Pct, unlocked: true, passed: b1Passed,
+        keys: ['phonics', 'ipa', 'core800', 'dictation', 'speakingA0']
+      },
+      {
+        id: 'spiral2', num: 2, cefr: 'A1', title: 'Cụm 2: Ghép câu & Đọc ngắn', gate: 75,
+        desc: 'Phonics 11–20 • 6 nhóm IPA • Core 220 từ • 15 Readers A1 • 6 Ngữ pháp Chặng 0 • 7 Nói A1',
+        pct: b2Pct, unlocked: b2Unlocked, passed: b2Passed,
+        keys: ['readers', 'grammar0', 'core800', 'speakingA0']
+      },
+      {
+        id: 'spiral3', num: 3, cefr: 'A1 → A2', title: 'Cụm 3: Phản xạ & Đoạn văn', gate: 80,
+        desc: 'Phonics 24/30 • Core 320 từ • 40 Dictation • 30 Readers • 10 Ngữ pháp • 16 Sentence Builder • 11 Nói',
+        pct: b3Pct, unlocked: b3Unlocked, passed: b3Passed,
+        keys: ['sentencePara', 'readers', 'dictation', 'grammar0']
+      },
+      {
+        id: 'spiral4', num: 4, cefr: 'A2 → B1', title: 'Cụm 4: Chốt cổng B1 Gate', gate: 80,
+        desc: 'Core 400 từ Mốc 1 • 48 Dictation • 40 Readers • 10 Paragraph Lab (≥120t) • 12 Nói A0–A2',
+        pct: b4Pct, unlocked: b4Unlocked, passed: b4Passed,
+        keys: ['core800', 'sentencePara', 'readers', 'speakingA0']
+      }
+    ];
+    window.__lastFoundationSpiralBlocksV87 = spiralBlocks;
+
+    const blockUnlockByKey = {
+      phonics: true,
+      ipa: true,
+      core800: true,
+      dictation: true,
+      speakingA0: true,
+      readers: b2Unlocked || Boolean(overrides.readers),
+      grammar0: b2Unlocked || Boolean(overrides.grammar0),
+      sentencePara: b3Unlocked || Boolean(overrides.sentencePara)
+    };
+    const spiralTagByKey = {
+      phonics: 'Cụm 1', ipa: 'Cụm 1', core800: 'Cụm 1→4', dictation: 'Cụm 1→4',
+      speakingA0: 'Cụm 1→4', readers: 'Cụm 2→4', grammar0: 'Cụm 2→4', sentencePara: 'Cụm 3→4'
+    };
+
     return rawSteps.map((step) => {
-      const unlocked = prevAllPassed;
+      const unlocked = Boolean(isAdminV7912 || blockUnlockByKey[step.key]);
       const passed = step.pct >= GATE_THRESHOLD;
-      prevAllPassed = unlocked && passed;
-      return Object.assign({}, step, { unlocked, passed });
+      return Object.assign({}, step, { unlocked, passed, spiralTag: spiralTagByKey[step.key] || 'Cụm 1' });
     });
   }
 
@@ -3331,7 +3573,7 @@
         ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">✓ Đạt cổng ≥ 80%</span>'
         : (s.unlocked
           ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 text-indigo-800">▶ Đang mở</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600">🔒 Khóa (Cần Chặng ' + (s.num - 1) + ' ≥ 80%)</span>');
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-600">🔒 Mở ở ' + (s.spiralTag || 'Cụm sau') + '</span>');
 
       const cardCls = s.passed
         ? 'frail-step-card rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5 space-y-2.5'
@@ -3351,7 +3593,7 @@
             secondaryBtn +
             (!s.passed ? '<button type="button" data-frail-pass="' + s.key + '" data-frail-title="' + escA0(s.title) + '" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-extrabold transition-all" title="Làm Mini-Test 10 câu (đạt ≥ 8/10) để mở khóa sớm chặng tiếp theo">📝 Mở khóa sớm (Mini-Test 10 câu)</button>' : '') +
           '</div>'
-        : '<p class="text-[11px] font-semibold text-slate-500 pt-1">Hoàn thành tối thiểu 80% ở <strong>Chặng ' + (s.num - 1) + '</strong> để mở khóa chặng này.</p>';
+        : '<p class="text-[11px] font-semibold text-slate-500 pt-1">Đạt ngưỡng cụm trước để mở khóa nhóm học phần <strong>' + (s.spiralTag || 'tiếp theo') + '</strong>.</p>';
 
       return '<div class="' + cardCls + '">' +
         '<div class="flex items-start justify-between gap-2">' +
@@ -3439,8 +3681,8 @@
             '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">🌱 CHẾ ĐỘ NỀN TẢNG v76 • MẤT GỐC / &lt;4.5</span>' +
             '<span class="text-xs font-bold text-slate-500">Đã ẩn 4 tab nâng cao để chống ngợp</span>' +
           '</div>' +
-          '<h2 class="text-base sm:text-lg font-extrabold text-slate-900">Đường ray Tuần tự 8 Chặng Xây gốc (Cổng qua chặng ≥ 80%)</h2>' +
-          '<p class="text-xs text-slate-600 hidden sm:block">Học lần lượt: <strong>Phonics → IPA → Core 800 → Micro-Dictation → Graded Readers → Grammar 0 → Sentence &amp; Paragraph → 15 Bài Nói A0–A2</strong>.</p>' +
+          '<h2 class="text-base sm:text-lg font-extrabold text-slate-900">Đường ray Xoắn ốc 4 Cụm Xây gốc (8 Học phần • Cổng B1 Gate ≥ 80%)</h2>' +
+          '<p class="text-xs text-slate-600 hidden sm:block">Học xoắn ốc đồng bộ Âm–Từ–Nghe–Đọc–Nói theo <strong>4 Cụm (A0 → A1 → A2 → B1)</strong> thay vì phải cày xong 100% từng môn mới được mở môn tiếp theo.</p>' +
         '</div>' +
         '<div class="flex flex-wrap items-center gap-2">' +
           (!isDay1Fresh ? (allPassed
@@ -3450,6 +3692,32 @@
           (!isDay1Fresh ? '<button type="button" id="frailDisableBtn" class="px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-extrabold">🌉 Lên Cầu nối sớm (Mini-Test)</button>' : '') +
         '</div>' +
       '</div>' +
+      (() => {
+        const blocks = window.__lastFoundationSpiralBlocksV87 || [];
+        if (!blocks.length) return '';
+        return '<div id="foundationSpiralBlocksV87" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">' +
+          blocks.map(b => {
+            const cls = b.passed
+              ? 'border-emerald-300 bg-emerald-50/60'
+              : (b.unlocked ? 'border-2 border-indigo-300 bg-indigo-50/40 shadow-2xs' : 'border-slate-200 bg-slate-50/70 opacity-75');
+            const badge = b.passed
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">✓ Đạt</span>'
+              : (b.unlocked ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800">▶ Đang mở</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">🔒 Khóa</span>');
+            const barCls = b.passed ? 'bg-emerald-500' : (b.unlocked ? 'bg-indigo-600' : 'bg-slate-300');
+            return '<div class="rounded-xl border ' + cls + ' p-3 space-y-1.5">' +
+              '<div class="flex items-center justify-between gap-1">' +
+                '<span class="font-mono text-[10px] font-extrabold text-indigo-700">' + b.cefr + '</span>' + badge +
+              '</div>' +
+              '<div class="text-xs font-extrabold text-slate-900">' + b.title + '</div>' +
+              '<p class="text-[11px] text-slate-600 leading-snug">' + b.desc + '</p>' +
+              '<div class="space-y-1 pt-0.5">' +
+                '<div class="flex justify-between text-[10.5px] font-bold text-slate-600"><span>Tiến độ cụm</span><span>' + b.pct + '% / ' + b.gate + '%</span></div>' +
+                '<div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full ' + barCls + '" style="width:' + b.pct + '%"></div></div>' +
+              '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+      })() +
       day1HeroHtml +
       '<div class="space-y-1.5">' +
         '<div class="flex items-center justify-between text-xs font-bold text-slate-700">' +
@@ -3588,6 +3856,7 @@
   window.setFoundationModeV728 = setFoundationModeV728;
   window.renderFoundationRailV728 = renderFoundationRailV728;
   window.computeFoundationRailStepsV728 = computeFoundationRailSteps;
+  window.computeFoundationSpiralBlocksV87 = function () { computeFoundationRailSteps(); return window.__lastFoundationSpiralBlocksV87 || []; };
   window.launchFoundationStepV79 = launchFoundationStep;
   window.launchFoundationStepV79 = launchFoundationStep;
 
@@ -4370,7 +4639,13 @@
       const a = Array.isArray(arr) ? arr.map(Number).filter(n => Number.isFinite(n) && n > 0).slice(-3) : [];
       return a.length ? Math.round((a.reduce((x, y) => x + y, 0) / a.length) * 100) / 100 : 0;
     };
-    const rAvg = avg3V79(pbV79.R);
+    // v87.0 Sprint 3: Siết cổng Cầu nối — chỉ tính điểm Reading từ bài Bridge/Academic trở lên (loại trừ bài Starter ngắn r-b1/r-s)
+    const academicReadBands = Object.entries(st.readingScores || {})
+      .filter(([k, v]) => !/^r-(?:b1|starter|s\d)/i.test(String(k)) && v != null)
+      .map(([, v]) => Number(typeof v === 'object' ? (v.band || v.scoreBand || 0) : v))
+      .filter(n => Number.isFinite(n) && n > 0 && n <= 9);
+    const rAvgRaw = avg3V79(pbV79.R);
+    const rAvg = academicReadBands.length >= 3 ? avg3V79(academicReadBands) : rAvgRaw;
     const lAvg = avg3V79(pbV79.L);
     const oldRule2B = readCount >= 3 && listenCount >= 3;
     const oldRuleFull = oldRule2B && writeCount >= 2 && speakCount >= 2;

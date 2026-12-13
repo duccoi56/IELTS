@@ -3956,14 +3956,40 @@
             (x.action2 ? '<button type="button" data-v79-rail-go2="' + x.key + '" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-[11px] font-extrabold">' + esc(x.action2Label) + ' →</button>' : '') + '</div>' +
           '</div>';
         };
-        const curStage = rail.current;
-        const others = curStage ? rail.stages.filter(x => x.key !== curStage.key) : rail.stages;
-        const passedN = others.filter(x => x.passed).length;
-        const nextN = others.length - passedN;
-        return '<div class="space-y-2">' + (curStage ? renderStageCard(curStage) : '') +
-          '<details id="fullRailOtherStagesV79" class="rounded-xl border border-slate-200 bg-slate-50/50">' +
-          '<summary class="cursor-pointer px-3 py-2 text-xs font-extrabold text-slate-700 flex items-center justify-between gap-2"><span>📋 Xem ' + others.length + ' chặng còn lại (' + passedN + ' đã đạt • ' + nextN + ' chặng tiếp theo)</span><span class="text-[10px] text-slate-500">Bấm mở rộng ▾</span></summary>' +
-          '<div class="p-2.5 pt-1 space-y-2">' + others.map(renderStageCard).join('') + '</div></details></div>';
+        // v87.0 Sprint 3: 5 trục kỹ năng chạy SONG SONG + 2 chặng đích (Thi thử 7.5 -> Về đích 8.0+) mở tuần tự
+        const parallelTracks = rail.stages.slice(0, 5);
+        const capstoneTracks = rail.stages.slice(5);
+        const passedSkills = parallelTracks.filter(x => x.passed).length;
+        const sortedParallel = parallelTracks.slice().sort((a, b) => {
+          if (a.passed !== b.passed) return a.passed ? 1 : -1;
+          const aDone = a.checks.filter(c => c.ok).length / Math.max(1, a.checks.length);
+          const bDone = b.checks.filter(c => c.ok).length / Math.max(1, b.checks.length);
+          return aDone - bDone;
+        });
+        const renderParallelCard = (x) => {
+          const badge = x.passed
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">✓ Đạt 7.0+</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-brand-100 text-brand-800">▶ Song song</span>';
+          const checks = '<ul class="space-y-0.5 pt-1">' + x.checks.map(c =>
+            '<li class="text-[11px] ' + (c.ok ? 'text-emerald-700' : 'text-slate-600') + '">' + (c.ok ? '✓' : '○') + ' ' + esc(c.label) + ' <strong>(' + esc(c.val) + ')</strong></li>').join('') + '</ul>';
+          return '<div class="rounded-xl border ' + (x.passed ? 'border-emerald-200 bg-emerald-50/30' : 'border-brand-200 bg-brand-50/25') + ' p-3 flex flex-col justify-between gap-2" data-v79-stage="' + x.key + '">' +
+            '<div class="space-y-1">' +
+              '<div class="flex items-center justify-between gap-1.5"><span class="text-xs sm:text-sm font-extrabold text-slate-900">' + x.icon + ' ' + esc(x.title) + '</span>' + badge + '</div>' +
+              '<p class="text-[11px] text-slate-500">' + esc(x.sub) + '</p>' + checks +
+            '</div>' +
+            '<div class="flex flex-wrap gap-1.5 pt-1">' +
+              '<button type="button" data-v79-rail-go="' + x.key + '" class="px-2.5 py-1 rounded-lg ' + (x.passed ? 'border border-slate-300 bg-white text-slate-700' : 'bg-brand-600 hover:bg-brand-700 text-white') + ' text-[11px] font-extrabold">' + esc(x.actionLabel) + ' →</button>' +
+              (x.action2 ? '<button type="button" data-v79-rail-go2="' + x.key + '" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-[11px] font-extrabold">' + esc(x.action2Label) + ' →</button>' : '') +
+            '</div>' +
+          '</div>';
+        };
+        const capstoneUnlocked = passedSkills >= 3 || capstoneTracks.some(x => x.passed);
+        return '<div class="space-y-3">' +
+          '<div class="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">5 Trục kỹ năng song song (tự xếp kỹ năng cần ưu tiên lên trước • ' + passedSkills + '/5 đạt)</div>' +
+          '<div id="fullRailParallelGridV87" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">' + sortedParallel.map(renderParallelCard).join('') + '</div>' +
+          '<div class="text-[11px] font-extrabold uppercase tracking-wide text-slate-500 pt-1">2 Cổng về đích tuần tự ' + (capstoneUnlocked ? '(Đã mở khóa)' : '(Khuyên đạt ≥ 3/5 trục kỹ năng trước khi thi dồn Mock)') + '</div>' +
+          '<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">' + capstoneTracks.map(renderStageCard).join('') + '</div>' +
+        '</div>';
       })() +
       '<p class="text-[11px] text-slate-500">Điểm lấy từ lịch sử chấm thật trong app (practiceBands, Thi thử, Draft 1→2, Killer Drills…). Điểm AI/giáo viên/tự chấm được ghi rõ nguồn.</p>';
     el.querySelectorAll('[data-v79-rail-go]').forEach(b => b.addEventListener('click', () => {
@@ -3989,6 +4015,35 @@
     save();
     scheduleRefresh(20);
   };
+  // v87.0 Sprint 3: Spiky-Profile 4 kỹ năng (tương thích ngược với ielts_learning_tier_v75)
+  window.getSkillTiersV87 = function () {
+    const s = st();
+    const base = tier();
+    const valid = (v) => (v === 'foundation' || v === 'bridge' || v === 'full') ? v : base;
+    if (!s.skillTiersV87 || typeof s.skillTiersV87 !== 'object') {
+      return { R: base, L: base, W: base, S: base };
+    }
+    return {
+      R: valid(s.skillTiersV87.R),
+      L: valid(s.skillTiersV87.L),
+      W: valid(s.skillTiersV87.W),
+      S: valid(s.skillTiersV87.S)
+    };
+  };
+  window.setSkillTiersV87 = function (partial) {
+    const s = st();
+    const cur = window.getSkillTiersV87();
+    const valid = (v, fb) => (v === 'foundation' || v === 'bridge' || v === 'full') ? v : fb;
+    s.skillTiersV87 = {
+      R: valid(partial && partial.R, cur.R),
+      L: valid(partial && partial.L, cur.L),
+      W: valid(partial && partial.W, cur.W),
+      S: valid(partial && partial.S, cur.S)
+    };
+    save();
+    return s.skillTiersV87;
+  };
+
   window.computeRoadmapHoursEstimateV82 = function (opts) {
     const o = opts || {};
     const s = st();
@@ -3998,22 +4053,61 @@
     const tgtBand = Number(o.tgtBand != null ? o.tgtBand : (prefs.target || s.targetBand || (t === 'foundation' ? 5.0 : t === 'bridge' ? 6.5 : 7.5)));
     const M = Number(o.mins != null ? o.mins : getDailyMins()) || 45;
     const bandGap = Math.max(0.5, tgtBand - curBand);
-    const appHours = t === 'foundation'
+    const baseAppHours = t === 'foundation'
       ? Math.max(90, Math.min(200, Math.round(bandGap * 30)))
       : t === 'bridge'
         ? Math.max(60, Math.min(180, Math.round(bandGap * 32)))
         : Math.max(40, Math.min(140, Math.round(bandGap * 35)));
+
+    // Khấu trừ tiến độ đã hoàn thành trên đường ray hiện tại
+    let completedRatio = 0;
+    try {
+      if (t === 'foundation' && typeof window.computeFoundationRailStepsV728 === 'function') {
+        const steps = window.computeFoundationRailStepsV728();
+        if (steps.length) completedRatio = steps.reduce((a, x) => a + Math.min(100, Number(x.pct || 0)), 0) / (steps.length * 100);
+      } else if (t === 'bridge' && typeof window.computeBridgeProgressV79 === 'function') {
+        const bp = window.computeBridgeProgressV79();
+        completedRatio = Math.min(1, ((Math.min(3, bp.readCount || 0) + Math.min(3, bp.listenCount || 0) + Math.min(2, bp.writeCount || 0) + Math.min(2, bp.speakCount || 0)) / 10));
+      } else if (t === 'full' && typeof window.computeFullRailV79 === 'function') {
+        const fr = window.computeFullRailV79();
+        completedRatio = (fr.passedCount || 0) / 7;
+      }
+    } catch (e) {}
+    completedRatio = Math.max(0, Math.min(1, completedRatio));
+    const appHours = Math.max(15, Math.round(baseAppHours * (1 - completedRatio * 0.75)));
     const totalStudyHours = Math.round(appHours * 2.4);
-    const estWeeks = Math.max(2, Math.ceil((appHours * 60) / (M * 6)));
+    const estWeeks = Math.max(1, Math.ceil((appHours * 60) / (M * 6)));
+
+    // Xác định 3 Pha Đếm ngược Ngày thi (Xây nền >60d | Tăng tốc 30–60d | Nước rút <30d)
+    let daysLeft = null;
+    if (prefs.examDate) {
+      const todayMid = new Date(); todayMid.setHours(0, 0, 0, 0);
+      const examMid = new Date(prefs.examDate + 'T00:00:00');
+      const diff = Math.ceil((examMid.getTime() - todayMid.getTime()) / 86400000);
+      if (Number.isFinite(diff) && diff > 0) daysLeft = diff;
+    }
+    const examPhase = (daysLeft != null && daysLeft < 30) ? 'sprint'
+      : (daysLeft != null && daysLeft <= 60) ? 'accelerate' : 'foundation';
+    const examPhaseLabel = examPhase === 'sprint'
+      ? '🔥 Pha 3: Nước rút (< 30 ngày • Tắt từ mới, dồn Mock & Sổ lỗi)'
+      : examPhase === 'accelerate'
+        ? '🚀 Pha 2: Tăng tốc (30–60 ngày • Đánh thẳng kỹ năng & dạng lỗi yếu)'
+        : '🌱 Pha 1: Xây nền (> 60 ngày • Đi đều SRS, Input & Output)';
+
     return {
       tier: t,
       curBand,
       tgtBand,
       bandGap,
       minsPerDay: M,
+      baseAppHours,
+      completedRatio,
       appHours,
       totalStudyHours,
       estWeeks,
+      daysLeft,
+      examPhase,
+      examPhaseLabel,
       stages: {
         foundation: { appHours: 90, totalHours: 220 },
         bridge: { appHours: 65, totalHours: 180 },
@@ -4057,11 +4151,40 @@
 
   function buildPlanBlocks(M) {
     const t = tier();
+    const sTiers = window.getSkillTiersV87();
+    const hModel = window.computeRoadmapHoursEstimateV82({ tier: t, mins: M });
+    const phase = hModel.examPhase || 'foundation';
     const due = window.getUnifiedDueCountV79();
     const sp = window.splitDailyMinutesV79(M, due.total > 0);
     const blocks = [];
-    if (sp.review) blocks.push({ id: 'review', icon: '🔁', title: 'Ôn tập đến hạn (' + due.total + ' mục)', sub: 'Từ vựng ' + due.vocab + ' • Sổ lỗi ' + (due.errors + due.legacy) + ' — ôn trước khi học bài mới', mins: sp.review, metric: 'review', action: window.startUnifiedReviewV79, label: 'Bắt đầu ôn' });
     const dayOdd = new Date().getDate() % 2 === 1;
+
+    // v87.0 Sprint 3: Pha 3 Nước rút (< 30 ngày) — tắt nạp từ mới, dồn 25% Sổ lỗi/SRS cũ + 50% Mock/Bấm giờ + 25% Draft 2/Speaking
+    if (phase === 'sprint' && t !== 'foundation') {
+      const r5 = (x) => Math.max(5, Math.round(x / 5) * 5);
+      const revM = r5(M * 0.25);
+      const outM = r5(M * 0.25);
+      const mockM = Math.max(15, M - revM - outM);
+      blocks.push({
+        id: 'review', icon: '🔥', title: 'Nước rút • Xử lý Sổ lỗi SM-2 & SRS cũ (' + due.total + ' mục)',
+        sub: 'Còn ' + hModel.daysLeft + ' ngày tới kỳ thi: TẠM DỪNG nạp từ mới, chỉ sửa sạch lỗi cũ để giữ điểm',
+        mins: revM, metric: 'review', action: window.startUnifiedReviewV79, label: 'Xả Sổ lỗi ngay'
+      });
+      blocks.push({
+        id: 'fresh', icon: '🧪', title: 'Nước rút • Bấm giờ phòng thi (Mock Section / Kỹ năng yếu nhất)',
+        sub: dayOdd ? 'Ưu tiên 1 bộ Reading/Listening bấm giờ nghiêm ngặt 1 lượt' : 'Ưu tiên 1 section Mock Test hoặc Killer Drills cho dạng < 75%',
+        mins: mockM, metric: 'mock', action: () => go(t === 'full' ? 'mocktest' : (dayOdd ? 'reading' : 'listening')), label: 'Vào bấm giờ'
+      });
+      blocks.push({
+        id: 'output', icon: dayOdd ? '✍️' : '🗣️',
+        title: 'Nước rút • ' + (dayOdd ? 'Sửa Draft 2 Writing & soát lỗi GRA 3 phút' : 'Thu âm lại Speaking Part 2–3 (giữ nhịp 120–145 WPM)'),
+        sub: 'Tối ưu điểm thực chiến — đối chiếu trực tiếp Bảng Band Descriptors trong Cẩm nang',
+        mins: outM, metric: dayOdd ? 'ws_w' : 'ws_s', action: () => go(dayOdd ? 'writing' : 'speaking'), label: 'Luyện ngay'
+      });
+      return blocks;
+    }
+
+    if (sp.review) blocks.push({ id: 'review', icon: '🔁', title: 'Ôn tập đến hạn (' + due.total + ' mục)', sub: 'Từ vựng ' + due.vocab + ' • Sổ lỗi ' + (due.errors + due.legacy) + ' — ôn trước khi học bài mới', mins: sp.review, metric: 'review', action: window.startUnifiedReviewV79, label: 'Bắt đầu ôn' });
 
     if (t === 'foundation') {
       const steps = (typeof window.computeFoundationRailStepsV728 === 'function') ? window.computeFoundationRailStepsV728() : [];
@@ -4087,7 +4210,7 @@
     } else if (t === 'bridge') {
       const prog = (typeof window.computeBridgeProgressV79 === 'function') ? window.computeBridgeProgressV79() : {};
       const lWeak = (prog.lAvg || 0) < (prog.rAvg || 0) || ((prog.lAvg || 0) === (prog.rAvg || 0) && (prog.listenCount || 0) <= (prog.readCount || 0) && !dayOdd);
-      if (lWeak && (prog.lAvg || 0) < 5.5 && slowDoneCount() < 10) {
+      if ((sTiers.L === 'foundation' || (lWeak && (prog.lAvg || 0) < 5.5)) && slowDoneCount() < 10) {
         blocks.push({ id: 'fresh', icon: '🐢', title: 'Bài mới — Listening: Hội thoại chậm A2→B1', sub: 'Listening TB ' + fmtBand(prog.lAvg) + ' (< 5.5): luyện nghe chậm trước, rồi làm 1 bài Listening Section 1–2', mins: sp.fresh, metric: 'rl', action: () => window.openSlowDialogueV79(), label: 'Bắt đầu', extra: { label: 'Mở tab Listening', action: () => go('listening') } });
       } else if (lWeak) {
         blocks.push({ id: 'fresh', icon: '🎧', title: 'Bài mới — Listening (1 bài + xem bảng paraphrase)', sub: 'Listening TB ' + fmtBand(prog.lAvg) + ' • Reading TB ' + fmtBand(prog.rAvg), mins: sp.fresh, metric: 'rl', action: () => go('listening'), label: 'Bắt đầu' });
@@ -5704,19 +5827,43 @@
     const wrap = document.createElement('div');
     wrap.id = 'v80ExamDateWrap';
     wrap.className = 'pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2';
+    const sTiers = (typeof window.getSkillTiersV87 === 'function') ? window.getSkillTiersV87() : { R: t, L: t, W: t, S: t };
+    const phaseBadgeCls = hModel.examPhase === 'sprint'
+      ? 'bg-rose-100 text-rose-800 border-rose-200'
+      : hModel.examPhase === 'accelerate'
+        ? 'bg-amber-100 text-amber-900 border-amber-200'
+        : 'bg-emerald-50 text-emerald-800 border-emerald-200';
+    const tierOptHtml = (val) =>
+      '<option value="foundation"' + (val === 'foundation' ? ' selected' : '') + '>Nền tảng</option>' +
+      '<option value="bridge"' + (val === 'bridge' ? ' selected' : '') + '>Cầu nối</option>' +
+      '<option value="full"' + (val === 'full' ? ' selected' : '') + '>Toàn phần</option>';
     wrap.innerHTML =
-      '<div class="flex flex-wrap items-center gap-2">' +
-        '<label for="v80ExamDateInput" class="text-xs font-extrabold text-slate-700">🗓️ Ngày thi mục tiêu:</label>' +
-        '<input type="date" id="v80ExamDateInput" min="' + esc(localYmd()) + '" value="' + esc(examDate) + '" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800" />' +
-        '<button type="button" id="v80AdaptivePlaceBtn" class="px-2.5 py-1 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-extrabold">⚡ Test phân nhánh (8\')</button>' +
-      '</div>' +
-      '<div class="flex flex-wrap items-center gap-2">' +
-        statusHtml +
+      '<div class="w-full space-y-2.5">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<label for="v80ExamDateInput" class="text-xs font-extrabold text-slate-700">🗓️ Ngày thi mục tiêu:</label>' +
+            '<input type="date" id="v80ExamDateInput" min="' + esc(localYmd()) + '" value="' + esc(examDate) + '" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800" />' +
+            '<button type="button" id="v80AdaptivePlaceBtn" class="px-2.5 py-1 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-extrabold">⚡ Test phân nhánh (8\')</button>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<span class="px-2 py-0.5 rounded-full border text-[10.5px] font-extrabold ' + phaseBadgeCls + '">' + esc(hModel.examPhaseLabel || '') + '</span>' +
+            statusHtml +
+          '</div>' +
+        '</div>' +
+        '<div id="v87SpikyProfileRow" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-[11px]">' +
+          '<span class="font-extrabold text-slate-600">🎯 Hồ sơ lệch kỹ năng (Spiky-Profile):</span>' +
+          [['R','📖 Reading'], ['L','🎧 Listening'], ['W','✍️ Writing'], ['S','🗣️ Speaking']].map(([k, lbl]) =>
+            '<label class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-0.5 font-bold text-slate-700">' +
+              '<span>' + lbl + '</span>' +
+              '<select data-v87-skill-tier="' + k + '" class="bg-transparent text-indigo-700 font-extrabold focus:outline-none">' + tierOptHtml(sTiers[k]) + '</select>' +
+            '</label>'
+          ).join('') +
+        '</div>' +
       '</div>';
     el.appendChild(wrap);
 
     const legacyCard = document.getElementById('dashRoadmapMainCard');
-    if (legacyCard) legacyCard.classList.add('v80-legacy-collapsed');
+    if (legacyCard) { legacyCard.classList.add('v80-legacy-collapsed', 'hidden'); legacyCard.setAttribute('aria-hidden', 'true'); }
 
     wrap.querySelector('#v80ExamDateInput').addEventListener('change', (ev) => {
       const ss = st();
@@ -5727,6 +5874,15 @@
       setTimeout(() => window.enhanceUnifiedBackboneV80(true), 60);
     });
     wrap.querySelector('#v80AdaptivePlaceBtn').addEventListener('click', () => window.openAdaptivePlacementV80());
+    wrap.querySelectorAll('[data-v87-skill-tier]').forEach(sel => sel.addEventListener('change', (ev) => {
+      const sk = sel.getAttribute('data-v87-skill-tier');
+      if (sk && typeof window.setSkillTiersV87 === 'function') {
+        const p = {}; p[sk] = ev.target.value;
+        window.setSkillTiersV87(p);
+        if (typeof window.refreshTodayV79 === 'function') window.refreshTodayV79();
+        toast('🎯 Đã cập nhật tầng riêng cho ' + sk + ' → Kế hoạch hôm nay đã tự điều chỉnh.', 'success');
+      }
+    }));
   };
 
   // ==================== LT-3: Cross-Test Question-Type Error Analytics (synced with Mock typeStatsR/L + smart drill routing) ====================
@@ -6074,6 +6230,10 @@
       }
       ss.hasAssessedBands = true;
       ss.adaptivePlacementEstimateV80 = { band: bandEst, tier: tierKey, track: trackKey, at: Date.now(), note: 'preliminary-mcq' };
+      if (typeof window.setSkillTiersV87 === 'function') {
+        const wTier = (tierKey === 'full' && bandEst < 7.0) ? 'bridge' : tierKey;
+        window.setSkillTiersV87({ R: tierKey, L: tierKey, W: wTier, S: tierKey });
+      }
       if (!ss.roadmapPrefs || typeof ss.roadmapPrefs !== 'object') ss.roadmapPrefs = {};
       ss.roadmapPrefs.cur = bandEst;
       if (trackKey) ss.roadmapTrack = trackKey;
