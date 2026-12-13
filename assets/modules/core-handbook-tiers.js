@@ -4639,11 +4639,26 @@
       const a = Array.isArray(arr) ? arr.map(Number).filter(n => Number.isFinite(n) && n > 0).slice(-3) : [];
       return a.length ? Math.round((a.reduce((x, y) => x + y, 0) / a.length) * 100) / 100 : 0;
     };
-    // v87.0 Sprint 3: Siết cổng Cầu nối — chỉ tính điểm Reading từ bài Bridge/Academic trở lên (loại trừ bài Starter ngắn r-b1/r-s)
+    // v87.1 Hotfix (P0-3): Quy đổi chính xác số câu đúng thô trong readingScores (correct / totalQs) sang Band IELTS, loại trừ bài Starter ngắn
+    const pctToIeltsBandV87 = (pct) => (pct >= 0.88 ? 8.0 : pct >= 0.78 ? 7.0 : pct >= 0.68 ? 6.5 : pct >= 0.58 ? 6.0 : pct >= 0.48 ? 5.5 : pct >= 0.38 ? 5.0 : 4.5);
+    const readLenMap = {};
+    if (typeof READING_PASSAGES !== 'undefined' && Array.isArray(READING_PASSAGES)) {
+      READING_PASSAGES.forEach(p => { if (p && p.id && Array.isArray(p.questions) && p.questions.length) readLenMap[p.id] = p.questions.length; });
+    }
     const academicReadBands = Object.entries(st.readingScores || {})
       .filter(([k, v]) => !/^r-(?:b1|starter|s\d)/i.test(String(k)) && v != null)
-      .map(([, v]) => Number(typeof v === 'object' ? (v.band || v.scoreBand || 0) : v))
-      .filter(n => Number.isFinite(n) && n > 0 && n <= 9);
+      .map(([k, v]) => {
+        if (typeof v === 'object') {
+          if (Number.isFinite(Number(v.band))) return Number(v.band);
+          if (Number.isFinite(Number(v.pct))) return pctToIeltsBandV87(Number(v.pct) / 100);
+          return 0;
+        }
+        const raw = Number(v);
+        const tot = readLenMap[k] || 10;
+        if (!Number.isFinite(raw) || raw < 0) return 0;
+        return pctToIeltsBandV87(Math.min(1, raw / Math.max(1, tot)));
+      })
+      .filter(n => Number.isFinite(n) && n >= 4.0 && n <= 9.0);
     const rAvgRaw = avg3V79(pbV79.R);
     const rAvg = academicReadBands.length >= 3 ? avg3V79(academicReadBands) : rAvgRaw;
     const lAvg = avg3V79(pbV79.L);

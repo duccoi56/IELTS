@@ -17,6 +17,12 @@ Gói mã nguồn hoàn chỉnh để triển khai trực tiếp lên **GitHub Pa
 - **Tiện ích đi kèm:** 3 chế độ giao diện riêng biệt (**Web** mặc định / **iPad** / **iPhone**), Chuỗi ngày học (**Study Streak**), Daily XP tự reset mỗi ngày, Sổ lỗi sai SM-2, Mini Từ điển (Alt+D), Dark Mode đồng bộ biểu đồ & thanh trạng thái iOS, Firebase Cloud Sync tùy chọn và Cổng Quản trị viên.
 
 
+## Phiên bản v87.1 (Vá triệt để hậu kiểm định độc lập: CSS/Dark Mode, Writing Audit, Cổng Cầu nối & i18n)
+- **Chuẩn hóa CSS tĩnh & Dark Mode (`assets/theme.css`, `handbook-playbooks-v87.js`, `content-enrichment-v87.js`):** Thay thế toàn bộ class Tailwind không tồn tại bằng CSS thuần (`.v87-drawer-backdrop/panel`, `.v87-modal-backdrop/card`, `.v87-btn-playbook-dark`, `.v87-btn-audit-dark`) kèm bộ quy tắc `body.dark-mode` đầy đủ và tối ưu iPhone 375px (chuyển nút `💡 Chiến thuật` Speaking lên thanh tiêu đề để không ép `#speakingActionRowV799`).
+- **Sửa lỗi quét bài Writing Offline (`#writingTextarea`):** Đọc đúng ô viết bài chính `#writingTextarea` (và `#mockWritingTextarea` khi đang ở phòng thi thử) thay vì nhầm sang `#customPromptInput`.
+- **Sửa công thức quy đổi Cổng Cầu nối (`computeBridgeProgressV75`):** Quy đổi chính xác số câu đúng thô trong `readingScores` theo tổng số câu thực tế từng bài đọc sang thang Band IELTS trước khi xét ngưỡng 5.5 / 6.0.
+- **Chuẩn hóa Collocations Core 800 & i18n EN:** Gỡ bỏ hoàn toàn chuỗi fallback máy móc, chỉ giữ cụm collocation chuẩn trích xuất từ ngữ cảnh và hiển thị trực tiếp lên thẻ Core 800; bổ sung chuỗi dịch tiếng Anh học thuật cho giao diện v87 trong `i18n-en-academic.js`.
+
 ## Phiên bản v87.0 (Chuẩn hóa Sư phạm Toàn diện — Cẩm nang Playbook, Lộ trình Xoắn ốc/Thích ứng & Kho nội dung)
 - **Sprint 1 — Cẩm nang Thực chiến (`handbook-playbooks-v87.js`, `core-handbook-tiers.js`):** Xây dựng nguồn chân lý 6 Playbook (21 quy trình giải theo từng dạng đề, 12 bảng phân biệt bẫy, 18 lỗi người Việt, bảng tự chấm Band Descriptors 5.5–8.0 cho Writing & Speaking); vá mâu thuẫn thời lượng Khối 02/03 lịch 90'–60', tách đơn thuốc Listening Heatmap P2 theo ngưỡng `< 5.5` vs `≥ 5.5`, và thêm bộ lọc Cẩm nang theo tầng học (`🎯 Tầng của bạn` / `🗺️ Toàn bộ 0→8.0+`).
 - **Sprint 2 — Đường ray Nền tảng 4 Cụm Xoắn ốc & Dọn lộ trình cũ:** Chuyển 8 chặng khóa tuyến tính sang 4 Cụm Xoắn ốc (A0 → A1 → A2 → B1) để người mới học đồng bộ Âm–Từ–Nghe–Đọc–Nói ngay tuần đầu; thống nhất mốc Core 400 (bắt buộc) / Core 800 (hoàn thiện) và ẩn triệt để lộ trình 4 tuần cũ (`#dashRoadmapMainCard`).

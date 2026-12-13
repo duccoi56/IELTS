@@ -489,18 +489,15 @@
     if (CORE_COLLOC_CURATED[w]) return CORE_COLLOC_CURATED[w];
     const ex = String(item.ex || '').replace(/[.,!?;:"]/g, ' ').trim();
     const tokens = ex.split(/\s+/).filter(Boolean);
-    const idx = tokens.findIndex(t => t.toLowerCase().startsWith(w.slice(0, Math.max(3, w.length - 1))));
-    const out = [];
+    const stem = w.length >= 4 ? w.slice(0, w.length - 1) : w;
+    const idx = tokens.findIndex(t => t.toLowerCase() === w || (stem.length >= 3 && t.toLowerCase().startsWith(stem)));
     if (idx >= 0) {
-      const phrase = tokens.slice(Math.max(0, idx - 1), Math.min(tokens.length, idx + 3)).join(' ');
-      if (phrase.split(' ').length >= 2) out.push(phrase);
+      const start = Math.max(0, idx - 1);
+      const end = Math.min(tokens.length, idx + 3);
+      const phrase = tokens.slice(start, end).join(' ').trim();
+      if (phrase.split(/\s+/).length >= 2) return [phrase];
     }
-    const pos = String(item.pos || '').toLowerCase();
-    if (pos.startsWith('v')) out.push(w + ' effectively / regularly');
-    else if (pos.startsWith('n')) out.push('daily / common ' + w);
-    else if (pos.startsWith('adj')) out.push('highly / fairly ' + w);
-    else out.push(w + ' in context');
-    return Array.from(new Set(out)).slice(0, 2);
+    return [];
   }
 
   // Patch __INLINE_SKILL_DATA__ synchronously before legacy-runtime.js consumes it!
@@ -522,8 +519,12 @@
         const res = origVocab();
         if (res && Array.isArray(res.CORE_800_WORDS_V58)) {
           res.CORE_800_WORDS_V58.forEach(item => {
-            if (item && (!Array.isArray(item.collocations) || !item.collocations.length)) {
+            if (!item) return;
+            if (!Array.isArray(item.collocations) || !item.collocations.length) {
               item.collocations = deriveCollocationsFromExample(item);
+            }
+            if (item.collocations.length && item.exVi && !String(item.exVi).includes('Cụm từ:')) {
+              item.exVi = String(item.exVi) + ' • Cụm từ: ' + item.collocations.join(' / ');
             }
           });
         }
@@ -578,7 +579,8 @@
   ];
 
   window.openWritingOfflineAuditV87 = function () {
-    const ta = document.getElementById('writingEssayInput') || document.querySelector('#tab-writing textarea');
+    const isMockActive = document.getElementById('tab-mocktest') && document.getElementById('tab-mocktest').classList.contains('active');
+    const ta = (isMockActive && document.getElementById('mockWritingTextarea')) || document.getElementById('writingTextarea');
     const text = ta ? String(ta.value || '') : '';
     const hits = window.WRITING_VIETLISH_BANK_V87.filter(item => item.re.test(text));
     const wc = text.trim() ? text.trim().split(/\s+/).length : 0;
@@ -587,12 +589,12 @@
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'v87WritingOfflineModal';
-      modal.className = 'fixed inset-0 z-[95] flex items-center justify-center p-3 bg-slate-950/60 backdrop-blur-xs';
+      modal.className = 'v87-modal-backdrop';
       document.body.appendChild(modal);
     }
     const bandOpts = [5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5].map(b => '<option value="' + b + '"' + (b === 6.5 ? ' selected' : '') + '>' + b.toFixed(1) + '</option>').join('');
     modal.innerHTML =
-      '<div class="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-4 sm:p-5 space-y-4 text-xs text-slate-800 dark:text-slate-100">' +
+      '<div class="v87-modal-card p-4 sm:p-5 space-y-4 text-xs">' +
         '<div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-2.5">' +
           '<div><div class="text-[10.5px] font-extrabold uppercase text-indigo-600">Writing Offline Audit • v87</div><h3 class="text-sm sm:text-base font-extrabold">Soát 30 lỗi Vietlish &amp; Tự chấm 4 Tiêu chí (Không cần AI key)</h3></div>' +
           '<button type="button" id="v87CloseWModal" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 font-extrabold">✕</button>' +

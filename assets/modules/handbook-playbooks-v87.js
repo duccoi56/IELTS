@@ -572,16 +572,16 @@
     if (wrap) return wrap;
     wrap = document.createElement('div');
     wrap.id = 'v87ContextPlaybookDrawer';
-    wrap.className = 'fixed inset-0 z-[90] hidden';
+    wrap.className = 'v87-drawer-backdrop hidden';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
     wrap.innerHTML =
-      '<div data-v87-close="1" class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs"></div>' +
-      '<aside class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl border-l border-slate-200 dark:border-slate-700 flex flex-col">' +
-        '<div id="v87DrawerHead" class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 bg-slate-900 text-white shrink-0"></div>' +
-        '<div id="v87DrawerTabs" class="px-3 py-2 border-b border-slate-200 dark:border-slate-700 flex flex-wrap gap-1.5 bg-slate-50 dark:bg-slate-800/80 shrink-0"></div>' +
+      '<div data-v87-close="1" style="position:absolute;inset:0;"></div>' +
+      '<aside class="v87-drawer-panel">' +
+        '<div id="v87DrawerHead" class="px-4 py-3 border-b border-slate-700 flex items-center justify-between gap-2 bg-slate-900 text-white shrink-0"></div>' +
+        '<div id="v87DrawerTabs" class="px-3 py-2 border-b border-slate-200 flex flex-wrap gap-1.5 bg-slate-50 shrink-0"></div>' +
         '<div id="v87DrawerBody" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs"></div>' +
-        '<div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/80 shrink-0">' +
+        '<div class="v87-drawer-footer px-4 py-2.5 border-t border-slate-200 flex items-center justify-between gap-2 bg-slate-50 shrink-0">' +
           '<button type="button" id="v87OpenFullHbBtn" class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline">Mở trọn bộ Cẩm nang →</button>' +
           '<button type="button" data-v87-close="1" class="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-700 text-white text-xs font-extrabold">Đóng (Esc)</button>' +
         '</div>' +

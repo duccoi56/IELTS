@@ -4675,7 +4675,26 @@
     "📊 Đang ở: Hậu kiểm & Thống kê",
     "📊 Mode: Post-Test Analytics"
   ]
-]
+],
+    // v87.1 Pedagogical Suite UI Strings
+    "💡 Chiến thuật": "💡 Strategy",
+    "🔍 Soát Vietlish": "🔍 Vietlish Audit",
+    "🎯 Tầng của bạn": "🎯 Your Tier",
+    "🗺️ Toàn bộ 0→8.0+": "🗺️ Full Map 0→8.0+",
+    "📘 Quy trình": "📘 Workflows",
+    "⚖️ Phân biệt bẫy": "⚖️ Trap Matrix",
+    "🇻🇳 Lỗi Việt & Khung": "🇻🇳 Common Traps",
+    "🎯 Band 5.5–8.0": "🎯 Band 5.5–8.0",
+    "Mở trọn bộ Cẩm nang →": "Open Full Handbook →",
+    "Đóng (Esc)": "Close (Esc)",
+    "🎯 Hồ sơ lệch kỹ năng (Spiky-Profile):": "🎯 Per-Skill Profile (Spiky-Profile):",
+    "Cụm 1: Mở tai & Âm gốc": "Block 1: Ear & Core Sounds",
+    "Cụm 2: Ghép câu & Đọc ngắn": "Block 2: Sentences & Short Reads",
+    "Cụm 3: Phản xạ & Đoạn văn": "Block 3: Fluency & Paragraphs",
+    "Cụm 4: Chốt cổng B1 Gate": "Block 4: B1 Gate Mastery",
+    "🔥 Pha 3: Nước rút (< 30 ngày • Tắt từ mới, dồn Mock & Sổ lỗi)": "🔥 Phase 3: Final Sprint (< 30d • Pause new vocab, focus Mock & Error Log)",
+    "🚀 Pha 2: Tăng tốc (30–60 ngày • Đánh thẳng kỹ năng & dạng lỗi yếu)": "🚀 Phase 2: Acceleration (30–60d • Target weakest skills & question types)",
+    "🌱 Pha 1: Xây nền (> 60 ngày • Đi đều SRS, Input & Output)": "🌱 Phase 1: Foundation (> 60d • Balanced SRS, Input & Output)"
   };
   Object.assign(window.IELTS_EN_ACADEMIC_PACK.EXACT_MAP, {
     "Ưu tiên số 1 hôm nay": "Top Priority Today",

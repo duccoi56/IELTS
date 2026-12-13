@@ -1863,7 +1863,7 @@
             <button type="button" id="audioRewind5sBtn" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] font-bold" title="Tua lùi 5 giây hoặc câu trước">⏪ -5s</button>
             <button type="button" id="audioAbLoopBtn" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] font-bold" title="Lặp đoạn hiện tại">🔁 Lặp câu: Tắt</button>
             <button type="button" id="toggleExamAmbienceBtn" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] font-bold">🔈 Nền thi: Tắt</button>
-            <button type="button" data-v87-playbook="listening" class="px-2 py-0.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 text-[11px] font-extrabold" title="Mở Cẩm nang chiến thuật Listening">💡 Chiến thuật</button>
+            <button type="button" data-v87-playbook="listening" class="px-2 py-0.5 rounded-lg v87-btn-playbook-dark text-[11px] font-extrabold" title="Mở Cẩm nang chiến thuật Listening">💡 Chiến thuật</button>
             <select id="nativeAudioSpeedSelect" class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-600 text-[11px] font-bold text-white" title="Tốc độ nghe">
               <option value="0.85">0.85x</option>
               <option value="1.0" selected>1.0x</option>
@@ -2390,8 +2390,8 @@
           <span id="writingPhaseBadge" class="hidden sm:inline-block px-2 py-0.5 rounded bg-slate-700 text-amber-300 text-xs font-bold">1. Lập dàn ý</span>
           <button type="button" id="writingTimerBtn" class="ml-1 px-2 py-0.5 rounded-md bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold">Bắt đầu</button>
         </div>
-        <button type="button" data-v87-playbook="writing" class="px-2.5 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 text-xs font-extrabold shrink-0 transition-colors" title="Mở Chiến thuật Writing & Bảng Band Descriptors">💡 Chiến thuật</button>
-        <button type="button" data-v87-writing-audit="1" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-300/40 text-emerald-200 text-xs font-extrabold shrink-0 transition-colors" title="Soát 30 lỗi Vietlish & Tự chấm 4 tiêu chí Offline">🔍 Soát Vietlish</button>
+        <button type="button" data-v87-playbook="writing" class="px-2.5 py-1.5 rounded-xl v87-btn-playbook-dark text-xs font-extrabold shrink-0" title="Mở Chiến thuật Writing & Bảng Band Descriptors">💡 Chiến thuật</button>
+        <button type="button" data-v87-writing-audit="1" class="px-2.5 py-1.5 rounded-xl v87-btn-audit-dark text-xs font-extrabold shrink-0" title="Soát 30 lỗi Vietlish & Tự chấm 4 tiêu chí Offline">🔍 Soát Vietlish</button>
 
         <div class="flex items-center gap-2">
           <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200 cursor-pointer select-none" title="Tắt tự sửa chính tả giống máy thi IELTS thật">
@@ -2660,6 +2660,7 @@
       <div class="ielts-exam-bar rounded-2xl px-3.5 sm:px-5 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2 w-full lg:w-auto lg:flex-1 min-w-0">
           <span class="px-2.5 py-1 rounded-md bg-rose-600 text-white text-[11px] font-extrabold tracking-wider uppercase shrink-0 whitespace-nowrap">IELTS Speaking</span>
+          <button type="button" data-v87-playbook="speaking" class="px-2 py-1 rounded-lg v87-btn-playbook-dark text-[11px] font-extrabold whitespace-nowrap shrink-0" title="Mở Chiến thuật Speaking & Bảng Band Descriptors">💡 Chiến thuật</button>
           <select id="speakingTopicSelect" class="flex-1 min-w-0 w-full text-xs sm:text-sm font-bold bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 text-white" aria-label="speakingTopicSelect"></select>
         </div>
         <!-- 3-Part Exam Stepper + Full Mock Exam Trigger -->
@@ -2673,7 +2674,6 @@
           </div>
           <div id="speakingActionRowV799" class="flex flex-nowrap items-center gap-1.5 w-full lg:w-auto">
             <button type="button" id="toggleSpeakingDoneBtn" class="flex-1 lg:flex-none min-w-0 px-2 py-1.5 rounded-lg border border-slate-500 bg-white/10 hover:bg-white/20 text-white text-[11px] sm:text-xs font-bold whitespace-nowrap text-center">○ Chưa làm</button>
-            <button type="button" data-v87-playbook="speaking" class="px-2 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0" title="Mở Chiến thuật Speaking & Bảng Band Descriptors">💡 Chiến thuật</button>
             <button type="button" id="startMockSpeakingBtn" class="flex-1 lg:flex-none min-w-0 px-2 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] sm:text-xs font-extrabold transition-colors whitespace-nowrap text-center">
               Thi thử 3 Part
             </button>
