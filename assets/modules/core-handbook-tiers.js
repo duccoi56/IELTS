@@ -2878,7 +2878,7 @@
       const voices = window.speechSynthesis.getVoices() || [];
       const enVoice = voices.find(v => /en-GB|en_GB/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
       if (enVoice) u.voice = enVoice;
-      window.speechSynthesis.speak(u);
+      (window.safeSpeakUtteranceV843 ? window.safeSpeakUtteranceV843(u) : window.speechSynthesis.speak(u));
     } catch (e) {}
   }
 
@@ -3132,7 +3132,7 @@
       bar.id = 'fmodeListenNoticeV74';
       bar.className = 'fmode-tab-notice-v74 items-center justify-between gap-2 flex-wrap rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-900 mb-3';
       bar.innerHTML = '<span>🌱 <strong>Chế độ Nền tảng đang bật:</strong> Đã ẩn đề thi học thuật, Full Test 40 câu &amp; Lộ trình 7.5 để bạn tập trung vào <strong>Chép chính tả &amp; Phản xạ Section 1</strong>.</span>' +
-        '<div class="flex items-center gap-2">' +
+        '<div class="flex flex-wrap items-center gap-2">' +
           '<button type="button" id="fmodeOpenMicroDictBtnV74" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700 whitespace-nowrap">Mở 60 câu Micro-Dictation →</button>' +
           '<button type="button" data-fmode-unlock-all="1" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 font-bold hover:bg-amber-100 whitespace-nowrap">📝 Mở khóa sớm (Mini-Test 10 câu)</button>' +
         '</div>';
@@ -4920,7 +4920,7 @@
           const u = new SpeechSynthesisUtterance(String(txt || ''));
           u.lang = 'en-GB';
           u.rate = 0.92;
-          window.speechSynthesis.speak(u);
+          (window.safeSpeakUtteranceV843 ? window.safeSpeakUtteranceV843(u) : window.speechSynthesis.speak(u));
         }
       } catch (e) {}
     }

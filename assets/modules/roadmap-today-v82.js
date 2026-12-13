@@ -1195,7 +1195,7 @@
         const st = getSt();
         u.lang = st.preferredAccent || st.ttsAccent || 'en-GB';
         u.rate = rate || 0.78;
-        window.speechSynthesis.speak(u);
+        (window.safeSpeakUtteranceV843 ? window.safeSpeakUtteranceV843(u) : window.speechSynthesis.speak(u));
       }
     } catch (e) {}
   }
@@ -2700,7 +2700,7 @@
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(cur.text || cur.en);
           u.lang = 'en-GB'; u.rate = rate;
-          window.speechSynthesis.speak(u);
+          (window.safeSpeakUtteranceV843 ? window.safeSpeakUtteranceV843(u) : window.speechSynthesis.speak(u));
         }
       } catch (e) {}
     };
@@ -2926,7 +2926,7 @@
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(txt);
           u.lang = 'en-GB'; u.rate = 0.96;
-          window.speechSynthesis.speak(u);
+          (window.safeSpeakUtteranceV843 ? window.safeSpeakUtteranceV843(u) : window.speechSynthesis.speak(u));
         }
       } catch (e) {}
     };
@@ -4508,7 +4508,7 @@
         if (btn) btn.textContent = '▶ Nghe từ đầu';
         toast('⚠ Giọng đọc bị gián đoạn ở câu ' + (i + 1) + '. Bấm "Tiếp tục câu ' + (i + 1) + '" để nghe tiếp.', 'warn');
       };
-      window.speechSynthesis.speak(u);
+      (window.safeSpeakUtteranceV843 ? window.safeSpeakUtteranceV843(u) : window.speechSynthesis.speak(u));
     };
     next();
   }
@@ -4807,7 +4807,7 @@
     const text = window.buildTeacherExportV79(title, parts, skill);
     window.__v79LastExport = text;
     let copied = false;
-    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); copied = true; } } catch (e) {}
+    try { if (typeof window.copyTextSafeV843 === 'function') { copied = await window.copyTextSafeV843(text); } else if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); copied = true; } } catch (e) {}
     try {
       const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
@@ -5964,7 +5964,7 @@
           const u = new SpeechSynthesisUtterance(text);
           u.lang = 'en-GB';
           u.rate = 0.95;
-          window.speechSynthesis.speak(u);
+          (window.safeSpeakUtteranceV843 ? window.safeSpeakUtteranceV843(u) : window.speechSynthesis.speak(u));
           return true;
         } catch (e) {}
       }

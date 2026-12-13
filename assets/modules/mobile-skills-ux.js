@@ -62,7 +62,13 @@
       if (moreBtn) moreBtn.classList.add('v791-nav-active');
     } else {
       const matchBtn = document.querySelector('#iphoneBottomNav .ios-tab-btn[data-tab="' + activeTab + '"]');
-      if (matchBtn) matchBtn.classList.add('v791-nav-active');
+      const matchVisible = matchBtn && getComputedStyle(matchBtn).display !== 'none';
+      if (matchVisible) {
+        matchBtn.classList.add('v791-nav-active');
+      } else {
+        const moreBtn = document.getElementById('iosMoreDrawerBtn');
+        if (moreBtn) moreBtn.classList.add('v791-nav-active');
+      }
     }
 
     // Highlight active tile inside More Sheet
@@ -2539,9 +2545,8 @@
       });
     }
 
-    if (!grid.getAttribute('data-mobile-view')) {
-      setWritingViewV799('split');
-    }
+    // Always sync active state across all segmented buttons so only 1 button is active at a time
+    setWritingViewV799(grid.getAttribute('data-mobile-view') || 'split');
   }
 
   function bootV799() {

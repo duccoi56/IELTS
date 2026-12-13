@@ -1,8 +1,11 @@
-const BUILD_VERSION = 'v84.1-20261213-dee37a';
+const BUILD_VERSION = 'v84.3-20261213-16cd91';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
+  './assets/tailwind-base.css',
+  './assets/theme.css',
+  './assets/mobile-iphone.css',
   './assets/skill-data.js',
   './assets/mock-writing-data-v82.js',
   './assets/legacy-runtime.js',
