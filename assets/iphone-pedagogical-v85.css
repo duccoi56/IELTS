@@ -1,0 +1,895 @@
+/* ============================================================================
+   IELTS Mastery Studio v85.0 — iPhone Pedagogical Minimalist UI/UX System
+   Design Direction: Warm Academic Paper · Oxford Sage Accent · Serif Reading
+   Scope: iPhone / Mobile (<= 768px) & Light/Dark Mode Harmony
+   ============================================================================ */
+
+@media (max-width: 768px) {
+  /* --------------------------------------------------------------------------
+     1. DESIGN TOKENS — WARM ACADEMIC PAPER (60-30-10)
+     -------------------------------------------------------------------------- */
+  :root {
+    --v85-bg: #F7F5F0;
+    --v85-surface: #FFFFFF;
+    --v85-surface-soft: #F0EDE5;
+    --v85-surface-muted: #E9E4D8;
+    --v85-border: #E5DFD3;
+    --v85-border-strong: #D4CCBC;
+    --v85-text: #1C1B18;
+    --v85-text-2: #57534E;
+    --v85-text-muted: #78716C;
+    --v85-accent: #1F5C4A;          /* Oxford Sage — calm academic primary */
+    --v85-accent-hover: #174739;
+    --v85-accent-soft: #E8F2EE;
+    --v85-accent-border: #BDD8CE;
+    --v85-ok: #15803D;
+    --v85-ok-soft: #ECFDF3;
+    --v85-warn: #B45309;
+    --v85-warn-soft: #FEF7EC;
+    --v85-err: #BE123C;
+    --v85-err-soft: #FFF1F3;
+    --v85-shadow-xs: 0 1px 2px rgba(28, 27, 24, 0.04);
+    --v85-shadow-sm: 0 4px 14px -4px rgba(28, 27, 24, 0.08);
+    --v85-radius-card: 16px;
+    --v85-radius-btn: 12px;
+    --v85-radius-pill: 9999px;
+    --ui-bg: var(--v85-bg);
+    --ui-surface: var(--v85-surface);
+    --ui-surface-2: var(--v85-surface-soft);
+    --ui-border: var(--v85-border);
+    --ui-text: var(--v85-text);
+    --ui-text-secondary: var(--v85-text-2);
+    --ui-text-muted: var(--v85-text-muted);
+    --ui-accent: var(--v85-accent);
+    --ui-accent-soft: var(--v85-accent-soft);
+    --claude-primary: var(--v85-accent);
+    --claude-primary-active: var(--v85-accent-hover);
+    --claude-accent-teal: var(--v85-accent);
+  }
+
+  body.dark-mode {
+    --v85-bg: #121417;
+    --v85-surface: #1B1F24;
+    --v85-surface-soft: #232830;
+    --v85-surface-muted: #2B313B;
+    --v85-border: #2C323B;
+    --v85-border-strong: #3C4450;
+    --v85-text: #F2F0EB;
+    --v85-text-2: #B8B2A8;
+    --v85-text-muted: #8E8980;
+    --v85-accent: #4CA387;
+    --v85-accent-hover: #5EB89B;
+    --v85-accent-soft: rgba(76, 163, 135, 0.16);
+    --v85-accent-border: rgba(76, 163, 135, 0.35);
+    --v85-ok: #4ADE80;
+    --v85-ok-soft: rgba(74, 222, 128, 0.12);
+    --v85-warn: #FBBF24;
+    --v85-warn-soft: rgba(251, 191, 36, 0.12);
+    --v85-err: #FB7185;
+    --v85-err-soft: rgba(251, 113, 133, 0.14);
+    --ui-bg: var(--v85-bg);
+    --ui-surface: var(--v85-surface);
+    --ui-surface-2: var(--v85-surface-soft);
+    --ui-border: var(--v85-border);
+    --ui-text: var(--v85-text);
+    --ui-text-secondary: var(--v85-text-2);
+    --ui-text-muted: var(--v85-text-muted);
+    --ui-accent: var(--v85-accent);
+    --ui-accent-soft: var(--v85-accent-soft);
+    --claude-primary: var(--v85-accent);
+    --claude-primary-active: var(--v85-accent-hover);
+    --claude-accent-teal: var(--v85-accent);
+  }
+
+  body {
+    background-color: var(--v85-bg) !important;
+    color: var(--v85-text) !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* --------------------------------------------------------------------------
+     2. GLOBAL TYPOGRAPHY FLOOR (>= 12px) & CALM CARD SURFACES
+     -------------------------------------------------------------------------- */
+  .text-\[10px\],
+  .text-\[10\.5px\],
+  .text-\[11px\],
+  .text-\[11\.5px\] {
+    font-size: 12px !important;
+    line-height: 1.38 !important;
+  }
+
+  /* Calm uppercase labels -> readable sentence case */
+  .uppercase {
+    letter-spacing: 0.03em !important;
+  }
+
+  /* Unify all primary brand/terracotta/indigo solid CTA buttons to Oxford Sage */
+  main .bg-brand-600,
+  main .bg-brand-700,
+  main .bg-indigo-600,
+  main .bg-emerald-600,
+  main .bg-emerald-700,
+  main .bg-sky-600,
+  main button[class*="bg-[#AE5630]"],
+  main button[class*="bg-[#b45309]"] {
+    background-color: var(--v85-accent) !important;
+    border-color: var(--v85-accent) !important;
+    color: #FFFFFF !important;
+  }
+
+  body.dark-mode main .bg-brand-600,
+  body.dark-mode main .bg-brand-700,
+  body.dark-mode main .bg-indigo-600,
+  body.dark-mode main .bg-emerald-600,
+  body.dark-mode main .bg-emerald-700,
+  body.dark-mode main .bg-sky-600 {
+    background-color: var(--v85-accent) !important;
+    border-color: var(--v85-accent) !important;
+    color: #0D1412 !important;
+  }
+
+  /* Replace harsh terracotta/indigo accents on active pills/tabs */
+  .text-brand-600,
+  .text-brand-700,
+  .text-indigo-700,
+  .text-indigo-600 {
+    color: var(--v85-accent) !important;
+  }
+
+  /* Replace heavy black .ielts-exam-bar with clean light academic card on iPhone */
+  .ielts-exam-bar {
+    background: var(--v85-surface) !important;
+    background-image: none !important;
+    color: var(--v85-text) !important;
+    border: 1px solid var(--v85-border) !important;
+    border-bottom: 1px solid var(--v85-border-strong) !important;
+    border-radius: var(--v85-radius-card) !important;
+    box-shadow: var(--v85-shadow-xs) !important;
+    padding: 10px 12px !important;
+  }
+  .ielts-exam-bar .text-white,
+  .ielts-exam-bar .text-slate-100,
+  .ielts-exam-bar .text-slate-200 {
+    color: var(--v85-text) !important;
+  }
+  .ielts-exam-bar .text-slate-300,
+  .ielts-exam-bar .text-slate-400 {
+    color: var(--v85-text-2) !important;
+  }
+  .ielts-exam-bar select {
+    background-color: var(--v85-surface-soft) !important;
+    color: var(--v85-text) !important;
+    border: 1px solid var(--v85-border-strong) !important;
+    border-radius: 10px !important;
+    min-height: 44px !important;
+    font-weight: 600 !important;
+  }
+  .ielts-exam-bar button:not(.bg-brand-600):not(.bg-emerald-600):not(.bg-rose-600):not(.bg-amber-500):not(.bg-white):not(.v85-primary-btn) {
+    background-color: var(--v85-surface-soft) !important;
+    color: var(--v85-text) !important;
+    border: 1px solid var(--v85-border) !important;
+  }
+  .ielts-exam-bar button.bg-white,
+  .ielts-exam-bar button[aria-pressed="true"],
+  .ielts-exam-bar button.is-active {
+    background-color: var(--v85-accent) !important;
+    color: #FFFFFF !important;
+    border-color: var(--v85-accent) !important;
+  }
+  body.dark-mode .ielts-exam-bar button.bg-white,
+  body.dark-mode .ielts-exam-bar button[aria-pressed="true"],
+  body.dark-mode .ielts-exam-bar button.is-active {
+    color: #0D1412 !important;
+  }
+  /* Quiet red exam badge inside exam bar */
+  .ielts-exam-bar .bg-red-600,
+  .ielts-exam-bar .bg-rose-600,
+  .ielts-exam-bar [class*="bg-red-"] {
+    background-color: var(--v85-accent-soft) !important;
+    color: var(--v85-accent) !important;
+    border: 1px solid var(--v85-accent-border) !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     3. HEADER (48px COMPACT) & BOTTOM NAV & MORE SHEET
+     -------------------------------------------------------------------------- */
+  header {
+    background-color: rgba(247, 245, 240, 0.92) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid var(--v85-border) !important;
+  }
+  body.dark-mode header {
+    background-color: rgba(18, 20, 23, 0.92) !important;
+    border-bottom-color: var(--v85-border) !important;
+  }
+  header > div > div.h-14 {
+    height: 48px !important;
+  }
+  /* Hide redundant "IELTS Studio" subtitle on mobile header */
+  #logoHomeBtn p:last-child,
+  #logoHomeBtn span.text-\[10px\],
+  #logoHomeBtn .v81-brand-sub {
+    display: none !important;
+  }
+  #logoHomeBtn > div:first-child {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 9px !important;
+    background: var(--v85-accent) !important;
+    background-image: none !important;
+  }
+  /* Hide cloud button in top header on mobile (already in More sheet & Settings) */
+  header #cloudSyncHeaderBtn,
+  header button[aria-label*="Cloud" i],
+  header button[title*="Cloud" i],
+  header .v799-cloud-btn {
+    display: none !important;
+  }
+
+  /* Bottom Navigation Bar — crisp iOS tab bar */
+  #iphoneBottomNav {
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border-top: 1px solid var(--v85-border) !important;
+    box-shadow: 0 -2px 10px rgba(28, 27, 24, 0.04) !important;
+    min-height: 58px !important;
+  }
+  body.dark-mode #iphoneBottomNav {
+    background-color: rgba(27, 31, 36, 0.96) !important;
+    border-top-color: var(--v85-border) !important;
+  }
+  #iphoneBottomNav .ios-tab-btn {
+    min-height: 52px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: var(--v85-text-muted) !important;
+    gap: 3px !important;
+  }
+  #iphoneBottomNav .ios-tab-btn.active,
+  #iphoneBottomNav .ios-tab-btn.text-brand-600,
+  #iphoneBottomNav .ios-tab-btn[aria-current="page"] {
+    color: var(--v85-accent) !important;
+    font-weight: 700 !important;
+  }
+  #iphoneBottomNav .ios-tab-btn.active::before,
+  #iphoneBottomNav .ios-tab-btn.text-brand-600::before {
+    background-color: var(--v85-accent) !important;
+  }
+
+  /* More Sheet (#mobileMoreSheetV791) */
+  #mobileMoreSheetV791 {
+    background-color: var(--v85-surface) !important;
+    color: var(--v85-text) !important;
+    border-top: 1px solid var(--v85-border) !important;
+  }
+  #mobileMoreSheetV791 [data-sheet-action="quicksearch"] > span:last-child {
+    display: none !important; /* Hide desktop ⌘K badge on iPhone */
+  }
+  #mobileMoreSheetV791 [data-sheet-action="quicksearch"] {
+    background-color: var(--v85-surface-soft) !important;
+    border-color: var(--v85-border) !important;
+    color: var(--v85-text-2) !important;
+    min-height: 44px !important;
+    font-size: 13px !important;
+  }
+  #mobileMoreSheetV791 .v791-skill-tile {
+    min-height: 56px !important;
+    background-color: var(--v85-bg) !important;
+    border: 1px solid var(--v85-border) !important;
+    border-radius: 14px !important;
+  }
+  #mobileMoreSheetV791 .v791-skill-tile.is-active,
+  #mobileMoreSheetV791 .v791-skill-tile.active {
+    background-color: var(--v85-accent-soft) !important;
+    border-color: var(--v85-accent-border) !important;
+  }
+  #mobileMoreSheetV791 .v791-skill-tile > span:first-child {
+    background-color: var(--v85-surface) !important;
+    color: var(--v85-accent) !important;
+    border: 1px solid var(--v85-border) !important;
+  }
+  /* Hide PC/iPad layout row on narrow iPhone screens (<430px) to avoid confusion */
+  @media (max-width: 430px) {
+    #mobileMoreSheetV791 .v799-setting-row:has(#mobileSheetLayoutGroup) {
+      display: none !important;
+    }
+  }
+  #mobileMoreSheetV791 .v799-util-mini-btn {
+    min-height: 54px !important;
+    background-color: var(--v85-bg) !important;
+    border: 1px solid var(--v85-border) !important;
+    color: var(--v85-text) !important;
+    font-size: 12px !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     4. TAB 1: DASHBOARD (TỔNG QUAN) — COLLAPSIBLE TIER & ZERO DUPLICATE HERO
+     -------------------------------------------------------------------------- */
+  #dashSubTabsBar {
+    background-color: var(--v85-surface) !important;
+    border: 1px solid var(--v85-border) !important;
+    border-radius: var(--v85-radius-card) !important;
+    padding: 6px !important;
+    gap: 6px !important;
+    box-shadow: var(--v85-shadow-xs) !important;
+  }
+  #dashSubTabsBar > div:first-child {
+    background-color: var(--v85-surface-soft) !important;
+    border-radius: 12px !important;
+    padding: 3px !important;
+  }
+  #dashSubTabsBar > div:first-child .dash-sub-btn {
+    min-height: 40px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    border-radius: 9px !important;
+    color: var(--v85-text-2) !important;
+  }
+  #dashSubTabsBar > div:first-child .dash-sub-btn.active,
+  #dashSubTabsBar > div:first-child .dash-sub-btn.bg-white,
+  #dashSubTabsBar > div:first-child .dash-sub-btn.bg-brand-600 {
+    background-color: var(--v85-surface) !important;
+    color: var(--v85-accent) !important;
+    font-weight: 700 !important;
+    box-shadow: var(--v85-shadow-xs) !important;
+  }
+
+  /* Hide secondary promo buttons row (Band 8.0+ Pro / Lộ trình 3 bước) in Today view to keep it serene */
+  body.dash-view-today #dashSubTabsBar > div:nth-child(2) {
+    display: none !important;
+  }
+
+  /* Collapsible Tier Switcher Pill Bar */
+  #v85TierTriggerRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 4px;
+  }
+  #v85TierTriggerBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    background-color: var(--v85-accent-soft);
+    border: 1px solid var(--v85-accent-border);
+    color: var(--v85-accent);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  #tierSwitcherBarV75.v85-tier-collapsed {
+    display: none !important;
+  }
+  #tierSwitcherBarV75 {
+    background-color: var(--v85-surface-soft) !important;
+    border-radius: 12px !important;
+    padding: 4px !important;
+  }
+  #tierSwitcherBarV75 [data-tier-v75] {
+    min-height: 48px !important;
+    border-radius: 10px !important;
+  }
+  #tierSwitcherBarV75 [data-tier-v75] .v7913-tier-name {
+    font-size: 12px !important;
+  }
+  #tierSwitcherBarV75 [data-tier-v75] .v7913-tier-band {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+  }
+  #tierSwitcherBarV75 [data-tier-v75].is-active,
+  #tierSwitcherBarV75 [data-tier-v75][aria-pressed="true"] {
+    background-color: var(--v85-accent) !important;
+    color: #FFFFFF !important;
+  }
+
+  /* Serene Hero Card in Today Stack */
+  #v79TodayStack > div:first-child,
+  #v79TodayHeroCard {
+    background: linear-gradient(135deg, #1F5C4A 0%, #174538 100%) !important;
+    border: none !important;
+    border-radius: 18px !important;
+    color: #FFFFFF !important;
+    box-shadow: var(--v85-shadow-sm) !important;
+  }
+  body.dark-mode #v79TodayStack > div:first-child {
+    background: linear-gradient(135deg, #1E4D3F 0%, #16372E 100%) !important;
+  }
+  #v79TodayStack > div:first-child button {
+    background-color: #FFFFFF !important;
+    color: #174538 !important;
+    min-height: 46px !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    font-size: 14px !important;
+  }
+
+  /* Today Plan checklist checkboxes >= 44x44px */
+  #tab-dashboard button[aria-label*="Hoàn thành" i],
+  #tab-dashboard button[title*="Hoàn thành" i],
+  #tab-dashboard .v79-task-check,
+  #v79TodayStack button.w-6.h-6,
+  #v79TodayStack button.w-7.h-7,
+  #v79TodayStack button.w-8.h-8,
+  #v79TodayStack button.w-9.h-9 {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 12px !important;
+  }
+
+  /* Hide duplicated first task card when identical to Hero Card */
+  .v85-deduped-task {
+    display: none !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     5. TAB 2: VOCAB (TỪ VỰNG) — ACTIVE RECALL & CLEAN CARD
+     -------------------------------------------------------------------------- */
+  #fmodeVocabNoticeV74,
+  #grammarFoundationNoticeV76,
+  #fmodeListenNoticeV74 {
+    background-color: var(--v85-accent-soft) !important;
+    border: 1px solid var(--v85-accent-border) !important;
+    border-radius: 12px !important;
+    color: var(--v85-text) !important;
+    padding: 8px 12px !important;
+    font-size: 12.5px !important;
+  }
+  #tab-vocab #speakWordBtn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    background-color: var(--v85-accent-soft) !important;
+    color: var(--v85-accent) !important;
+    border-radius: 9999px !important;
+  }
+  /* Active Recall pedagogy: hide SRS self-rating row until card is flipped */
+  #tab-vocab.v85-card-unflipped .v85-srs-rate-box {
+    display: none !important;
+  }
+  /* Flatten stacked metadata pills into a clean, calm academic line */
+  #tab-vocab .v85-meta-pill-flat {
+    background: transparent !important;
+    border: none !important;
+    color: var(--v85-text-2) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    padding: 2px 4px !important;
+  }
+  /* Calm flashcard swipe hint */
+  #tab-vocab .border-dashed {
+    border-color: var(--v85-border-strong) !important;
+    background-color: var(--v85-bg) !important;
+    color: var(--v85-text-muted) !important;
+    font-size: 12px !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     6. TAB 3: GRAMMAR (NGỮ PHÁP) — COMPACT 1-ROW MODES & CLEAN TOPIC HEADER
+     -------------------------------------------------------------------------- */
+  #grammarModeTabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px !important;
+    padding: 6px !important;
+    background-color: var(--v85-surface) !important;
+    border: 1px solid var(--v85-border) !important;
+  }
+  #grammarModeTabs::-webkit-scrollbar { display: none; }
+  #grammarModeTabs > button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    min-height: 40px !important;
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+    border-radius: 10px !important;
+  }
+  /* Hide long marketing intro text in Grammar study room header */
+  #grammarStudyRoom > div:first-child > p,
+  #grammarStudyRoom > div:first-child h2 + p {
+    display: none !important;
+  }
+  #grammarStudyRoom > div:first-child {
+    padding: 12px !important;
+  }
+  #grammarStudyRoom > div:first-child h2 {
+    font-size: 15px !important;
+    margin-bottom: 8px !important;
+  }
+  /* Grammar question number pills >= 42x42 */
+  #tab-grammar [id^="gpill-"],
+  #tab-grammar .ielts-q-pill {
+    min-width: 42px !important;
+    min-height: 42px !important;
+    font-size: 13px !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     7. TAB 4: READING — SERIF PASSAGE, NO 2-LINE "CÂU" BREAK, 44PX TARGETS
+     -------------------------------------------------------------------------- */
+  #readingPassageBody,
+  #mockReadingPassagePane {
+    font-family: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif !important;
+    font-size: calc(16.5px * var(--reading-font-scale, 1)) !important;
+    line-height: 1.75 !important;
+    color: var(--v85-text) !important;
+  }
+  #readingTitle {
+    font-family: "Source Serif 4", Georgia, serif !important;
+    font-size: 18px !important;
+    line-height: 1.35 !important;
+  }
+  /* Fix "? Câu 0/5" breaking into 2 lines inside Reading mobile split bar */
+  #tab-reading button,
+  #readingMobileSplitBarV792 button {
+    white-space: nowrap !important;
+  }
+  #readingMobileSplitBarV792 {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 5px !important;
+    background-color: var(--v85-surface) !important;
+    border: 1px solid var(--v85-border) !important;
+    border-radius: 14px !important;
+    box-shadow: var(--v85-shadow-xs) !important;
+  }
+  #readingMobileSplitBarV792 > button {
+    min-height: 42px !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    padding: 0 8px !important;
+    font-size: 12.5px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+  #v798ReadHlToggleBtn,
+  #v798ReadSheetOpenBtn {
+    min-width: 42px !important;
+    min-height: 42px !important;
+  }
+  #tab-reading .ielts-q-pill {
+    min-width: 42px !important;
+    min-height: 42px !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     8. TAB 5: LISTENING — COMPACT STICKY PLAYER & CALM BANNER
+     -------------------------------------------------------------------------- */
+  #listenSlowBtnV79 {
+    background-color: var(--v85-surface) !important;
+    border: 1px solid var(--v85-border) !important;
+    border-left: 3px solid var(--v85-accent) !important;
+    color: var(--v85-text) !important;
+    border-radius: 14px !important;
+    padding: 10px 12px !important;
+  }
+  #listenSlowBtnV79 button {
+    min-height: 36px !important;
+    font-size: 12.5px !important;
+  }
+  #listeningAudioControlBar {
+    position: sticky !important;
+    top: 52px !important;
+    z-index: 28 !important;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+  /* Compact horizontal controls inside Listening Audio Bar */
+  #listeningAudioControlBar .v85-audio-secondary-hidden {
+    display: none !important;
+  }
+  #tab-listening input[type="text"],
+  #tab-listening input[id^="input-"] {
+    min-height: 44px !important;
+    font-size: 16px !important;
+    border-radius: 10px !important;
+    border-color: var(--v85-border-strong) !important;
+    background-color: var(--v85-surface) !important;
+  }
+  #tab-listening .ielts-q-pill {
+    min-width: 42px !important;
+    min-height: 42px !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     9. TAB 6: WRITING — 2 CLEAN NAVIGATION ROWS & UNIFIED HELPER PILLS
+     -------------------------------------------------------------------------- */
+  #fbBarV79W,
+  #fbBarV79S {
+    display: none !important; /* Shown on demand when AI grading is tapped without key */
+  }
+  #writingMobileSplitBarV792 {
+    background-color: var(--v85-surface) !important;
+    border: 1px solid var(--v85-border) !important;
+    border-radius: 14px !important;
+    padding: 5px !important;
+    box-shadow: var(--v85-shadow-xs) !important;
+  }
+  #writingMobileSplitBarV792 button {
+    min-height: 42px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap !important;
+  }
+  /* Unified neutral style for the 4 helper pills (Ý tưởng / 5.0->8.5 / Khung câu / Dàn ý) */
+  #toggleIdeaBankBtn,
+  #toggleBandLadderBtn,
+  #toggleStartersBtn,
+  #toggleOutlineBtn {
+    min-height: 42px !important;
+    padding: 6px 12px !important;
+    background-color: var(--v85-surface-soft) !important;
+    border: 1px solid var(--v85-border) !important;
+    color: var(--v85-text) !important;
+    border-radius: 10px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+  }
+  #toggleIdeaBankBtn[aria-expanded="true"],
+  #toggleBandLadderBtn[aria-expanded="true"],
+  #toggleStartersBtn[aria-expanded="true"],
+  #toggleOutlineBtn[aria-expanded="true"] {
+    background-color: var(--v85-accent-soft) !important;
+    border-color: var(--v85-accent-border) !important;
+    color: var(--v85-accent) !important;
+  }
+  /* Serif prompt readability for Writing task prompt */
+  #writingPromptText,
+  #tab-writing .writing-prompt-body {
+    font-family: "Source Serif 4", Georgia, serif !important;
+    font-size: 16px !important;
+    line-height: 1.65 !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     10. TAB 7: SPEAKING — COLLAPSED ACTIVE OUTPUT & QUIET RECORDING DOCK
+     -------------------------------------------------------------------------- */
+  #activeOutputMissionSpeaking {
+    background-color: var(--v85-surface) !important;
+    border: 1px solid var(--v85-border) !important;
+    border-radius: 14px !important;
+    padding: 8px 12px !important;
+  }
+  #activeOutputMissionSpeaking > summary {
+    min-height: 36px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--v85-accent) !important;
+  }
+  /* Calm down mustard yellow "Thi thử 3 Part" button to Oxford Sage */
+  #tab-speaking .bg-amber-500,
+  #tab-speaking .bg-yellow-500 {
+    background-color: var(--v85-accent) !important;
+    color: #FFFFFF !important;
+    border-color: var(--v85-accent) !important;
+  }
+  /* Quiet mic button when idle; vivid crimson ONLY while actively recording */
+  #tab-speaking #miniStartRecBtn,
+  #tab-speaking #startRecBtn,
+  #tab-speaking .v79-rec-fab {
+    background-color: var(--v85-accent) !important;
+    color: #FFFFFF !important;
+  }
+  #tab-speaking #miniStopRecBtn:not(.hidden),
+  #tab-speaking #stopRecBtn:not(.hidden) {
+    background-color: var(--v85-err) !important;
+    color: #FFFFFF !important;
+  }
+  /* Ensure Speaking "Đổi" button >= 42px */
+  #activeOutputMissionSpeaking button {
+    min-height: 40px !important;
+    min-width: 44px !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     11. TAB 8: MOCK TEST (THI THỬ) — COMPACT PICKER & ZERO OVERLAP
+     -------------------------------------------------------------------------- */
+  #v81MockPhoneHint {
+    background-color: var(--v85-surface) !important;
+    border: 1px solid var(--v85-border) !important;
+    border-left: 3px solid var(--v85-warn) !important;
+    color: var(--v85-text-2) !important;
+    font-size: 12.5px !important;
+    padding: 8px 12px !important;
+    border-radius: 12px !important;
+  }
+  /* Collapse 12-button mock matrix into a clean toggleable drawer on iPhone */
+  #mock8ProgressStrip.v85-mock-grid-collapsed {
+    display: none !important;
+  }
+  #mock8ProgressStrip button {
+    min-width: 44px !important;
+    min-height: 42px !important;
+  }
+  /* Prevent CD-IELTS floating bar from EVER covering Giấy ấm / Submit buttons */
+  #tab-mocktest {
+    padding-bottom: 112px !important;
+  }
+  #mockReadingView,
+  #mockListeningView,
+  #mockWritingView,
+  #mockSpeakingView {
+    padding-bottom: 84px !important;
+  }
+  #mockReadingNavPalette,
+  #mockListeningNavPalette,
+  .v79-cd-bottom-bar {
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    border: 1px solid var(--v85-border-strong) !important;
+    box-shadow: var(--v85-shadow-sm) !important;
+  }
+  body.dark-mode #mockReadingNavPalette,
+  body.dark-mode #mockListeningNavPalette {
+    background-color: rgba(27, 31, 36, 0.96) !important;
+    border-color: var(--v85-border-strong) !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     12. TAB 9: ERROR LOG (SỔ LỖI) — BALANCED GRID & MUTED 0-DUE STATE
+     -------------------------------------------------------------------------- */
+  #tab-errorlog .v85-err-actions-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  #tab-errorlog .v85-err-actions-grid > *:first-child {
+    grid-column: 1 / -1 !important;
+  }
+  #tab-errorlog button.v85-due-zero {
+    background-color: var(--v85-surface-soft) !important;
+    color: var(--v85-text-muted) !important;
+    border: 1px solid var(--v85-border) !important;
+    box-shadow: none !important;
+    cursor: default !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     13. TAB 10: HANDBOOK (CẨM NANG) — EDITORIAL READING EXPERIENCE
+     -------------------------------------------------------------------------- */
+  #handbookRailLinkV79 {
+    display: none !important; /* Redundant with hero CTA below */
+  }
+  #handbookRootV72 .bg-slate-900,
+  #handbookRootV72 [class*="from-slate-900"],
+  #handbookRootV72 [class*="bg-[#1"] {
+    background: var(--v85-surface) !important;
+    background-image: none !important;
+    color: var(--v85-text) !important;
+    border: 1px solid var(--v85-border) !important;
+    box-shadow: var(--v85-shadow-xs) !important;
+  }
+  #handbookRootV72 .bg-slate-900 *,
+  #handbookRootV72 [class*="from-slate-900"] * {
+    color: var(--v85-text);
+  }
+  #handbookRootV72 .hb-prose,
+  #handbookRootV72 p {
+    font-family: "Source Serif 4", Georgia, serif !important;
+    font-size: 15.5px !important;
+    line-height: 1.74 !important;
+  }
+  #handbookRootV72 h1,
+  #handbookRootV72 h2,
+  #handbookRootV72 h3 {
+    font-family: "Source Serif 4", Georgia, serif !important;
+  }
+  #handbookRootV72 .hb-chip {
+    font-size: 12px !important;
+    padding: 3px 9px !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     14. V85 UNIVERSAL PICKER BOTTOM SHEET (GRAMMAR / MOCK TEST)
+     -------------------------------------------------------------------------- */
+  #v85PickerBackdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(28, 27, 24, 0.42);
+    backdrop-filter: blur(4px);
+    z-index: 75;
+    display: none;
+  }
+  #v85PickerBackdrop.open { display: block; }
+  #v85PickerSheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 76dvh;
+    background: var(--v85-surface);
+    color: var(--v85-text);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    border-top: 1px solid var(--v85-border);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.16);
+    z-index: 76;
+    display: none;
+    flex-direction: column;
+    padding: 12px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  #v85PickerSheet.open { display: flex; }
+  #v85PickerList {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .v85-picker-item {
+    width: 100%;
+    text-align: left;
+    min-height: 46px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--v85-border);
+    background: var(--v85-bg);
+    color: var(--v85-text);
+    font-size: 13.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .v85-picker-item.is-selected {
+    background: var(--v85-accent-soft);
+    border-color: var(--v85-accent-border);
+    color: var(--v85-accent);
+    font-weight: 700;
+  }
+
+  /* v85.0.1 Contrast fix: lighten inner dark containers inside .ielts-exam-bar in Light Mode */
+  body:not(.dark-mode) .ielts-exam-bar .bg-slate-800,
+  body:not(.dark-mode) .ielts-exam-bar .bg-slate-900,
+  body:not(.dark-mode) .ielts-exam-bar .bg-slate-950,
+  body:not(.dark-mode) .ielts-exam-bar [class*="bg-slate-800"],
+  body:not(.dark-mode) .ielts-exam-bar [class*="bg-slate-900"],
+  body:not(.dark-mode) .ielts-exam-bar [class*="bg-black/"] {
+    background-color: var(--v85-surface-soft) !important;
+    border-color: var(--v85-border) !important;
+    color: var(--v85-text) !important;
+  }
+  /* Keep white text on solid Oxford Sage primary buttons inside .ielts-exam-bar */
+  body:not(.dark-mode) .ielts-exam-bar button.bg-brand-600,
+  body:not(.dark-mode) .ielts-exam-bar button.bg-emerald-600,
+  body:not(.dark-mode) .ielts-exam-bar button.bg-indigo-600,
+  body:not(.dark-mode) .ielts-exam-bar button.bg-amber-500,
+  body:not(.dark-mode) .ielts-exam-bar button.bg-white,
+  body:not(.dark-mode) .ielts-exam-bar button.is-active {
+    background-color: var(--v85-accent) !important;
+    color: #FFFFFF !important;
+  }
+  /* Fix active mobile split pill (Đọc / Đề bài) to Oxford Sage instead of terracotta */
+  #readingMobileSplitBarV792 .is-active,
+  #writingMobileSplitBarV792 .is-active,
+  #readingMobileSplitBarV792 button[aria-pressed="true"],
+  #writingMobileSplitBarV792 button[aria-pressed="true"] {
+    background-color: var(--v85-accent) !important;
+    color: #FFFFFF !important;
+    border-color: var(--v85-accent) !important;
+  }
+  /* Ensure Mock Test floating CD-IELTS bar sits cleanly without hiding Giấy ấm */
+  #mockReadingView > div:first-child {
+    margin-bottom: 12px !important;
+  }
+
+}
