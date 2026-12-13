@@ -1,18 +1,17 @@
-(function initIphonePedagogicalUxV85() {
+(function initIphoneClaudeMinimalUxV86() {
   'use strict';
-  if (window.__IELTS_IPHONE_UX_V85__) return;
-  window.__IELTS_IPHONE_UX_V85__ = true;
+  if (window.__IELTS_IPHONE_UX_V86__) return;
+  window.__IELTS_IPHONE_UX_V86__ = true;
 
   const isMobileViewport = () => window.innerWidth <= 768;
 
-  // Crisp inline SVGs (works 100% offline even if Lucide CDN is unavailable)
   const SVG_COMPASS = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>';
   const SVG_MOON = '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
   const SVG_SUN = '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
   const SVG_BOOK_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
 
   // ---------------------------------------------------------------------------
-  // 0. UNIVERSAL BOTTOM SHEET PICKER (used by Mock Test & Grammar on iPhone)
+  // 0. UNIVERSAL BOTTOM SHEET PICKER
   // ---------------------------------------------------------------------------
   function ensurePickerSheet() {
     let backdrop = document.getElementById('v85PickerBackdrop');
@@ -26,10 +25,10 @@
     sheet.setAttribute('role', 'dialog');
     sheet.setAttribute('aria-modal', 'true');
     sheet.innerHTML =
-      '<div style="width:36px;height:4px;border-radius:99px;background:var(--v85-border-strong,#d4ccbc);margin:0 auto 10px;"></div>' +
+      '<div style="width:36px;height:4px;border-radius:99px;background:var(--cl-hairline,#e6dfd8);margin:0 auto 10px;"></div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-        '<h3 id="v85PickerTitle" style="font-size:15px;font-weight:700;margin:0;">Chọn mục</h3>' +
-        '<button type="button" id="v85PickerCloseBtn" style="min-width:36px;min-height:36px;border-radius:99px;border:1px solid var(--v85-border,#e5dfd3);background:var(--v85-bg,#f7f5f0);font-weight:700;" aria-label="Đóng">✕</button>' +
+        '<h3 id="v85PickerTitle" style="font-size:16px;font-weight:400;font-family:\'Source Serif 4\',Georgia,serif;margin:0;">Chọn mục</h3>' +
+        '<button type="button" id="v85PickerCloseBtn" style="min-width:36px;min-height:36px;border-radius:99px;border:1px solid var(--cl-hairline,#e6dfd8);background:var(--cl-surface-soft,#f5f0e8);font-weight:500;" aria-label="Đóng">✕</button>' +
       '</div>' +
       '<div id="v85PickerList"></div>';
 
@@ -70,23 +69,21 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 1. BOTTOM NAV ICON FIX & MORE SHEET FIXES (Reading tile, Moon icon, Layout)
+  // 1. BOTTOM NAV & MORE SHEET
   // ---------------------------------------------------------------------------
   function fixBottomNavAndMoreSheet() {
-    // 1a. Distinct Compass icon on #iosTabDashboardBtn (no duplicate 4-square grid)
     const dashBtn = document.getElementById('iosTabDashboardBtn');
-    if (dashBtn && !dashBtn.dataset.v85IconFixed) {
+    if (dashBtn && !dashBtn.dataset.v86IconFixed) {
       const oldIcon = dashBtn.querySelector('svg, i[data-lucide]');
       if (oldIcon) {
         const span = document.createElement('span');
         span.className = 'inline-flex items-center justify-center';
         span.innerHTML = SVG_COMPASS;
         oldIcon.replaceWith(span);
-        dashBtn.dataset.v85IconFixed = '1';
+        dashBtn.dataset.v86IconFixed = '1';
       }
     }
 
-    // 1b. Ensure Reading tile exists in #mobileMoreSkillsGrid so users can always reach Reading
     const grid = document.getElementById('mobileMoreSkillsGrid');
     if (grid && !grid.querySelector('[data-sheet-tab="reading"]')) {
       const readingBtn = document.createElement('button');
@@ -95,7 +92,7 @@
       readingBtn.className = 'v791-skill-tile';
       readingBtn.innerHTML =
         '<span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0">' + SVG_BOOK_OPEN + '</span>' +
-        '<span class="min-w-0"><span class="block text-[13px] font-bold truncate">Reading</span><span class="block text-[12px] text-slate-500 truncate">76 bài • CD-IELTS</span></span>';
+        '<span class="min-w-0"><span class="block text-[13px] font-medium truncate">Reading</span><span class="block text-[12px] text-slate-500 truncate">76 bài • CD-IELTS</span></span>';
       readingBtn.addEventListener('click', () => {
         try {
           if (typeof window.switchTab === 'function') window.switchTab('reading');
@@ -103,13 +100,11 @@
           if (closeBtn) closeBtn.click();
         } catch (_) {}
       });
-      // Insert right before Writing
       const writingTile = grid.querySelector('[data-sheet-tab="writing"]');
       if (writingTile) grid.insertBefore(readingBtn, writingTile);
       else grid.prepend(readingBtn);
     }
 
-    // 1c. Hide duplicate "Ngữ pháp" tile in More Sheet ONLY when Foundation bottom nav already shows Ngữ pháp
     if (grid) {
       const gramTile = grid.querySelector('[data-sheet-tab="grammar"]');
       const fmodeGramNav = document.getElementById('iosFmodeGrammarBtn');
@@ -119,27 +114,31 @@
       }
     }
 
-    // 1d. Restore Moon / Sun icon inside #sheetThemeIconWrap
     const themeWrap = document.getElementById('sheetThemeIconWrap');
     if (themeWrap) {
       const isDark = document.body.classList.contains('dark-mode') || document.documentElement.classList.contains('dark');
       themeWrap.innerHTML = isDark ? SVG_SUN : SVG_MOON;
     }
 
-    // 1e. Sync layout switcher highlight to iPhone on narrow screens
     if (isMobileViewport()) {
       const grp = document.getElementById('mobileSheetLayoutGroup');
       if (grp) {
         grp.querySelectorAll('.v799-seg-btn').forEach(b => {
-          const isIphoneBtn = b.getAttribute('data-sheet-layout') === 'iphone';
-          b.classList.toggle('is-active', isIphoneBtn);
+          b.classList.toggle('is-active', b.getAttribute('data-sheet-layout') === 'iphone');
         });
       }
+      document.querySelectorAll('header .v799-cloud-btn, header #cloudSyncHeaderBtn').forEach(btn => {
+        btn.style.setProperty('display', 'none', 'important');
+      });
+    } else {
+      document.querySelectorAll('header .v799-cloud-btn, header #cloudSyncHeaderBtn').forEach(btn => {
+        btn.style.removeProperty('display');
+      });
     }
   }
 
   // ---------------------------------------------------------------------------
-  // 2. TAB 1: DASHBOARD — COLLAPSIBLE TIER PILL & HERO/TASK DEDUPLICATION
+  // 2. TAB 1: DASHBOARD
   // ---------------------------------------------------------------------------
   function enhanceDashboard() {
     if (!isMobileViewport()) return;
@@ -149,7 +148,7 @@
       const row = document.createElement('div');
       row.id = 'v85TierTriggerRow';
       row.innerHTML =
-        '<span style="font-size:12px;color:var(--v85-text-muted,#78716c);font-weight:600;">Trình độ học:</span>' +
+        '<span style="font-size:12.5px;color:var(--cl-muted,#6c6a64);font-weight:500;">Trình độ học</span>' +
         '<button type="button" id="v85TierTriggerBtn" aria-expanded="false">' +
           '<span id="v85TierCurrentLbl">Nền tảng (<4.5)</span>' +
           '<span aria-hidden="true">▾</span>' +
@@ -162,7 +161,6 @@
         const collapsed = tierBar.classList.toggle('v85-tier-collapsed');
         triggerBtn.setAttribute('aria-expanded', String(!collapsed));
       });
-
       tierBar.querySelectorAll('[data-tier-v75]').forEach(btn => {
         btn.addEventListener('click', () => {
           setTimeout(() => {
@@ -180,30 +178,21 @@
   function syncTierPillLabel() {
     const lbl = document.getElementById('v85TierCurrentLbl');
     if (!lbl) return;
-    if (document.body.classList.contains('foundation-mode-v728')) {
-      lbl.textContent = 'Nền tảng (<4.5)';
-    } else if (document.body.classList.contains('bridge-mode-v75')) {
-      lbl.textContent = 'Cầu nối (4.5–6.5)';
-    } else {
-      lbl.textContent = 'Toàn phần (6.5–8.5+)';
-    }
+    if (document.body.classList.contains('foundation-mode-v728')) lbl.textContent = 'Nền tảng (<4.5)';
+    else if (document.body.classList.contains('bridge-mode-v75')) lbl.textContent = 'Cầu nối (4.5–6.5)';
+    else lbl.textContent = 'Toàn phần (6.5–8.5+)';
   }
 
   function dedupeDashboardHeroAndTask1() {
     const stack = document.getElementById('v79TodayStack');
-    if (!stack) return;
+    if (!stack || stack.children.length < 2) return;
     const heroCard = stack.children[0];
     const planCard = stack.children[1];
-    if (!heroCard || !planCard) return;
-
     const heroTitle = (heroCard.querySelector('h2, h3, .font-extrabold, .font-bold')?.textContent || '')
       .replace(/[^\p{L}\p{N}\s]/gu, '').trim().toLowerCase();
     if (!heroTitle || heroTitle.length < 6) return;
 
-    // Reset previous marks first
     planCard.querySelectorAll('.v85-deduped-task').forEach(el => el.classList.remove('v85-deduped-task'));
-
-    // Find first checklist item card inside planCard
     const taskCards = Array.from(planCard.querySelectorAll('div')).filter(el => {
       const hasCheck = el.querySelector('button[aria-label*="Hoàn thành" i], button[title*="Hoàn thành" i], input[type="checkbox"]');
       const hasStart = Array.from(el.querySelectorAll('button')).some(b => /bắt đầu|luyện ngay|mở ngay/i.test(b.textContent || ''));
@@ -211,43 +200,29 @@
     });
     if (taskCards.length >= 2) {
       const firstText = (taskCards[0].textContent || '').replace(/[^\p{L}\p{N}\s]/gu, '').trim().toLowerCase();
-      if (firstText.includes(heroTitle.slice(0, 14))) {
-        taskCards[0].classList.add('v85-deduped-task');
-      }
+      if (firstText.includes(heroTitle.slice(0, 14))) taskCards[0].classList.add('v85-deduped-task');
     }
   }
 
   // ---------------------------------------------------------------------------
-  // 3. TAB 2: VOCAB — ACTIVE RECALL (HIDE SRS RATE UNTIL FLIPPED) & CLEAN PILLS
+  // 3. TAB 2: VOCAB
   // ---------------------------------------------------------------------------
   function enhanceVocab() {
     const tab = document.getElementById('tab-vocab');
     if (!tab || !isMobileViewport()) return;
-
-    // Locate SRS self-rating block ("Đánh giá trí nhớ (SM-2 SRS)")
     const srsLabel = Array.from(tab.querySelectorAll('p, div, span')).find(el =>
       /Đánh giá trí nhớ|Memory rating|SM-2 SRS/i.test(el.textContent || '') && el.children.length === 0
     );
-    if (srsLabel) {
-      const srsContainer = srsLabel.parentElement;
-      if (srsContainer && !srsContainer.classList.contains('v85-srs-rate-box')) {
-        srsContainer.classList.add('v85-srs-rate-box');
-      }
-    }
-
-    // Toggle unflipped class based on #cardRevealContainer visibility
+    if (srsLabel && srsLabel.parentElement) srsLabel.parentElement.classList.add('v85-srs-rate-box');
     const reveal = document.getElementById('cardRevealContainer');
     if (reveal) {
       const isHidden = reveal.classList.contains('hidden') || getComputedStyle(reveal).display === 'none';
       tab.classList.toggle('v85-card-unflipped', isHidden);
     }
-
-    // Flatten stacked metadata pills under IPA
     const cardView = document.getElementById('vocabCardsView');
     if (cardView) {
       cardView.querySelectorAll('span.rounded-full, div.rounded-full').forEach(pill => {
-        const txt = (pill.textContent || '').trim();
-        if (/^(CEFR|Both \(Academic|Thẻ mới|Academic|Spoken)/i.test(txt)) {
+        if (/^(CEFR|Both \(Academic|Thẻ mới|Academic|Spoken)/i.test((pill.textContent || '').trim())) {
           pill.classList.add('v85-meta-pill-flat');
         }
       });
@@ -255,7 +230,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 4. TAB 3: GRAMMAR — FULL-TEXT BOTTOM SHEET TOPIC PICKER ON IPHONE
+  // 4. TAB 3: GRAMMAR
   // ---------------------------------------------------------------------------
   function enhanceGrammar() {
     if (!isMobileViewport()) return;
@@ -266,8 +241,8 @@
     btn.type = 'button';
     btn.id = 'v85GramPickerBtn';
     btn.style.cssText =
-      'width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--v85-border-strong,#d4ccbc);' +
-      'background:var(--v85-surface-soft,#f0ede5);color:var(--v85-text,#1c1b18);font-size:13.5px;font-weight:700;' +
+      'width:100%;min-height:42px;padding:8px 12px;border-radius:8px;border:1px solid var(--cl-hairline,#e6dfd8);' +
+      'background:var(--cl-canvas,#faf9f5);color:var(--cl-ink,#141413);font-size:13.5px;font-weight:500;' +
       'display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;';
 
     const syncLabel = () => {
@@ -296,30 +271,23 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 5. TAB 4: READING — DEFAULT SERIF & CLEAN 1-LINE "CÂU" BUTTON
+  // 5. TAB 4: READING
   // ---------------------------------------------------------------------------
   function enhanceReading() {
     if (!isMobileViewport()) return;
-    // Default to Serif reading font on iPhone unless user explicitly chose sans
     try {
-      const pref = localStorage.getItem('ielts_reading_font_v85');
-      if (pref !== 'sans') {
+      if (localStorage.getItem('ielts_reading_font_v85') !== 'sans') {
         document.body.classList.add('reading-font-serif');
       }
     } catch (_) {
       document.body.classList.add('reading-font-serif');
     }
-
-    // Clean up "? Câu" 2-line break inside Reading split bar
     const bar = document.getElementById('readingMobileSplitBarV792');
     if (bar) {
       bar.querySelectorAll('button').forEach(btn => {
         if (/Câu/i.test(btn.textContent || '')) {
-          // Strip red "?" emoji span if it forces line wrapping
           btn.querySelectorAll('span').forEach(sp => {
-            if (sp.textContent.trim() === '❓' || sp.textContent.trim() === '?') {
-              sp.style.display = 'none';
-            }
+            if (sp.textContent.trim() === '❓' || sp.textContent.trim() === '?') sp.style.display = 'none';
           });
         }
       });
@@ -327,17 +295,16 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 6. TAB 5: LISTENING — DISMISSIBLE PROMO BANNER & COMPACT AUDIO TOOLS
+  // 6. TAB 5: LISTENING — 1-ROW TOPIC + TÙY CHỈNH & 1-ROW COMPACT PLAYER
   // ---------------------------------------------------------------------------
   function enhanceListening() {
     if (!isMobileViewport()) return;
-    // 6a. Add dismiss button to slow-dialogue promo banner
+
+    // 6a. Compact dismissible promo bar
     const banner = document.getElementById('listenSlowBtnV79');
     if (banner) {
       try {
-        if (localStorage.getItem('v85_dismiss_listen_promo') === '1') {
-          banner.style.display = 'none';
-        }
+        if (localStorage.getItem('v85_dismiss_listen_promo') === '1') banner.style.display = 'none';
       } catch (_) {}
       if (!banner.querySelector('#v85DismissListenPromo')) {
         banner.style.position = 'relative';
@@ -347,8 +314,8 @@
         closeBtn.setAttribute('aria-label', 'Ẩn gợi ý');
         closeBtn.textContent = '✕';
         closeBtn.style.cssText =
-          'position:absolute;top:6px;right:8px;min-width:36px;min-height:36px;border-radius:99px;' +
-          'border:none;background:transparent;color:var(--v85-text-muted,#78716c);font-size:13px;font-weight:700;';
+          'position:absolute;top:50%;right:4px;transform:translateY(-50%);min-width:30px;min-height:30px;border-radius:99px;' +
+          'border:none;background:transparent;color:var(--cl-muted,#6c6a64);font-size:13px;';
         closeBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           banner.style.display = 'none';
@@ -357,93 +324,245 @@
         banner.appendChild(closeBtn);
       }
     }
-  }
 
-  // ---------------------------------------------------------------------------
-  // 7. TAB 7: SPEAKING — COLLAPSE ACTIVE OUTPUT BY DEFAULT ON IPHONE
-  // ---------------------------------------------------------------------------
-  let speakingCollapsedV85 = false;
-  function enhanceSpeaking() {
-    if (!isMobileViewport() || speakingCollapsedV85) return;
-    const ao = document.getElementById('activeOutputMissionSpeaking');
-    if (ao && ao.tagName === 'DETAILS' && ao.hasAttribute('open')) {
-      ao.removeAttribute('open');
-      speakingCollapsedV85 = true;
+    // 6b. Put Topic Select + "Tùy chỉnh" button strictly on 1 single horizontal row
+    const bar = document.getElementById('listeningAudioControlBar');
+    if (bar) {
+      const sel = document.getElementById('listeningExerciseSelect');
+      const customBtn = Array.from(bar.querySelectorAll('button')).find(b => /Tùy chỉnh|Settings|Customize/i.test(b.textContent || ''));
+      if (sel && customBtn) {
+        let topWrap = bar.querySelector(':scope > .v86-listen-top-row');
+        if (!topWrap) {
+          topWrap = document.createElement('div');
+          topWrap.className = 'v86-listen-top-row';
+          bar.prepend(topWrap);
+        }
+        topWrap.style.setProperty('display', 'flex', 'important');
+        topWrap.style.setProperty('flex-direction', 'row', 'important');
+        topWrap.style.setProperty('flex-wrap', 'nowrap', 'important');
+        topWrap.style.setProperty('align-items', 'center', 'important');
+        topWrap.style.setProperty('gap', '6px', 'important');
+        topWrap.style.setProperty('width', '100%', 'important');
+
+        customBtn.classList.add('v79-listen-customize-btn');
+        if (sel.parentElement !== topWrap) topWrap.appendChild(sel);
+        if (customBtn.parentElement !== topWrap) topWrap.appendChild(customBtn);
+
+        sel.style.setProperty('flex', '1 1 0%', 'important');
+        sel.style.setProperty('min-width', '0', 'important');
+        sel.style.setProperty('width', 'auto', 'important');
+        customBtn.style.setProperty('flex', '0 0 auto', 'important');
+        customBtn.style.setProperty('width', 'auto', 'important');
+        customBtn.style.setProperty('white-space', 'nowrap', 'important');
+
+        // Hide leftover empty wrapper divs that previously held sel/customBtn
+        Array.from(bar.children).forEach(ch => {
+          if (ch !== topWrap && ch.id !== 'listeningStickyPlayerBar' && ch.querySelectorAll('button, select, input').length === 0 && (ch.textContent || '').trim().length < 28) {
+            ch.style.setProperty('display', 'none', 'important');
+          }
+        });
+      }
+    }
+
+    // 6c. Compact 1-row Audio Player inside #listeningStickyPlayerBar (hide 2x2 clutter into •••)
+    const player = document.getElementById('listeningStickyPlayerBar');
+    if (player && !player.dataset.v86Compacted) {
+      const btns = Array.from(player.querySelectorAll('button'));
+      const playBtn = btns.find(b => /Nghe bài|Play|Phát|Tạm dừng/i.test(b.textContent || ''));
+      const backBtn = btns.find(b => /-5s/i.test(b.textContent || ''));
+      const secondaryBtns = btns.filter(b => b !== playBtn && b !== backBtn && !b.id.startsWith('v86'));
+
+      if (playBtn) {
+        player.dataset.v86Compacted = '1';
+        playBtn.classList.add('v86-primary-btn');
+
+        const compactRow = document.createElement('div');
+        compactRow.className = 'v86-player-row';
+        compactRow.style.setProperty('display', 'flex', 'important');
+        compactRow.style.setProperty('flex-direction', 'row', 'important');
+        compactRow.style.setProperty('flex-wrap', 'nowrap', 'important');
+        compactRow.style.setProperty('align-items', 'center', 'important');
+        compactRow.style.setProperty('gap', '6px', 'important');
+        compactRow.style.setProperty('width', '100%', 'important');
+
+        // Move playBtn & backBtn into compactRow (preserves all existing listeners!)
+        playBtn.style.cssText = 'flex:1 1 auto !important;width:auto !important;min-width:0 !important;min-height:38px !important;padding:6px 12px !important;font-size:13px !important;white-space:nowrap !important;display:inline-flex !important;flex-direction:row !important;align-items:center !important;justify-content:center !important;gap:6px !important;';
+        compactRow.appendChild(playBtn);
+        if (backBtn) {
+          backBtn.style.cssText = 'flex:0 0 auto !important;width:auto !important;min-width:48px !important;min-height:38px !important;padding:6px 12px !important;font-size:12.5px !important;white-space:nowrap !important;';
+          compactRow.appendChild(backBtn);
+        }
+
+        // More button (•••) to reveal Tạo Audio AI, Dừng, Nạp MP3, etc.
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.id = 'v86ListenMoreBtn';
+        moreBtn.textContent = '•••';
+        moreBtn.setAttribute('aria-label', 'Thêm công cụ phát audio');
+        moreBtn.setAttribute('aria-expanded', 'false');
+        moreBtn.style.cssText = 'flex:0 0 auto !important;width:auto !important;min-width:42px !important;min-height:38px !important;padding:6px 10px !important;font-size:13px !important;white-space:nowrap !important;';
+        compactRow.appendChild(moreBtn);
+
+        const extrasWrap = document.createElement('div');
+        extrasWrap.className = 'v86-player-extras hidden';
+        secondaryBtns.forEach(sb => {
+          sb.style.cssText = 'flex:1 1 auto;min-height:36px;padding:6px 10px;font-size:12.5px;';
+          extrasWrap.appendChild(sb);
+        });
+
+        moreBtn.addEventListener('click', () => {
+          const isHidden = extrasWrap.classList.toggle('hidden');
+          moreBtn.setAttribute('aria-expanded', String(!isHidden));
+        });
+
+        // Hide empty leftover button wrappers
+        Array.from(player.children).forEach(ch => {
+          if (ch.querySelectorAll('button').length === 0 && !/lượt thoại|Nhân vật|progress/i.test(ch.textContent || '') && !ch.querySelector('[id*="Prog"], [class*="progress"]')) {
+            ch.classList.add('v86-player-hidden');
+          }
+        });
+
+        player.prepend(extrasWrap);
+        player.prepend(compactRow);
+      }
+    }
+
+    // 6d. Move "⚑ Review" inline to top-right of each Listening question card
+    const qList = document.getElementById('listeningQuestionsList') || document.getElementById('tab-listening');
+    if (qList) {
+      qList.querySelectorAll('button').forEach(btn => {
+        if (/Review|Đánh dấu/i.test(btn.textContent || '') && !btn.classList.contains('v86-review-inline')) {
+          const card = btn.closest('.rounded-xl, .rounded-2xl, .p-3, .p-4');
+          if (!card) return;
+          const headerRow = card.children[0];
+          if (headerRow && headerRow !== btn && !headerRow.contains(btn)) {
+            headerRow.classList.add('v86-q-header-row');
+            btn.classList.add('v86-review-inline');
+            headerRow.appendChild(btn);
+          }
+        }
+      });
     }
   }
 
   // ---------------------------------------------------------------------------
-  // 8. TAB 8: MOCK TEST — COLLAPSE 12-BUTTON GRID INTO CLEAN SHEET PICKER
+  // 7. TAB 6 & 7: WRITING & SPEAKING — 1-LINE ACTIVE OUTPUT & FILTER TOGGLE
   // ---------------------------------------------------------------------------
-  function enhanceMockTest() {
+  let speakingCollapsedV86 = false;
+  function enhanceWritingAndSpeaking() {
     if (!isMobileViewport()) return;
-    const strip = document.getElementById('mock8ProgressStrip');
-    if (!strip || document.getElementById('v85MockPickerBtn')) return;
 
-    strip.classList.add('v85-mock-grid-collapsed');
-    const mockBtns = Array.from(strip.querySelectorAll('button'));
-    if (!mockBtns.length) return;
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'v85MockPickerBtn';
-    btn.style.cssText =
-      'width:100%;min-height:42px;padding:8px 12px;margin-top:6px;border-radius:10px;' +
-      'border:1px solid var(--v85-border-strong,#d4ccbc);background:var(--v85-surface-soft,#f0ede5);' +
-      'color:var(--v85-text,#1c1b18);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;';
-
-    const syncMockLbl = () => {
-      const sel = document.getElementById('mockTestSelect');
-      const total = sel && sel.options.length ? sel.options.length : mockBtns.length;
-      const activeIdx = sel ? sel.selectedIndex + 1 : 1;
-      btn.innerHTML = '<span>Bộ đề Mock: #' + activeIdx + ' / ' + total + '</span><span>Chọn đề ▾</span>';
-    };
-    syncMockLbl();
-
-    btn.addEventListener('click', () => {
-      const sel = document.getElementById('mockTestSelect');
-      const total = sel && sel.options.length ? sel.options.length : mockBtns.length;
-      const items = Array.from({ length: total }, (_, idx) => {
-        const optText = sel && sel.options[idx] ? sel.options[idx].textContent.trim() : ('Đề Thi thử #' + (idx + 1));
-        const isSel = sel ? sel.selectedIndex === idx : (mockBtns[idx] && mockBtns[idx].classList.contains('bg-rose-600'));
-        return { value: String(idx), label: optText, selected: isSel };
-      });
-      openPickerSheet('Chọn Bộ đề Thi thử (' + total + ' Đề)', items, (val) => {
-        const idx = parseInt(val, 10);
-        if (sel && sel.options[idx]) {
-          sel.selectedIndex = idx;
-          sel.dispatchEvent(new Event('change', { bubbles: true }));
-        } else if (mockBtns[idx]) {
-          mockBtns[idx].click();
+    // 7a. Active Output (Writing & Speaking): mark Đổi / Chốt SRS buttons so collapsed = 1 clean line
+    ['activeOutputMissionWriting', 'activeOutputMissionSpeaking'].forEach(id => {
+      const ao = document.getElementById(id);
+      if (!ao) return;
+      if (id === 'activeOutputMissionSpeaking' && !speakingCollapsedV86 && ao.hasAttribute('open')) {
+        ao.removeAttribute('open');
+        speakingCollapsedV86 = true;
+      }
+      ao.querySelectorAll('summary button').forEach(b => {
+        if (/Đổi|Chốt SRS|Swap|Save/i.test(b.textContent || '')) {
+          b.classList.add('v86-ao-action-btn');
         }
-        syncMockLbl();
       });
     });
 
-    strip.parentNode.insertBefore(btn, strip);
+    // 7b. Writing: wire Lọc button to toggle #writingTypeFilterBar (hidden by default!)
+    const filterBar = document.getElementById('writingTypeFilterBar');
+    const filterBtn = document.getElementById('v84WriteFilterToggleBtn') ||
+      Array.from(document.querySelectorAll('#writingMobileSplitBarV792 button')).find(b => /Lọc|Filter/i.test(b.textContent || ''));
+    if (filterBar && filterBtn && !filterBtn.dataset.v86Bound) {
+      filterBtn.dataset.v86Bound = '1';
+      filterBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const open = filterBar.classList.toggle('v86-filter-open');
+        filterBtn.setAttribute('aria-expanded', String(open));
+      }, true);
+    }
+
+    // 7c. Writing: tuck Spellcheck/Focus row behind compact toggle inside Writing exam bar
+    const writeTab = document.getElementById('tab-writing');
+    const writeBar = writeTab ? writeTab.querySelector('.ielts-exam-bar') : null;
+    if (writeBar && !writeBar.dataset.v86Compacted) {
+      const spellEl = Array.from(writeBar.querySelectorAll('label, div')).find(el => /Spellcheck/i.test(el.textContent || ''));
+      const focusBtn = Array.from(writeBar.querySelectorAll('button')).find(b => /^Focus$/i.test((b.textContent || '').trim()));
+      if (spellEl) {
+        writeBar.dataset.v86Compacted = '1';
+        spellEl.classList.add('v86-write-extra-hidden');
+        if (focusBtn) focusBtn.classList.add('v86-write-extra-hidden');
+      }
+    }
   }
 
   // ---------------------------------------------------------------------------
-  // 9. TAB 9: ERROR LOG — BALANCED ACTION GRID & MUTED 0-DUE BUTTON
+  // 8. TAB 8: MOCK TEST — SINGLE PICKER, 1-ROW SKILLS & COLLAPSIBLE TOOLS
+  // ---------------------------------------------------------------------------
+  function enhanceMockTest() {
+    if (!isMobileViewport()) return;
+    const mockTab = document.getElementById('tab-mocktest');
+    if (!mockTab) return;
+
+    // 8a. Single scrollable row for 5 skill tabs (Reading/Listening/Writing/Speaking/TRF)
+    const skillBtn = Array.from(mockTab.querySelectorAll('button')).find(b => /Reading\s*\(60/i.test(b.textContent || ''));
+    if (skillBtn && skillBtn.parentElement) {
+      skillBtn.parentElement.classList.add('v86-mock-skill-tabs');
+    }
+
+    // 8b. Shorten Passage button labels cleanly so P1/P2/P3 fit 1 horizontal row
+    const passWrap = document.getElementById('mockReadingPassageBtns');
+    if (passWrap) {
+      passWrap.querySelectorAll('button').forEach(b => {
+        if (/Passage\s*1/i.test(b.textContent)) b.textContent = 'P1 (1–14)';
+        else if (/Passage\s*2/i.test(b.textContent)) b.textContent = 'P2 (15–27)';
+        else if (/Passage\s*3/i.test(b.textContent)) b.textContent = 'P3 (28–40)';
+      });
+    }
+
+    // 8c. Collapse Mock Reading secondary tools (Bôi vàng, A-, Giấy ấm, Nộp bài) behind 1 toggle
+    const mockRead = document.getElementById('mockReadingView');
+    const toolbar = mockRead ? mockRead.children[0] : null;
+    if (toolbar && !toolbar.dataset.v86ToolsWrapped) {
+      const toolsRow = toolbar.children[1];
+      if (toolsRow) {
+        toolbar.dataset.v86ToolsWrapped = '1';
+        toolsRow.classList.add('v86-mock-tools-collapsed');
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.id = 'v86MockToolsToggleBtn';
+        toggleBtn.textContent = 'Công cụ & Nộp bài ▾';
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.style.cssText =
+          'width:100%;min-height:34px;padding:5px 10px;border-radius:8px;border:1px solid var(--cl-hairline,#e6dfd8);' +
+          'background:var(--cl-canvas,#faf9f5);color:var(--cl-muted,#6c6a64);font-size:12.5px;font-weight:500;' +
+          'display:flex;align-items:center;justify-content:center;gap:6px;';
+        toggleBtn.addEventListener('click', () => {
+          const collapsed = toolsRow.classList.toggle('v86-mock-tools-collapsed');
+          toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+          toggleBtn.textContent = collapsed ? 'Công cụ & Nộp bài ▾' : 'Thu gọn công cụ ▴';
+        });
+        toolbar.insertBefore(toggleBtn, toolsRow);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 9. TAB 9: ERROR LOG
   // ---------------------------------------------------------------------------
   function enhanceErrorLog() {
     if (!isMobileViewport()) return;
     const errTab = document.getElementById('tab-errorlog');
     if (!errTab) return;
-
-    // Mute "Ôn 0 lỗi đến hạn ngay" when due count is 0
     errTab.querySelectorAll('button').forEach(btn => {
       const txt = (btn.textContent || '').trim();
-      if (/Ôn\s+0\s+lỗi|Review\s+0\s+due/i.test(txt)) {
-        btn.classList.add('v85-due-zero');
-      } else if (/Ôn\s+[1-9]\d*\s+lỗi|Review\s+[1-9]\d*\s+due/i.test(txt)) {
-        btn.classList.remove('v85-due-zero');
-      }
+      if (/Ôn\s+0\s+lỗi|Review\s+0\s+due/i.test(txt)) btn.classList.add('v85-due-zero');
+      else if (/Ôn\s+[1-9]\d*\s+lỗi|Review\s+[1-9]\d*\s+due/i.test(txt)) btn.classList.remove('v85-due-zero');
     });
   }
 
   // ---------------------------------------------------------------------------
-  // ORCHESTRATOR & MUTATION OBSERVER
+  // ORCHESTRATOR
   // ---------------------------------------------------------------------------
   function runAll() {
     try { fixBottomNavAndMoreSheet(); } catch (_) {}
@@ -452,7 +571,7 @@
     try { enhanceGrammar(); } catch (_) {}
     try { enhanceReading(); } catch (_) {}
     try { enhanceListening(); } catch (_) {}
-    try { enhanceSpeaking(); } catch (_) {}
+    try { enhanceWritingAndSpeaking(); } catch (_) {}
     try { enhanceMockTest(); } catch (_) {}
     try { enhanceErrorLog(); } catch (_) {}
   }

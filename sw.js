@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v85.0-20261213-pedagogical';
+const BUILD_VERSION = 'v86.0-20261213-claude-design';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './',
