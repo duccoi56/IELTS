@@ -3481,3 +3481,16 @@ body.dark-mode #v87WritingOfflineModal .bg-slate-100 {
   #v87SpikyProfileRow { gap: 6px; }
   #v87SpikyProfileRow label { font-size: 11px; padding: 3px 6px; }
 }
+
+/* v87.2 Light/Dark tint utility polish */
+.bg-brand-50\/25 { background-color: rgba(238, 242, 255, 0.25); }
+.border-amber-200\/70 { border-color: rgba(253, 230, 138, 0.7); }
+.border-amber-300\/80 { border-color: rgba(252, 211, 77, 0.8); }
+.ring-indigo-500\/15 { --tw-ring-color: rgba(99, 102, 241, 0.15); }
+body.dark-mode .dark\:bg-amber-950\/30 { background-color: rgba(69, 26, 3, 0.30); }
+body.dark-mode .dark\:bg-amber-950\/40 { background-color: rgba(69, 26, 3, 0.40); }
+body.dark-mode .dark\:bg-emerald-950\/40 { background-color: rgba(2, 44, 34, 0.40); }
+body.dark-mode .dark\:bg-indigo-950\/40 { background-color: rgba(30, 27, 75, 0.40); }
+body.dark-mode .dark\:bg-rose-950\/40 { background-color: rgba(76, 5, 25, 0.40); }
+body.dark-mode .dark\:bg-sky-950\/40 { background-color: rgba(8, 47, 73, 0.40); }
+body.dark-mode .dark\:bg-slate-800\/60 { background-color: rgba(30, 41, 59, 0.60); }

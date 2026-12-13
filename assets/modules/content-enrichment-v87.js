@@ -481,7 +481,19 @@
     problem: ['solve a problem (giải quyết vấn đề)', 'serious problem (vấn đề nghiêm trọng)'],
     change: ['climate change (biến đổi khí hậu)', 'make a change (tạo ra thay đổi)'],
     learn: ['learn a skill (học một kỹ năng)', 'learn from mistakes (học từ sai lầm)'],
-    use: ['make use of (tận dụng)', 'heavy use of (sử dụng nhiều)']
+    use: ['make use of (tận dụng)', 'heavy use of (sử dụng nhiều)'],
+    care: ['take care of (chăm sóc)', 'health care (chăm sóc sức khỏe)'],
+    income: ['disposable income (thu nhập khả dụng)', 'low-income households (hộ gia đình thu nhập thấp)'],
+    distance: ['long-distance travel (di chuyển đường dài)', 'keep a safe distance (giữ khoảng cách an toàn)'],
+    sky: ['clear sky (bầu trời quang đãng)', 'night sky (bầu trời đêm)'],
+    month: ['monthly budget (ngân sách hằng tháng)', 'in recent months (trong những tháng gần đây)'],
+    year: ['academic year (năm học)', 'in recent years (trong những năm gần đây)'],
+    rise: ['sharp rise (tăng mạnh)', 'rise steadily (tăng đều đặn)'],
+    fall: ['fall dramatically (giảm mạnh)', 'a slight fall (mức giảm nhẹ)'],
+    'lead to': ['lead to serious consequences (dẫn đến hậu quả nghiêm trọng)', 'lead to higher costs (dẫn đến chi phí cao hơn)'],
+    'depend on': ['depend heavily on (phụ thuộc nặng nề vào)', 'depend on individual needs (tùy thuộc vào nhu cầu cá nhân)'],
+    famous: ['world-famous landmark (địa danh nổi tiếng thế giới)', 'famous for its cuisine (nổi tiếng về ẩm thực)'],
+    efficient: ['energy-efficient system (hệ thống tiết kiệm năng lượng)', 'highly efficient method (phương pháp hiệu quả cao)']
   };
 
   function deriveCollocationsFromExample(item) {
