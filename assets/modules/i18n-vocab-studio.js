@@ -1288,7 +1288,182 @@
   }
 
   // ==================== 5. HANDBOOK iPHONE SINGLE-ROW CHAPTER PICKER & MOCK PHONE HINT ====================
+  // ==================== 5A. v88.2 UNIVERSAL iOS MODAL SCROLL LOCK ====================
+  const V88_MODAL_SELECTORS = [
+    '#preIeltsV70Modal', '#v68ProLabModal', '#preIeltsHubModalV66',
+    '#diagnosticModal', '#aiSettingsModal', '#dictModal', '#adminModal',
+    '#cloudSyncModal', '#accessGateModal', '#v64OnboardingModal',
+    '#smartResetModalV756', '#webUserGuideModalV756',
+    '.v87-modal-backdrop', '.v87-drawer-backdrop',
+    '#v88HbChapterSheet'
+  ];
+  let __v88ScrollLockActive = false;
+  let __v88SavedScrollY = 0;
+
+  function isElementVisibleModalV88(el) {
+    if (!el || !el.isConnected) return false;
+    if (el.classList.contains('hidden')) return false;
+    if (el.id === 'v88HbChapterSheet') return el.classList.contains('is-open');
+    const st = window.getComputedStyle ? window.getComputedStyle(el) : null;
+    if (!st) return true;
+    return st.display !== 'none' && st.visibility !== 'hidden' && st.opacity !== '0';
+  }
+
+  function syncBodyScrollLockV88() {
+    if (!document.body) return;
+    let anyOpen = false;
+    for (let i = 0; i < V88_MODAL_SELECTORS.length; i++) {
+      const nodes = document.querySelectorAll(V88_MODAL_SELECTORS[i]);
+      for (let j = 0; j < nodes.length; j++) {
+        if (isElementVisibleModalV88(nodes[j])) { anyOpen = true; break; }
+      }
+      if (anyOpen) break;
+    }
+    if (anyOpen && !__v88ScrollLockActive) {
+      __v88SavedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      __v88ScrollLockActive = true;
+      document.body.style.top = (-__v88SavedScrollY) + 'px';
+      document.body.classList.add('v88-modal-open');
+    } else if (!anyOpen && __v88ScrollLockActive) {
+      __v88ScrollLockActive = false;
+      document.body.classList.remove('v88-modal-open');
+      document.body.style.top = '';
+      try { window.scrollTo(0, __v88SavedScrollY); } catch (e) {}
+    }
+  }
+  window.syncBodyScrollLockV88 = syncBodyScrollLockV88;
+
+  function initModalScrollLockV88() {
+    if (window.__v88ModalLockInit) return;
+    window.__v88ModalLockInit = true;
+    const schedule = () => {
+      syncBodyScrollLockV88();
+      setTimeout(syncBodyScrollLockV88, 60);
+    };
+    document.addEventListener('click', schedule, true);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeHbChapterSheetV88();
+        schedule();
+      }
+    }, true);
+    if (typeof MutationObserver === 'function' && document.body) {
+      const watchModalAttrs = (el) => {
+        if (!el || el.__v88AttrObs) return;
+        el.__v88AttrObs = true;
+        new MutationObserver(syncBodyScrollLockV88).observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
+      };
+      V88_MODAL_SELECTORS.forEach(sel => document.querySelectorAll(sel).forEach(watchModalAttrs));
+      new MutationObserver((muts) => {
+        let changed = false;
+        muts.forEach(m => {
+          m.addedNodes && m.addedNodes.forEach(n => {
+            if (n.nodeType === 1) {
+              V88_MODAL_SELECTORS.forEach(sel => {
+                if (n.matches && n.matches(sel)) { watchModalAttrs(n); changed = true; }
+              });
+            }
+          });
+          if (m.removedNodes && m.removedNodes.length) changed = true;
+        });
+        if (changed) syncBodyScrollLockV88();
+      }).observe(document.body, { childList: true });
+    }
+  }
+
+  // ==================== 5B. v88.2 MINIMALIST HANDBOOK CHAPTER PICKER & BOTTOM SHEET ====================
+  const V88_HB_SUBS = {
+    roadmap: 'Lộ trình 0 → 8.0+ & cổng qua màn',
+    daily: 'Chu trình 4 bước & lịch 60–90 phút',
+    skills: 'Từ vựng, Ngữ pháp & 4 kỹ năng',
+    mock: 'Quy tắc 1 thi – 3 sửa & đơn thuốc P2',
+    traps: 'Sai lầm phổ biến & cách sửa triệt để',
+    features: 'Ưu điểm từng công cụ theo Lộ trình',
+    all: 'Hiển thị liên tục toàn bộ 6 chương'
+  };
+
+  function parseHbLabelV88(raw, val) {
+    const clean = String(raw || '').replace(/^[📑📜🎯📘\s]+/, '').trim();
+    if (val === 'all') return { num: '∞', title: clean || 'Tất cả' };
+    const m = clean.match(/^(\d{2})\.\s*(.+)$/);
+    if (m) return { num: m[1], title: m[2].trim() };
+    return { num: '•', title: clean };
+  }
+
+  function closeHbChapterSheetV88() {
+    const bd = document.getElementById('v88HbChapterBackdrop');
+    const sh = document.getElementById('v88HbChapterSheet');
+    const trg = document.getElementById('v88HbPickerTrigger');
+    if (bd) bd.classList.remove('is-open');
+    if (sh) sh.classList.remove('is-open');
+    if (trg) trg.setAttribute('aria-expanded', 'false');
+    syncBodyScrollLockV88();
+  }
+
+  function openHbChapterSheetV88(items, activeVal, onSelect, sheetTitle) {
+    let bd = document.getElementById('v88HbChapterBackdrop');
+    let sh = document.getElementById('v88HbChapterSheet');
+    if (!bd) {
+      bd = document.createElement('div');
+      bd.id = 'v88HbChapterBackdrop';
+      bd.addEventListener('click', closeHbChapterSheetV88);
+      document.body.appendChild(bd);
+    }
+    if (!sh) {
+      sh = document.createElement('div');
+      sh.id = 'v88HbChapterSheet';
+      sh.setAttribute('role', 'dialog');
+      sh.setAttribute('aria-modal', 'true');
+      sh.setAttribute('aria-label', 'Mục lục Cẩm nang');
+      document.body.appendChild(sh);
+    }
+    sh.innerHTML =
+      '<div class="v88-hb-sheet-handle"><span></span></div>' +
+      '<div class="v88-hb-sheet-head">' +
+        '<span class="v88-hb-sheet-title"></span>' +
+        '<button type="button" class="v88-hb-sheet-close" aria-label="Đóng">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>' +
+        '</button>' +
+      '</div>' +
+      '<div class="v88-hb-sheet-list"></div>';
+
+    sh.querySelector('.v88-hb-sheet-title').textContent = sheetTitle || 'Mục lục Cẩm nang';
+    sh.querySelector('.v88-hb-sheet-close').addEventListener('click', closeHbChapterSheetV88);
+    const list = sh.querySelector('.v88-hb-sheet-list');
+    items.forEach(it => {
+      const isAct = it.val === activeVal;
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'v88-hb-sheet-row' + (isAct ? ' is-active' : '');
+      row.innerHTML =
+        '<span class="v88-hb-row-num">' + it.num + '</span>' +
+        '<span class="v88-hb-row-text">' +
+          '<span class="v88-hb-row-title"></span>' +
+          (it.sub ? '<span class="v88-hb-row-sub"></span>' : '') +
+        '</span>' +
+        '<span class="v88-hb-row-check">' +
+          (isAct ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : '') +
+        '</span>';
+      row.querySelector('.v88-hb-row-title').textContent = it.title;
+      if (it.sub) row.querySelector('.v88-hb-row-sub').textContent = it.sub;
+      row.addEventListener('click', () => {
+        closeHbChapterSheetV88();
+        onSelect(it.val);
+      });
+      list.appendChild(row);
+    });
+
+    const trg = document.getElementById('v88HbPickerTrigger');
+    if (trg) trg.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(() => {
+      bd.classList.add('is-open');
+      sh.classList.add('is-open');
+      syncBodyScrollLockV88();
+    });
+  }
+
   function enhanceHandbookMobilePicker() {
+    initModalScrollLockV88();
     const root = document.getElementById('handbookRootV72');
     if (!root) return;
     const mobBar = root.querySelector('.lg\\:hidden.sticky');
@@ -1298,52 +1473,162 @@
 
     const getActiveTabVal = () => {
       const activeBtn = root.querySelector('[data-hb-tab].bg-indigo-600, [data-hb-tab].bg-slate-900, [data-hb-tab].bg-brand-600');
-      return activeBtn ? activeBtn.getAttribute('data-hb-tab') : '';
+      return activeBtn ? activeBtn.getAttribute('data-hb-tab') : (btns[0].getAttribute('data-hb-tab') || 'roadmap');
+    };
+
+    const collectItems = () => btns.map(b => {
+      const val = b.getAttribute('data-hb-tab') || '';
+      const parsed = parseHbLabelV88(b.textContent, val);
+      const tocSub = root.querySelector('.hb-toc-item[data-hb-tab="' + val + '"] .text-slate-500');
+      const sub = (tocSub && tocSub.textContent.trim()) || V88_HB_SUBS[val] || '';
+      return { val, num: parsed.num, title: parsed.title, sub };
+    });
+
+    const updateTrigger = (wrap) => {
+      const items = collectItems();
+      const activeVal = getActiveTabVal();
+      const cur = items.find(x => x.val === activeVal) || items[0];
+      const numEl = wrap.querySelector('.v88-hb-trig-num');
+      const titleEl = wrap.querySelector('.v88-hb-trig-title');
+      if (numEl && cur) numEl.textContent = cur.num;
+      if (titleEl && cur) titleEl.textContent = cur.title;
+      wrap.dataset.activeVal = activeVal;
     };
 
     const existingWrap = document.getElementById('v81HandbookMobilePickerWrap');
     if (existingWrap) {
-      const existingSel = document.getElementById('v81HandbookChapterSelect');
-      const activeVal = getActiveTabVal();
-      if (existingSel && activeVal && existingSel.value !== activeVal) {
-        existingSel.value = activeVal;
-      }
+      updateTrigger(existingWrap);
       return;
     }
 
     const wrap = document.createElement('div');
     wrap.id = 'v81HandbookMobilePickerWrap';
-    const sel = document.createElement('select');
-    sel.id = 'v81HandbookChapterSelect';
-    sel.setAttribute('aria-label', 'Chọn chương Cẩm nang');
-    sel.className = 'flex-1 min-w-0 text-xs font-bold bg-transparent text-slate-900 dark:text-stone-100 focus:outline-none';
-    const activeVal = getActiveTabVal();
-    btns.forEach(b => {
-      const opt = document.createElement('option');
-      const val = b.getAttribute('data-hb-tab');
-      opt.value = val;
-      opt.textContent = '📑 ' + b.textContent.trim();
-      if (val && val === activeVal) opt.selected = true;
-      sel.appendChild(opt);
+    const trig = document.createElement('button');
+    trig.type = 'button';
+    trig.id = 'v88HbPickerTrigger';
+    trig.className = 'v88-hb-trigger';
+    trig.setAttribute('aria-haspopup', 'dialog');
+    trig.setAttribute('aria-expanded', 'false');
+    trig.innerHTML =
+      '<span class="v88-hb-trig-num">01</span>' +
+      '<span class="v88-hb-trig-title"></span>' +
+      '<span class="v88-hb-trig-chev" aria-hidden="true">' +
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
+      '</span>';
+
+    trig.addEventListener('click', () => {
+      const items = collectItems();
+      const activeVal = getActiveTabVal();
+      openHbChapterSheetV88(items, activeVal, (val) => {
+        const target = mobBar.querySelector('[data-hb-tab="' + val + '"]');
+        if (target) target.click();
+      });
     });
-    sel.addEventListener('change', () => {
-      const target = mobBar.querySelector('[data-hb-tab="' + sel.value + '"]');
-      if (target) target.click();
-    });
+
     if (!root.__v82HbSyncBound) {
       root.__v82HbSyncBound = true;
       root.addEventListener('click', (ev) => {
-        const btn = ev.target && ev.target.closest && ev.target.closest('[data-hb-tab]');
+        const btn = ev.target && ev.target.closest && ev.target.closest('[data-hb-tab], #hbPrevChBtn, #hbNextChBtn');
         if (btn) {
-          const tabVal = btn.getAttribute('data-hb-tab') || 'roadmap';
-          const curSel = document.getElementById('v81HandbookChapterSelect');
-          if (curSel) curSel.value = tabVal;
-          setTimeout(() => enhanceHandbookMobilePicker(), 40);
+          setTimeout(() => enhanceHandbookMobilePicker(), 45);
         }
       }, true);
     }
-    wrap.appendChild(sel);
+
+    wrap.appendChild(trig);
+    updateTrigger(wrap);
     mobBar.insertAdjacentElement('beforebegin', wrap);
+  }
+
+
+  // ==================== 5C. v89.0 GÓI D: UNIFIED MINIMALIST BOTTOM SHEET PICKER FOR iPHONE SELECTS ====================
+  const V89_SELECT_TARGETS = [
+    { id: 'v70ParaSelect', title: 'Chọn bài Viết đoạn (50 → 150 từ)' },
+    { id: 'v70PhonicsSelect', title: 'Chọn bài Phonics (30 bài)' },
+    { id: 'v70ReaderSelect', title: 'Chọn bài Đọc/Nghe A1–A2' },
+    { id: 'readingPassageSelect', title: 'Chọn bài Reading' },
+    { id: 'writingPromptSelect', title: 'Chọn đề Writing' },
+    { id: 'speakingTopicSelect', title: 'Chọn chủ đề Speaking' },
+    { id: 'mockTestSelect', title: 'Chọn đề Thi thử CD-IELTS' },
+    { id: 'flTestSelect', title: 'Chọn đề Full Listening' }
+  ];
+
+  function openMinimalPickerSheetV89(selEl, title) {
+    if (!selEl || !selEl.options || !selEl.options.length) return;
+    const items = Array.from(selEl.options).map((opt, idx) => {
+      const raw = (opt.textContent || '').trim();
+      return {
+        val: opt.value,
+        num: String(idx + 1).padStart(2, '0'),
+        title: raw,
+        sub: ''
+      };
+    });
+    openHbChapterSheetV88(items, selEl.value, (val) => {
+      if (selEl.value !== val) {
+        selEl.value = val;
+        selEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      enhanceLongSelectsV89();
+      requestAnimationFrame(enhanceLongSelectsV89);
+    }, title);
+    // Scroll active item smoothly into view inside sheet
+    setTimeout(() => {
+      const act = document.querySelector('#v88HbChapterSheet .v88-hb-sheet-row.is-active');
+      if (act && act.scrollIntoView) act.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }, 35);
+  }
+  window.openMinimalPickerSheetV89 = openMinimalPickerSheetV89;
+
+  function syncOneMinimalSelectV89(selEl) {
+    if (!selEl) return;
+    const btn = document.getElementById('v89Trig-' + selEl.id);
+    if (!btn) return;
+    const opt = selEl.options && selEl.selectedIndex >= 0 ? selEl.options[selEl.selectedIndex] : null;
+    const labelEl = btn.querySelector('.v89-sel-trig-text');
+    const idxEl = btn.querySelector('.v89-sel-trig-idx');
+    if (labelEl) labelEl.textContent = opt ? opt.textContent.trim() : 'Chọn mục...';
+    if (idxEl) idxEl.textContent = selEl.selectedIndex >= 0 ? String(selEl.selectedIndex + 1).padStart(2, '0') : '01';
+  }
+
+  function enhanceLongSelectsV89() {
+    V89_SELECT_TARGETS.forEach(cfg => {
+      const sel = document.getElementById(cfg.id);
+      if (!sel) return;
+      sel.classList.add('v89-sel-enhanced');
+      let btn = document.getElementById('v89Trig-' + cfg.id);
+      if (!btn || !btn.isConnected || btn.previousElementSibling !== sel) {
+        if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'v89Trig-' + cfg.id;
+        btn.className = 'v89-sel-trigger';
+        btn.setAttribute('aria-haspopup', 'dialog');
+        btn.innerHTML =
+          '<span class="v89-sel-trig-idx">01</span>' +
+          '<span class="v89-sel-trig-text"></span>' +
+          '<span class="v89-sel-trig-chev" aria-hidden="true">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
+          '</span>';
+        btn.addEventListener('click', () => openMinimalPickerSheetV89(sel, cfg.title));
+        sel.insertAdjacentElement('afterend', btn);
+      }
+      if (!sel.__v89SyncBound) {
+        sel.__v89SyncBound = true;
+        sel.addEventListener('change', () => syncOneMinimalSelectV89(sel));
+      }
+      syncOneMinimalSelectV89(sel);
+    });
+  }
+  window.enhanceLongSelectsV89 = enhanceLongSelectsV89;
+
+  function bootMinimalSelectsV89() {
+    if (window.__v89SelectsBooted) return;
+    window.__v89SelectsBooted = true;
+    enhanceLongSelectsV89();
+    // Re-sync after modal/tab clicks or filter dropdown changes (0 heavy MutationObserver)
+    document.addEventListener('click', () => { requestAnimationFrame(enhanceLongSelectsV89); setTimeout(enhanceLongSelectsV89, 70); }, true);
+    document.addEventListener('change', () => { requestAnimationFrame(enhanceLongSelectsV89); setTimeout(enhanceLongSelectsV89, 50); }, true);
   }
 
   function mountMockPhoneHint() {
@@ -1498,4 +1783,11 @@
     bootV81();
     setTimeout(syncTriModeState, 200);
   }, { once: true });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { initModalScrollLockV88(); bootMinimalSelectsV89(); });
+  } else {
+    initModalScrollLockV88();
+    bootMinimalSelectsV89();
+  }
 })();

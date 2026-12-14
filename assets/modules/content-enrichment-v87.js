@@ -590,12 +590,58 @@
     { cat: 'TR', re: /\bpros\s+and\s+cons\b/i, wrong: 'pros and cons', right: 'advantages and drawbacks / merits and limitations', why: 'Cụm từ thông tục, nên thay bằng danh từ học thuật.' }
   ];
 
+  // V90.16 Đợt 3D: Pure technical analyzer (Length • Vietlish • Lexical Repetition)
+  const V90_STOPWORDS = new Set([
+    'that','this','with','from','have','has','had','will','would','should','could','about','their','there','these','those',
+    'which','while','where','when','what','into','over','under','more','most','some','such','many','much','very','also',
+    'only','than','then','them','they','were','been','being','make','made','just','even','other','each','both','between',
+    'because','however','therefore','although','though','through','during','before','after','since','still','well','your',
+    'ours','they','will','must','need','does','done','doing','same','like','good','great','people'
+  ]);
+
+  window.analyzeWritingTechnicalV90 = function (rawText, minTarget) {
+    const text = String(rawText || '').trim();
+    const words = text ? text.split(/\s+/).filter(Boolean) : [];
+    const wc = words.length;
+    const target = Number(minTarget) || 250;
+    const paragraphs = text ? text.split(/\n\s*\n/).filter(p => p.trim().length > 0).length : 0;
+    const sentences = text ? text.split(/[.!?]+/).filter(s => s.trim().length > 2).length : 0;
+    const avgSent = sentences ? Math.round(wc / sentences) : 0;
+    const hits = (window.WRITING_VIETLISH_BANK_V87 || []).filter(item => item.re.test(text));
+    const freq = Object.create(null);
+    const cleaned = text.toLowerCase().match(/[a-z]{4,}/g) || [];
+    for (let i = 0; i < cleaned.length; i++) {
+      const w = cleaned[i];
+      if (V90_STOPWORDS.has(w)) continue;
+      freq[w] = (freq[w] || 0) + 1;
+    }
+    const repeatedWords = Object.keys(freq)
+      .filter(w => freq[w] >= 4)
+      .sort((a, b) => freq[b] - freq[a] || a.localeCompare(b))
+      .slice(0, 8)
+      .map(w => ({ word: w, count: freq[w] }));
+    return {
+      wordCount: wc,
+      minTarget: target,
+      shortfall: Math.max(0, target - wc),
+      paragraphs: paragraphs,
+      avgSentenceWords: avgSent,
+      vietlishHits: hits,
+      repeatedWords: repeatedWords
+    };
+  };
+
   window.openWritingOfflineAuditV87 = function () {
     const isMockActive = document.getElementById('tab-mocktest') && document.getElementById('tab-mocktest').classList.contains('active');
     const ta = (isMockActive && document.getElementById('mockWritingTextarea')) || document.getElementById('writingTextarea');
     const text = ta ? String(ta.value || '') : '';
-    const hits = window.WRITING_VIETLISH_BANK_V87.filter(item => item.re.test(text));
-    const wc = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const wcBadge = document.getElementById('writingWordCountBadge');
+    const targetMatch = wcBadge ? String(wcBadge.textContent || '').match(/\/\s*(\d+)/) : null;
+    const minTarget = targetMatch ? Number(targetMatch[1]) : 250;
+    const stats = window.analyzeWritingTechnicalV90(text, minTarget);
+    const hits = stats.vietlishHits;
+    const wc = stats.wordCount;
+    const reps = stats.repeatedWords;
 
     let modal = document.getElementById('v87WritingOfflineModal');
     if (!modal) {
@@ -605,31 +651,85 @@
       document.body.appendChild(modal);
     }
     const bandOpts = [5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5].map(b => '<option value="' + b + '"' + (b === 6.5 ? ' selected' : '') + '>' + b.toFixed(1) + '</option>').join('');
+    const lenStatus = !wc
+      ? '<span class="v90-waudit-pill is-muted">Chưa có bài</span>'
+      : (stats.shortfall > 0
+          ? '<span class="v90-waudit-pill is-warn">Thiếu ' + stats.shortfall + ' từ</span>'
+          : '<span class="v90-waudit-pill is-ok">Đạt mốc ≥' + stats.minTarget + '</span>');
+
     modal.innerHTML =
       '<div class="v87-modal-card p-4 sm:p-5 space-y-4 text-xs">' +
-        '<div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-2.5">' +
-          '<div><div class="text-[10.5px] font-extrabold uppercase text-indigo-600">Writing Offline Audit • v87</div><h3 class="text-sm sm:text-base font-extrabold">Soát 30 lỗi Vietlish &amp; Tự chấm 4 Tiêu chí (Không cần AI key)</h3></div>' +
-          '<button type="button" id="v87CloseWModal" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 font-extrabold">✕</button>' +
+        '<div class="flex items-start justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-2.5">' +
+          '<div>' +
+            '<div class="text-[10.5px] font-extrabold uppercase tracking-wide text-indigo-600 dark:text-indigo-300">Writing Technical Audit • Offline</div>' +
+            '<h3 class="text-sm sm:text-base font-extrabold mt-0.5">Soát lỗi kỹ thuật nhanh (Độ dài • Vietlish • Lặp từ)</h3>' +
+          '</div>' +
+          '<button type="button" id="v87CloseWModal" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 font-extrabold shrink-0" aria-label="Đóng">✕</button>' +
         '</div>' +
-        '<div class="rounded-xl p-3 ' + (hits.length ? 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200' : 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200') + '">' +
-          '<div class="font-extrabold">' + (wc ? 'Bài hiện tại: ' + wc + ' từ • Phát hiện ' + hits.length + ' dấu hiệu lỗi Vietlish/Cliché' : 'Chưa có nội dung trong khung viết — dán bài viết rồi bấm lại để quét tự động.') + '</div>' +
+
+        '<div class="v90-waudit-notice">' +
+          '<strong>Minh bạch cơ chế:</strong> Công cụ Offline chỉ kiểm tra các chỉ số kỹ thuật bề mặt (<em>Độ dài • 30 lỗi Vietlish/Cliché • Lặp từ</em>) — <strong>không</strong> thay thế đánh giá lập luận (TA/TR) hay ngữ pháp học thuật (GRA) của Giám khảo IELTS.' +
+        '</div>' +
+
+        '<div class="v90-waudit-metrics">' +
+          '<div class="v90-waudit-metric">' +
+            '<div class="v90-waudit-m-label">1. Độ dài &amp; Bố cục</div>' +
+            '<div class="v90-waudit-m-val">' + wc + ' / ' + stats.minTarget + ' từ</div>' +
+            '<div class="v90-waudit-m-sub">' + lenStatus + (wc ? ' · ' + stats.paragraphs + ' đoạn · TB ' + stats.avgSentenceWords + ' từ/câu' : '') + '</div>' +
+          '</div>' +
+          '<div class="v90-waudit-metric">' +
+            '<div class="v90-waudit-m-label">2. Lỗi Vietlish / Cliché</div>' +
+            '<div class="v90-waudit-m-val">' + hits.length + ' dấu hiệu</div>' +
+            '<div class="v90-waudit-m-sub">' + (hits.length ? '<span class="v90-waudit-pill is-err">Cần sửa bên dưới</span>' : '<span class="v90-waudit-pill is-ok">Chưa thấy lỗi mẫu</span>') + '</div>' +
+          '</div>' +
+          '<div class="v90-waudit-metric">' +
+            '<div class="v90-waudit-m-label">3. Lặp từ nội dung (≥4 lần)</div>' +
+            '<div class="v90-waudit-m-val">' + reps.length + ' từ lặp</div>' +
+            '<div class="v90-waudit-m-sub">' + (reps.length ? '<span class="v90-waudit-pill is-warn">Nên paraphrase</span>' : '<span class="v90-waudit-pill is-ok">Đa dạng từ tốt</span>') + '</div>' +
+          '</div>' +
+        '</div>' +
+
+        (reps.length ? (
+          '<div class="v90-waudit-reps">' +
+            '<div class="font-extrabold mb-1.5">🔁 Từ nội dung lặp nhiều lần (gợi ý thay bằng từ đồng nghĩa/paraphrase):</div>' +
+            '<div class="flex flex-wrap gap-1.5">' +
+              reps.map(r => '<span class="v90-waudit-rep-chip"><strong>' + r.word + '</strong> <span>×' + r.count + '</span></span>').join('') +
+            '</div>' +
+          '</div>'
+        ) : '') +
+
+        '<div class="rounded-xl p-3 ' + (hits.length ? 'bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/70' : 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70') + '">' +
+          '<div class="font-extrabold">' + (wc ? 'Quét Vietlish/Cliché: ' + hits.length + ' dấu hiệu phát hiện trong ' + wc + ' từ' : 'Chưa có nội dung trong khung viết — dán bài viết rồi bấm lại để quét tự động.') + '</div>' +
           (hits.length ? '<ul class="mt-2 space-y-1.5">' + hits.map(h =>
-            '<li class="rounded-lg bg-white dark:bg-slate-800 p-2 border border-rose-200/80"><span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-mono text-[10px] font-extrabold mr-1">' + h.cat + '</span><strong>✗ ' + h.wrong + '</strong> → <strong class="text-emerald-700 dark:text-emerald-300">✓ ' + h.right + '</strong><div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">' + h.why + '</div></li>'
+            '<li class="rounded-lg bg-white dark:bg-slate-800 p-2 border border-rose-200/80 dark:border-rose-800/60"><span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-mono text-[10px] font-extrabold mr-1">' + h.cat + '</span><strong>✗ ' + h.wrong + '</strong> → <strong class="text-emerald-700 dark:text-emerald-300">✓ ' + h.right + '</strong><div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">' + h.why + '</div></li>'
           ).join('') + '</ul>' : '') +
         '</div>' +
-        '<div class="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/30 p-3 space-y-2.5">' +
-          '<div class="flex items-center justify-between"><span class="font-extrabold text-amber-950 dark:text-amber-200">🎯 Tự chấm nhanh 4 tiêu chí (Tính trung bình chuẩn IELTS 0.5)</span><span id="v87SelfBandOut" class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white font-mono font-extrabold">Overall: 6.5</span></div>' +
-          '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
+
+        '<div class="v90-waudit-ai-cta">' +
+          '<div class="space-y-0.5">' +
+            '<div class="font-extrabold text-[13px]">🤖 Cần chấm Band &amp; nhận xét chuẩn Giám khảo IELTS?</div>' +
+            '<div class="text-[11.5px] opacity-85">Chấm sâu 4 tiêu chí TA/TR • CC • LR • GRA, chỉ lỗi từng câu và gợi ý bản nâng cấp.</div>' +
+          '</div>' +
+          '<button type="button" id="v90TriggerAiGradeFromAudit" class="v90-waudit-ai-btn">Chấm AI 4 tiêu chí →</button>' +
+        '</div>' +
+
+        '<details class="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/40 dark:bg-amber-950/20 p-3">' +
+          '<summary class="cursor-pointer font-extrabold text-amber-950 dark:text-amber-200 flex items-center justify-between gap-2">' +
+            '<span>🎯 Bảng tự ước lượng Band (Thủ công — Tham khảo)</span>' +
+            '<span id="v87SelfBandOut" class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white font-mono font-extrabold">Overall: 6.5</span>' +
+          '</summary>' +
+          '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2.5">' +
             [['TA/TR','Đáp ứng đề'], ['CC','Mạch lạc'], ['LR','Từ vựng'], ['GRA','Ngữ pháp']].map(([k, lbl]) =>
               '<label class="rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-2 space-y-1"><span class="block font-extrabold">' + k + '</span><span class="block text-[10px] text-slate-500">' + lbl + '</span><select data-v87-wband="' + k + '" class="w-full rounded border border-slate-300 dark:border-slate-600 bg-transparent px-1.5 py-1 font-mono font-extrabold">' + bandOpts + '</select></label>'
             ).join('') +
           '</div>' +
-        '</div>' +
+        '</details>' +
+
         '<details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3">' +
           '<summary class="cursor-pointer font-extrabold">📚 Xem trọn bộ 30 cặp lỗi Vietlish → Academic (TA/TR • CC • LR • GRA)</summary>' +
           '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5">' +
             window.WRITING_VIETLISH_BANK_V87.map(h =>
-              '<div class="rounded-lg bg-slate-50 dark:bg-slate-800 p-2 border border-slate-200 dark:border-slate-700"><span class="font-mono text-[10px] font-extrabold text-indigo-700">[' + h.cat + ']</span> <span class="text-rose-700">✗ ' + h.wrong + '</span> → <strong class="text-emerald-700 dark:text-emerald-300">✓ ' + h.right + '</strong></div>'
+              '<div class="rounded-lg bg-slate-50 dark:bg-slate-800 p-2 border border-slate-200 dark:border-slate-700"><span class="font-mono text-[10px] font-extrabold text-indigo-700 dark:text-indigo-300">[' + h.cat + ']</span> <span class="text-rose-700 dark:text-rose-300">✗ ' + h.wrong + '</span> → <strong class="text-emerald-700 dark:text-emerald-300">✓ ' + h.right + '</strong></div>'
             ).join('') +
           '</div>' +
         '</details>' +
@@ -637,6 +737,20 @@
     modal.classList.remove('hidden');
     modal.querySelector('#v87CloseWModal').addEventListener('click', () => modal.classList.add('hidden'));
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+    const aiTrigger = modal.querySelector('#v90TriggerAiGradeFromAudit');
+    if (aiTrigger) {
+      aiTrigger.addEventListener('click', () => {
+        modal.classList.add('hidden');
+        const aiBtn = document.getElementById('aiGradeWritingBtn');
+        if (aiBtn && !isMockActive) {
+          aiBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (wc > 0) aiBtn.click();
+          else if (ta) ta.focus();
+        } else if (ta) {
+          ta.focus();
+        }
+      });
+    }
     const recalc = () => {
       const vals = Array.from(modal.querySelectorAll('[data-v87-wband]')).map(s => Number(s.value) || 6.5);
       const avg = vals.reduce((a, b) => a + b, 0) / 4;
@@ -657,9 +771,33 @@
     ]
   };
 
-  // Event delegation for Writing Offline Audit button (zero MutationObservers)
+  // Event delegation for Writing Offline Audit & Transparent Offline Feedback Banner (zero MutationObservers)
   document.addEventListener('click', (e) => {
     const btn = e.target && e.target.closest && e.target.closest('[data-v87-writing-audit]');
-    if (btn) window.openWritingOfflineAuditV87();
+    if (btn) {
+      window.openWritingOfflineAuditV87();
+      return;
+    }
+    const inlineAi = e.target && e.target.closest && e.target.closest('[data-v90-inline-ai-grade]');
+    if (inlineAi) {
+      const aiBtn = document.getElementById('aiGradeWritingBtn');
+      if (aiBtn) aiBtn.click();
+      return;
+    }
+    const analyzeBtn = e.target && e.target.closest && e.target.closest('#analyzeWritingBtn');
+    if (analyzeBtn) {
+      const injectBanner = () => {
+        const panel = document.getElementById('writingFeedbackPanel');
+        if (!panel || panel.querySelector('.v90-waudit-inline-bar')) return;
+        const bar = document.createElement('div');
+        bar.className = 'v90-waudit-inline-bar';
+        bar.innerHTML =
+          '<div class="v90-waudit-inline-text"><strong>🔍 Soát lỗi kỹ thuật nhanh (Độ dài • Vietlish • Lặp từ)</strong> — Chỉ số Offline tham khảo, không phải điểm Band Giám khảo chính thức.</div>' +
+          '<button type="button" data-v90-inline-ai-grade="1" class="v90-waudit-inline-btn">🤖 Chấm AI 4 tiêu chí</button>';
+        panel.insertBefore(bar, panel.firstChild);
+      };
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(injectBanner);
+      else setTimeout(injectBanner, 0);
+    }
   });
 })();

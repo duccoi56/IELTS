@@ -622,11 +622,11 @@
       '<button type="button" data-v87-close="1" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center font-extrabold text-sm" aria-label="Đóng">✕</button>';
 
     const tabList = [
-      { id: 'steps', label: '📘 Quy trình' },
-      { id: 'matrix', label: '⚖️ Phân biệt bẫy' },
-      { id: 'traps', label: '🇻🇳 Lỗi Việt & Khung' }
+      { id: 'steps', label: 'Quy trình' },
+      { id: 'matrix', label: 'Phân biệt bẫy' },
+      { id: 'traps', label: 'Lỗi Việt & Khung' }
     ];
-    if (pb.bandDescriptors) tabList.push({ id: 'rubric', label: '🎯 Band 5.5–8.0' });
+    if (pb.bandDescriptors) tabList.push({ id: 'rubric', label: 'Band 5.5–8.0' });
     if (activeTab === 'rubric' && !pb.bandDescriptors) activeTab = 'steps';
 
     tabsEl.innerHTML = tabList.map(t =>
@@ -1317,11 +1317,182 @@
     ]
   };
 
-  // 3. Shared Minimalist Renderer cho Đối chiếu 30s + Micro-Check (dùng chung ở Cẩm nang & Drawer)
+  // ==================== V90.1: PLAYBOOK MASTERY PERSISTENCE & 1-CLICK DRILL DEEP-LINKS ====================
+  const LS_PB_MASTERY_V90 = 'ielts_pb_mastery_v90';
+
+  function getAllPlaybookIdsV90() {
+    const ids = [];
+    Object.values(root.skills || {}).forEach(sk => {
+      (sk && sk.questionTypes || []).forEach(qt => {
+        if (qt && qt.id) ids.push(qt.id);
+      });
+    });
+    return ids;
+  }
+
+  window.getPlaybookMasteryV90 = function () {
+    const allIds = getAllPlaybookIdsV90();
+    const map = {};
+    try {
+      const raw = localStorage.getItem(LS_PB_MASTERY_V90);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') Object.assign(map, parsed);
+      }
+    } catch (e) {}
+    if (window.appState && window.appState.playbookMasteryV90 && typeof window.appState.playbookMasteryV90 === 'object') {
+      Object.assign(map, window.appState.playbookMasteryV90);
+    }
+    const doneCount = allIds.filter(id => map[id] && map[id].ok).length;
+    const totalCount = allIds.length || 28;
+    const pct = totalCount ? Math.round((doneCount / totalCount) * 100) : 0;
+    return { map, doneCount, totalCount, pct };
+  };
+
+  function markPlaybookMasteredV90(qtId) {
+    if (!qtId) return { firstTime: false, stats: window.getPlaybookMasteryV90() };
+    const cur = window.getPlaybookMasteryV90();
+    const firstTime = !(cur.map[qtId] && cur.map[qtId].ok);
+    const entry = { ok: true, at: Date.now() };
+    cur.map[qtId] = entry;
+    try { localStorage.setItem(LS_PB_MASTERY_V90, JSON.stringify(cur.map)); } catch (e) {}
+    if (window.appState && typeof window.appState === 'object') {
+      if (!window.appState.playbookMasteryV90 || typeof window.appState.playbookMasteryV90 !== 'object') {
+        window.appState.playbookMasteryV90 = {};
+      }
+      Object.assign(window.appState.playbookMasteryV90, cur.map);
+      if (firstTime) {
+        if (typeof window.awardDailyXp === 'function') {
+          try { window.awardDailyXp(5); } catch (e) {}
+        } else {
+          window.appState.xp = (Number(window.appState.xp) || 0) + 5;
+        }
+      }
+      if (typeof window.saveState === 'function') {
+        try { window.saveState({ silentSync: !firstTime }); } catch (e) {}
+      } else if (typeof window.saveProgress === 'function') {
+        try { window.saveProgress(); } catch (e) {}
+      }
+    }
+    const stats = window.getPlaybookMasteryV90();
+    // Cập nhật trực tiếp thanh tiến độ Chương 03 (0 MutationObserver)
+    const strip = document.getElementById('v90PbMasteryStrip');
+    if (strip) {
+      const cntEl = strip.querySelector('[data-v90-pb-count]');
+      const pctEl = strip.querySelector('[data-v90-pb-pct]');
+      const barEl = strip.querySelector('[data-v90-pb-bar]');
+      if (cntEl) cntEl.textContent = stats.doneCount + '/' + stats.totalCount;
+      if (pctEl) pctEl.textContent = stats.pct + '%';
+      if (barEl) barEl.style.width = stats.pct + '%';
+    }
+    return { firstTime, stats };
+  }
+
+  const PB_DRILL_MAP_V90 = {
+    'v-core': { label: 'Luyện 10 từ Core 800 →', tab: 'vocab', fn: () => { document.getElementById('vocabModeCore800Btn')?.click(); } },
+    'v-awl': { label: 'Mở kho Bridge & AWL →', tab: 'vocab', minBridge: true, fn: () => { document.getElementById('vocabModeBridgeBtn')?.click(); } },
+    'v-register': { label: 'Luyện Register & Paraphrase →', tab: 'vocab', minBridge: true, fn: () => { document.getElementById('vocabModeDrillsBtn')?.click(); } },
+    'g-stage0': { label: 'Luyện Ngữ pháp Chặng 0 →', tab: 'grammar' },
+    'g-complex': { label: 'Mở Upgrade Lab câu phức →', tab: 'grammar', minBridge: true, fn: () => { document.querySelector('#gramModeUpgradeBtn, [data-gmode="upgrade"]')?.click(); } },
+    'g-proof': { label: 'Mở phòng Soát lỗi 3 phút →', tab: 'grammar', minBridge: true, fn: () => { document.querySelector('#gramModeProofBtn, [data-gmode="proof"]')?.click(); } },
+    'l-p1': { label: 'Luyện Listening Part 1 →', tab: 'listening', listenPart: 1 },
+    'l-p2': { label: 'Luyện Listening Map (Part 2) →', tab: 'listening', listenPart: 2 },
+    'l-p3': { label: 'Luyện Listening Part 3 →', tab: 'listening', listenPart: 3, minBridge: true },
+    'l-p4': { label: 'Luyện Listening Lecture (Part 4) →', tab: 'listening', listenPart: 4, minBridge: true },
+    'r-tfng': { label: 'Luyện ngay bài TFNG / YNNG →', tab: 'reading', readFilter: 'q-tfng', minBridge: true },
+    'r-headings': { label: 'Luyện ngay Matching Headings →', tab: 'reading', readFilter: 'q-headings', minBridge: true },
+    'r-matchinfo': { label: 'Luyện ngay Matching Info / MCQ →', tab: 'reading', readFilter: 'q-matchinfo', minBridge: true },
+    'r-matchfeat': { label: 'Luyện ngay Features / Endings →', tab: 'reading', readFilter: 'q-endings', minBridge: true },
+    'r-summary': { label: 'Luyện ngay Summary / Diagram →', tab: 'reading', readFilter: 'q-fill', minBridge: true },
+    'w-t1-chart': { label: 'Mở đề Writing Task 1 Biểu đồ →', tab: 'writing', writeTask: 1, minBridge: true },
+    'w-t1-map-proc': { label: 'Mở đề Task 1 Map & Process →', tab: 'writing', writeTask: 1, minBridge: true },
+    'w-t2-opinion': { label: 'Mở đề Writing Task 2 Opinion →', tab: 'writing', writeTask: 2, minBridge: true },
+    'w-t2-prob': { label: 'Mở đề Task 2 Problem–Solution →', tab: 'writing', writeTask: 2, minBridge: true },
+    's-p1': { label: 'Luyện Speaking Part 1 →', tab: 'speaking', speakPart: 1, minBridge: true },
+    's-p2': { label: 'Luyện Cue Card Part 2 →', tab: 'speaking', speakPart: 2, minBridge: true },
+    's-p3': { label: 'Luyện Speaking Part 3 →', tab: 'speaking', speakPart: 3, minBridge: true },
+    'pre-phonics': { label: 'Mở phòng Phonics 30 bài →', custom: () => { if (window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open('phonics'); else if (typeof window.switchTab === 'function') window.switchTab('dashboard'); } },
+    'pre-dictation': { label: 'Mở Micro-Dictation A0–A2 →', custom: () => { if (typeof window.openPreIeltsHubV66 === 'function') window.openPreIeltsHubV66('dictation', { level: 1 }); else if (typeof window.switchTab === 'function') window.switchTab('listening'); } },
+    'pre-core400': { label: 'Học Core 800 (Mốc 400 từ) →', tab: 'vocab', fn: () => { document.getElementById('vocabModeCore800Btn')?.click(); } },
+    'ex-pacing': { label: 'Vào phòng Thi thử CD-IELTS →', tab: 'mocktest', minBridge: true },
+    'ex-cdtools': { label: 'Thực hành công cụ CD-IELTS →', tab: 'reading', readFilter: 'all', minBridge: true },
+    'ex-recovery': { label: 'Luyện Listening thực chiến →', tab: 'listening', listenPart: 3, minBridge: true }
+  };
+
+  window.launchPlaybookDrillV90 = function (qtId) {
+    const cfg = PB_DRILL_MAP_V90[qtId];
+    if (!cfg) return;
+    // Đóng Contextual Drawer nếu đang mở
+    const drawer = document.getElementById('v87PlaybookDrawer');
+    if (drawer && !drawer.classList.contains('hidden')) {
+      drawer.classList.add('hidden');
+    }
+    if (typeof cfg.custom === 'function') {
+      cfg.custom();
+      return;
+    }
+    const isFnd = document.body && document.body.classList.contains('foundation-mode-v728');
+    const sTiers = (typeof window.getSkillTiersV87 === 'function') ? window.getSkillTiersV87() : { R: 'bridge', L: 'bridge', W: 'bridge', S: 'bridge' };
+    const skillLockMap = { reading: sTiers.R === 'foundation', writing: sTiers.W === 'foundation', speaking: sTiers.S === 'foundation' };
+    if (cfg.minBridge && isFnd && (skillLockMap[cfg.tab] || cfg.tab === 'mocktest' || cfg.tab === 'grammar' || cfg.tab === 'vocab')) {
+      if (cfg.tab === 'reading' && window.PreIeltsBridgeV70?.open) {
+        window.PreIeltsBridgeV70.open('readers');
+        if (typeof window.showToast === 'function') window.showToast('🌱 Đang ở Chế độ Nền tảng — mở Graded Readers tương đương.', 'info');
+        return;
+      }
+      if (cfg.tab === 'speaking' && typeof window.openSpeakingA0StudioV74 === 'function') {
+        window.openSpeakingA0StudioV74();
+        if (typeof window.showToast === 'function') window.showToast('🌱 Đang ở Chế độ Nền tảng — mở 15 Bài Nói A0–A2 tương đương.', 'info');
+        return;
+      }
+      if (cfg.tab === 'writing' && window.PreIeltsBridgeV70?.open) {
+        window.PreIeltsBridgeV70.open('paragraphs');
+        if (typeof window.showToast === 'function') window.showToast('🌱 Đang ở Chế độ Nền tảng — mở Paragraph Lab tương đương.', 'info');
+        return;
+      }
+      if (cfg.tab === 'mocktest') {
+        if (typeof window.openDiagnosticModal === 'function') window.openDiagnosticModal(15);
+        else if (typeof window.switchTab === 'function') window.switchTab('dashboard');
+        if (typeof window.showToast === 'function') window.showToast('🌱 Đang ở Chế độ Nền tảng — ưu tiên Test Tầng 1 thay cho Full Mock.', 'info');
+        return;
+      }
+    }
+    if (typeof window.switchTab === 'function' && cfg.tab) {
+      window.switchTab(cfg.tab);
+    }
+    setTimeout(() => {
+      try {
+        if (cfg.readFilter) {
+          const sel = document.getElementById('rFilterTypeSelect');
+          if (sel) {
+            sel.value = cfg.readFilter;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          if (typeof window.showToast === 'function') {
+            window.showToast('🎯 Đã lọc bài Reading theo dạng câu hỏi trong Playbook.', 'info');
+          }
+        }
+        if (cfg.writeTask === 1) {
+          document.querySelector('#writingTask1Btn, [data-wtask="1"], [data-writing-task="1"]')?.click();
+        } else if (cfg.writeTask === 2) {
+          document.querySelector('#writingTask2Btn, [data-wtask="2"], [data-writing-task="2"]')?.click();
+        }
+        if (cfg.listenPart && typeof window.showToast === 'function') {
+          window.showToast('🎧 Đã mở phòng Listening — ưu tiên luyện Part ' + cfg.listenPart + '.', 'info');
+        }
+        if (typeof cfg.fn === 'function') cfg.fn();
+      } catch (e) {}
+    }, 180);
+  };
+
+  // 3. Shared Minimalist Renderer cho Đối chiếu 30s + Micro-Check + Deep-link 1 chạm (dùng chung ở Cẩm nang & Drawer)
   window.renderPlaybookExtrasV88 = function (qt) {
     if (!qt || (!qt.beforeAfter && !qt.microCheck)) return '';
     const ba = qt.beforeAfter;
     const mc = qt.microCheck;
+    const mStats = window.getPlaybookMasteryV90();
+    const isMastered = Boolean(mStats.map[qt.id] && mStats.map[qt.id].ok);
+    const drillCfg = PB_DRILL_MAP_V90[qt.id];
     const baHtml = ba ? (
       '<div class="v88-ba-grid">' +
         '<div class="v88-ba-bad"><strong>✗ Sai / Band 5.5:</strong> ' + esc(ba.bad) + '</div>' +
@@ -1334,32 +1505,50 @@
         '<div class="v88-mc-q">⚡ <strong>Kiểm chứng nhanh:</strong> ' + esc(mc.q) + '</div>' +
         '<div class="v88-mc-opts">' +
           (mc.opts || []).map((opt, idx) =>
-            '<button type="button" class="v88-mc-opt" data-v88-mc-pick="' + idx + '">' +
+            '<button type="button" class="v88-mc-opt' + (isMastered && idx === Number(mc.ans) ? ' is-right' : '') + '" data-v88-mc-pick="' + idx + '">' +
               '<span class="v88-mc-letter">' + String.fromCharCode(65 + idx) + '</span>' +
               '<span>' + esc(opt) + '</span>' +
             '</button>'
           ).join('') +
         '</div>' +
-        '<div class="v88-mc-fb hidden" data-v88-mc-fb="' + esc(qt.id) + '" data-v88-mc-exp="' + esc(mc.exp || '') + '"></div>' +
+        '<div class="v88-mc-fb ' + (isMastered ? 'is-right' : 'hidden') + '" data-v88-mc-fb="' + esc(qt.id) + '" data-v88-mc-exp="' + esc(mc.exp || '') + '">' +
+          (isMastered ? '<strong>✓ Đã nắm chiến thuật này!</strong> ' + esc(mc.exp || '') : '') +
+        '</div>' +
+      '</div>'
+    ) : '';
+    const drillHtml = drillCfg ? (
+      '<div class="v90-pb-drill-row">' +
+        '<button type="button" class="v90-pb-drill-btn" data-v90-pb-drill="' + esc(qt.id) + '">' +
+          '<span>' + esc(drillCfg.label) + '</span>' +
+        '</button>' +
       '</div>'
     ) : '';
     return (
       '<details class="v88-pb-extras">' +
         '<summary class="v88-pb-extras-sum">' +
-          '<span>⚖️ Ví dụ 30s (Sai → Đúng) &amp; Kiểm chứng 1 câu</span>' +
+          '<span class="v90-pb-sum-left">⚖️ Ví dụ 30s (Sai → Đúng) &amp; Kiểm chứng 1 câu' +
+            (isMastered ? ' <span class="v90-pb-done-pill" data-v90-done-pill="' + esc(qt.id) + '">✓ Đã nắm</span>' : '') +
+          '</span>' +
           '<span class="v88-pb-extras-caret">Mở ▾</span>' +
         '</summary>' +
-        '<div class="v88-pb-extras-body">' + baHtml + mcHtml + '</div>' +
+        '<div class="v88-pb-extras-body">' + baHtml + mcHtml + drillHtml + '</div>' +
       '</details>'
     );
   };
 
-  // Event delegation duy nhất cho Micro-Check (0 MutationObserver!)
+  // Event delegation duy nhất cho Micro-Check & Deep-link Drill (0 MutationObserver!)
   document.addEventListener('click', (e) => {
+    const drillBtn = e.target && e.target.closest && e.target.closest('[data-v90-pb-drill]');
+    if (drillBtn) {
+      const qtId = drillBtn.getAttribute('data-v90-pb-drill');
+      if (qtId) window.launchPlaybookDrillV90(qtId);
+      return;
+    }
     const btn = e.target && e.target.closest && e.target.closest('[data-v88-mc-pick]');
     if (!btn) return;
     const box = btn.closest('[data-v88-mc-id]');
     if (!box) return;
+    const qtId = box.getAttribute('data-v88-mc-id');
     const pick = Number(btn.getAttribute('data-v88-mc-pick'));
     const ans = Number(box.getAttribute('data-v88-mc-ans'));
     const ok = pick === ans;
@@ -1376,36 +1565,83 @@
       fb.classList.add(ok ? 'is-right' : 'is-wrong');
       fb.innerHTML = '<strong>' + (ok ? '✓ Chính xác!' : '✗ Chưa đúng — xem đáp án ' + String.fromCharCode(65 + ans) + ':') + '</strong> ' + esc(exp);
     }
+    if (ok && qtId) {
+      const res = markPlaybookMasteredV90(qtId);
+      // Gắn pill "✓ Đã nắm" tại chỗ vào <summary> nếu chưa có
+      const details = box.closest('details.v88-pb-extras');
+      const left = details && details.querySelector('.v90-pb-sum-left');
+      if (left && !left.querySelector('[data-v90-done-pill]')) {
+        const pill = document.createElement('span');
+        pill.className = 'v90-pb-done-pill';
+        pill.setAttribute('data-v90-done-pill', qtId);
+        pill.textContent = '✓ Đã nắm';
+        left.appendChild(document.createTextNode(' '));
+        left.appendChild(pill);
+      }
+      if (res.firstTime && typeof window.showToast === 'function') {
+        window.showToast('✓ Đã lưu chiến thuật (' + res.stats.doneCount + '/' + res.stats.totalCount + ') • +5 XP', 'success');
+      }
+    }
   });
 
-  // 4. Vòng lặp khép kín: Ánh xạ Sổ lỗi / Weakness Detector -> đúng Playbook cần ôn
+  // 4. Vòng lặp khép kín (v90.1): Ánh xạ Sổ lỗi / Weakness Detector theo đúng kỹ năng (R/L/W/S/G/V)
   window.getRecommendedPlaybooksV88 = function () {
     const out = [];
     const seen = new Set();
     const rows = (typeof window.computeQuestionTypeWeaknessesV80 === 'function')
       ? window.computeQuestionTypeWeaknessesV80()
       : [];
-    const mapType = (raw) => {
+    const mapType = (raw, skill) => {
       const t = String(raw || '').toLowerCase();
+      const sk = String(skill || '').toUpperCase();
+
+      // Ưu tiên định tuyến theo kỹ năng gốc để không lẫn Reading MCQ <-> Listening Part 3
+      if (sk === 'R') {
+        if (/true|false|yes|no|not given|tfng|ynng/.test(t)) return { skillKey: 'reading', subId: 'r-tfng', label: 'Reading • TFNG / YNNG' };
+        if (/heading/.test(t)) return { skillKey: 'reading', subId: 'r-headings', label: 'Reading • Matching Headings' };
+        if (/matching info/.test(t)) return { skillKey: 'reading', subId: 'r-matchinfo', label: 'Reading • Matching Information' };
+        if (/matching feat|sentence end/.test(t)) return { skillKey: 'reading', subId: 'r-matchfeat', label: 'Reading • Features / Endings' };
+        if (/summary|diagram|flowchart|table|note|short answer|word bank/.test(t)) return { skillKey: 'reading', subId: 'r-summary', label: 'Reading • Summary / Diagram' };
+        return { skillKey: 'reading', subId: 'r-matchinfo', label: 'Reading • MCQ / Định vị' };
+      }
+      if (sk === 'L') {
+        if (/map|plan/.test(t)) return { skillKey: 'listening', subId: 'l-p2', label: 'Listening • Map (Part 2)' };
+        if (/part 3|opinion|multiple choice|mcq|choose two|attitude|decision|tutor/.test(t)) return { skillKey: 'listening', subId: 'l-p3', label: 'Listening • Part 3 MCQ' };
+        if (/part 4|lecture|one word only/.test(t)) return { skillKey: 'listening', subId: 'l-p4', label: 'Listening • Part 4 Lecture' };
+        return { skillKey: 'listening', subId: 'l-p1', label: 'Listening • Part 1 Form/Note' };
+      }
+      if (sk === 'W' || /writing|task 1|task 2|vietlish/.test(t)) {
+        if (/map|process|diagram|cycle/.test(t)) return { skillKey: 'writing', subId: 'w-t1-map-proc', label: 'Writing Task 1 (Map/Process)' };
+        if (/task 1|chart|graph|table|pie|line|bar|mixed|overview/.test(t)) return { skillKey: 'writing', subId: 'w-t1-chart', label: 'Writing Task 1 (Biểu đồ)' };
+        if (/problem|solution|adv|disadv|two-part|double/.test(t)) return { skillKey: 'writing', subId: 'w-t2-prob', label: 'Writing Task 2 (Problem/Adv)' };
+        return { skillKey: 'writing', subId: 'w-t2-opinion', label: 'Writing Task 2 (Opinion)' };
+      }
+      if (sk === 'S' || /speaking/.test(t)) {
+        if (/part 1/.test(t)) return { skillKey: 'speaking', subId: 's-p1', label: 'Speaking Part 1' };
+        if (/part 2|cue/.test(t)) return { skillKey: 'speaking', subId: 's-p2', label: 'Speaking Part 2' };
+        return { skillKey: 'speaking', subId: 's-p3', label: 'Speaking Part 3' };
+      }
+
+      // Fallback tương thích ngược khi bản ghi cũ chưa có trường skill
       if (/true|false|yes|no|not given|tfng|ynng/.test(t)) return { skillKey: 'reading', subId: 'r-tfng', label: 'TFNG / YNNG' };
       if (/heading/.test(t)) return { skillKey: 'reading', subId: 'r-headings', label: 'Matching Headings' };
       if (/matching info/.test(t)) return { skillKey: 'reading', subId: 'r-matchinfo', label: 'Matching Information' };
       if (/matching feat|sentence end/.test(t)) return { skillKey: 'reading', subId: 'r-matchfeat', label: 'Matching Features' };
-      if (/summary|diagram|flowchart|table|note|short answer/.test(t)) return { skillKey: 'reading', subId: 'r-summary', label: 'Summary / Diagram' };
+      if (/summary|diagram|flowchart|short answer|word bank/.test(t)) return { skillKey: 'reading', subId: 'r-summary', label: 'Summary / Diagram' };
       if (/map|plan/.test(t)) return { skillKey: 'listening', subId: 'l-p2', label: 'Listening Map (Part 2)' };
-      if (/part 3|opinion|multiple choice|mcq|choose two/.test(t)) return { skillKey: 'listening', subId: 'l-p3', label: 'Listening Part 3' };
-      if (/part 4|lecture/.test(t)) return { skillKey: 'listening', subId: 'l-p4', label: 'Listening Part 4' };
+      if (/part 3|opinion|attitude|decision|tutor/.test(t)) return { skillKey: 'listening', subId: 'l-p3', label: 'Listening Part 3' };
+      if (/part 4|lecture|one word only/.test(t)) return { skillKey: 'listening', subId: 'l-p4', label: 'Listening Part 4' };
       if (/form|part 1|listen|dictation/.test(t)) return { skillKey: 'listening', subId: 'l-p1', label: 'Listening Part 1' };
+      if (/multiple choice|mcq|choose two/.test(t)) return { skillKey: 'reading', subId: 'r-matchinfo', label: 'Reading MCQ / Choose TWO' };
+      if (/table|note/.test(t)) return { skillKey: 'reading', subId: 'r-summary', label: 'Table / Note Completion' };
       if (/grammar|tense|clause|passive|inversion|conditional|article|preposition|verb/.test(t)) return { skillKey: 'grammar', subId: 'g-proof', label: 'Soát lỗi Ngữ pháp' };
       if (/vocab|collocation|paraphrase|word family|register/.test(t)) return { skillKey: 'vocab', subId: 'v-register', label: 'Sắc thái Từ vựng' };
-      if (/writing|task 1|task 2|vietlish/.test(t)) return { skillKey: 'writing', subId: 'w-t2-opinion', label: 'Writing Task 2' };
-      if (/speaking|part 2|part 3/.test(t)) return { skillKey: 'speaking', subId: 's-p3', label: 'Speaking Part 3' };
       return null;
     };
     rows.forEach(r => {
       if (!r || (r.total < 2 && r.pct >= 70)) return;
       if (r.pct >= 75) return;
-      const hit = mapType(r.type);
+      const hit = mapType(r.type, r.skill);
       if (hit && !seen.has(hit.subId)) {
         seen.add(hit.subId);
         out.push({ skillKey: hit.skillKey, subId: hit.subId, label: hit.label, pct: r.pct, total: r.total });

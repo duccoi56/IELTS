@@ -1,0 +1,607 @@
+{
+  "schema": "ielts-audio-manifest-v90",
+  "version": "v90.18",
+  "note": "Đặt 47 file MP3 vào thư mục ./audio/ (hoặc thay baseUrl bằng link Cloudflare R2 / GitHub Pages của bạn), sau đó nạp file này trong Kho Audio của ứng dụng.",
+  "baseUrl": "./audio",
+  "ext": ".mp3",
+  "totalTracks": 47,
+  "entries": {
+    "l-full-s1": {
+      "title": "[Full Test S1 • Authentic] Oakwood Community Bicycle Library Registration",
+      "part": "Section 1 • Full Test Part 1 (10 câu • Form Completion)",
+      "group": "fulltest",
+      "accent": "UK",
+      "turnsCount": 22,
+      "estDurationSec": 314,
+      "speakers": [
+        "Staff (female_uk)",
+        "Caller (male_uk)"
+      ],
+      "url": "./audio/l-full-s1.mp3"
+    },
+    "l-full-s2": {
+      "title": "[Full Test S2 • Authentic] Harbour Island Marine Reserve & Visitor Centre",
+      "part": "Section 2 • Full Test Part 2 (10 câu • MCQ + Map Labelling)",
+      "group": "fulltest",
+      "accent": "AU",
+      "turnsCount": 12,
+      "estDurationSec": 306,
+      "speakers": [
+        "Park Ranger (male_au)"
+      ],
+      "url": "./audio/l-full-s2.mp3"
+    },
+    "l-full-s3": {
+      "title": "[Full Test S3 • Authentic] Research Seminar: Urban Rooftop Solar & Microgrids",
+      "part": "Section 3 • Full Test Part 3 (10 câu • MCQ + Matching Opinions)",
+      "group": "fulltest",
+      "accent": "UK",
+      "turnsCount": 20,
+      "estDurationSec": 296,
+      "speakers": [
+        "Maya (female_uk)",
+        "Liam (male_uk)"
+      ],
+      "url": "./audio/l-full-s3.mp3"
+    },
+    "l-full-s4": {
+      "title": "[Full Test S4 • Authentic] Academic Lecture: Bio-Concrete & Self-Healing Infrastructure",
+      "part": "Section 4 • Full Test Part 4 (10 câu • ONE WORD ONLY Note Completion)",
+      "group": "fulltest",
+      "accent": "US",
+      "turnsCount": 11,
+      "estDurationSec": 250,
+      "speakers": [
+        "Lecturer (male_us)"
+      ],
+      "url": "./audio/l-full-s4.mp3"
+    },
+    "l-full2-s1": {
+      "title": "[Full Test 2 S1 • Authentic] Riverside Evening Adult Education Enrolment",
+      "part": "Section 1 • Full Test 2 Part 1 (10 câu • Form Completion)",
+      "group": "fulltest",
+      "accent": "UK",
+      "turnsCount": 20,
+      "estDurationSec": 258,
+      "speakers": [
+        "Receptionist (female_uk)",
+        "Student (male_uk)"
+      ],
+      "url": "./audio/l-full2-s1.mp3"
+    },
+    "l-full2-s2": {
+      "title": "[Full Test 2 S2 • Authentic] Botanical Conservatory & Heritage Gardens Orientation",
+      "part": "Section 2 • Full Test 2 Part 2 (10 câu • MCQ + Map Labelling)",
+      "group": "fulltest",
+      "accent": "AU",
+      "turnsCount": 12,
+      "estDurationSec": 260,
+      "speakers": [
+        "Garden Guide (female_au)"
+      ],
+      "url": "./audio/l-full2-s2.mp3"
+    },
+    "l-full2-s3": {
+      "title": "[Full Test 2 S3 • Authentic] Dissertation Tutorial: Remote Work & Urban Retail",
+      "part": "Section 3 • Full Test 2 Part 3 (10 câu • MCQ + Matching Opinions)",
+      "group": "fulltest",
+      "accent": "UK",
+      "turnsCount": 18,
+      "estDurationSec": 283,
+      "speakers": [
+        "Chloe (female_uk)",
+        "Ben (male_uk)"
+      ],
+      "url": "./audio/l-full2-s3.mp3"
+    },
+    "l-full2-s4": {
+      "title": "[Full Test 2 S4 • Authentic] Academic Lecture: Mycelium Packaging & Circular Materials",
+      "part": "Section 4 • Full Test 2 Part 4 (10 câu • ONE WORD ONLY Note Completion)",
+      "group": "fulltest",
+      "accent": "US",
+      "turnsCount": 10,
+      "estDurationSec": 250,
+      "speakers": [
+        "Lecturer (male_us)"
+      ],
+      "url": "./audio/l-full2-s4.mp3"
+    },
+    "l-full3-s1": {
+      "title": "[Full Test 3 S1 • Authentic] Harrogate Heritage Walking Tour & Coastal Pass",
+      "part": "Section 1 • Full Test 3 Part 1 (10 câu • Authentic Exam-Length ~680 từ)",
+      "group": "fulltest",
+      "accent": "UK",
+      "turnsCount": 19,
+      "estDurationSec": 324,
+      "speakers": [
+        "Claire (Visitor Desk) (female_uk)",
+        "Daniel (Caller) (male_uk)"
+      ],
+      "url": "./audio/l-full3-s1.mp3"
+    },
+    "l-full3-s2": {
+      "title": "[Full Test 3 S2 • Authentic] Volunteer Briefing: Kelham Island River Restoration",
+      "part": "Section 2 • Full Test 3 Part 2 (10 câu • Authentic Monologue ~690 từ)",
+      "group": "fulltest",
+      "accent": "AU",
+      "turnsCount": 8,
+      "estDurationSec": 269,
+      "speakers": [
+        "Hannah (River Trust Coordinator) (female_au)"
+      ],
+      "url": "./audio/l-full3-s2.mp3"
+    },
+    "l-full3-s3": {
+      "title": "[Full Test 3 S3 • Authentic] Dissertation Review: Micro-Mobility Scooters & Urban Safety",
+      "part": "Section 3 • Full Test 3 Part 3 (10 câu • Authentic Academic Debate ~730 từ)",
+      "group": "fulltest",
+      "accent": "UK",
+      "turnsCount": 14,
+      "estDurationSec": 259,
+      "speakers": [
+        "Dr. Okafor (Tutor) (female_uk)",
+        "Priya (Student) (female_uk)",
+        "Liam (Student) (male_uk)"
+      ],
+      "url": "./audio/l-full3-s3.mp3"
+    },
+    "l-full3-s4": {
+      "title": "[Full Test 3 S4 • Authentic] Marine Acoustics: How Ocean Noise Reshapes Whale Migration",
+      "part": "Section 4 • Full Test 3 Part 4 (10 câu • Authentic Lecture ~760 từ)",
+      "group": "fulltest",
+      "accent": "US",
+      "turnsCount": 8,
+      "estDurationSec": 252,
+      "speakers": [
+        "Prof. Evelyn Ward (male_us)"
+      ],
+      "url": "./audio/l-full3-s4.mp3"
+    },
+    "l-full4-s1": {
+      "title": "[Full Test 4 S1 • Authentic] Renting a Shared Ceramics Studio Bench (Canterbury)",
+      "part": "Section 1 • Full Test 4 Part 1 (10 câu • Authentic Exam-Length ~660 từ)",
+      "group": "fulltest",
+      "accent": "UK",
+      "turnsCount": 17,
+      "estDurationSec": 270,
+      "speakers": [
+        "Mina (Studio Manager) (male_uk)",
+        "Samir (Applicant) (male_uk)"
+      ],
+      "url": "./audio/l-full4-s1.mp3"
+    },
+    "l-full4-s2": {
+      "title": "[Full Test 4 S2 • Authentic] New Zealand Alpine Rail Museum Orientation",
+      "part": "Section 2 • Full Test 4 Part 2 (10 câu • Authentic Monologue ~670 từ)",
+      "group": "fulltest",
+      "accent": "AU",
+      "turnsCount": 7,
+      "estDurationSec": 248,
+      "speakers": [
+        "Gareth (Head Curator) (male_au)"
+      ],
+      "url": "./audio/l-full4-s2.mp3"
+    },
+    "l-full4-s3": {
+      "title": "[Full Test 4 S3 • Authentic] Packaging Engineering Project: Seaweed-Based Food Wraps",
+      "part": "Section 3 • Full Test 4 Part 3 (10 câu • Authentic Academic Discussion ~700 từ)",
+      "group": "fulltest",
+      "accent": "UK",
+      "turnsCount": 14,
+      "estDurationSec": 260,
+      "speakers": [
+        "Chloe (Student) (female_uk)",
+        "Ben (Student) (male_uk)"
+      ],
+      "url": "./audio/l-full4-s3.mp3"
+    },
+    "l-full4-s4": {
+      "title": "[Full Test 4 S4 • Authentic] Forgotten Hydraulics: Ancient Qanat Aqueducts of Arid Persia",
+      "part": "Section 4 • Full Test 4 Part 4 (10 câu • Authentic Lecture ~730 từ)",
+      "group": "fulltest",
+      "accent": "US",
+      "turnsCount": 8,
+      "estDurationSec": 269,
+      "speakers": [
+        "Dr. Tariq Al-Mansoor (male_us)"
+      ],
+      "url": "./audio/l-full4-s4.mp3"
+    },
+    "l-full5-s1": {
+      "title": "Full Test 5 — Section 1: City E-Bike Subscription & Commuter Pass",
+      "part": "Section 1 • Full Test 5 Part 1 (10 câu • Authentic Dialogue ~615 từ)",
+      "group": "fulltest",
+      "accent": "UK",
+      "turnsCount": 19,
+      "estDurationSec": 265,
+      "speakers": [
+        "Hannah (Mobility Desk) (female_uk)",
+        "Liam (Commuter) (male_uk)"
+      ],
+      "url": "./audio/l-full5-s1.mp3"
+    },
+    "l-full5-s2": {
+      "title": "Full Test 5 — Section 2: Orientation to Harbourfront Marine Science Centre",
+      "part": "Section 2 • Full Test 5 Part 2 (10 câu • Monologue + Map Labelling ~585 từ)",
+      "group": "fulltest",
+      "accent": "AU",
+      "turnsCount": 10,
+      "estDurationSec": 249,
+      "speakers": [
+        "Dr. Owen Patel (Centre Guide) (male_au)"
+      ],
+      "url": "./audio/l-full5-s2.mp3"
+    },
+    "l-full5-s3": {
+      "title": "Full Test 5 — Section 3: Urban Heat-Island Dissertation Review (2 Students + Tutor)",
+      "part": "Section 3 • Full Test 5 Part 3 (10 câu • Academic Discussion ~620 từ)",
+      "group": "fulltest",
+      "accent": "UK",
+      "turnsCount": 15,
+      "estDurationSec": 265,
+      "speakers": [
+        "Dr. Mei Lin (Tutor) (female_uk)",
+        "Sam (Student) (male_uk)",
+        "Priya (Student) (female_uk)"
+      ],
+      "url": "./audio/l-full5-s3.mp3"
+    },
+    "l-full5-s4": {
+      "title": "Full Test 5 — Section 4: Deep-Sea Hydrothermal Vents & Extremophile Biology",
+      "part": "Section 4 • Full Test 5 Part 4 (10 câu • Authentic Lecture ~610 từ)",
+      "group": "fulltest",
+      "accent": "US",
+      "turnsCount": 9,
+      "estDurationSec": 259,
+      "speakers": [
+        "Prof. Alistair Finch (Lecturer) (male_us)"
+      ],
+      "url": "./audio/l-full5-s4.mp3"
+    },
+    "l-full6-s1": {
+      "title": "Full Test 6 — Section 1: Volunteer Sign-Up for Autumn Documentary Film Festival",
+      "part": "Section 1 • Full Test 6 Part 1 (10 câu • Authentic Dialogue ~590 từ)",
+      "group": "fulltest",
+      "accent": "UK",
+      "turnsCount": 19,
+      "estDurationSec": 256,
+      "speakers": [
+        "Nadia (Volunteer Coordinator) (female_uk)",
+        "Toby (Applicant) (male_uk)"
+      ],
+      "url": "./audio/l-full6-s1.mp3"
+    },
+    "l-full6-s2": {
+      "title": "Full Test 6 — Section 2: Induction Tour of the National Botanical Seed Bank",
+      "part": "Section 2 • Full Test 6 Part 2 (10 câu • Briefing + Process Labelling ~625 từ)",
+      "group": "fulltest",
+      "accent": "AU",
+      "turnsCount": 10,
+      "estDurationSec": 265,
+      "speakers": [
+        "Elena Rossi (Curator) (female_au)"
+      ],
+      "url": "./audio/l-full6-s2.mp3"
+    },
+    "l-full6-s3": {
+      "title": "Full Test 6 — Section 3: Micro-Hydroelectric Rural Energy Case Study",
+      "part": "Section 3 • Full Test 6 Part 3 (10 câu • Academic Discussion ~635 từ)",
+      "group": "fulltest",
+      "accent": "UK",
+      "turnsCount": 12,
+      "estDurationSec": 271,
+      "speakers": [
+        "Lucas (Economics Student) (male_uk)",
+        "Grace (Economics Student) (female_uk)"
+      ],
+      "url": "./audio/l-full6-s3.mp3"
+    },
+    "l-full6-s4": {
+      "title": "Full Test 6 — Section 4: Ancient Polynesian Non-Instrument Ocean Wayfinding",
+      "part": "Section 4 • Full Test 6 Part 4 (10 câu • Authentic Lecture ~635 từ)",
+      "group": "fulltest",
+      "accent": "US",
+      "turnsCount": 8,
+      "estDurationSec": 269,
+      "speakers": [
+        "Dr. Keiko Sato (Anthropologist) (female_us)"
+      ],
+      "url": "./audio/l-full6-s4.mp3"
+    },
+    "l0-sec1f": {
+      "title": "Booking a Weekend Cooking Class",
+      "part": "Section 1 • Nền tảng Band 5.0–5.5 (2 giọng)",
+      "group": "practice",
+      "accent": "UK",
+      "turnsCount": 9,
+      "estDurationSec": 61,
+      "speakers": [
+        "Nhân viên (Nữ) (female_uk)",
+        "Học viên (Nam) (male_uk)"
+      ],
+      "url": "./audio/l0-sec1f.mp3"
+    },
+    "l10-sec1c": {
+      "title": "Student Apartment Rental Inquiry",
+      "part": "Section 1 • Thuê căn hộ Sinh viên [5.5–6.0] (2 giọng)",
+      "group": "practice",
+      "accent": "AU",
+      "turnsCount": 5,
+      "estDurationSec": 43,
+      "speakers": [
+        "Môi giới (Nam) (male_au)",
+        "Sinh viên (Nữ) (female_au)"
+      ],
+      "url": "./audio/l10-sec1c.mp3"
+    },
+    "l12-sec1d": {
+      "title": "City Charity Half-Marathon Registration",
+      "part": "Section 1 • Đăng ký Giải chạy Bộ [5.5–6.0] (2 giọng)",
+      "group": "practice",
+      "accent": "UK",
+      "turnsCount": 5,
+      "estDurationSec": 45,
+      "speakers": [
+        "Điều phối viên (Nữ) (female_uk)",
+        "Người đăng ký (Nam) (male_uk)"
+      ],
+      "url": "./audio/l12-sec1d.mp3"
+    },
+    "l7-sec2b": {
+      "title": "City History Museum Visitor Briefing",
+      "part": "Section 2 • Hướng dẫn Bảo tàng [6.0–6.5]",
+      "group": "practice",
+      "accent": "US",
+      "turnsCount": 5,
+      "estDurationSec": 54,
+      "speakers": [
+        "Hướng dẫn viên (female_us)"
+      ],
+      "url": "./audio/l7-sec2b.mp3"
+    },
+    "l2-sec2": {
+      "title": "Riverside Eco-Park Visitor Orientation",
+      "part": "Section 2 • Độc thoại đời sống (Hướng dẫn tham quan)",
+      "group": "practice",
+      "accent": "UK",
+      "turnsCount": 5,
+      "estDurationSec": 67,
+      "speakers": [
+        "Hướng dẫn viên (female_uk)"
+      ],
+      "url": "./audio/l2-sec2.mp3"
+    },
+    "l14-sec2c": {
+      "title": "Greenfield Community Arts Centre Floor Plan",
+      "part": "Section 2 • Map / Plan Labelling [6.5–7.5]",
+      "group": "practice",
+      "accent": "AU",
+      "turnsCount": 6,
+      "estDurationSec": 90,
+      "speakers": [
+        "Centre Coordinator (female_au)"
+      ],
+      "url": "./audio/l14-sec2c.mp3"
+    },
+    "l3-sec3": {
+      "title": "Research Tutorial: Adolescent Sleep Patterns",
+      "part": "Section 3 • Thảo luận Học thuật (3 giọng)",
+      "group": "practice",
+      "accent": "UK",
+      "turnsCount": 8,
+      "estDurationSec": 74,
+      "speakers": [
+        "Giảng viên (Dr. Patel) (male_uk)",
+        "Maya (Sinh viên nữ) (female_uk)",
+        "Liam (Sinh viên nam) (male_uk)"
+      ],
+      "url": "./audio/l3-sec3.mp3"
+    },
+    "l8-sec3b": {
+      "title": "University Eco-Bottle Marketing Project",
+      "part": "Section 3 • Thảo luận Dự án Marketing [6.5–7.5] (3 giọng)",
+      "group": "practice",
+      "accent": "US",
+      "turnsCount": 5,
+      "estDurationSec": 46,
+      "speakers": [
+        "Giảng viên (Ms. Evans) (female_us)",
+        "Noah (Sinh viên nam) (male_us)",
+        "Chloe (Sinh viên nữ) (female_us)"
+      ],
+      "url": "./audio/l8-sec3b.mp3"
+    },
+    "l11-sec3c": {
+      "title": "Seminar on Urban Congestion Pricing",
+      "part": "Section 3 • Thảo luận Chính sách Khí hậu [6.5–7.5] (3 giọng)",
+      "group": "practice",
+      "accent": "UK",
+      "turnsCount": 4,
+      "estDurationSec": 43,
+      "speakers": [
+        "Giảng viên (Prof. Grant) (male_uk)",
+        "Elena (Sinh viên nữ) (female_uk)",
+        "Sam (Sinh viên nam) (male_uk)"
+      ],
+      "url": "./audio/l11-sec3c.mp3"
+    },
+    "l2": {
+      "title": "Biomimicry in Sustainable Design",
+      "part": "Section 4 • Bài giảng Học thuật (Độc thoại)",
+      "group": "practice",
+      "accent": "AU",
+      "turnsCount": 5,
+      "estDurationSec": 68,
+      "speakers": [
+        "Giảng viên (male_au)"
+      ],
+      "url": "./audio/l2.mp3"
+    },
+    "l6-sec4b": {
+      "title": "Deep-Sea Hydrothermal Vents and Extreme Life",
+      "part": "Section 4 • Bài giảng Khoa học Biển (Độc thoại)",
+      "group": "practice",
+      "accent": "UK",
+      "turnsCount": 4,
+      "estDurationSec": 66,
+      "speakers": [
+        "Giảng viên (male_uk)"
+      ],
+      "url": "./audio/l6-sec4b.mp3"
+    },
+    "l9-sec4b": {
+      "title": "The Evolution of Urban Street Lighting",
+      "part": "Section 4 • Bài giảng Lịch sử Đô thị [7.0–8.0]",
+      "group": "practice",
+      "accent": "US",
+      "turnsCount": 4,
+      "estDurationSec": 54,
+      "speakers": [
+        "Giảng viên (male_us)"
+      ],
+      "url": "./audio/l9-sec4b.mp3"
+    },
+    "l13-sec4c": {
+      "title": "Why Ancient Roman Concrete Lasts Two Millennia",
+      "part": "Section 4 • Bài giảng Kỹ thuật Cổ đại [7.0–8.0]",
+      "group": "practice",
+      "accent": "UK",
+      "turnsCount": 4,
+      "estDurationSec": 57,
+      "speakers": [
+        "Giảng viên (male_uk)"
+      ],
+      "url": "./audio/l13-sec4c.mp3"
+    },
+    "l-b1-1": {
+      "title": "[Slow A2→B1] Booking a Room at the Riverside Hotel",
+      "part": "Section 1 • 🐢 Hội thoại chậm A2→B1 #1 (Đặt phòng khách sạn • 2 giọng • nên nghe 0.85x)",
+      "group": "practice",
+      "accent": "AU",
+      "turnsCount": 16,
+      "estDurationSec": 86,
+      "speakers": [
+        "Lễ tân (Nữ) (female_au)",
+        "Khách (Nam) (male_au)"
+      ],
+      "url": "./audio/l-b1-1.mp3"
+    },
+    "l-b1-2": {
+      "title": "[Slow A2→B1] Joining an Adult Swimming Course",
+      "part": "Section 1 • 🐢 Hội thoại chậm A2→B1 #2 (Đăng ký lớp bơi • 2 giọng • nên nghe 0.85x)",
+      "group": "practice",
+      "accent": "UK",
+      "turnsCount": 17,
+      "estDurationSec": 84,
+      "speakers": [
+        "Nhân viên (Nam) (male_uk)",
+        "Học viên (Nữ) (female_uk)"
+      ],
+      "url": "./audio/l-b1-2.mp3"
+    },
+    "l-b1-3": {
+      "title": "[Slow A2→B1] Asking the Way to the City Library",
+      "part": "Section 1 • 🐢 Hội thoại chậm A2→B1 #3 (Hỏi đường đến thư viện • 2 giọng • nên nghe 0.85x)",
+      "group": "practice",
+      "accent": "US",
+      "turnsCount": 16,
+      "estDurationSec": 85,
+      "speakers": [
+        "Du khách (Nữ) (female_us)",
+        "Người dân (Nam) (male_us)"
+      ],
+      "url": "./audio/l-b1-3.mp3"
+    },
+    "l-b1-4": {
+      "title": "[Slow A2→B1] Returning a Faulty Kettle",
+      "part": "Section 1 • 🐢 Hội thoại chậm A2→B1 #4 (Đổi trả ấm đun nước hỏng • 2 giọng • nên nghe 0.85x)",
+      "group": "practice",
+      "accent": "UK",
+      "turnsCount": 15,
+      "estDurationSec": 75,
+      "speakers": [
+        "Nhân viên (Nữ) (female_uk)",
+        "Khách hàng (Nam) (male_uk)"
+      ],
+      "url": "./audio/l-b1-4.mp3"
+    },
+    "l-b1-5": {
+      "title": "[Slow A2→B1] Making a Doctor's Appointment",
+      "part": "Section 1 • 🐢 Hội thoại chậm A2→B1 #5 (Đặt lịch khám bác sĩ • 2 giọng • nên nghe 0.85x)",
+      "group": "practice",
+      "accent": "AU",
+      "turnsCount": 15,
+      "estDurationSec": 74,
+      "speakers": [
+        "Lễ tân (Nữ) (female_au)",
+        "Bệnh nhân (Nam) (male_au)"
+      ],
+      "url": "./audio/l-b1-5.mp3"
+    },
+    "l-b1-6": {
+      "title": "[Slow A2→B1] Joining a Gym as a Student",
+      "part": "Section 1 • 🐢 Hội thoại chậm A2→B1 #6 (Đăng ký phòng gym • 2 giọng • nên nghe 0.85x)",
+      "group": "practice",
+      "accent": "UK",
+      "turnsCount": 13,
+      "estDurationSec": 79,
+      "speakers": [
+        "Nhân viên (Nam) (male_uk)",
+        "Sinh viên (Nữ) (female_uk)"
+      ],
+      "url": "./audio/l-b1-6.mp3"
+    },
+    "l-b1-7": {
+      "title": "[Slow A2→B1] Renting a Bike for the Day",
+      "part": "Section 1 • 🐢 Hội thoại chậm A2→B1 #7 (Thuê xe đạp • 2 giọng • nên nghe 0.85x)",
+      "group": "practice",
+      "accent": "US",
+      "turnsCount": 15,
+      "estDurationSec": 75,
+      "speakers": [
+        "Nhân viên (Nữ) (female_us)",
+        "Du khách (Nam) (male_us)"
+      ],
+      "url": "./audio/l-b1-7.mp3"
+    },
+    "l-b1-8": {
+      "title": "[Slow A2→B1] A Lost Bag at the Train Station",
+      "part": "Section 1 • 🐢 Hội thoại chậm A2→B1 #8 (Tìm đồ thất lạc ở ga tàu • 2 giọng • nên nghe 0.85x)",
+      "group": "practice",
+      "accent": "UK",
+      "turnsCount": 15,
+      "estDurationSec": 74,
+      "speakers": [
+        "Nhân viên (Nam) (male_uk)",
+        "Hành khách (Nữ) (female_uk)"
+      ],
+      "url": "./audio/l-b1-8.mp3"
+    },
+    "l-b1-9": {
+      "title": "[Slow A2→B1] Signing Up for an Evening Spanish Course",
+      "part": "Section 1 • 🐢 Hội thoại chậm A2→B1 #9 (Đăng ký khóa tiếng Tây Ban Nha buổi tối • 2 giọng • nên nghe 0.85x)",
+      "group": "practice",
+      "accent": "AU",
+      "turnsCount": 18,
+      "estDurationSec": 79,
+      "speakers": [
+        "Tư vấn viên (Nữ) (female_au)",
+        "Học viên (Nam) (male_au)"
+      ],
+      "url": "./audio/l-b1-9.mp3"
+    },
+    "l-b1-10": {
+      "title": "[Slow A2→B1] Ordering a Birthday Cake",
+      "part": "Section 1 • 🐢 Hội thoại chậm A2→B1 #10 (Đặt bánh sinh nhật • 2 giọng • nên nghe 0.85x)",
+      "group": "practice",
+      "accent": "UK",
+      "turnsCount": 15,
+      "estDurationSec": 73,
+      "speakers": [
+        "Thợ bánh (Nam) (male_uk)",
+        "Khách hàng (Nữ) (female_uk)"
+      ],
+      "url": "./audio/l-b1-10.mp3"
+    }
+  }
+}

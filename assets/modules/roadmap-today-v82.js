@@ -4089,14 +4089,58 @@
     return s.skillTiersV87;
   };
 
-  // v88.0 Gói 1: Động cơ ưu tiên kỹ năng thông minh (thay dayOdd chẵn/lẻ)
+  // v90.2: Mục tiêu Band riêng từng kỹ năng (mặc định bằng Overall) + Recency Decay chống bỏ đói kỹ năng
+  window.getSkillTargetsV90 = function () {
+    const s = st();
+    const t = tier();
+    const fallback = Number((s.roadmapPrefs && s.roadmapPrefs.target) || s.targetBand || (t === 'foundation' ? 5.0 : t === 'bridge' ? 6.5 : 7.5));
+    const clampB = (v) => {
+      const n = Number(v);
+      if (!Number.isFinite(n) || n < 4.0 || n > 9.0) return fallback;
+      return Math.round(n * 2) / 2;
+    };
+    const raw = (s.skillTargetsV90 && typeof s.skillTargetsV90 === 'object') ? s.skillTargetsV90 : {};
+    return { R: clampB(raw.R), L: clampB(raw.L), W: clampB(raw.W), S: clampB(raw.S) };
+  };
+
+  window.setSkillTargetsV90 = function (partial) {
+    const s = st();
+    const cur = window.getSkillTargetsV90();
+    const clampB = (v, fb) => {
+      const n = Number(v);
+      if (!Number.isFinite(n) || n < 4.0 || n > 9.0) return fb;
+      return Math.round(n * 2) / 2;
+    };
+    s.skillTargetsV90 = {
+      R: clampB(partial && partial.R, cur.R),
+      L: clampB(partial && partial.L, cur.L),
+      W: clampB(partial && partial.W, cur.W),
+      S: clampB(partial && partial.S, cur.S)
+    };
+    save();
+    return s.skillTargetsV90;
+  };
+
+  window.recordSkillPracticeV90 = function (skillKey) {
+    const k = String(skillKey || '').toUpperCase();
+    if (!['R', 'L', 'W', 'S'].includes(k)) return;
+    const s = st();
+    if (!s.lastPracticedV90 || typeof s.lastPracticedV90 !== 'object') s.lastPracticedV90 = {};
+    const td = todayStr();
+    if (s.lastPracticedV90[k] !== td) {
+      s.lastPracticedV90[k] = td;
+      save({ silentSync: true });
+    }
+  };
+
+  // v88.0 + v90.2: Động cơ ưu tiên kỹ năng thông minh (Mục tiêu từng kỹ năng + Recency Decay)
   window.pickPrioritySkillV88 = function () {
     const s = st();
     const t = tier();
     const sTiers = window.getSkillTiersV87();
+    const targets = window.getSkillTargetsV90();
     const cb = (s.currentBands && typeof s.currentBands === 'object') ? s.currentBands : {};
     const pb = (s.practiceBands && typeof s.practiceBands === 'object') ? s.practiceBands : {};
-    const tgt = Number((s.roadmapPrefs && s.roadmapPrefs.target) || s.targetBand || (t === 'foundation' ? 5.0 : t === 'bridge' ? 6.5 : 7.5));
     const latestBand = (k) => {
       const arr = Array.isArray(pb[k]) ? pb[k].map(Number).filter(n => Number.isFinite(n) && n > 0) : [];
       if (arr.length) {
@@ -4108,8 +4152,18 @@
       return sTiers[k] === 'foundation' ? 3.5 : sTiers[k] === 'bridge' ? 5.0 : 6.5;
     };
     const bands = { R: latestBand('R'), L: latestBand('L'), W: latestBand('W'), S: latestBand('S') };
+    const lp = (s.lastPracticedV90 && typeof s.lastPracticedV90 === 'object') ? s.lastPracticedV90 : {};
+    const todayMid = new Date(todayStr() + 'T00:00:00').getTime();
+    const daysSince = (k) => {
+      if (!lp[k]) return 0;
+      const d = new Date(lp[k] + 'T00:00:00').getTime();
+      if (!Number.isFinite(d)) return 0;
+      return Math.max(0, Math.floor((todayMid - d) / 86400000));
+    };
+    const recencyDays = { R: daysSince('R'), L: daysSince('L'), W: daysSince('W'), S: daysSince('S') };
+    const recencyBonus = (k) => Math.min(0.6, recencyDays[k] * 0.15);
     const tierWeight = (tk) => (tk === 'foundation' ? 0.6 : tk === 'bridge' ? 0.3 : 0);
-    const scoreOf = (k) => Math.max(0, tgt - bands[k]) + tierWeight(sTiers[k]);
+    const scoreOf = (k) => Math.max(0, targets[k] - bands[k]) + tierWeight(sTiers[k]) + recencyBonus(k);
 
     const rScore = scoreOf('R'), lScore = scoreOf('L');
     const wScore = scoreOf('W'), sScore = scoreOf('S');
@@ -4119,9 +4173,15 @@
     let reasonReceptive = '';
     if (Math.abs(lScore - rScore) >= 0.2) {
       primaryReceptive = lScore > rScore ? 'L' : 'R';
+      const other = primaryReceptive === 'L' ? 'R' : 'L';
       const win = primaryReceptive === 'L' ? 'Listening' : 'Reading';
       const lose = primaryReceptive === 'L' ? 'Reading' : 'Listening';
-      reasonReceptive = 'Ưu tiên ' + win + ' (' + bands[primaryReceptive].toFixed(1) + ') đang cách đích xa hơn ' + lose + ' (' + bands[primaryReceptive === 'L' ? 'R' : 'L'].toFixed(1) + ')';
+      const recNote = recencyDays[primaryReceptive] >= 3 ? ' • ' + recencyDays[primaryReceptive] + ' ngày chưa luyện' : '';
+      reasonReceptive = 'Ưu tiên ' + win + ' (' + bands[primaryReceptive].toFixed(1) + '→' + targets[primaryReceptive].toFixed(1) + recNote + ') hơn ' + lose + ' (' + bands[other].toFixed(1) + '→' + targets[other].toFixed(1) + ')';
+    } else if (recencyDays.L !== recencyDays.R) {
+      primaryReceptive = recencyDays.L > recencyDays.R ? 'L' : 'R';
+      const win = primaryReceptive === 'L' ? 'Listening' : 'Reading';
+      reasonReceptive = 'Reading & Listening cân bằng — ưu tiên ' + win + ' (' + recencyDays[primaryReceptive] + ' ngày chưa luyện)';
     } else {
       primaryReceptive = dayOdd ? 'R' : 'L';
       reasonReceptive = 'Reading (' + bands.R.toFixed(1) + ') & Listening (' + bands.L.toFixed(1) + ') đang cân bằng — luân phiên đều';
@@ -4131,9 +4191,15 @@
     let reasonProductive = '';
     if (Math.abs(wScore - sScore) >= 0.2) {
       primaryProductive = wScore > sScore ? 'W' : 'S';
+      const other = primaryProductive === 'W' ? 'S' : 'W';
       const win = primaryProductive === 'W' ? 'Writing' : 'Speaking';
       const lose = primaryProductive === 'W' ? 'Speaking' : 'Writing';
-      reasonProductive = 'Ưu tiên ' + win + ' (' + bands[primaryProductive].toFixed(1) + ') đang thấp hơn ' + lose + ' (' + bands[primaryProductive === 'W' ? 'S' : 'W'].toFixed(1) + ')';
+      const recNote = recencyDays[primaryProductive] >= 3 ? ' • ' + recencyDays[primaryProductive] + ' ngày chưa luyện' : '';
+      reasonProductive = 'Ưu tiên ' + win + ' (' + bands[primaryProductive].toFixed(1) + '→' + targets[primaryProductive].toFixed(1) + recNote + ') hơn ' + lose + ' (' + bands[other].toFixed(1) + '→' + targets[other].toFixed(1) + ')';
+    } else if (recencyDays.S !== recencyDays.W) {
+      primaryProductive = recencyDays.S > recencyDays.W ? 'S' : 'W';
+      const win = primaryProductive === 'S' ? 'Speaking' : 'Writing';
+      reasonProductive = 'Writing & Speaking cân bằng — ưu tiên ' + win + ' (' + recencyDays[primaryProductive] + ' ngày chưa luyện)';
     } else {
       const wCnt = cnt(s.v67RevisionHistory);
       const sCnt = cnt(s.speakingDone);
@@ -4141,7 +4207,7 @@
       reasonProductive = 'Writing (' + bands.W.toFixed(1) + ') & Speaking (' + bands.S.toFixed(1) + ') cân bằng — ưu tiên kỹ năng ít bài hơn';
     }
 
-    return { bands, primaryReceptive, primaryProductive, reasonReceptive, reasonProductive };
+    return { bands, targets, recencyDays, primaryReceptive, primaryProductive, reasonReceptive, reasonProductive };
   };
 
   // v88.0 Gói 1: Phát hiện cần Chế độ Ngày nhẹ / Phục hồi (Catch-up 15')
@@ -4167,6 +4233,27 @@
     return { recommended, daysAway, dueTotal: due.total, reason };
   };
 
+  // v90.2: Mô hình tích phân giờ học phi tuyến theo nấc Band (Cambridge Guided Learning Hours)
+  function integrateBandHoursV90(fromBand, toBand) {
+    const a = Math.max(0, Math.min(8.5, Number(fromBand) || 0));
+    const b = Math.max(a + 0.5, Math.min(9.0, Number(toBand) || (a + 1.0)));
+    const segments = [
+      { lo: 0.0, hi: 5.0, totalPerBand: 120, appPerBand: 50 },
+      { lo: 5.0, hi: 6.5, totalPerBand: 180, appPerBand: 75 },
+      { lo: 6.5, hi: 7.5, totalPerBand: 220, appPerBand: 92 },
+      { lo: 7.5, hi: 9.0, totalPerBand: 280, appPerBand: 115 }
+    ];
+    let totalH = 0, appH = 0;
+    segments.forEach(seg => {
+      const overlap = Math.max(0, Math.min(b, seg.hi) - Math.max(a, seg.lo));
+      if (overlap > 0) {
+        totalH += overlap * seg.totalPerBand;
+        appH += overlap * seg.appPerBand;
+      }
+    });
+    return { totalHours: Math.round(totalH), appHours: Math.round(appH) };
+  }
+
   window.computeRoadmapHoursEstimateV82 = function (opts) {
     const o = opts || {};
     const s = st();
@@ -4176,11 +4263,9 @@
     const tgtBand = Number(o.tgtBand != null ? o.tgtBand : (prefs.target || s.targetBand || (t === 'foundation' ? 5.0 : t === 'bridge' ? 6.5 : 7.5)));
     const M = Number(o.mins != null ? o.mins : getDailyMins()) || 45;
     const bandGap = Math.max(0.5, tgtBand - curBand);
-    const baseAppHours = t === 'foundation'
-      ? Math.max(90, Math.min(200, Math.round(bandGap * 30)))
-      : t === 'bridge'
-        ? Math.max(60, Math.min(180, Math.round(bandGap * 32)))
-        : Math.max(40, Math.min(140, Math.round(bandGap * 35)));
+    const integral = integrateBandHoursV90(curBand, curBand + bandGap);
+    const baseAppHours = Math.max(25, integral.appHours);
+    const baseTotalHours = Math.max(60, integral.totalHours);
 
     // Khấu trừ tiến độ đã hoàn thành trên đường ray hiện tại
     let completedRatio = 0;
@@ -4198,8 +4283,9 @@
     } catch (e) {}
     completedRatio = Math.max(0, Math.min(1, completedRatio));
     const appHours = Math.max(15, Math.round(baseAppHours * (1 - completedRatio * 0.75)));
-    const totalStudyHours = Math.round(appHours * 2.4);
+    const totalStudyHours = Math.max(35, Math.round(baseTotalHours * (1 - completedRatio * 0.75)));
     const estWeeks = Math.max(1, Math.ceil((appHours * 60) / (M * 6)));
+    const estTotalWeeks = Math.max(estWeeks, Math.ceil((totalStudyHours * 60) / (M * 6)));
 
     // Xác định 3 Pha Đếm ngược Ngày thi (Xây nền >60d | Tăng tốc 30–60d | Nước rút <30d)
     let daysLeft = null;
@@ -4217,6 +4303,10 @@
         ? '🚀 Pha 2: Tăng tốc (30–60 ngày • Đánh thẳng kỹ năng & dạng lỗi yếu)'
         : '🌱 Pha 1: Xây nền (> 60 ngày • Đi đều SRS, Input & Output)';
 
+    const stFnd = integrateBandHoursV90(2.5, 4.5);
+    const stBrg = integrateBandHoursV90(4.5, 6.5);
+    const stFull = integrateBandHoursV90(6.5, 8.0);
+
     return {
       tier: t,
       curBand,
@@ -4228,23 +4318,40 @@
       appHours,
       totalStudyHours,
       estWeeks,
+      estTotalWeeks,
       daysLeft,
       examPhase,
       examPhaseLabel,
       stages: {
-        foundation: { appHours: 90, totalHours: 220 },
-        bridge: { appHours: 65, totalHours: 180 },
-        full: { appHours: 45, totalHours: 130 }
+        foundation: { appHours: stFnd.appHours, totalHours: stFnd.totalHours },
+        bridge: { appHours: stBrg.appHours, totalHours: stBrg.totalHours },
+        full: { appHours: stFull.appHours, totalHours: stFull.totalHours }
       }
     };
   };
 
-  window.splitDailyMinutesV79 = function (M, hasDue) {
+  // v90.2: Phân bổ phút động theo Pha đếm ngược (Xây nền / Tăng tốc / Nước rút)
+  window.splitDailyMinutesV79 = function (M, hasDue, examPhase) {
     const r5 = (x) => Math.max(5, Math.round(x / 5) * 5);
+    const ph = examPhase || 'foundation';
+    if (ph === 'sprint') {
+      const review = hasDue ? r5(M * 0.25) : r5(M * 0.2);
+      const output = r5(M * 0.3);
+      const fresh = Math.max(10, M - review - output);
+      return { review, fresh, output, input: 0 };
+    }
+    if (ph === 'accelerate') {
+      const review = hasDue ? r5(M * 0.25) : 0;
+      const input = M >= 30 ? r5(M * 0.1) : 0;
+      const output = r5(M * 0.3);
+      const fresh = Math.max(10, M - review - input - output);
+      return { review, fresh, output, input };
+    }
     const review = hasDue ? r5(M * 0.2) : 0;
-    const input = r5(M * 0.1);
+    const input = M >= 25 ? r5(M * 0.1) : 0;
     const output = r5(M * 0.2);
-    return { review, fresh: M - review - input - output, output, input };
+    const fresh = Math.max(10, M - review - input - output);
+    return { review, fresh, output, input };
   };
 
   function metricSig(key) {
@@ -4282,13 +4389,18 @@
     const pState = planState();
     const blocks = [];
 
-    // v88.0 Gói 1: Chế độ Ngày nhẹ / Phục hồi 15 phút
+    // v88.0 + v90.2: Chế độ Ngày nhẹ / Phục hồi 15 phút (Trần xả tồn SRS 20 thẻ/ngày)
     if (pState.catchupMode === true) {
-      const topN = Math.min(15, Math.max(10, due.total || 15));
+      const SRS_CAP_V90 = 20;
+      const topN = Math.min(SRS_CAP_V90, Math.max(10, due.total || 15));
+      const daysToClear = due.total > SRS_CAP_V90 ? Math.ceil(due.total / SRS_CAP_V90) : 1;
+      const subTxt = due.total > SRS_CAP_V90
+        ? 'Đã chia nhỏ ' + due.total + ' thẻ tồn → hôm nay chỉ cần xử lý ' + topN + ' thẻ (~' + daysToClear + ' ngày xả hết, không xóa lịch sử SM-2)'
+        : 'Không cần xử lý hết trong 1 ngày — chỉ giữ nhịp nhớ và duy trì chuỗi học';
       blocks.push({
-        id: 'review', icon: '🌿', title: 'Ngày nhẹ • Xả nhanh ' + topN + ' thẻ SRS / Sổ lỗi ưu tiên',
-        sub: 'Không cần xử lý hết trong 1 ngày — chỉ giữ nhịp nhớ và duy trì chuỗi học',
-        mins: 10, metric: 'review', action: window.startUnifiedReviewV79, label: 'Ôn 10 phút'
+        id: 'review', icon: '🌿', title: 'Ngày nhẹ • Xả tối đa ' + topN + ' thẻ SRS / Sổ lỗi ưu tiên',
+        sub: subTxt,
+        mins: 10, metric: 'review', action: () => { window.__v90SrsSessionCap = topN; window.startUnifiedReviewV79(); }, label: 'Ôn ' + topN + ' thẻ'
       });
       if (t === 'foundation') {
         const steps = (typeof window.computeFoundationRailStepsV728 === 'function') ? window.computeFoundationRailStepsV728() : [];
@@ -4310,16 +4422,15 @@
       return blocks;
     }
 
-    const sp = window.splitDailyMinutesV79(M, due.total > 0);
+    const sp = window.splitDailyMinutesV79(M, due.total > 0, phase);
     const preferR = prio.primaryReceptive === 'R';
     const preferW = prio.primaryProductive === 'W';
 
     // v87.0 Sprint 3 + v88.0 Smart Priority: Pha 3 Nước rút (< 30 ngày)
     if (phase === 'sprint' && t !== 'foundation') {
-      const r5 = (x) => Math.max(5, Math.round(x / 5) * 5);
-      const revM = r5(M * 0.25);
-      const outM = r5(M * 0.25);
-      const mockM = Math.max(15, M - revM - outM);
+      const revM = sp.review;
+      const outM = sp.output;
+      const mockM = sp.fresh;
       blocks.push({
         id: 'review', icon: '🔥', title: 'Nước rút • Xử lý Sổ lỗi SM-2 & SRS cũ (' + due.total + ' mục)',
         sub: 'Còn ' + hModel.daysLeft + ' ngày tới kỳ thi: TẠM DỪNG nạp từ mới, chỉ sửa sạch lỗi cũ để giữ điểm',
@@ -4639,9 +4750,10 @@
           '<span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-700">Trục lộ trình hợp nhất 0 → 8.0+</span>' +
           '<h2 class="text-sm sm:text-base font-extrabold text-slate-900">Bản đồ tiến độ 3 tầng &amp; Dự báo ngày đạt đích</h2>' +
         '</div>' +
-        '<div class="text-right">' +
-          '<span class="block text-[11px] font-bold text-slate-500">Quỹ ' + M + ' phút/ngày (' + bandRangeNote + ' • tổng ~' + hModel.totalStudyHours + 'h)</span>' +
-          '<strong class="text-xs sm:text-sm font-extrabold text-emerald-700">' + etaText + '</strong>' +
+        '<div class="text-right space-y-0.5">' +
+          '<span class="block text-[11px] font-bold text-slate-500">Quỹ ' + M + ' phút/ngày (' + bandRangeNote + ')</span>' +
+          '<strong class="block text-xs sm:text-sm font-extrabold text-emerald-700">' + etaText + '</strong>' +
+          '<span class="block text-[10.5px] font-semibold text-slate-500">Tổng tự học khuyến nghị: ~' + hModel.totalStudyHours + 'h (gồm Input ngoài app • ~' + hModel.estTotalWeeks + ' tuần)</span>' +
         '</div>' +
       '</div>' +
       '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
@@ -4661,12 +4773,14 @@
       '</div>';
   }
 
-  // v88.0 Gói 1 — Lớp 3 Tối giản: Thanh Spiky-Profile 4 kỹ năng độc lập
+  // v88.0 + v90.2: Thanh Spiky-Profile 4 kỹ năng độc lập + Chỉnh đích Band từng kỹ năng tối giản
+  let __v90ShowSkillTargets = false;
   function renderSpikyStripV88() {
     const el = document.getElementById('v88SpikyStrip');
     if (!el) return;
     window.syncSpikyTabUnlocksV88();
     const sTiers = window.getSkillTiersV87();
+    const targets = window.getSkillTargetsV90();
     const prio = window.pickPrioritySkillV88();
     const skills = [
       { k: 'R', icon: '📖', name: 'Reading', tab: 'reading' },
@@ -4678,29 +4792,45 @@
       '<option value="foundation"' + (val === 'foundation' ? ' selected' : '') + '>Nền tảng</option>' +
       '<option value="bridge"' + (val === 'bridge' ? ' selected' : '') + '>Cầu nối</option>' +
       '<option value="full"' + (val === 'full' ? ' selected' : '') + '>Toàn phần</option>';
+    const bandOpts = [4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0];
+    const tgtOptHtml = (val) => bandOpts.map(v =>
+      '<option value="' + v.toFixed(1) + '"' + (Math.abs(v - val) < 0.01 ? ' selected' : '') + '>Đích ' + v.toFixed(1) + '</option>'
+    ).join('');
 
     el.className = 'v88-spiky-strip rounded-2xl border p-3.5 sm:p-4 shadow-sm space-y-2.5';
     el.innerHTML =
       '<div class="flex flex-wrap items-center justify-between gap-2">' +
         '<div class="flex items-center gap-2">' +
-          '<span class="text-xs font-extrabold tracking-tight">🎯 Tầng từng kỹ năng (Spiky-Profile)</span>' +
+          '<span class="text-xs font-extrabold tracking-tight">🎯 Tầng &amp; Đích từng kỹ năng (Spiky-Profile)</span>' +
         '</div>' +
-        '<span class="text-[11px] font-medium opacity-75">Đổi tầng để mở khóa riêng từng phòng học</span>' +
+        '<button type="button" id="v90ToggleSkillTargetsBtn" class="v90-target-toggle-btn">' +
+          (__v90ShowSkillTargets ? 'Ẩn chỉnh đích ▴' : '🎯 Đích từng kỹ năng ▾') +
+        '</button>' +
       '</div>' +
       '<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">' +
         skills.map(sk => {
           const b = prio.bands[sk.k];
+          const tg = targets[sk.k];
           const isFocus = sk.k === prio.primaryReceptive || sk.k === prio.primaryProductive;
+          const recD = prio.recencyDays && prio.recencyDays[sk.k] ? prio.recencyDays[sk.k] : 0;
           return '<div class="v88-spiky-cell rounded-xl border px-2.5 py-2 flex flex-col gap-1.5' + (isFocus ? ' v88-spiky-focus' : '') + '">' +
             '<div class="flex items-center justify-between gap-1">' +
-              '<button type="button" data-v88-go-skill="' + sk.tab + '" class="text-xs font-extrabold hover:underline text-left truncate">' + sk.icon + ' ' + sk.name + '</button>' +
-              '<span class="v88-band-pill text-[10.5px] font-extrabold px-1.5 py-0.5 rounded-md">' + b.toFixed(1) + '</span>' +
+              '<button type="button" data-v88-go-skill="' + sk.tab + '" data-v90-sk="' + sk.k + '" class="text-xs font-extrabold hover:underline text-left truncate">' + sk.icon + ' ' + sk.name + '</button>' +
+              '<span class="v88-band-pill text-[10px] font-extrabold px-1.5 py-0.5 rounded-md" title="Hiện tại → Mục tiêu">' + b.toFixed(1) + '→' + tg.toFixed(1) + '</span>' +
             '</div>' +
             '<select aria-label="Tầng ' + sk.name + '" data-v88-strip-tier="' + sk.k + '" class="v88-spiky-select text-[11px] font-bold rounded-lg px-2 py-1 border">' + optHtml(sTiers[sk.k]) + '</select>' +
+            (__v90ShowSkillTargets
+              ? '<select aria-label="Đích ' + sk.name + '" data-v90-strip-target="' + sk.k + '" class="v90-target-select text-[11px] font-bold rounded-lg px-2 py-1 border">' + tgtOptHtml(tg) + '</select>'
+              : (recD >= 3 ? '<span class="v90-recency-note">⏳ ' + recD + ' ngày chưa ôn</span>' : '')) +
           '</div>';
         }).join('') +
       '</div>';
 
+    const tglBtn = el.querySelector('#v90ToggleSkillTargetsBtn');
+    if (tglBtn) tglBtn.addEventListener('click', () => {
+      __v90ShowSkillTargets = !__v90ShowSkillTargets;
+      renderSpikyStripV88();
+    });
     el.querySelectorAll('[data-v88-strip-tier]').forEach(sel => sel.addEventListener('change', (ev) => {
       const sk = sel.getAttribute('data-v88-strip-tier');
       if (!sk) return;
@@ -4709,7 +4839,17 @@
       scheduleRefresh(20);
       toast('🎯 Đã cập nhật ' + sk + ' → ' + (ev.target.value === 'foundation' ? 'Nền tảng' : ev.target.value === 'bridge' ? 'Cầu nối' : 'Toàn phần'), 'success');
     }));
+    el.querySelectorAll('[data-v90-strip-target]').forEach(sel => sel.addEventListener('change', (ev) => {
+      const sk = sel.getAttribute('data-v90-strip-target');
+      if (!sk) return;
+      const p = {}; p[sk] = Number(ev.target.value);
+      window.setSkillTargetsV90(p);
+      scheduleRefresh(20);
+      toast('🎯 Đã đặt mục tiêu ' + sk + ' → Band ' + Number(ev.target.value).toFixed(1), 'success');
+    }));
     el.querySelectorAll('[data-v88-go-skill]').forEach(btn => btn.addEventListener('click', () => {
+      const sk = btn.getAttribute('data-v90-sk');
+      if (sk) window.recordSkillPracticeV90(sk);
       go(btn.getAttribute('data-v88-go-skill'));
     }));
   }
@@ -6137,32 +6277,50 @@
   window.computeQuestionTypeWeaknessesV80 = function () {
     const s = st();
     const agg = {};
-    const addStat = (type, right, total) => {
+    const normSkill = (raw) => {
+      const x = String(raw || '').trim().toLowerCase();
+      if (!x) return '';
+      if (x === 'r' || x.includes('read')) return 'R';
+      if (x === 'l' || x.includes('listen')) return 'L';
+      if (x === 'w' || x.includes('writ')) return 'W';
+      if (x === 's' || x.includes('speak')) return 'S';
+      if (x === 'g' || x.includes('gram')) return 'G';
+      if (x === 'v' || x.includes('vocab')) return 'V';
+      return '';
+    };
+    const addStat = (type, right, total, skill) => {
       const key = String(type || '').trim();
       if (!key || !total) return;
-      if (!agg[key]) agg[key] = { type: key, right: 0, total: 0 };
-      agg[key].right += Number(right) || 0;
-      agg[key].total += Number(total) || 0;
+      const sk = normSkill(skill);
+      const aggKey = (sk ? sk + '::' : '') + key;
+      if (!agg[aggKey]) agg[aggKey] = { type: key, skill: sk, right: 0, total: 0 };
+      agg[aggKey].right += Number(right) || 0;
+      agg[aggKey].total += Number(total) || 0;
     };
     (Array.isArray(s.mockHistory) ? s.mockHistory : []).forEach(m => {
-      [m && m.typeStatsR, m && m.typeStatsL].forEach(obj => {
-        if (obj && typeof obj === 'object') Object.entries(obj).forEach(([k, v]) => addStat(k, v && v.right, v && v.total));
-      });
+      if (m && m.typeStatsR && typeof m.typeStatsR === 'object') {
+        Object.entries(m.typeStatsR).forEach(([k, v]) => addStat(k, v && v.right, v && v.total, 'R'));
+      }
+      if (m && m.typeStatsL && typeof m.typeStatsL === 'object') {
+        Object.entries(m.typeStatsL).forEach(([k, v]) => addStat(k, v && v.right, v && v.total, 'L'));
+      }
     });
     (Array.isArray(s.errorLog) ? s.errorLog : []).forEach(e => {
       if (!e || !e.type) return;
-      addStat(e.type, e.resolved ? 1 : 0, 1);
+      const sk = normSkill(e.skill || e.category || e.tab || '');
+      addStat(e.type, e.resolved ? 1 : 0, 1, sk);
     });
     return Object.values(agg)
       .map(x => ({ ...x, pct: x.total ? Math.round((x.right / x.total) * 100) : 0 }))
       .sort((a, b) => a.pct - b.pct || b.total - a.total);
   };
 
-  function jumpToWeakestDrillV80(weakType) {
+  function jumpToWeakestDrillV80(weakType, weakSkill) {
     const t = String(weakType || '').toLowerCase();
+    const sk = String(weakSkill || '').toUpperCase();
     const tier = (typeof window.__v79Tier === 'function') ? window.__v79Tier() : 'full';
-    const isRead = /true|false|not given|yes|no|heading|matching|summary|diagram|flowchart|short answer|sentence|reading|tfng|ynng|choose two|mcq/.test(t);
-    const isListen = /listen|form|map|table|note|lecture|section|dictation/.test(t);
+    const isListen = sk === 'L' || (!sk && /listen|form|map|lecture|section|dictation|opinion|part [1-4]/.test(t));
+    const isRead = sk === 'R' || (!sk && !isListen && /true|false|not given|yes|no|heading|matching|summary|diagram|flowchart|short answer|sentence|reading|tfng|ynng|choose two|mcq/.test(t));
     const isGram = /grammar|tense|clause|passive|inversion|conditional|article|preposition|verb/.test(t);
     const isVocab = /vocab|collocation|paraphrase|word family|register|nominalization/.test(t);
     if (typeof switchTab !== 'function') return;
@@ -6228,7 +6386,7 @@
           '</div>');
     const pb = el.querySelector('#v80PatchWeakestBtn');
     if (pb && rows.length) {
-      pb.addEventListener('click', () => jumpToWeakestDrillV80(rows[0].type));
+      pb.addEventListener('click', () => jumpToWeakestDrillV80(rows[0].type, rows[0].skill));
     }
     const startBtn = el.querySelector('#v796StartFirstDiagBtn');
     if (startBtn) {

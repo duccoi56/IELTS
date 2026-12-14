@@ -2183,11 +2183,24 @@
             <div class="space-y-2">${qHtml}${dmHtml}${vnHtml}${bdHtml}</div>`;
         }
 
+        const pbMastery = (typeof window.getPlaybookMasteryV90 === 'function')
+          ? window.getPlaybookMasteryV90()
+          : { doneCount: 0, totalCount: 28, pct: 0 };
+
         return `
           <div class="space-y-5">
-            <div class="border-b border-slate-200 pb-3.5">
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Chương 03 • Playbook Thực chiến 8 Mảng</span>
-              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Quy trình làm bài, Bẫy người Việt &amp; Band Descriptors tự chấm</h3>
+            <div class="border-b border-slate-200 pb-3.5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Chương 03 • Playbook Thực chiến 8 Mảng</span>
+                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Quy trình làm bài, Bẫy người Việt &amp; Band Descriptors tự chấm</h3>
+              </div>
+              <div id="v90PbMasteryStrip" class="v90-pb-mastery-strip">
+                <div class="v90-pb-mastery-row">
+                  <span class="v90-pb-mastery-lbl">Đã nắm chiến thuật</span>
+                  <span class="v90-pb-mastery-val"><strong data-v90-pb-count>${pbMastery.doneCount}/${pbMastery.totalCount}</strong> <span class="v90-pb-mastery-pct" data-v90-pb-pct>${pbMastery.pct}%</span></span>
+                </div>
+                <div class="v90-pb-mastery-track"><div class="v90-pb-mastery-fill" data-v90-pb-bar style="width:${pbMastery.pct}%"></div></div>
+              </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
@@ -2368,10 +2381,10 @@
         const tierOrder = { foundation: 1, bridge: 2, full: 3, core: 0 };
         const tierLabels = {
           all: 'Tất cả lộ trình',
-          foundation: '🌱 Nền tảng (0→4.5)',
-          bridge: '🌉 Cầu nối (4.5→6.5)',
-          full: '🚀 Toàn phần (6.5→8.5+)',
-          core: '⚙️ Hệ thống lõi'
+          foundation: 'Nền tảng (0→4.5)',
+          bridge: 'Cầu nối (4.5→6.5)',
+          full: 'Toàn phần (6.5→8.5+)',
+          core: 'Hệ thống lõi'
         };
         const skillLabels = {
           all: 'Tất cả kỹ năng',
@@ -2389,18 +2402,73 @@
           return okTier && okSkill;
         });
 
+        const cheatSheet24hHtml = `
+          <section class="v90-cheatsheet-card rounded-2xl border p-4 sm:p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="v90-cs-kicker">Cheat-sheet 1 trang • Đọc trong 3 phút</span>
+                <h4 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">Cẩm nang bỏ túi trước giờ thi 24h</h4>
+              </div>
+              <span class="v90-cs-pill">CD-IELTS 180'</span>
+            </div>
+            <div class="v90-cs-grid">
+              <div class="v90-cs-tile">
+                <div class="v90-cs-title">⏱️ 1. Nhịp thời gian cứng</div>
+                <ul class="v90-cs-list">
+                  <li><strong>Listening (30'+2'):</strong> Không dừng sửa chính tả khi băng đang chạy; để dành 2 phút cuối rà -s/-ed &amp; giới hạn từ.</li>
+                  <li><strong>Reading (17–20–23'):</strong> Hết phút 17 bắt buộc sang Passage 2; hết phút 37 sang Passage 3.</li>
+                  <li><strong>Writing (20' + 40'):</strong> Task 1 không quá 20'; Task 2 luôn dành 5' lập dàn ý + 3' soát lỗi cuối giờ.</li>
+                </ul>
+              </div>
+              <div class="v90-cs-tile">
+                <div class="v90-cs-title">🛟 2. Quy tắc cắt lỗ phòng thi</div>
+                <ul class="v90-cs-list">
+                  <li><strong>Trôi 1 câu Listening:</strong> Bỏ ngay, đẩy mắt sang câu kế để cứu 5 câu sau (39/40 vẫn Band 8.5–9.0).</li>
+                  <li><strong>Reading quá 60 giây chưa thấy:</strong> Gắn cờ Review + chọn tạm, quay lại sau khi ăn trọn câu dễ.</li>
+                  <li><strong>Bí ý Writing / Speaking:</strong> Dùng trục <em>Cá nhân – Kinh tế – Xã hội – Công nghệ</em> hoặc 1 câu so sánh quá khứ–hiện tại.</li>
+                </ul>
+              </div>
+              <div class="v90-cs-tile">
+                <div class="v90-cs-title">🚫 3. 5 lỗi Vietlish cấm kỵ</div>
+                <ul class="v90-cs-list">
+                  <li>Không viết <em>"There have..."</em> → dùng <strong>There are / There is</strong>.</li>
+                  <li>Không mở bài sáo rỗng <em>"Nowadays, X is a double-edged sword..."</em> → paraphrase thẳng đề bài.</li>
+                  <li>Soát 3 lỗi mất điểm oan: thiếu <strong>-s/-ed</strong>, thiếu mạo từ <strong>a/an/the</strong>, và câu nối dấu phẩy thiếu liên từ (comma splice).</li>
+                </ul>
+              </div>
+              <div class="v90-cs-tile">
+                <div class="v90-cs-title">✅ 4. 5 phút trước khi bấm Start</div>
+                <ul class="v90-cs-list">
+                  <li>Kiểm tra tai nghe, âm lượng và vị trí phím <strong>Tab / Highlight</strong> trên màn hình CD-IELTS.</li>
+                  <li>Thở chậm 3 nhịp <strong>4–4–4</strong> để hạ nhịp tim trước khi nghe câu ví dụ Listening Part 1.</li>
+                  <li>Tối trước thi: <strong>tắt nạp từ mới</strong>, chỉ đọc lướt Sổ lỗi cá nhân và ngủ đủ 7–8 tiếng.</li>
+                </ul>
+              </div>
+            </div>
+          </section>`;
+
         return `
           <div class="space-y-5">
             <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-3.5">
               <div>
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Chương 06 • Bách khoa Tính năng học</span>
-                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Toàn bộ công cụ học trên app &amp; Ưu điểm theo Lộ trình</h3>
-                <p class="hb-prose text-slate-600 mt-1">Hiểu rõ mỗi tính năng giúp bạn tăng điểm ở đâu, dùng vào chặng nào là hiệu quả nhất, và bấm mở học ngay trong 1 chạm.</p>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Chương 06 • Trước giờ thi 24h &amp; Tra cứu công cụ</span>
+                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">Cheat-sheet 1 trang &amp; Bách khoa tính năng học</h3>
+                <p class="hb-prose text-slate-600 mt-1">Xem nhanh bộ quy tắc vàng trước khi vào phòng thi, hoặc mở danh mục tra cứu toàn bộ công cụ trên ứng dụng bên dưới.</p>
               </div>
-              <span class="px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-extrabold">Đang hiển thị ${filtered.length}/${FEATURES_CATALOG_V795.length} tính năng</span>
             </div>
 
-            <div class="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-2.5">
+            ${cheatSheet24hHtml}
+
+            <details class="v88-hb-fold v90-feat-fold rounded-2xl border p-3.5 sm:p-4">
+              <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-sm font-extrabold text-slate-900">🧭 Bách khoa Tính năng học (${FEATURES_CATALOG_V795.length} công cụ trên app)</div>
+                  <div class="text-xs text-slate-500 mt-0.5">Mở khi bạn muốn tra cứu công dụng từng phòng học theo Lộ trình &amp; Kỹ năng.</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[11px] font-extrabold">Hiển thị ${filtered.length}/${FEATURES_CATALOG_V795.length} ▾</span>
+              </summary>
+              <div class="mt-4 space-y-4">
+            <div class="v89-filter-card rounded-2xl border border-slate-200 bg-white p-3 sm:p-3.5 space-y-2.5">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[11px] font-extrabold text-slate-500 mr-1">Lộ trình:</span>
                 ${Object.entries(tierLabels).map(([k, lbl]) => `
@@ -2451,6 +2519,8 @@
                 }).join('')}
               </div>`
             : '<div class="rounded-2xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500">Không có tính năng nào khớp cả 2 bộ lọc này — hãy chọn "Tất cả" để xem đầy đủ.</div>'}
+              </div>
+            </details>
           </div>`;
       }
 
@@ -2500,23 +2570,23 @@
 
         root.innerHTML = `
           <!-- Compact Editorial Masthead -->
-          <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 sm:p-6 border border-slate-800 shadow-sm">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="v89-hb-hero rounded-2xl p-4 sm:p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
               <div class="space-y-1.5 max-w-2xl">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-[11px] font-bold">Cẩm nang Tự học Hệ thống</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${b1.passed ? 'bg-emerald-500/25 border border-emerald-400/40 text-emerald-200' : 'bg-amber-500/20 border border-amber-400/40 text-amber-200'}">${b1.passed ? '✓ Đã qua B1 Gate' : '⏳ B1 Gate: ' + b1.pct + '%'}</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="v89-hb-badge">Cẩm nang Tự học Hệ thống</span>
+                  <span class="v89-hb-gate-badge ${b1.passed ? 'is-passed' : ''}">${b1.passed ? '✓ Đã qua B1 Gate' : 'B1 Gate: ' + b1.pct + '%'}</span>
                 </div>
-                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Từ mất gốc đến IELTS 7.5–8.0+ trên IELTS Mastery Studio</h2>
-                <p class="text-xs sm:text-sm text-slate-300">Lộ trình 3 Tầng (~200h thực hành trên app · ~530h tổng tự học) • 1.939 từ SM-2 • 39 chuyên đề Ngữ pháp • 6 Full Listening + 12 Full Mock CD-IELTS.</p>
+                <h2 class="v89-hb-hero-title text-lg sm:text-2xl font-extrabold tracking-tight">Từ mất gốc đến IELTS 7.5–8.0+ trên IELTS Mastery Studio</h2>
+                <p class="v89-hb-hero-sub text-xs sm:text-sm">Lộ trình 3 Tầng (~200h thực hành trên app · ~530h tổng tự học) • 1.939 từ SM-2 • 39 chuyên đề Ngữ pháp • 6 Full Listening + 12 Full Mock CD-IELTS.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <div class="inline-flex rounded-xl bg-white/10 p-1 gap-1 border border-white/15">
-                  <button type="button" data-hb-scope="current" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors ${hbTierScope === 'current' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-200 hover:text-white'}">🎯 Tầng của bạn</button>
-                  <button type="button" data-hb-scope="all" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition-colors ${hbTierScope === 'all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-200 hover:text-white'}">🗺️ Toàn bộ 0→8.0+</button>
+                <div class="v89-hb-scope-wrap inline-flex rounded-xl p-1 gap-1">
+                  <button type="button" data-hb-scope="current" class="v89-hb-scope-btn ${hbTierScope === 'current' ? 'is-active' : ''}">Tầng của bạn</button>
+                  <button type="button" data-hb-scope="all" class="v89-hb-scope-btn ${hbTierScope === 'all' ? 'is-active' : ''}">Toàn bộ 0→8.0+</button>
                 </div>
-                <button type="button" data-hb-go="${curStageObj.ctaAction}" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-sm transition-colors">Học theo chặng của bạn →</button>
-                <button type="button" data-hb-go="srs" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition-colors">Ôn SRS (${dueSrs})</button>
+                <button type="button" data-hb-go="${curStageObj.ctaAction}" class="v89-hb-cta-primary px-4 py-2 rounded-xl text-xs font-extrabold transition-colors">Học theo chặng của bạn →</button>
+                <button type="button" data-hb-go="srs" class="v89-hb-cta-secondary px-3.5 py-2 rounded-xl text-xs font-extrabold transition-colors">Ôn SRS (${dueSrs})</button>
               </div>
             </div>
           </div>
@@ -2529,7 +2599,7 @@
               ${HB_CHAPTERS.map(c => `
                 <button type="button" data-hb-tab="${c.id}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border transition-colors ${hbSubTab === c.id ? 'bg-indigo-600 text-white border-indigo-600' : 'hb-subtab-idle bg-white text-slate-700 border-slate-200'}">${c.num}. ${esc(c.short)}</button>
               `).join('')}
-              <button type="button" data-hb-tab="all" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border transition-colors ${hbSubTab === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'hb-subtab-idle bg-white text-slate-700 border-slate-200'}">📜 Tất cả</button>
+              <button type="button" data-hb-tab="all" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border transition-colors ${hbSubTab === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'hb-subtab-idle bg-white text-slate-700 border-slate-200'}">Tất cả</button>
             </div>
           </div>
 
@@ -2548,7 +2618,7 @@
                     </span>
                   </button>`).join('')}
                 <div class="pt-1.5 mt-1 border-t border-slate-100">
-                  <button type="button" data-hb-tab="all" class="w-full px-3 py-2 rounded-xl text-xs font-extrabold text-center transition-colors ${hbSubTab === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">📜 Xem toàn bộ ${HB_CHAPTERS.length} chương</button>
+                  <button type="button" data-hb-tab="all" class="w-full px-3 py-2 rounded-xl text-xs font-extrabold text-center transition-colors ${hbSubTab === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">Xem toàn bộ ${HB_CHAPTERS.length} chương</button>
                 </div>
               </div>
 

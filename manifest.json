@@ -1,7 +1,7 @@
 {
   "name": "IELTS Mastery Studio — Hệ thống Luyện thi IELTS Toàn diện",
   "short_name": "IELTS Mastery",
-  "description": "IELTS Mastery Studio v84.4 — Academic English / Vietnamese Bilingual PWA with 4-Skill CD-IELTS Prep, SM-2 SRS, Speaking AI & Comprehensive Handbook.",
+  "description": "IELTS Mastery Studio v90.19 — Academic English / Vietnamese Bilingual PWA with 4-Skill CD-IELTS Prep, SM-2 SRS, Speaking AI & Comprehensive Handbook.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

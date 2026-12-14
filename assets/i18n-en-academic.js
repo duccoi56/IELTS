@@ -510,6 +510,23 @@
   "ghi nhớ, giữ lại": "to keep in memory; retain",
   "Nền tảng 5.0–6.5": "Core Band 5.0–6.5",
   "Mục lục Cẩm nang": "Handbook Contents",
+    "Nền tảng (0→4.5)": "Foundation (0→4.5)",
+    "Cầu nối (4.5→6.5)": "Bridge (4.5→6.5)",
+    "Toàn phần (6.5→8.5+)": "Full Mastery (6.5→8.5+)",
+    "Hệ thống lõi": "Core System",
+    "Tất cả": "All",
+    "Quy trình": "Workflows",
+    "Phân biệt bẫy": "Trap Matrix",
+    "Lỗi Việt & Khung": "Common Traps",
+    "Band 5.5–8.0": "Band 5.5–8.0",
+    "Chọn bài Viết đoạn (50 → 150 từ)": "Select Paragraph Task (50 → 150w)",
+    "Chọn bài Phonics (30 bài)": "Select Phonics Lesson (30)",
+    "Chọn bài Đọc/Nghe A1–A2": "Select A1–A2 Reader",
+    "Chọn bài Reading": "Select Reading Passage",
+    "Chọn đề Writing": "Select Writing Prompt",
+    "Chọn chủ đề Speaking": "Select Speaking Topic",
+    "Chọn đề Thi thử CD-IELTS": "Select CD-IELTS Mock Test",
+    "Chọn đề Full Listening": "Select Full Listening Test",
   "0 từ (0 đến hạn)": "0 words (0 due)",
   "Kiểm tra B1 Gate": "Verify B1 Gate",
   "Mở Upgrade Lab →": "Open Upgrade Lab →",
@@ -4675,7 +4692,11 @@
     "📊 Đang ở: Hậu kiểm & Thống kê",
     "📊 Mode: Post-Test Analytics"
   ]
-],
+]
+  };
+
+  // Merge v87.1 & v88.x Pedagogical Suite UI Strings into EXACT_MAP
+  Object.assign(window.IELTS_EN_ACADEMIC_PACK.EXACT_MAP, {
     // v87.1 Pedagogical Suite UI Strings
     "💡 Chiến thuật": "💡 Strategy",
     "🔍 Soát Vietlish": "🔍 Vietlish Audit",
@@ -4709,6 +4730,14 @@
     "Đổi tầng để mở khóa riêng từng phòng học": "Switch any skill tier to unlock its practice room independently",
     "Bật Ngày nhẹ 15'": "Enable 15-min Light Day",
     "Mở ▾": "Open ▾",
+    "Tầng của bạn": "Your Tier",
+    "Toàn bộ 0→8.0+": "Full Map 0→8.0+",
+    "Cầu nối Mất gốc A0 → B1": "Foundation Bridge A0 → B1",
+    "Band 8.0+ Pro Lab & Phân tích Lỗi Hệ thống": "Band 8.0+ Pro Lab & Systematic Error Analytics",
+    "Trung tâm Pre-IELTS Mất gốc (0 → 4.5)": "Pre-IELTS Foundation Hub (0 → 4.5)",
+    "Phonics • 50 bài đọc/nghe A1–A2 • Viết đoạn 50→150 từ • Lộ trình 28 tuần": "Phonics • 50 A1–A2 Readers • 50→150w Guided Paragraphs • 28-Week Path",
+    "Mục lục Cẩm nang": "Handbook Contents",
+    "Hiển thị liên tục toàn bộ 6 chương": "View all 6 chapters continuously",
     "✓ Chính xác!": "✓ Correct!",
     "Tất cả 8 mảng": "All 8 Playbooks",
     "Tiền IELTS": "Pre-IELTS",
@@ -4727,7 +4756,7 @@
     "🔥 Pha 3: Nước rút (< 30 ngày • Tắt từ mới, dồn Mock & Sổ lỗi)": "🔥 Phase 3: Final Sprint (< 30d • Pause new vocab, focus Mock & Error Log)",
     "🚀 Pha 2: Tăng tốc (30–60 ngày • Đánh thẳng kỹ năng & dạng lỗi yếu)": "🚀 Phase 2: Acceleration (30–60d • Target weakest skills & question types)",
     "🌱 Pha 1: Xây nền (> 60 ngày • Đi đều SRS, Input & Output)": "🌱 Phase 1: Foundation (> 60d • Balanced SRS, Input & Output)"
-  };
+  });
   Object.assign(window.IELTS_EN_ACADEMIC_PACK.EXACT_MAP, {
     "Ưu tiên số 1 hôm nay": "Top Priority Today",
     "📊 Biểu đồ 4 kỹ năng, Check-in 2 tuần & Nhật ký Input nằm tại tab Thống kê": "📊 4-Skill Radar, Biweekly Check-in & Input Log are in the Stats tab",
@@ -4948,4 +4977,49 @@
     [/^Quay lại lịch (\d+)'$/i, "Back to $1' plan"],
     [/^💡 Playbook:\s*(.+)$/i, '💡 Playbook: $1']
   );
+})();
+
+// Merge all v90.1 -> v90.19 Academic English Translations safely into IELTS_EN_ACADEMIC_PACK
+(function () {
+  if (typeof window === 'undefined' || !window.IELTS_EN_ACADEMIC_PACK) return;
+  const targetMap = window.IELTS_EN_ACADEMIC_PACK.EXACT || window.IELTS_EN_ACADEMIC_PACK.EXACT_MAP;
+  if (!targetMap) return;
+  Object.assign(targetMap, {
+    // v90.1 Handbook Mastery, Deep-links & 24h Cheat-sheet
+    'Đã nắm chiến thuật': 'Playbooks Mastered',
+    '✓ Đã nắm': '✓ Mastered',
+    '✓ Đã nắm chiến thuật này!': '✓ Playbook mastered!',
+    'Chương 06 • Trước giờ thi 24h & Tra cứu công cụ': 'Chapter 06 • 24h Exam Cheat-sheet & Tool Index',
+    'Cheat-sheet 1 trang & Bách khoa tính năng học': '1-Page Exam Cheat-sheet & Study Tool Index',
+    'Cẩm nang bỏ túi trước giờ thi 24h': '24-Hour Pre-Exam Pocket Cheat-sheet',
+    'Cheat-sheet 1 trang • Đọc trong 3 phút': '1-Page Cheat-sheet • 3-Minute Read',
+    '⏱️ 1. Nhịp thời gian cứng': '⏱️ 1. Strict Time-Boxing',
+    '🛟 2. Quy tắc cắt lỗ phòng thi': '🛟 2. Exam Recovery Rules',
+    '🚫 3. 5 lỗi Vietlish cấm kỵ': '🚫 3. Top 5 Vietlish Pitfalls',
+    '✅ 4. 5 phút trước khi bấm Start': '✅ 4. 5 Minutes Before Start',
+
+    // v90.2 Adaptive Roadmap, Nonlinear ETA & Per-Skill Targets
+    '🎯 Tầng & Đích từng kỹ năng (Spiky-Profile)': '🎯 Skill Tiers & Targets (Spiky-Profile)',
+    '🎯 Đích từng kỹ năng ▾': '🎯 Per-skill targets ▾',
+    'Ẩn chỉnh đích ▴': 'Hide targets ▴',
+
+    // v90.16 Đợt 3D Transparent Writing Offline Audit
+    '🔍 Soát lỗi nhanh': '🔍 Quick Technical Audit',
+    'Soát kỹ thuật (Offline)': 'Technical Audit (Offline)',
+    'Chấm AI 4 tiêu chí': 'AI 4-Criterion Grading',
+    'Chấm AI 4 tiêu chí →': 'AI 4-Criterion Grading →',
+    '🤖 Chấm AI 4 tiêu chí': '🤖 AI 4-Criterion Grading',
+    'Soát lỗi kỹ thuật nhanh (Độ dài • Vietlish • Lặp từ)': 'Quick Technical Audit (Length • Vietlish • Repetition)',
+    '🎯 Bảng tự ước lượng Band (Thủ công — Tham khảo)': '🎯 Manual Band Self-Estimator (Reference Only)',
+
+    // v90.17 & v90.18 Gói 4 Listening Audio Manifest & Offline Vault
+    'Kho Audio Listening & Lưu Offline (47 bài)': 'Listening Audio Vault & Offline Cache (47 Tracks)',
+    'Đã lưu Offline (IndexedDB)': 'Cached Offline (IndexedDB)',
+    'Dung lượng Cache': 'Cache Storage',
+    'Gắn nguồn Cloud / CDN': 'Cloud / CDN Linked',
+    'Lưu URL': 'Save URL',
+    '📥 Nạp JSON Manifest': '📥 Import JSON Manifest',
+    '📤 Xuất mẫu 47 ID': '📤 Export 47-ID Template',
+    '📝 Xuất kịch bản 47 bài (TTS)': '📝 Export 47-Track TTS Scripts'
+  });
 })();
