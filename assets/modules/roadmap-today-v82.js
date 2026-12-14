@@ -3192,7 +3192,7 @@
             return;
           }
           if (t === 'tab' && tab === 'writing') {
-            if (bridge && typeof bridge.open === 'function') bridge.open('paragraphs');
+            if (bridge && typeof bridge.open === 'function') bridge.open('paragraph');
             else if (typeof window.openPreIeltsHubV66 === 'function') window.openPreIeltsHubV66('builder');
             toast('🌱 Chế độ Nền tảng: bài Writing học thuật được thay bằng Paragraph Lab / Sentence Builder (viết câu & đoạn A0–A2).', 'info');
             return;
@@ -3853,7 +3853,14 @@
     const rGateArr = (pbFull && (pbFull.rTrackedV80 || (Array.isArray(pbFull.R) && pbFull.R.length > 0))) ? pbFull.R : pb.R;
     const lGateArr = (pbFull && (pbFull.lTrackedV80 || (Array.isArray(pbFull.L) && pbFull.L.length > 0))) ? pbFull.L : pb.L;
     const R3 = avgLast(rGateArr, 3), L4 = avgLast(lGateArr, 4), W3 = avgLast(pb.W, 3);
-    const readDone = Object.keys((s.readingScores && typeof s.readingScores === 'object') ? s.readingScores : {}).filter(k => !/^r-b/i.test(String(k))).length;
+    const _isFullReadV91 = (k) => {
+      if (typeof window.isFullAcademicReadingV91 === 'function') return window.isFullAcademicReadingV91(k);
+      const id = String(k || '');
+      if (/^r-v8[78]-/i.test(id)) return true;
+      if (/^r-b/i.test(id) || id === 'r-m1') return false;
+      return !(['r0','r0b','r1','r2','r3','r4','r5','r6','r7','r8','r9','r10','r11','r12','r16','r21','r22','r23'].includes(id));
+    };
+    const readDone = Object.keys((s.readingScores && typeof s.readingScores === 'object') ? s.readingScores : {}).filter(_isFullReadV91).length;
     const drills80 = Object.values((s.v757ReadDrills && typeof s.v757ReadDrills === 'object') ? s.v757ReadDrills : {})
       .filter(v => Number(v && typeof v === 'object' ? (v.pct != null ? v.pct : v.score) : v) >= 80).length;
     const upg = cnt(s.grammarUpgradeDoneV78), proof = cnt(s.grammarProofDoneV78);
@@ -3914,7 +3921,14 @@
         checks: [C('≥ 10 bộ đề Speaking 3 Part', spk >= 10, spk + '/10'),
                  C('≥ 10 bài Shadowing', shadow >= 10, shadow + '/10')]
           .concat(ai ? [C('≥ 3 lượt Giám khảo AI Part 3', p3 >= 3, p3 + '/3')] : []),
-        action: () => { go('speaking'); if (shadow < 10) setTimeout(() => { const sEl = document.getElementById('speakingShadowRate'); if (sEl && sEl.scrollIntoView) sEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 320); }, actionLabel: shadow < 10 ? 'Mở Shadowing' : 'Mở Speaking' },
+        action: () => {
+          if (shadow < 10 && typeof window.openBand8ProV68 === 'function') { window.openBand8ProV68('shadow'); return; }
+          if (ai && p3 < 3 && typeof window.openBand8ProV68 === 'function') { window.openBand8ProV68('part3'); return; }
+          go('speaking');
+        },
+        actionLabel: shadow < 10 ? 'Mở Shadowing (Pro)' : ((ai && p3 < 3) ? 'Mở AI Part 3 (Pro)' : 'Mở Speaking'),
+        action2: () => go('speaking'),
+        action2Label: 'Mở Speaking 3 Part' },
       { key: 'mock75', num: 6, icon: '🧪', title: 'Thi thử 7.5', sub: '3 đề Mock đủ 4 kỹ năng',
         checks: [C('≥ 3 đề Mock đủ 4 kỹ năng (có Speaking)', mocks.length >= 3, mocks.length + '/3'),
                  C('TB band tổng 3 đề gần nhất ≥ 7.5', last3.length >= 3 && mockAvg >= 7.5, fmtBand(mockAvg))],
@@ -4085,6 +4099,10 @@
       S: valid(partial && partial.S, cur.S)
     };
     window.syncSpikyTabUnlocksV88();
+    const hbTabEl = document.getElementById('tab-handbook');
+    if (hbTabEl && !hbTabEl.classList.contains('hidden') && typeof window.renderHandbookV72 === 'function') {
+      try { window.renderHandbookV72({ scrollTop: false }); } catch (e) {}
+    }
     save();
     return s.skillTiersV87;
   };
@@ -5893,7 +5911,7 @@
       { kind: 'Phòng học', title: '🧭 Cẩm nang & Bản đồ 0 → 8.0+', kw: 'handbook cam nang lo trinh ban do', run: () => go('handbook') },
       { kind: 'Bước đệm', title: '🪜 Bước đệm Cầu nối 2A → 2B (Mini-Essay & Speaking 4 ý)', kw: 'buoc dem mini essay bridge 2a 2b', run: () => window.openBridge2aStepModalV80() },
       { kind: 'Nền tảng', title: '🌱 Graded Readers A1–A2 (50 bài đọc ngắn)', kw: 'graded readers doc ngan a1 a2 nen tang', run: () => { if (window.PreIeltsBridgeV70 && window.PreIeltsBridgeV70.open) window.PreIeltsBridgeV70.open('readers'); } },
-      { kind: 'Nền tảng', title: '📝 Paragraph Lab (12 bài viết đoạn A1–A2)', kw: 'paragraph lab viet doan a1 a2', run: () => { if (window.PreIeltsBridgeV70 && window.PreIeltsBridgeV70.open) window.PreIeltsBridgeV70.open('paragraphs'); } },
+      { kind: 'Nền tảng', title: '📝 Paragraph Lab (12 bài viết đoạn A1–A2)', kw: 'paragraph lab viet doan a1 a2', run: () => { if (window.PreIeltsBridgeV70 && window.PreIeltsBridgeV70.open) window.PreIeltsBridgeV70.open('paragraph'); } },
       { kind: 'Nền tảng', title: '🎙️ 15 Bài Nói Sinh tồn A0–A2', kw: 'speaking a0 a2 noi sinh ton', run: () => { if (typeof window.openSpeakingA0StudioV74 === 'function') window.openSpeakingA0StudioV74(); } },
       { kind: 'Tiện ích', title: '🔁 Bắt đầu Hàng ôn tập thống nhất', kw: 'on tap review srs', run: () => { if (typeof window.startUnifiedReviewV79 === 'function') window.startUnifiedReviewV79(); } },
       { kind: 'Tiện ích', title: '🔑 Hướng dẫn lấy API key Gemini miễn phí', kw: 'api key gemini ai settings', run: () => { if (typeof window.openGeminiKeyGuideV79 === 'function') window.openGeminiKeyGuideV79(); } }

@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v90.22-20261214-417a2c';
+const BUILD_VERSION = 'v90.38-20261214-c78e98';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -15,6 +15,12 @@ const CORE_ASSETS = [
   './assets/modules/content-enrichment-v88.js',
   './assets/modules/content-enrichment-v88-pkg4.js',
   './assets/modules/content-enrichment-v90-w1.js',
+  './assets/modules/content-enrichment-v91-w2.js',
+  './assets/modules/content-enrichment-v91-w1.js',
+  './assets/modules/content-enrichment-v91-spk.js',
+  './assets/modules/content-enrichment-v91-gram.js',
+  './assets/modules/content-enrichment-v91-vocab.js',
+  './assets/modules/content-enrichment-v91-gs.js',
   './assets/modules/content-enrichment-v90-colloc.js',
   './assets/modules/content-enrichment-v90-spk3.js',
   './assets/modules/listening-audio-manifest-v90.js',

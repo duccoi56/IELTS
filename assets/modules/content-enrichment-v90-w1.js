@@ -409,7 +409,7 @@
     }
   });
   document.addEventListener('click', (e) => {
-    if (e.target && e.target.closest && e.target.closest('#writingTask1Btn, [data-wtask="1"], [data-tab="writing"]')) {
+    if (e.target && e.target.closest && e.target.closest('#writingTask1ModeBtn, #writingTask1Btn, [data-wtask="1"], [data-tab="writing"]')) {
       setTimeout(syncCustomMapV90, 80);
     }
   });

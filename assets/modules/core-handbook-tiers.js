@@ -1269,15 +1269,21 @@
       async function runDeepLink(action) {
         try {
           const isFnd = document.body.classList.contains('foundation-mode-v728');
-          if (action === 'placement' || action === 'gates' || action === 'ipa' || action === 'builder' || action === 'dictation3') {
+          const sTiers = (typeof window.getSkillTiersV87 === 'function') ? window.getSkillTiersV87() : { R: 'bridge', L: 'bridge', W: 'bridge', S: 'bridge' };
+          const nonFndCnt = ['R', 'L', 'W', 'S'].filter(k => sTiers[k] !== 'foundation').length;
+          if (typeof window.showHandbookReturnPillV91 === 'function') {
+            window.showHandbookReturnPillV91({ source: 'handbook', action, subTab: hbSubTab, skillFilter: hbSkillFilter });
+          }
+          if (action === 'placement' || action === 'gates' || action === 'ipa' || action === 'builder' || action === 'dictation1' || action === 'dictation3') {
             if (typeof window.openPreIeltsHubV66 !== 'function' && window.IeltsLazyLoader?.loadSkillChunk) {
               await window.IeltsLazyLoader.loadSkillChunk('dashboard');
             }
             if (typeof window.openPreIeltsHubV66 === 'function') {
-              if (action === 'dictation3') window.openPreIeltsHubV66('dictation', { level: 3 });
+              if (action === 'dictation1') window.openPreIeltsHubV66('dictation', { level: 1 });
+              else if (action === 'dictation3') window.openPreIeltsHubV66('dictation', { level: 3 });
               else window.openPreIeltsHubV66(action);
             } else if (typeof window.switchTab === 'function') {
-              window.switchTab(action === 'dictation3' ? 'listening' : 'dashboard');
+              window.switchTab((action === 'dictation1' || action === 'dictation3') ? 'listening' : 'dashboard');
             }
           } else if (action === 'a0bridge') {
             if (!window.PreIeltsBridgeV70 && window.IeltsLazyLoader?.loadSkillChunk) {
@@ -1292,8 +1298,12 @@
             if (typeof window.switchTab === 'function') window.switchTab('vocab');
             if (window.IeltsLazyLoader?.loadSkillChunk) await window.IeltsLazyLoader.loadSkillChunk('vocab');
             if (window.VocabSrsV69?.openPanel) window.VocabSrsV69.openPanel();
+          } else if (action === 'vocab_core') {
+            if (typeof window.switchTab === 'function') window.switchTab('vocab');
+            if (window.IeltsLazyLoader?.loadSkillChunk) await window.IeltsLazyLoader.loadSkillChunk('vocab');
+            setTimeout(() => { document.getElementById('vocabModeCore800Btn')?.click(); }, 100);
           } else if (action === 'vocab_bridge' || action === 'vocab_wf') {
-            if (isFnd) {
+            if (isFnd && nonFndCnt === 0) {
               if (typeof window.switchTab === 'function') window.switchTab('vocab');
               if (typeof showToast === 'function') showToast('🌱 Đang ở Chế độ Nền tảng — ưu tiên học Core 800 trước khi mở kho Bridge/Word Family.', 'info');
               return;
@@ -1303,9 +1313,13 @@
             const btnId = action === 'vocab_bridge' ? 'vocabModeBridgeBtn' : 'vocabModeWordFamilyBtn';
             document.getElementById(btnId)?.click();
           } else if (action === 'pro_part3' || action === 'pro_logic' || action === 'pro_heatmap' || action === 'pro_shadow' || action === 'pro_srs_prod') {
-            if (isFnd && action !== 'pro_heatmap') {
+            const proBlocked = isFnd && action !== 'pro_heatmap' && (
+              (action === 'pro_part3' || action === 'pro_shadow') ? sTiers.S === 'foundation'
+              : (action === 'pro_logic' ? sTiers.W === 'foundation' : nonFndCnt === 0)
+            );
+            if (proBlocked) {
               if (typeof window.openSpeakingA0StudioV74 === 'function' && (action === 'pro_part3' || action === 'pro_shadow')) window.openSpeakingA0StudioV74();
-              else if (window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open('paragraphs');
+              else if (window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open('paragraph');
               if (typeof showToast === 'function') showToast('🌱 Đang ở Chế độ Nền tảng — mở phòng luyện A0–A2 tương đương thay cho Band 8.0+ Pro.', 'info');
               return;
             }
@@ -1314,11 +1328,12 @@
             }
             const sub = action.replace('pro_', '');
             if (typeof window.openBand8ProV68 === 'function') window.openBand8ProV68(sub);
-          } else if (action === 'phonics' || action === 'readers' || action === 'paragraphs') {
+          } else if (action === 'phonics' || action === 'readers' || action === 'paragraphs' || action === 'paragraph') {
             if (!window.PreIeltsBridgeV70 && window.IeltsLazyLoader?.loadSkillChunk) {
               await window.IeltsLazyLoader.loadSkillChunk('dashboard');
             }
-            if (window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open(action);
+            const bridgeTab = action === 'paragraphs' ? 'paragraph' : action;
+            if (window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open(bridgeTab);
             else if (typeof window.switchTab === 'function') window.switchTab('dashboard');
           } else if (action === 'speaking_a0') {
             if (typeof window.openSpeakingA0StudioV74 === 'function') window.openSpeakingA0StudioV74();
@@ -1328,7 +1343,7 @@
             else if (typeof window.switchTab === 'function') window.switchTab('listening');
           } else if (action === 'bridge_2a') {
             if (isFnd) {
-              if (window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open('paragraphs');
+              if (window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open('paragraph');
               if (typeof showToast === 'function') showToast('🌱 Đang ở Chế độ Nền tảng — hãy hoàn thành Paragraph Lab trước khi lên Bước đệm 2A→2B.', 'info');
               return;
             }
@@ -1379,7 +1394,7 @@
             }
           } else if (action === 'writing_comp') {
             if (isFnd) {
-              if (window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open('paragraphs');
+              if (window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open('paragraph');
               if (typeof showToast === 'function') showToast('🌱 Đang ở Chế độ Nền tảng — mở Paragraph Lab A1–A2 thay cho phòng so sánh essay Band 8.0+.', 'info');
               return;
             }
@@ -1392,7 +1407,7 @@
           } else if (['dashboard','vocab','grammar','reading','listening','writing','speaking','mocktest','errorlog'].includes(action)) {
             if (isFnd && ['reading','writing','speaking','mocktest'].includes(action)) {
               if (action === 'reading' && window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open('readers');
-              else if (action === 'writing' && window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open('paragraphs');
+              else if (action === 'writing' && window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open('paragraph');
               else if (action === 'speaking' && typeof window.openSpeakingA0StudioV74 === 'function') window.openSpeakingA0StudioV74();
               else if (action === 'mocktest' && typeof window.openPreIeltsHubV66 === 'function') window.openPreIeltsHubV66('placement');
               if (typeof showToast === 'function') showToast('🌱 Bạn đang ở Chế độ Nền tảng — đã mở phòng luyện tương đương phù hợp trình độ hiện tại.', 'info');
@@ -1420,7 +1435,7 @@
           subtitle: 'Nghe từng câu ngắn và chép chính xác từng từ',
           benefit: 'Ép tai bắt được các từ chức năng nhỏ (mạo từ a/the, giới từ, đuôi -s/-ed) — trị dứt điểm bệnh "nghe lùng bùng, bỏ sót chi tiết".',
           when: '3–5 câu/ngày ở Tầng Nền tảng trước khi luyện Section 1.',
-          cta: 'Luyện Micro-Dictation →', action: 'dictation3'
+          cta: 'Luyện Micro-Dictation →', action: 'dictation1'
         },
         {
           id: 'f-core800-srs', tier: 'foundation', stages: ['foundation'], skill: 'vocab',
@@ -2080,17 +2095,25 @@
                 <span class="text-[10px] font-bold text-indigo-600">Thu gọn ▾</span>
               </summary>
               <div class="px-3 pb-3 pt-1 space-y-2.5">
-                ${qTypes.map(qt => `
-                  <div class="rounded-lg bg-white border ${weakSubSet.has(qt.id) ? 'border-amber-400 ring-1 ring-amber-300/60' : 'border-indigo-100'} p-2.5 space-y-1.5">
+                ${qTypes.map(qt => {
+                  const pSt = (typeof window.getPlaybookPracticeStatusV91 === 'function') ? window.getPlaybookPracticeStatusV91(qt.id) : null;
+                  const pCls = pSt ? (pSt.status === 'done' ? 'is-done' : (pSt.status === 'active' ? 'is-active' : 'is-new')) : '';
+                  const pPill = pSt ? `<span class="v91-pb-practice-pill ${pCls}" data-v91-practice-pill="${esc(qt.id)}">${esc(pSt.label)}</span>` : '';
+                  return `
+                  <div data-v91-pb-card="${esc(qt.id)}" class="rounded-lg bg-white border ${weakSubSet.has(qt.id) ? 'border-amber-400 ring-1 ring-amber-300/60' : 'border-indigo-100'} p-2.5 space-y-1.5">
                     <div class="flex flex-wrap items-center justify-between gap-1.5">
                       <div class="text-xs font-extrabold text-slate-900">${esc(qt.name)}</div>
-                      ${weakSubSet.has(qt.id) ? '<span class="v88-weak-badge">🔥 Cần ôn theo Sổ lỗi</span>' : ''}
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        ${pPill}
+                        ${weakSubSet.has(qt.id) ? '<span class="v88-weak-badge">🔥 Cần ôn theo Sổ lỗi</span>' : ''}
+                      </div>
                     </div>
                     <ol class="list-decimal pl-4 space-y-1 text-[11.5px] text-slate-700 leading-relaxed">
                       ${(qt.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}
                     </ol>
                     ${typeof window.renderPlaybookExtrasV88 === 'function' ? window.renderPlaybookExtrasV88(qt) : ''}
-                  </div>`).join('')}
+                  </div>`;
+                }).join('')}
               </div>
             </details>` : '';
 
@@ -2731,6 +2754,23 @@
         hbFeatTierFilter = tierKey || 'all';
         if (typeof window.switchTab === 'function') window.switchTab('handbook');
         setTimeout(() => { renderHandbookV72({ scrollTop: true }); }, 60);
+      };
+      window.returnToHandbookV91 = function (ctx) {
+        if (ctx && ctx.subTab) hbSubTab = ctx.subTab;
+        if (ctx && ctx.skillFilter) hbSkillFilter = ctx.skillFilter;
+        if (typeof window.hideHandbookReturnPillV91 === 'function') window.hideHandbookReturnPillV91();
+        if (typeof window.switchTab === 'function') window.switchTab('handbook');
+        setTimeout(() => {
+          renderHandbookV72({ scrollTop: !(ctx && ctx.qtId) });
+          if (ctx && ctx.qtId) {
+            const card = document.querySelector('[data-v91-pb-card="' + String(ctx.qtId).replace(/"/g, '') + '"]');
+            if (card) {
+              try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+              card.classList.add('v91-pb-card-flash');
+              setTimeout(() => card.classList.remove('v91-pb-card-flash'), 1600);
+            }
+          }
+        }, 70);
       };
     })();
 ;

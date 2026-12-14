@@ -1391,7 +1391,7 @@
   const PB_DRILL_MAP_V90 = {
     'v-core': { label: 'Luyện 10 từ Core 800 →', tab: 'vocab', fn: () => { document.getElementById('vocabModeCore800Btn')?.click(); } },
     'v-awl': { label: 'Mở kho Bridge & AWL →', tab: 'vocab', minBridge: true, fn: () => { document.getElementById('vocabModeBridgeBtn')?.click(); } },
-    'v-register': { label: 'Luyện Register & Paraphrase →', tab: 'vocab', minBridge: true, fn: () => { document.getElementById('vocabModeDrillsBtn')?.click(); } },
+    'v-register': { label: 'Luyện Register & Paraphrase →', tab: 'vocab', minBridge: true, fn: () => { document.getElementById('vocabModeDrillBtn')?.click(); } },
     'g-stage0': { label: 'Luyện Ngữ pháp Chặng 0 →', tab: 'grammar' },
     'g-complex': { label: 'Mở Upgrade Lab câu phức →', tab: 'grammar', minBridge: true, fn: () => { document.querySelector('#gramModeUpgradeBtn, [data-gmode="upgrade"]')?.click(); } },
     'g-proof': { label: 'Mở phòng Soát lỗi 3 phút →', tab: 'grammar', minBridge: true, fn: () => { document.querySelector('#gramModeProofBtn, [data-gmode="proof"]')?.click(); } },
@@ -1419,13 +1419,107 @@
     'ex-recovery': { label: 'Luyện Listening thực chiến →', tab: 'listening', listenPart: 3, minBridge: true }
   };
 
+  // ==================== V90.24 (Phase 3): Live Practice Status & Return-to-Handbook Pill ====================
+  window.getPlaybookPracticeStatusV91 = function (qtId) {
+    const s = (window.appState && typeof window.appState === 'object') ? window.appState : {};
+    const mStats = window.getPlaybookMasteryV90();
+    const mastered = Boolean(mStats.map[qtId] && mStats.map[qtId].ok);
+    const objCnt = (o) => (o && typeof o === 'object') ? Object.keys(o).length : 0;
+    const arrCnt = (a) => Array.isArray(a) ? a.length : 0;
+    const countListenPart = (partNum) => {
+      const scores = (s.listeningScores && typeof s.listeningScores === 'object') ? s.listeningScores : {};
+      const rx = new RegExp('(^|[-_])(s|p|part|sec)' + partNum + '($|[-_0-9])', 'i');
+      const matched = Object.keys(scores).filter(k => rx.test(String(k))).length;
+      return matched > 0 ? matched : Object.keys(scores).length;
+    };
+    const countVocab = (mode) => {
+      const srs = (s.vocabSrs && typeof s.vocabSrs === 'object') ? s.vocabSrs : {};
+      const entries = Object.entries(srs).filter(([, v]) => v && typeof v === 'object' && (Number(v.reps || 0) >= 1 || Number(v.interval || 0) >= 1));
+      if (mode === 'core') return entries.filter(([k]) => /^c0-/.test(k)).length;
+      if (mode === 'adv') return entries.filter(([k]) => !/^c0-/.test(k)).length;
+      return entries.length;
+    };
+    const countReading = () => objCnt(s.readingScores) + objCnt(s.v757ReadDrills);
+    const countWriting = () => arrCnt(s.v67RevisionHistory) + objCnt(s.v67Drafts) + arrCnt(s.writingHistory) + arrCnt(s.essays);
+    const countSpeaking = (partNum) => {
+      if (partNum === 3) return objCnt(s.v68Part3Sessions) + objCnt(s.speakingDone);
+      return objCnt(s.speakingDone) + objCnt(s.v68ShadowDone);
+    };
+    const countMocks = () => arrCnt(s.mockHistory) + arrCnt(s.mockTests);
+    let practiced = 0;
+    let unit = 'bài';
+    switch (qtId) {
+      case 'v-core': case 'pre-core400': practiced = countVocab('core'); unit = 'từ'; break;
+      case 'v-awl': case 'v-register': practiced = countVocab('adv'); unit = 'từ'; break;
+      case 'g-stage0': practiced = objCnt(s.grammarStage0Done) + objCnt(s.grammarDone); break;
+      case 'g-complex': practiced = objCnt(s.grammarUpgradeDoneV78); break;
+      case 'g-proof': practiced = objCnt(s.grammarProofDoneV78); break;
+      case 'l-p1': practiced = countListenPart(1); break;
+      case 'l-p2': practiced = countListenPart(2); break;
+      case 'l-p3': case 'ex-recovery': practiced = countListenPart(3); break;
+      case 'l-p4': practiced = countListenPart(4); break;
+      case 'r-tfng': case 'r-headings': case 'r-matchinfo': case 'r-matchfeat': case 'r-summary': case 'ex-cdtools':
+        practiced = countReading(); break;
+      case 'w-t1-chart': case 'w-t1-map-proc': case 'w-t2-opinion': case 'w-t2-prob':
+        practiced = countWriting(); break;
+      case 's-p1': practiced = countSpeaking(1); break;
+      case 's-p2': practiced = countSpeaking(2); break;
+      case 's-p3': practiced = countSpeaking(3); break;
+      case 'pre-phonics': practiced = (s.v70A0 && s.v70A0.phonicsDone ? Object.values(s.v70A0.phonicsDone).filter(p => Number(p) >= 66).length : 0) + objCnt(s.phonicsDone); break;
+      case 'pre-dictation': practiced = arrCnt(s.v66DictationDone) + objCnt(s.dictationDone); break;
+      case 'ex-pacing': practiced = countMocks(); unit = 'đề'; break;
+      default: practiced = 0;
+    }
+    if (mastered && practiced > 0) {
+      return { status: 'done', label: '✓ Đã luyện (' + practiced + ' ' + unit + ')', practiced, mastered };
+    }
+    if (practiced > 0) {
+      return { status: 'active', label: '⚡ Đang luyện (' + practiced + ' ' + unit + ')', practiced, mastered };
+    }
+    if (mastered) {
+      return { status: 'active', label: '✓ Đã nắm lý thuyết', practiced: 0, mastered: true };
+    }
+    return { status: 'new', label: '○ Chưa luyện', practiced: 0, mastered: false };
+  };
+
+  window.hideHandbookReturnPillV91 = function () {
+    const el = document.getElementById('v91ReturnHandbookPill');
+    if (el) el.classList.add('hidden');
+  };
+
+  window.showHandbookReturnPillV91 = function (ctx) {
+    if (!document.body) return;
+    window.__hbReturnCtxV91 = ctx || { source: 'handbook' };
+    let el = document.getElementById('v91ReturnHandbookPill');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'v91ReturnHandbookPill';
+      el.className = 'hidden';
+      el.innerHTML =
+        '<button type="button" class="v91-ret-go" data-v91-ret-go>← Quay lại Cẩm nang</button>' +
+        '<button type="button" class="v91-ret-x" data-v91-ret-close aria-label="Đóng">×</button>';
+      document.body.appendChild(el);
+    }
+    const goBtn = el.querySelector('[data-v91-ret-go]');
+    if (goBtn) {
+      goBtn.textContent = (ctx && ctx.qtName) ? ('← Quay lại Cẩm nang') : '← Quay lại Cẩm nang';
+    }
+    el.classList.remove('hidden');
+  };
+
   window.launchPlaybookDrillV90 = function (qtId) {
     const cfg = PB_DRILL_MAP_V90[qtId];
     if (!cfg) return;
+    const hbTab = document.getElementById('tab-handbook');
+    const fromHandbook = Boolean(hbTab && !hbTab.classList.contains('hidden'));
     // Đóng Contextual Drawer nếu đang mở
-    const drawer = document.getElementById('v87PlaybookDrawer');
+    const drawer = document.getElementById('v87ContextPlaybookDrawer') || document.getElementById('v87PlaybookDrawer');
     if (drawer && !drawer.classList.contains('hidden')) {
       drawer.classList.add('hidden');
+      if (document.body) document.body.style.overflow = '';
+    }
+    if (fromHandbook) {
+      window.showHandbookReturnPillV91({ source: 'handbook', qtId });
     }
     if (typeof cfg.custom === 'function') {
       cfg.custom();
@@ -1433,11 +1527,26 @@
     }
     const isFnd = document.body && document.body.classList.contains('foundation-mode-v728');
     const sTiers = (typeof window.getSkillTiersV87 === 'function') ? window.getSkillTiersV87() : { R: 'bridge', L: 'bridge', W: 'bridge', S: 'bridge' };
-    const skillLockMap = { reading: sTiers.R === 'foundation', writing: sTiers.W === 'foundation', speaking: sTiers.S === 'foundation' };
-    if (cfg.minBridge && isFnd && (skillLockMap[cfg.tab] || cfg.tab === 'mocktest' || cfg.tab === 'grammar' || cfg.tab === 'vocab')) {
+    const nonFndCnt = ['R', 'L', 'W', 'S'].filter(k => sTiers[k] !== 'foundation').length;
+    const skillLockMap = {
+      reading: sTiers.R === 'foundation',
+      listening: sTiers.L === 'foundation',
+      writing: sTiers.W === 'foundation',
+      speaking: sTiers.S === 'foundation',
+      mocktest: nonFndCnt < 2,
+      vocab: nonFndCnt === 0,
+      grammar: nonFndCnt === 0
+    };
+    if (cfg.minBridge && isFnd && skillLockMap[cfg.tab]) {
       if (cfg.tab === 'reading' && window.PreIeltsBridgeV70?.open) {
         window.PreIeltsBridgeV70.open('readers');
         if (typeof window.showToast === 'function') window.showToast('🌱 Đang ở Chế độ Nền tảng — mở Graded Readers tương đương.', 'info');
+        return;
+      }
+      if (cfg.tab === 'listening') {
+        if (typeof window.openPreIeltsHubV66 === 'function') window.openPreIeltsHubV66('dictation', { level: 1 });
+        else if (typeof window.switchTab === 'function') window.switchTab('listening');
+        if (typeof window.showToast === 'function') window.showToast('🌱 Đang ở Chế độ Nền tảng — mở Micro-Dictation A0–A2 trước Listening Part 3/4.', 'info');
         return;
       }
       if (cfg.tab === 'speaking' && typeof window.openSpeakingA0StudioV74 === 'function') {
@@ -1446,8 +1555,19 @@
         return;
       }
       if (cfg.tab === 'writing' && window.PreIeltsBridgeV70?.open) {
-        window.PreIeltsBridgeV70.open('paragraphs');
+        window.PreIeltsBridgeV70.open('paragraph');
         if (typeof window.showToast === 'function') window.showToast('🌱 Đang ở Chế độ Nền tảng — mở Paragraph Lab tương đương.', 'info');
+        return;
+      }
+      if (cfg.tab === 'vocab') {
+        if (typeof window.switchTab === 'function') window.switchTab('vocab');
+        setTimeout(() => { document.getElementById('vocabModeCore800Btn')?.click(); }, 150);
+        if (typeof window.showToast === 'function') window.showToast('🌱 Đang ở Chế độ Nền tảng — ưu tiên học Core 800 trước Bridge/Register.', 'info');
+        return;
+      }
+      if (cfg.tab === 'grammar') {
+        if (typeof window.switchTab === 'function') window.switchTab('grammar');
+        if (typeof window.showToast === 'function') window.showToast('🌱 Đang ở Chế độ Nền tảng — ưu tiên Ngữ pháp Chặng 0 trước Upgrade Lab/Proofreading.', 'info');
         return;
       }
       if (cfg.tab === 'mocktest') {
@@ -1473,12 +1593,59 @@
           }
         }
         if (cfg.writeTask === 1) {
-          document.querySelector('#writingTask1Btn, [data-wtask="1"], [data-writing-task="1"]')?.click();
+          document.querySelector('#writingTask1ModeBtn, #writingTask1Btn, [data-wtask="1"], [data-writing-task="1"]')?.click();
+          setTimeout(() => {
+            try {
+              const sel = document.getElementById('writingPromptSelect');
+              if (!sel || !sel.options || !sel.options.length) return;
+              const opts = Array.from(sel.options);
+              let picked = null;
+              if (qtId === 'w-t1-map-proc') picked = opts.find(o => /map|process|diagram|quy trình|bản đồ/i.test(o.text));
+              else if (qtId === 'w-t1-chart') picked = opts.find(o => !/map|process|diagram|quy trình|bản đồ/i.test(o.text));
+              if (picked && sel.value !== picked.value) {
+                sel.value = picked.value;
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            } catch (e) {}
+          }, 140);
         } else if (cfg.writeTask === 2) {
-          document.querySelector('#writingTask2Btn, [data-wtask="2"], [data-writing-task="2"]')?.click();
+          document.querySelector('#writingTask2ModeBtn, #writingTask2Btn, [data-wtask="2"], [data-writing-task="2"]')?.click();
+          setTimeout(() => {
+            try {
+              const sel = document.getElementById('writingPromptSelect');
+              if (!sel || !sel.options || !sel.options.length) return;
+              const opts = Array.from(sel.options);
+              let picked = null;
+              if (qtId === 'w-t2-prob') picked = opts.find(o => /problem|solution|advantage|two-part|nguyên nhân|giải pháp/i.test(o.text));
+              else if (qtId === 'w-t2-opinion') picked = opts.find(o => /opinion|agree|discuss|view|quan điểm/i.test(o.text));
+              if (picked && sel.value !== picked.value) {
+                sel.value = picked.value;
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            } catch (e) {}
+          }, 140);
         }
-        if (cfg.listenPart && typeof window.showToast === 'function') {
-          window.showToast('🎧 Đã mở phòng Listening — ưu tiên luyện Part ' + cfg.listenPart + '.', 'info');
+        if (cfg.speakPart) {
+          const spkBtn = document.querySelector('.spk-part-tab[data-spk-part="p' + cfg.speakPart + '"]');
+          if (spkBtn) spkBtn.click();
+        }
+        if (cfg.listenPart) {
+          try {
+            const sel = document.getElementById('listeningExerciseSelect');
+            if (sel && sel.options && sel.options.length) {
+              const rx = new RegExp('(Section|Part)\\s*' + cfg.listenPart, 'i');
+              const scores = (window.appState && window.appState.listeningScores) || {};
+              const opts = Array.from(sel.options);
+              const picked = opts.find(o => rx.test(o.text) && !scores[o.value]) || opts.find(o => rx.test(o.text));
+              if (picked) {
+                sel.value = picked.value;
+                sel.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            }
+          } catch (e) {}
+          if (typeof window.showToast === 'function') {
+            window.showToast('🎧 Đã mở phòng Listening — ưu tiên luyện Part ' + cfg.listenPart + '.', 'info');
+          }
         }
         if (typeof cfg.fn === 'function') cfg.fn();
       } catch (e) {}
@@ -1538,6 +1705,25 @@
 
   // Event delegation duy nhất cho Micro-Check & Deep-link Drill (0 MutationObserver!)
   document.addEventListener('click', (e) => {
+    const retGo = e.target && e.target.closest && e.target.closest('[data-v91-ret-go]');
+    if (retGo) {
+      window.hideHandbookReturnPillV91();
+      if (typeof window.returnToHandbookV91 === 'function') {
+        window.returnToHandbookV91(window.__hbReturnCtxV91 || {});
+      } else if (typeof window.switchTab === 'function') {
+        window.switchTab('handbook');
+      }
+      return;
+    }
+    const retClose = e.target && e.target.closest && e.target.closest('[data-v91-ret-close]');
+    if (retClose) {
+      window.hideHandbookReturnPillV91();
+      return;
+    }
+    const navHb = e.target && e.target.closest && e.target.closest('[data-tab="handbook"]');
+    if (navHb) {
+      window.hideHandbookReturnPillV91();
+    }
     const drillBtn = e.target && e.target.closest && e.target.closest('[data-v90-pb-drill]');
     if (drillBtn) {
       const qtId = drillBtn.getAttribute('data-v90-pb-drill');
