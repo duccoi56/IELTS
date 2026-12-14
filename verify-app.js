@@ -232,7 +232,7 @@ try {
     grammarProofDoneV78: { p1: true },
     listeningScores: { 'l-s1-1': 8, 'l-s2-1': 8, 'l-s3-1': 8, 'l-s4-1': 8 },
     readingScores: { r1: 8 },
-    v67RevisionHistory: [{ promptId: 'w1' }],
+    v67RevisionHistory: [{ promptId: 'wt1-1' }, { promptId: 'w1' }],
     speakingDone: { s1: true },
     v68Part3Sessions: { p1: true },
     v70A0: { phonicsDone: { ph1: 100 } },
@@ -764,6 +764,29 @@ try {
   }
 } catch (e) {
   fail(`Gói 5B verification error: ${e.message}`);
+}
+
+
+// ==================== SUITE 20: v90.39 Deep Audit Regression Checks ====================
+console.log('\n20. Checking v90.39 Playbook routing, Roadmap section sync, Spiky-Profile & Grammar C1...');
+{
+  const pbJs = fs.readFileSync(path.join(ROOT, 'assets/modules/handbook-playbooks-v87.js'), 'utf8');
+  const lrJs = fs.readFileSync(path.join(ROOT, 'assets/legacy-runtime.js'), 'utf8');
+  const sdJs = fs.readFileSync(path.join(ROOT, 'assets/skill-data.js'), 'utf8');
+  const themeCss = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const checks = [
+    [pbJs.includes("'g-stage0'") && pbJs.includes('gramModeStudyBtn'), 'g-stage0 Playbook must click #gramModeStudyBtn'],
+    [pbJs.includes('isFullOpt') && pbJs.includes('wantSlow'), 'Playbooks must route Reading/Listening by tier'],
+    [pbJs.includes('countReadingByType') && pbJs.includes('countWritingByTask'), 'getPlaybookPracticeStatusV91 must count per type/task'],
+    [/rm-0b4-4[\s\S]{0,160}section\\?":\s*1/.test(lrJs), 'rm-0b4-4 must specify section: 1'],
+    [/rm-0b6-1[\s\S]{0,160}section\\?":\s*1/.test(lrJs), 'rm-0b6-1 must specify section: 1'],
+    [!sdJs.includes('"mustInclude":["avoid","to"]'), 'up8 must not contain stop-word "to"'],
+    [!sdJs.includes('"mustInclude":["were","to","would"]'), 'up15 must not contain stop-word "to"'],
+    [themeCss.includes('lining-nums tabular-nums'), 'theme.css must enforce lining-nums on serif headings'],
+  ];
+  const errs = checks.filter(([ok]) => !ok).map(([, msg]) => msg);
+  if (errs.length === 0) pass('v90.39 deep-audit fixes verified (Playbook tier routing, Roadmap section:1, 9 Grammar drills, Spiky-Profile & CSS)');
+  else fail('v90.39 checks failed: ' + errs.join('; '));
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

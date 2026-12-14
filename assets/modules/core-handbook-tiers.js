@@ -1342,7 +1342,7 @@
             if (typeof window.openSlowDialogueV79 === 'function') window.openSlowDialogueV79();
             else if (typeof window.switchTab === 'function') window.switchTab('listening');
           } else if (action === 'bridge_2a') {
-            if (isFnd) {
+            if (isFnd && sTiers.W === 'foundation') {
               if (window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open('paragraph');
               if (typeof showToast === 'function') showToast('🌱 Đang ở Chế độ Nền tảng — hãy hoàn thành Paragraph Lab trước khi lên Bước đệm 2A→2B.', 'info');
               return;
@@ -1356,7 +1356,7 @@
             if (typeof window.startUnifiedReviewV79 === 'function') window.startUnifiedReviewV79();
             else if (typeof window.switchTab === 'function') window.switchTab('vocab');
           } else if (action === 'reading_drills') {
-            if (isFnd) {
+            if (isFnd && sTiers.R === 'foundation') {
               if (window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open('readers');
               if (typeof showToast === 'function') showToast('🌱 Đang ở Chế độ Nền tảng — mở Graded Readers A1–A2 thay cho Reading Drills nâng cao.', 'info');
             } else if (typeof window.switchTab === 'function') {
@@ -1364,7 +1364,7 @@
               setTimeout(() => { document.querySelector('[data-rmode="drills"], #readingModeDrillsBtn')?.click(); }, 180);
             }
           } else if (action === 'listening_full') {
-            if (isFnd) {
+            if (isFnd && sTiers.L === 'foundation') {
               if (typeof window.openSlowDialogueV79 === 'function') window.openSlowDialogueV79();
               else if (typeof window.openPreIeltsHubV66 === 'function') window.openPreIeltsHubV66('dictation', { level: 1 });
               if (typeof showToast === 'function') showToast('🌱 Đang ở Chế độ Nền tảng — ưu tiên Micro-Dictation / Hội thoại chậm thay cho Full Test 40 câu.', 'info');
@@ -1378,7 +1378,7 @@
               }, 180);
             }
           } else if (action === 'grammar_upgrade' || action === 'grammar_proof') {
-            if (isFnd) {
+            if (isFnd && nonFndCnt === 0) {
               if (typeof window.switchTab === 'function') window.switchTab('grammar');
               if (typeof showToast === 'function') showToast('🌱 Đang ở Chế độ Nền tảng — hoàn thành 12 bài Ngữ pháp Chặng 0 trước khi mở Upgrade Lab / Proofreading 8.0+.', 'info');
               return;
@@ -1393,7 +1393,7 @@
               }, 180);
             }
           } else if (action === 'writing_comp') {
-            if (isFnd) {
+            if (isFnd && sTiers.W === 'foundation') {
               if (window.PreIeltsBridgeV70?.open) window.PreIeltsBridgeV70.open('paragraph');
               if (typeof showToast === 'function') showToast('🌱 Đang ở Chế độ Nền tảng — mở Paragraph Lab A1–A2 thay cho phòng so sánh essay Band 8.0+.', 'info');
               return;
@@ -2649,7 +2649,7 @@
               <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3 text-xs">
                 <div class="flex items-center justify-between">
                   <span class="font-extrabold text-slate-900">Hồ sơ của bạn</span>
-                  <span class="font-mono font-extrabold text-indigo-700">${stageInfo.overall.toFixed(1)} → ${tgtOverall.toFixed(1)}</span>
+                  <span class="font-mono font-extrabold text-indigo-700">${(!st.hasAssessedBands && stageInfo.id === 'foundation') ? '<4.5 → 4.5' : (stageInfo.overall.toFixed(1) + ' → ' + tgtOverall.toFixed(1))}</span>
                 </div>
                 <div class="space-y-1.5">
                   <div class="flex justify-between text-[11px]"><span class="text-slate-500">Chặng hiện tại</span><strong class="text-emerald-700">${esc(stageInfo.label)}</strong></div>

@@ -4079,7 +4079,8 @@
       if (n < 6.5) return 'bridge';
       return 'full';
     };
-    const hasAny = ['R', 'L', 'W', 'S'].some(k => Number(cb[k]) > 0);
+    const hasAssessed = Boolean(s.hasAssessedBands || (s.diagnostic && Number(s.diagnostic.overall) > 0) || (s.v80Adaptive && s.v80Adaptive.completedAt));
+    const hasAny = hasAssessed && ['R', 'L', 'W', 'S'].some(k => Number(cb[k]) > 0);
     if (hasAny) {
       s.skillTiersV87 = { R: toTier(cb.R), L: toTier(cb.L), W: toTier(cb.W), S: toTier(cb.S) };
       save({ silentSync: true });
@@ -4829,12 +4830,15 @@
         skills.map(sk => {
           const b = prio.bands[sk.k];
           const tg = targets[sk.k];
+          const sCur = st();
+          const hasAssessedNow = Boolean(sCur.hasAssessedBands || (sCur.diagnostic && Number(sCur.diagnostic.overall) > 0) || (sCur.v80Adaptive && sCur.v80Adaptive.completedAt));
+          const bandLabel = (!hasAssessedNow && sTiers[sk.k] === 'foundation') ? ('<4.5→' + tg.toFixed(1)) : (b.toFixed(1) + '→' + tg.toFixed(1));
           const isFocus = sk.k === prio.primaryReceptive || sk.k === prio.primaryProductive;
           const recD = prio.recencyDays && prio.recencyDays[sk.k] ? prio.recencyDays[sk.k] : 0;
           return '<div class="v88-spiky-cell rounded-xl border px-2.5 py-2 flex flex-col gap-1.5' + (isFocus ? ' v88-spiky-focus' : '') + '">' +
             '<div class="flex items-center justify-between gap-1">' +
               '<button type="button" data-v88-go-skill="' + sk.tab + '" data-v90-sk="' + sk.k + '" class="text-xs font-extrabold hover:underline text-left truncate">' + sk.icon + ' ' + sk.name + '</button>' +
-              '<span class="v88-band-pill text-[10px] font-extrabold px-1.5 py-0.5 rounded-md" title="Hiện tại → Mục tiêu">' + b.toFixed(1) + '→' + tg.toFixed(1) + '</span>' +
+              '<span class="v88-band-pill text-[10px] font-extrabold px-1.5 py-0.5 rounded-md" title="Hiện tại → Mục tiêu">' + bandLabel + '</span>' +
             '</div>' +
             '<select aria-label="Tầng ' + sk.name + '" data-v88-strip-tier="' + sk.k + '" class="v88-spiky-select text-[11px] font-bold rounded-lg px-2 py-1 border">' + optHtml(sTiers[sk.k]) + '</select>' +
             (__v90ShowSkillTargets

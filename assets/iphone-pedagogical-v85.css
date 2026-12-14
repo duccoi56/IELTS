@@ -1127,3 +1127,22 @@
     font-weight: 600;
   }
 }
+
+/* v90.39: Keep toast non-blocking above bottom-nav on Mobile and bottom-right on Desktop */
+html body #toastContainer {
+  top: auto !important;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
+  right: 1.25rem !important;
+  left: auto !important;
+  max-width: min(420px, calc(100vw - 2rem)) !important;
+}
+@media (max-width: 767px) {
+  html body #toastContainer {
+    top: auto !important;
+    bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)) !important;
+    right: 0.75rem !important;
+    left: 0.75rem !important;
+    max-width: calc(100vw - 1.5rem) !important;
+    align-items: center !important;
+  }
+}

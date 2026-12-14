@@ -1197,7 +1197,8 @@ body.dark-mode .v757-svg-wrap text.svg-sub {
     }
     body.foundation-mode-v728 #toastContainer {
       bottom: auto !important;
-      top: 4.1rem !important;
+      top: auto !important;
+      bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)) !important;
       right: 0.75rem !important;
       left: 0.75rem !important;
       max-width: calc(100vw - 1.5rem) !important;
@@ -5515,3 +5516,26 @@ body.dark-mode .v90-audio-pill.is-tts { background: #334155; color: #cbd5e1; }
   justify-content: center;
 }
 #v91ReturnHandbookPill .v91-ret-x:hover { background: rgba(255, 255, 255, 0.26); }
+
+/* ==================== v90.39 UI/UX Polish: Lining Numerals & Non-Blocking Toast ==================== */
+h1, h2, h3, h4, .font-serif, [style*="Georgia"], [style*="Cormorant"], [style*="Source Serif"] {
+  font-variant-numeric: lining-nums tabular-nums !important;
+  font-feature-settings: "lnum" 1, "tnum" 1 !important;
+}
+#toastContainer {
+  top: auto !important;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
+  right: 1.25rem !important;
+  left: auto !important;
+  max-width: min(420px, calc(100vw - 2rem)) !important;
+}
+@media (max-width: 767px) {
+  #toastContainer {
+    top: auto !important;
+    bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)) !important;
+    right: 0.75rem !important;
+    left: 0.75rem !important;
+    max-width: calc(100vw - 1.5rem) !important;
+    align-items: center !important;
+  }
+}

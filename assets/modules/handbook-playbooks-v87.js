@@ -1392,7 +1392,7 @@
     'v-core': { label: 'Luyện 10 từ Core 800 →', tab: 'vocab', fn: () => { document.getElementById('vocabModeCore800Btn')?.click(); } },
     'v-awl': { label: 'Mở kho Bridge & AWL →', tab: 'vocab', minBridge: true, fn: () => { document.getElementById('vocabModeBridgeBtn')?.click(); } },
     'v-register': { label: 'Luyện Register & Paraphrase →', tab: 'vocab', minBridge: true, fn: () => { document.getElementById('vocabModeDrillBtn')?.click(); } },
-    'g-stage0': { label: 'Luyện Ngữ pháp Chặng 0 →', tab: 'grammar' },
+    'g-stage0': { label: 'Luyện Ngữ pháp Chặng 0 →', tab: 'grammar', fn: () => { document.getElementById('gramModeStudyBtn')?.click(); } },
     'g-complex': { label: 'Mở Upgrade Lab câu phức →', tab: 'grammar', minBridge: true, fn: () => { document.querySelector('#gramModeUpgradeBtn, [data-gmode="upgrade"]')?.click(); } },
     'g-proof': { label: 'Mở phòng Soát lỗi 3 phút →', tab: 'grammar', minBridge: true, fn: () => { document.querySelector('#gramModeProofBtn, [data-gmode="proof"]')?.click(); } },
     'l-p1': { label: 'Luyện Listening Part 1 →', tab: 'listening', listenPart: 1 },
@@ -1428,9 +1428,18 @@
     const arrCnt = (a) => Array.isArray(a) ? a.length : 0;
     const countListenPart = (partNum) => {
       const scores = (s.listeningScores && typeof s.listeningScores === 'object') ? s.listeningScores : {};
-      const rx = new RegExp('(^|[-_])(s|p|part|sec)' + partNum + '($|[-_0-9])', 'i');
-      const matched = Object.keys(scores).filter(k => rx.test(String(k))).length;
-      return matched > 0 ? matched : Object.keys(scores).length;
+      const rx = new RegExp('(^|[-_])(s|p|part|sec)' + partNum + '(?![0-9])', 'i');
+      const exList = Array.isArray(window.LISTENING_EXERCISES) ? window.LISTENING_EXERCISES : [];
+      const exMap = Object.create(null);
+      for (const ex of exList) { if (ex && ex.id) exMap[ex.id] = ex; }
+      return Object.keys(scores).filter(k => {
+        if (rx.test(String(k))) return true;
+        const ex = exMap[k];
+        if (!ex) return false;
+        const pStr = String(ex.part || ex.section || ex.title || '');
+        if (partNum === 1 && /^l-b1-/.test(String(k))) return true;
+        return new RegExp('(Section|Part)\s*' + partNum + '\b', 'i').test(pStr);
+      }).length;
     };
     const countVocab = (mode) => {
       const srs = (s.vocabSrs && typeof s.vocabSrs === 'object') ? s.vocabSrs : {};
@@ -1439,8 +1448,44 @@
       if (mode === 'adv') return entries.filter(([k]) => !/^c0-/.test(k)).length;
       return entries.length;
     };
-    const countReading = () => objCnt(s.readingScores) + objCnt(s.v757ReadDrills);
-    const countWriting = () => arrCnt(s.v67RevisionHistory) + objCnt(s.v67Drafts) + arrCnt(s.writingHistory) + arrCnt(s.essays);
+    const countReadingByType = (qtKey) => {
+      const scores = (s.readingScores && typeof s.readingScores === 'object') ? s.readingScores : {};
+      const doneIds = Object.keys(scores);
+      if (qtKey === 'all') return doneIds.length + objCnt(s.v757ReadDrills);
+      const passages = Array.isArray(window.READING_PASSAGES) ? window.READING_PASSAGES : [];
+      if (!passages.length) return doneIds.length;
+      const pMap = Object.create(null);
+      for (const p of passages) { if (p && p.id) pMap[p.id] = p; }
+      const typeMatchers = {
+        'r-tfng': /tfng|ynng|true.?false|yes.?no/i,
+        'r-headings': /heading/i,
+        'r-matchinfo': /match.?info|para.?match|mcq/i,
+        'r-matchfeat': /feature|ending/i,
+        'r-summary': /fill|summary|diagram|table|flow|note|sentence.?comp/i
+      };
+      const rx = typeMatchers[qtKey];
+      if (!rx) return doneIds.length;
+      return doneIds.filter(id => {
+        const p = pMap[id];
+        if (!p || !Array.isArray(p.questions)) return false;
+        return p.questions.some(q => rx.test(String(q.type || q.qType || '')));
+      }).length;
+    };
+    const countWritingByTask = (taskNum) => {
+      const isT1 = (id, task) => Number(task) === 1 || /^(wt1|mwt1|t1)/i.test(String(id || ''));
+      const isT2 = (id, task) => Number(task) === 2 || /^(wt2|w\d|mw2|t2)/i.test(String(id || ''));
+      const match = (id, task) => taskNum === 1 ? isT1(id, task) : isT2(id, task);
+      let cnt = 0;
+      if (s.v67Drafts && typeof s.v67Drafts === 'object') {
+        cnt += Object.keys(s.v67Drafts).filter(k => match(k, null)).length;
+      }
+      for (const arr of [s.v67RevisionHistory, s.writingHistory, s.essays]) {
+        if (Array.isArray(arr)) {
+          cnt += arr.filter(item => item && match(item.promptId || item.id, item.task || item.taskType)).length;
+        }
+      }
+      return cnt;
+    };
     const countSpeaking = (partNum) => {
       if (partNum === 3) return objCnt(s.v68Part3Sessions) + objCnt(s.speakingDone);
       return objCnt(s.speakingDone) + objCnt(s.v68ShadowDone);
@@ -1458,10 +1503,14 @@
       case 'l-p2': practiced = countListenPart(2); break;
       case 'l-p3': case 'ex-recovery': practiced = countListenPart(3); break;
       case 'l-p4': practiced = countListenPart(4); break;
-      case 'r-tfng': case 'r-headings': case 'r-matchinfo': case 'r-matchfeat': case 'r-summary': case 'ex-cdtools':
-        practiced = countReading(); break;
-      case 'w-t1-chart': case 'w-t1-map-proc': case 'w-t2-opinion': case 'w-t2-prob':
-        practiced = countWriting(); break;
+      case 'r-tfng': case 'r-headings': case 'r-matchinfo': case 'r-matchfeat': case 'r-summary':
+        practiced = countReadingByType(qtId); break;
+      case 'ex-cdtools':
+        practiced = countReadingByType('all'); break;
+      case 'w-t1-chart': case 'w-t1-map-proc':
+        practiced = countWritingByTask(1); break;
+      case 'w-t2-opinion': case 'w-t2-prob':
+        practiced = countWritingByTask(2); break;
       case 's-p1': practiced = countSpeaking(1); break;
       case 's-p2': practiced = countSpeaking(2); break;
       case 's-p3': practiced = countSpeaking(3); break;
@@ -1588,6 +1637,32 @@
             sel.value = cfg.readFilter;
             sel.dispatchEvent(new Event('change', { bubbles: true }));
           }
+          // v90.39: Ở tầng Cầu nối / Toàn phần, ưu tiên chọn bài Cambridge Full (>=650w) hoặc Chuyên sâu chưa làm thay vì bài Mini <350w
+          setTimeout(() => {
+            try {
+              const pSel = document.getElementById('readingPassageSelect');
+              if (!pSel || !pSel.options || !pSel.options.length) return;
+              const wantFull = (!isFnd || sTiers.R !== 'foundation');
+              if (!wantFull) return;
+              const rScores = (window.appState && window.appState.readingScores) || {};
+              const opts = Array.from(pSel.options);
+              const isFullOpt = (o) => {
+                if (!o || !o.value) return false;
+                if (typeof window.isFullAcademicReadingV91 === 'function') {
+                  const pObj = (window.READING_PASSAGES || []).find(x => x.id === o.value);
+                  if (pObj) return window.isFullAcademicReadingV91(pObj);
+                }
+                return !/Mini|Nền tảng|<5\.0/i.test(o.text || '');
+              };
+              const picked = opts.find(o => isFullOpt(o) && !rScores[o.value])
+                || opts.find(o => isFullOpt(o))
+                || opts.find(o => !/Mini/i.test(o.text || '') && !rScores[o.value]);
+              if (picked && pSel.value !== picked.value) {
+                pSel.value = picked.value;
+                pSel.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            } catch (e) {}
+          }, 90);
           if (typeof window.showToast === 'function') {
             window.showToast('🎯 Đã lọc bài Reading theo dạng câu hỏi trong Playbook.', 'info');
           }
@@ -1617,7 +1692,7 @@
               const opts = Array.from(sel.options);
               let picked = null;
               if (qtId === 'w-t2-prob') picked = opts.find(o => /problem|solution|advantage|two-part|nguyên nhân|giải pháp/i.test(o.text));
-              else if (qtId === 'w-t2-opinion') picked = opts.find(o => /opinion|agree|discuss|view|quan điểm/i.test(o.text));
+              else if (qtId === 'w-t2-opinion') picked = opts.find(o => /(opinion|agree|disagree|quan điểm)/i.test(o.text) && !/discuss(ion)?\s*(essay|both)/i.test(o.text)) || opts.find(o => /opinion|agree|quan điểm/i.test(o.text));
               if (picked && sel.value !== picked.value) {
                 sel.value = picked.value;
                 sel.dispatchEvent(new Event('change', { bubbles: true }));
@@ -1636,7 +1711,17 @@
               const rx = new RegExp('(Section|Part)\\s*' + cfg.listenPart, 'i');
               const scores = (window.appState && window.appState.listeningScores) || {};
               const opts = Array.from(sel.options);
-              const picked = opts.find(o => rx.test(o.text) && !scores[o.value]) || opts.find(o => rx.test(o.text));
+              const isSlow = (o) => /^l-b1-/.test(String(o.value || ''));
+              const wantSlow = Boolean(isFnd && sTiers.L === 'foundation' && cfg.listenPart === 1);
+              let picked = null;
+              if (wantSlow) {
+                picked = opts.find(o => isSlow(o) && !scores[o.value]) || opts.find(o => isSlow(o));
+              } else {
+                picked = opts.find(o => !isSlow(o) && rx.test(o.text) && !scores[o.value])
+                  || opts.find(o => !isSlow(o) && rx.test(o.text))
+                  || opts.find(o => rx.test(o.text) && !scores[o.value])
+                  || opts.find(o => rx.test(o.text));
+              }
               if (picked) {
                 sel.value = picked.value;
                 sel.dispatchEvent(new Event('change', { bubbles: true }));
