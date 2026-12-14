@@ -321,17 +321,22 @@
 
     if (res.tier === 'cloud' && res.url && audioEl && wrap) {
       revokeActiveObjectUrl();
+      const isBundledLocal = /^\.\//.test(res.url) || res.url.startsWith('./audio');
       audioEl.src = res.url;
-      audioEl.dataset.source = 'v90-cloud';
+      audioEl.dataset.source = isBundledLocal ? 'v90-offline' : 'v90-cloud';
       wrap.classList.remove('hidden');
-      if (metaEl) metaEl.textContent = '☁️ Cloud Audio: ' + res.fileName + ' (tự lưu offline khi tải)';
-      updateSourceBadge('cloud', res.url);
+      if (metaEl) {
+        metaEl.textContent = isBundledLocal
+          ? ('💾 Audio Offline (MP3 tích hợp): ' + res.fileName)
+          : ('☁️ Cloud Audio: ' + res.fileName + ' (tự lưu offline khi tải)');
+      }
+      updateSourceBadge(isBundledLocal ? 'offline' : 'cloud', res.url);
       // Lazy cache in background only if user clicks play
       if (!audioEl.dataset.v90LazyBound) {
         audioEl.dataset.v90LazyBound = '1';
         audioEl.addEventListener('play', () => {
           const cfg = loadConfig();
-          if (audioEl.dataset.source === 'v90-cloud' && cfg.autoCache && activeTrackId) {
+          if ((audioEl.dataset.source === 'v90-cloud' || audioEl.dataset.source === 'v90-offline') && cfg.autoCache && activeTrackId) {
             resolveTrackV90(activeTrackId, { fetchCloud: true }).then(() => updateVaultButtonCounter());
           }
         });
@@ -768,15 +773,80 @@
     }
   }
 
+  function ensureLegacySyncWrapped() {
+    wrapLegacySyncHook();
+    if (typeof window.syncV59LocalAudioToPlayer !== 'function' || !window.syncV59LocalAudioToPlayer.__v90Wrapped) {
+      setTimeout(wrapLegacySyncHook, 150);
+      setTimeout(() => { wrapLegacySyncHook(); syncActiveExerciseAudioV90(); }, 600);
+    } else {
+      syncActiveExerciseAudioV90();
+    }
+  }
+
+  // Always re-attach offline MP3 whenever user switches Listening exercise
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.id === 'listeningExerciseSelect') {
+      setTimeout(() => syncActiveExerciseAudioV90(e.target.value), 0);
+    }
+  });
+
+  // Capture-phase guard on #listenPlayBtn: ensure bundled offline MP3 is attached before legacy TTS fallback can fire
+  document.addEventListener('click', (e) => {
+    const playBtn = e.target && e.target.closest ? e.target.closest('#listenPlayBtn') : null;
+    if (playBtn) {
+      const audioEl = document.getElementById('customListenAudioEl');
+      const wrap = document.getElementById('customListenAudioWrap');
+      const sel = document.getElementById('listeningExerciseSelect');
+      const curId = String((sel && sel.value) || activeTrackId || '').trim();
+      if (audioEl && wrap && curId && (!audioEl.src || wrap.classList.contains('hidden'))) {
+        const cfg = loadConfig();
+        const url = resolveCloudUrl(curId, cfg);
+        if (url) {
+          audioEl.src = url;
+          audioEl.dataset.source = 'v90-offline';
+          wrap.classList.remove('hidden');
+          const metaEl = document.getElementById('customListenAudioMeta');
+          if (metaEl) metaEl.textContent = '💾 Audio Offline (MP3 tích hợp): ' + curId + cfg.ext;
+          updateSourceBadge('offline', url);
+        }
+      }
+      return;
+    }
+
+    // Capture-phase guard on #listenPauseBtn: pause/resume HTML5 MP3 audio cleanly
+    const pauseBtn = e.target && e.target.closest ? e.target.closest('#listenPauseBtn') : null;
+    if (pauseBtn) {
+      const audioEl = document.getElementById('customListenAudioEl');
+      const wrap = document.getElementById('customListenAudioWrap');
+      if (audioEl && audioEl.src && wrap && !wrap.classList.contains('hidden') && (audioEl.dataset.source === 'v90-offline' || audioEl.dataset.source === 'v90-cloud')) {
+        e.stopImmediatePropagation();
+        const badge = document.getElementById('listeningStatusBadge');
+        if (!audioEl.paused) {
+          audioEl.pause();
+          if (badge) badge.textContent = 'Đã tạm dừng';
+          pauseBtn.textContent = '▶ Tiếp tục';
+        } else {
+          audioEl.play().catch(() => {});
+          if (badge) badge.textContent = 'Đang phát Audio MP3...';
+          pauseBtn.textContent = '⏸ Tạm dừng';
+        }
+      }
+    }
+  }, true);
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       mountListeningVaultControls();
-      wrapLegacySyncHook();
+      ensureLegacySyncWrapped();
     });
   } else {
     mountListeningVaultControls();
-    wrapLegacySyncHook();
+    ensureLegacySyncWrapped();
   }
+  window.addEventListener('load', () => {
+    mountListeningVaultControls();
+    ensureLegacySyncWrapped();
+  });
 
   // Public API for unit testing & Đợt 4B tooling
   window.LISTENING_AUDIO_V90 = {
