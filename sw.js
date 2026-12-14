@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v90.19-20261214-qa';
+const BUILD_VERSION = 'v90.20-20261214-5ea322';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -80,6 +80,9 @@ self.addEventListener('fetch', (event) => {
 
   // Do not cache live dictionary or AI API requests; let them go straight to network
   if (!isSameOrigin && !isAllowedCdn) return;
+  // Bypass Service Worker for MP3 streams so iOS Safari Range (206) seeking works cleanly
+  // and tracks are cached once in IndexedDB via Kho Audio instead of duplicated in CacheStorage
+  if (url.pathname.endsWith('.mp3')) return;
 
   event.respondWith(
     caches.match(event.request).then((cached) => {

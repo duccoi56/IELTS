@@ -25,11 +25,11 @@
   }
 
   function loadConfig() {
-    const def = { baseUrl: '', ext: '.mp3', autoCache: true, entries: {} };
+    const def = { baseUrl: './audio', ext: '.mp3', autoCache: true, entries: {} };
     try {
       const saved = safeParse(localStorage.getItem(CONFIG_KEY) || '{}', {});
       return {
-        baseUrl: typeof saved.baseUrl === 'string' ? saved.baseUrl.trim().replace(/\/+$/, '') : '',
+        baseUrl: typeof saved.baseUrl === 'string' ? saved.baseUrl.trim().replace(/\/+$/, '') : def.baseUrl,
         ext: typeof saved.ext === 'string' && saved.ext.startsWith('.') ? saved.ext : '.mp3',
         autoCache: saved.autoCache !== false,
         entries: saved.entries && typeof saved.entries === 'object' ? saved.entries : {}
@@ -432,7 +432,7 @@
     const payload = {
       schema: 'ielts-audio-manifest-v90',
       version: 'v90.18',
-      baseUrl: cfg.baseUrl || 'https://your-cdn-or-github-pages.example/audio',
+      baseUrl: cfg.baseUrl || './audio',
       ext: cfg.ext || '.mp3',
       totalTracks: catalog.all.length,
       entries: {}
