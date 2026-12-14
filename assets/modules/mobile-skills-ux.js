@@ -594,10 +594,12 @@
     document.body.classList.toggle('v792-mini-player-shown', shouldShow);
     if (!shouldShow) return;
 
-    // Sync Play/Pause state from #listenPauseBtn visibility
+    // Sync Play/Pause state from active HTML5 MP3 audioEl OR legacy #listenPauseBtn
     const pauseBtn = document.getElementById('listenPauseBtn');
+    const audioEl = document.getElementById('customListenAudioEl');
     const miniPlayPause = document.getElementById('v792MiniPlayPauseBtn');
-    const isPlaying = Boolean(pauseBtn && !pauseBtn.classList.contains('hidden'));
+    const mp3Playing = Boolean(audioEl && audioEl.src && !audioEl.paused && !audioEl.ended);
+    const isPlaying = mp3Playing || Boolean(pauseBtn && !pauseBtn.classList.contains('hidden'));
     if (miniPlayPause) {
       miniPlayPause.textContent = isPlaying ? '⏸' : '▶';
       miniPlayPause.setAttribute('aria-label', isPlaying ? 'Tạm dừng' : 'Phát âm thanh');
@@ -623,6 +625,8 @@
     }
   }
 
+  window.syncListeningMiniPlayerV90 = syncListeningMiniPlayer;
+
   function initListeningMiniPlayer() {
     if (!window.__v82ListenMiniScroll) {
       window.__v82ListenMiniScroll = true;
@@ -636,8 +640,16 @@
     if (playPauseBtn && !playPauseBtn.__v792Bound) {
       playPauseBtn.__v792Bound = true;
       playPauseBtn.addEventListener('click', () => {
+        const audioEl = document.getElementById('customListenAudioEl');
         const pauseSrc = document.getElementById('listenPauseBtn');
         const playSrc = document.getElementById('listenPlayBtn');
+        if (audioEl && audioEl.src && (audioEl.dataset.source === 'v90-offline' || audioEl.dataset.source === 'v90-cloud')) {
+          if (playSrc) playSrc.click();
+          else if (!audioEl.paused) audioEl.pause();
+          else audioEl.play().catch(() => {});
+          setTimeout(syncListeningMiniPlayer, 40);
+          return;
+        }
         const isPlaying = Boolean(pauseSrc && !pauseSrc.classList.contains('hidden'));
         if (isPlaying && pauseSrc) pauseSrc.click();
         else if (playSrc) playSrc.click();
