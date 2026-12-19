@@ -1,0 +1,1148 @@
+/* ============================================================================
+   IELTS Mastery Studio v86.0 — iPhone Minimalist Editorial System
+   100% Aligned with DESIGN-claude.md:
+   - Warm Cream Canvas (#faf9f5) · Surface Card (#efe9de) · Hairline (#e6dfd8)
+   - Warm Coral Primary (#cc785c / active #a9583e) — scarce & intentional
+   - Warm Dark Mode (#181715 / #1f1e1b / #252320) · On-Dark (#faf9f5 / #a09d96)
+   - Serif Display Weight 400 (negative tracking) · Humanist Sans 400/500
+   - Color-block first, shadow rare · Hierarchical Radius (8px / 12px / 16px)
+   ============================================================================ */
+
+@media (max-width: 768px) {
+  /* --------------------------------------------------------------------------
+     1. EXACT DESIGN-CLAUDE.MD TOKENS (LIGHT & DARK)
+     -------------------------------------------------------------------------- */
+  :root {
+    --cl-primary: #cc785c;
+    --cl-primary-active: #a9583e;
+    --cl-primary-disabled: #e6dfd8;
+    --cl-primary-soft: rgba(204, 120, 92, 0.12);
+    --cl-primary-border: rgba(204, 120, 92, 0.34);
+
+    --cl-ink: #141413;
+    --cl-body-strong: #252523;
+    --cl-body: #3d3d3a;
+    --cl-muted: #6c6a64;
+    --cl-muted-soft: #8e8b82;
+    --cl-on-primary: #ffffff;
+
+    --cl-canvas: #faf9f5;
+    --cl-surface-soft: #f5f0e8;
+    --cl-surface-card: #efe9de;
+    --cl-surface-strong: #e8e0d2;
+    --cl-surface-elevated: #ffffff;
+    --cl-hairline: #e6dfd8;
+    --cl-hairline-soft: #ebe6df;
+
+    --cl-dark: #181715;
+    --cl-dark-soft: #1f1e1b;
+    --cl-dark-elevated: #252320;
+    --cl-on-dark: #faf9f5;
+    --cl-on-dark-soft: #a09d96;
+
+    --cl-teal: #5db8a6;
+    --cl-amber: #e8a55a;
+    --cl-success: #5db872;
+    --cl-warning: #d4a017;
+    --cl-error: #c64545;
+
+    --cl-r-xs: 4px;
+    --cl-r-sm: 6px;
+    --cl-r-md: 8px;
+    --cl-r-lg: 12px;
+    --cl-r-xl: 16px;
+    --cl-r-pill: 9999px;
+
+    /* Sync legacy & theme.css variables to exact DESIGN-claude.md */
+    --claude-primary: #cc785c;
+    --claude-primary-active: #a9583e;
+    --claude-primary-disabled: #e6dfd8;
+    --claude-ink: #141413;
+    --claude-on-primary: #ffffff;
+    --claude-accent-teal: #5db8a6;
+    --claude-accent-amber: #e8a55a;
+    --ui-bg: #faf9f5;
+    --ui-surface: #ffffff;
+    --ui-surface-2: #f5f0e8;
+    --ui-border: #e6dfd8;
+    --ui-border-strong: #d9d0c5;
+    --ui-text: #141413;
+    --ui-text-secondary: #3d3d3a;
+    --ui-text-muted: #6c6a64;
+    --ui-accent: #cc785c;
+    --ui-accent-soft: #f5f0e8;
+  }
+
+  body.dark-mode {
+    --cl-primary: #cc785c;
+    --cl-primary-active: #e08e73;
+    --cl-primary-disabled: #2e2c28;
+    --cl-primary-soft: rgba(204, 120, 92, 0.16);
+    --cl-primary-border: rgba(204, 120, 92, 0.38);
+
+    --cl-ink: #faf9f5;
+    --cl-body-strong: #ece9e2;
+    --cl-body: #d4d0c8;
+    --cl-muted: #a09d96;
+    --cl-muted-soft: #7f7c75;
+    --cl-on-primary: #ffffff;
+
+    --cl-canvas: #181715;
+    --cl-surface-soft: #1f1e1b;
+    --cl-surface-card: #252320;
+    --cl-surface-strong: #2e2c28;
+    --cl-surface-elevated: #252320;
+    --cl-hairline: #32302c;
+    --cl-hairline-soft: #2a2824;
+
+    --claude-primary: #cc785c;
+    --claude-primary-active: #e08e73;
+    --ui-bg: #181715;
+    --ui-surface: #1f1e1b;
+    --ui-surface-2: #252320;
+    --ui-border: #32302c;
+    --ui-border-strong: #3e3b36;
+    --ui-text: #faf9f5;
+    --ui-text-secondary: #d4d0c8;
+    --ui-text-muted: #a09d96;
+    --ui-accent: #cc785c;
+    --ui-accent-soft: rgba(204, 120, 92, 0.16);
+  }
+
+  /* --------------------------------------------------------------------------
+     2. BASE ATMOSPHERE, TYPOGRAPHY & COLOR-BLOCK ELEVATION
+     -------------------------------------------------------------------------- */
+  body {
+    background-color: var(--cl-canvas) !important;
+    color: var(--cl-body) !important;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    font-weight: 400;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Display & Section Headlines: Editorial Serif at weight 400, negative tracking */
+  header #logoHomeBtn span:first-child,
+  header h1,
+  main h1,
+  main h2,
+  #readingTitle,
+  #handbookRootV72 h1,
+  #handbookRootV72 h2,
+  #handbookRootV72 h3 {
+    font-family: "Source Serif 4", "Cormorant Garamond", Georgia, "Times New Roman", serif !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.02em !important;
+    color: var(--cl-ink) !important;
+  }
+
+  /* Soften shouting extrabold weights into editorial medium/semibold */
+  main .font-extrabold {
+    font-weight: 600 !important;
+  }
+  main button,
+  main select {
+    font-weight: 500 !important;
+  }
+
+  /* Minimum readable floor >= 12px */
+  .text-\[10px\],
+  .text-\[10\.5px\],
+  .text-\[11px\],
+  .text-\[11\.5px\] {
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Monospace for timers & IPA */
+  #mockTimerDisplay,
+  #writingTimerDisplay,
+  #readingTimerDisplay,
+  .tabular-nums {
+    font-family: "JetBrains Mono", ui-monospace, monospace !important;
+  }
+
+  /* Color-block first, shadow rare: flatten heavy SaaS drop shadows */
+  main .shadow-sm,
+  main .shadow,
+  main .shadow-md,
+  main .shadow-lg {
+    box-shadow: none !important;
+  }
+
+  /* Unify all primary brand CTAs to Warm Coral (#cc785c) — zero green/blue primary clashes */
+  main .bg-brand-600,
+  main .bg-brand-700,
+  main .bg-indigo-600,
+  main .bg-emerald-600,
+  main .bg-emerald-700,
+  main .bg-sky-600,
+  main .bg-amber-500,
+  main .bg-yellow-500 {
+    background-color: var(--cl-primary) !important;
+    border-color: var(--cl-primary) !important;
+    color: var(--cl-on-primary) !important;
+    border-radius: var(--cl-r-md) !important;
+  }
+  main .bg-brand-600:active,
+  main .bg-brand-700:active,
+  main .bg-indigo-600:active,
+  main .bg-emerald-600:active {
+    background-color: var(--cl-primary-active) !important;
+  }
+
+  .text-brand-600,
+  .text-brand-700,
+  .text-indigo-700,
+  .text-indigo-600,
+  .text-emerald-700 {
+    color: var(--cl-primary) !important;
+  }
+  body.dark-mode .text-brand-600,
+  body.dark-mode .text-brand-700,
+  body.dark-mode .text-indigo-700,
+  body.dark-mode .text-emerald-700 {
+    color: var(--cl-primary-active) !important;
+  }
+
+  /* Clean Cream Surface Cards in Light / Warm Charcoal in Dark */
+  main .bg-white {
+    background-color: var(--cl-surface-elevated) !important;
+    border-color: var(--cl-hairline) !important;
+    border-radius: var(--cl-r-lg) !important;
+  }
+  body.dark-mode main .bg-white,
+  body.dark-mode main .bg-slate-900,
+  body.dark-mode main .bg-slate-800 {
+    background-color: var(--cl-surface-soft) !important;
+    border-color: var(--cl-hairline) !important;
+    color: var(--cl-ink) !important;
+  }
+  body.dark-mode main .bg-slate-50,
+  body.dark-mode main .bg-slate-100 {
+    background-color: var(--cl-surface-card) !important;
+    border-color: var(--cl-hairline) !important;
+    color: var(--cl-body) !important;
+  }
+
+  /* Replace dark .ielts-exam-bar slabs with calm Cream Card (#efe9de) / Dark Card (#1f1e1b) */
+  .ielts-exam-bar {
+    background: var(--cl-surface-soft) !important;
+    background-image: none !important;
+    color: var(--cl-ink) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-lg) !important;
+    padding: 10px !important;
+  }
+  .ielts-exam-bar .text-white,
+  .ielts-exam-bar .text-slate-100,
+  .ielts-exam-bar .text-slate-200 {
+    color: var(--cl-ink) !important;
+  }
+  .ielts-exam-bar .text-slate-300,
+  .ielts-exam-bar .text-slate-400 {
+    color: var(--cl-muted) !important;
+  }
+  .ielts-exam-bar .bg-slate-800,
+  .ielts-exam-bar .bg-slate-900,
+  .ielts-exam-bar .bg-slate-950,
+  .ielts-exam-bar [class*="bg-slate-800"],
+  .ielts-exam-bar [class*="bg-slate-900"],
+  .ielts-exam-bar [class*="bg-black/"] {
+    background-color: var(--cl-surface-card) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    color: var(--cl-ink) !important;
+  }
+  .ielts-exam-bar select {
+    background-color: var(--cl-canvas) !important;
+    color: var(--cl-ink) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-md) !important;
+    min-height: 40px !important;
+    font-size: 14px !important;
+  }
+  .ielts-exam-bar button:not(.bg-brand-600):not(.bg-emerald-600):not(.bg-indigo-600):not(.bg-rose-600):not(.bg-white):not(.is-active):not(.v86-primary-btn) {
+    background-color: var(--cl-canvas) !important;
+    color: var(--cl-ink) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-md) !important;
+  }
+  .ielts-exam-bar button.bg-white,
+  .ielts-exam-bar button.is-active,
+  .ielts-exam-bar button[aria-pressed="true"],
+  .ielts-exam-bar button.bg-brand-600,
+  .ielts-exam-bar button.bg-emerald-600,
+  .ielts-exam-bar button.v86-primary-btn {
+    background-color: var(--cl-primary) !important;
+    color: var(--cl-on-primary) !important;
+    border-color: var(--cl-primary) !important;
+    border-radius: var(--cl-r-md) !important;
+  }
+  /* Quiet eyebrow pill inside exam bar (no harsh red badge) */
+  .ielts-exam-bar .bg-red-600,
+  .ielts-exam-bar .bg-rose-600,
+  .ielts-exam-bar [class*="bg-red-"] {
+    background-color: var(--cl-surface-card) !important;
+    color: var(--cl-muted) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    font-weight: 500 !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     3. TOP HEADER (48px, ZERO BLUE CLOUD BTN) & BOTTOM NAV & MORE SHEET
+     -------------------------------------------------------------------------- */
+  header {
+    background-color: rgba(250, 249, 245, 0.94) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid var(--cl-hairline-soft) !important;
+  }
+  body.dark-mode header {
+    background-color: rgba(24, 23, 21, 0.94) !important;
+    border-bottom-color: var(--cl-hairline) !important;
+  }
+  header > div > div.h-14 {
+    height: 48px !important;
+  }
+  #logoHomeBtn p:last-child,
+  #logoHomeBtn span.text-\[10px\],
+  #logoHomeBtn .v81-brand-sub {
+    display: none !important;
+  }
+  #logoHomeBtn > div:first-child {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: var(--cl-r-md) !important;
+    background: var(--cl-ink) !important;
+    background-image: none !important;
+    color: var(--cl-canvas) !important;
+  }
+  /* Force-hide blue Cloud icon button in mobile header (Cloud is inside More Sheet & Settings) */
+  body header .v799-cloud-btn,
+  body.v81-mode-iphone header .v799-cloud-btn,
+  body.v81-mode-iphone header button.v799-cloud-btn,
+  body header button.v799-cloud-btn,
+  body header #cloudSyncHeaderBtn,
+  body header button[aria-label*="Cloud" i] {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    border: none !important;
+  }
+
+  /* Bottom Navigation Bar — Cream Canvas + Coral Active */
+  #iphoneBottomNav {
+    background-color: rgba(250, 249, 245, 0.96) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border-top: 1px solid var(--cl-hairline) !important;
+    box-shadow: none !important;
+    min-height: 58px !important;
+  }
+  body.dark-mode #iphoneBottomNav {
+    background-color: rgba(24, 23, 21, 0.96) !important;
+    border-top-color: var(--cl-hairline) !important;
+  }
+  #iphoneBottomNav .ios-tab-btn {
+    min-height: 52px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: var(--cl-muted) !important;
+    gap: 3px !important;
+  }
+  #iphoneBottomNav .ios-tab-btn.active,
+  #iphoneBottomNav .ios-tab-btn.text-brand-600,
+  #iphoneBottomNav .ios-tab-btn[aria-current="page"] {
+    color: var(--cl-primary) !important;
+    font-weight: 600 !important;
+  }
+  #iphoneBottomNav .ios-tab-btn.active::before,
+  #iphoneBottomNav .ios-tab-btn.text-brand-600::before {
+    background-color: var(--cl-primary) !important;
+  }
+
+  /* More Sheet (#mobileMoreSheetV791) */
+  #mobileMoreSheetV791 {
+    background-color: var(--cl-canvas) !important;
+    color: var(--cl-ink) !important;
+    border-top: 1px solid var(--cl-hairline) !important;
+    border-top-left-radius: var(--cl-r-xl) !important;
+    border-top-right-radius: var(--cl-r-xl) !important;
+  }
+  #mobileMoreSheetV791 [data-sheet-action="quicksearch"] > span:last-child {
+    display: none !important;
+  }
+  #mobileMoreSheetV791 [data-sheet-action="quicksearch"] {
+    background-color: var(--cl-surface-soft) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-md) !important;
+    color: var(--cl-muted) !important;
+    min-height: 42px !important;
+    font-size: 13px !important;
+  }
+  #mobileMoreSheetV791 .v791-skill-tile {
+    min-height: 54px !important;
+    background-color: var(--cl-surface-card) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-lg) !important;
+  }
+  #mobileMoreSheetV791 .v791-skill-tile.is-active,
+  #mobileMoreSheetV791 .v791-skill-tile.active {
+    background-color: var(--cl-primary-soft) !important;
+    border-color: var(--cl-primary-border) !important;
+  }
+  #mobileMoreSheetV791 .v791-skill-tile > span:first-child {
+    background-color: var(--cl-canvas) !important;
+    color: var(--cl-primary) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-md) !important;
+  }
+  @media (max-width: 430px) {
+    #mobileMoreSheetV791 .v799-setting-row:has(#mobileSheetLayoutGroup) {
+      display: none !important;
+    }
+  }
+  #mobileMoreSheetV791 .v799-util-mini-btn {
+    min-height: 52px !important;
+    background-color: var(--cl-surface-soft) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-md) !important;
+    color: var(--cl-ink) !important;
+    font-size: 12px !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     4. TAB 1: DASHBOARD — CORAL CALLOUT HERO & COLLAPSIBLE TIER
+     -------------------------------------------------------------------------- */
+  #dashSubTabsBar {
+    background-color: var(--cl-surface-soft) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-lg) !important;
+    padding: 6px !important;
+    gap: 6px !important;
+  }
+  #dashSubTabsBar > div:first-child {
+    background-color: var(--cl-surface-card) !important;
+    border-radius: var(--cl-r-md) !important;
+    padding: 3px !important;
+  }
+  #dashSubTabsBar > div:first-child .dash-sub-btn {
+    min-height: 38px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    border-radius: var(--cl-r-sm) !important;
+    color: var(--cl-muted) !important;
+  }
+  #dashSubTabsBar > div:first-child .dash-sub-btn.active,
+  #dashSubTabsBar > div:first-child .dash-sub-btn.bg-white,
+  #dashSubTabsBar > div:first-child .dash-sub-btn.bg-brand-600 {
+    background-color: var(--cl-canvas) !important;
+    color: var(--cl-ink) !important;
+    font-weight: 600 !important;
+  }
+  body.dash-view-today #dashSubTabsBar > div:nth-child(2) {
+    display: none !important;
+  }
+  #v85TierTriggerRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 4px;
+  }
+  #v85TierTriggerBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: var(--cl-r-pill);
+    background-color: var(--cl-surface-card);
+    border: 1px solid var(--cl-hairline);
+    color: var(--cl-ink);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  #tierSwitcherBarV75.v85-tier-collapsed { display: none !important; }
+  #tierSwitcherBarV75 [data-tier-v75] {
+    min-height: 46px !important;
+    border-radius: var(--cl-r-md) !important;
+  }
+  #tierSwitcherBarV75 [data-tier-v75].is-active,
+  #tierSwitcherBarV75 [data-tier-v75][aria-pressed="true"] {
+    background-color: var(--cl-primary) !important;
+    color: var(--cl-on-primary) !important;
+  }
+
+  /* Hero card follows DESIGN-claude.md callout-card-coral */
+  #v79TodayStack > div:first-child {
+    background: var(--cl-primary) !important;
+    border: none !important;
+    border-radius: var(--cl-r-lg) !important;
+    color: var(--cl-on-primary) !important;
+  }
+  body:not(.dark-mode) main #v79TodayStack > *:first-child h1,
+  body:not(.dark-mode) main #v79TodayStack > *:first-child h2,
+  body:not(.dark-mode) main #v79TodayStack > *:first-child h3,
+  body:not(.dark-mode) main #v79TodayStack > *:first-child p,
+  body:not(.dark-mode) main #v79TodayStack > *:first-child span,
+  body:not(.dark-mode) main #v79TodayHero h1,
+  body:not(.dark-mode) main #v79TodayHero h2,
+  body:not(.dark-mode) main #v79TodayHero h3 {
+    color: #ffffff !important;
+  }
+  body:not(.dark-mode) main #v79TodayStack > *:first-child button,
+  body:not(.dark-mode) main #v79TodayStack > *:first-child button span {
+    color: var(--cl-primary) !important;
+  }
+  body.dark-mode #v79TodayStack > div:first-child {
+    background: var(--cl-surface-card) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    color: var(--cl-ink) !important;
+  }
+  #v79TodayStack > div:first-child button {
+    background-color: var(--cl-canvas) !important;
+    color: var(--cl-ink) !important;
+    min-height: 44px !important;
+    border-radius: var(--cl-r-md) !important;
+    font-weight: 500 !important;
+    font-size: 14px !important;
+  }
+  body.dark-mode #v79TodayStack > div:first-child button {
+    background-color: var(--cl-primary) !important;
+    color: var(--cl-on-primary) !important;
+  }
+
+  #tab-dashboard button[aria-label*="Hoàn thành" i],
+  #tab-dashboard button[title*="Hoàn thành" i],
+  #v79TodayStack button.w-6.h-6,
+  #v79TodayStack button.w-7.h-7,
+  #v79TodayStack button.w-8.h-8,
+  #v79TodayStack button.w-9.h-9 {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: var(--cl-r-md) !important;
+  }
+  .v85-deduped-task { display: none !important; }
+
+  /* --------------------------------------------------------------------------
+     5. TAB 2: VOCAB — ACTIVE RECALL & CREAM EDITORIAL CARD
+     -------------------------------------------------------------------------- */
+  #fmodeVocabNoticeV74,
+  #grammarFoundationNoticeV76,
+  #fmodeListenNoticeV74 {
+    background-color: var(--cl-surface-card) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-md) !important;
+    color: var(--cl-body) !important;
+    padding: 8px 12px !important;
+    font-size: 12.5px !important;
+  }
+  #tab-vocab #speakWordBtn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    background-color: var(--cl-surface-card) !important;
+    color: var(--cl-ink) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-pill) !important;
+  }
+  #tab-vocab.v85-card-unflipped .v85-srs-rate-box { display: none !important; }
+  #tab-vocab .v85-meta-pill-flat {
+    background: transparent !important;
+    border: none !important;
+    color: var(--cl-muted) !important;
+    font-size: 12.5px !important;
+    font-weight: 400 !important;
+    padding: 2px 4px !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     6. TAB 3: GRAMMAR — 1-ROW MODES & BOTTOM SHEET PICKER
+     -------------------------------------------------------------------------- */
+  #grammarModeTabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
+    gap: 6px !important;
+    padding: 6px !important;
+    background-color: var(--cl-surface-soft) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-lg) !important;
+  }
+  #grammarModeTabs::-webkit-scrollbar { display: none; }
+  #grammarModeTabs > button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    min-height: 38px !important;
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+    border-radius: var(--cl-r-md) !important;
+  }
+  #grammarStudyRoom > div:first-child > p,
+  #grammarStudyRoom > div:first-child h2 + p { display: none !important; }
+  #tab-grammar [id^="gpill-"],
+  #tab-grammar .ielts-q-pill {
+    min-width: 40px !important;
+    min-height: 40px !important;
+    border-radius: var(--cl-r-md) !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     7. TAB 4: READING — EDITORIAL SERIF & 1-LINE VIEW BAR
+     -------------------------------------------------------------------------- */
+  #readingPassageBody,
+  #mockReadingPassagePane {
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif !important;
+    font-size: calc(16.5px * var(--reading-font-scale, 1)) !important;
+    line-height: 1.72 !important;
+    color: var(--cl-body-strong) !important;
+  }
+  #readingMobileSplitBarV792 {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 4px !important;
+    background-color: var(--cl-surface-soft) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-lg) !important;
+  }
+  #readingMobileSplitBarV792 > button {
+    min-height: 40px !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    padding: 0 8px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap !important;
+    border-radius: var(--cl-r-md) !important;
+  }
+  #readingMobileSplitBarV792 .is-active,
+  #readingMobileSplitBarV792 button[aria-pressed="true"],
+  #writingMobileSplitBarV792 .is-active,
+  #writingMobileSplitBarV792 button[aria-pressed="true"] {
+    background-color: var(--cl-primary) !important;
+    color: var(--cl-on-primary) !important;
+    border-color: var(--cl-primary) !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     8. TAB 5: LISTENING — 1-ROW TOPIC + TÙY CHỈNH & 1-ROW COMPACT PLAYER
+     -------------------------------------------------------------------------- */
+  /* Compact 1-line dismissible promo bar instead of 115px card */
+  #listenSlowBtnV79 {
+    background-color: var(--cl-surface-card) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-md) !important;
+    padding: 7px 36px 7px 10px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    color: var(--cl-body) !important;
+  }
+  #listenSlowBtnV79 p,
+  #listenSlowBtnV79 div:first-child {
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  #listenSlowBtnV79 button:not(#v85DismissListenPromo) {
+    flex: 0 0 auto !important;
+    min-height: 30px !important;
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    border-radius: var(--cl-r-sm) !important;
+  }
+
+  /* Listening Control Bar: Topic Select + Tùy chỉnh strictly on 1 single row */
+  #listeningAudioControlBar {
+    padding: 8px 10px !important;
+    gap: 8px !important;
+  }
+  #listeningAudioControlBar > div:first-child {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  /* Flatten inner wrappers so Select + Tùy chỉnh sit side-by-side on 1 row */
+  #listeningAudioControlBar > div:first-child > div {
+    display: contents !important;
+  }
+  #listeningAudioControlBar #listeningExerciseSelect {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: auto !important;
+    min-height: 40px !important;
+    font-size: 13.5px !important;
+    padding: 6px 10px !important;
+  }
+  /* Hide verbose badge inside row 1 on iPhone so Select + Tùy chỉnh fit cleanly */
+  #listeningAudioControlBar > div:first-child .uppercase,
+  #listeningAudioControlBar #listeningStatusBadge,
+  #listeningAudioControlBar #listeningPartBadge {
+    display: none !important;
+  }
+  #listeningAudioControlBar button[id*="Customize" i],
+  #listeningAudioControlBar button[id*="Sheet" i],
+  #listeningAudioControlBar .v79-listen-customize-btn {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    min-height: 40px !important;
+    padding: 6px 10px !important;
+    font-size: 12.5px !important;
+  }
+
+  /* Replace heavy grey 2x2 #listeningStickyPlayerBar with crisp 1-row Warm Card Player */
+  #listeningStickyPlayerBar {
+    background: var(--cl-surface-card) !important;
+    background-image: none !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-md) !important;
+    padding: 8px 10px !important;
+    color: var(--cl-ink) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+  #listeningStickyPlayerBar * {
+    color: inherit;
+  }
+  /* Fix unreadable dark text on grey ("Nhân vật đang nói: — 0 / 9 lượt thoại") */
+  #listeningStickyPlayerBar #listeningSpeakerLabel,
+  #listeningStickyPlayerBar #listeningTurnCounter,
+  #listeningStickyPlayerBar span,
+  #listeningStickyPlayerBar p {
+    color: var(--cl-body) !important;
+  }
+  body.v81-mode-iphone #listenSlowBtnV79,
+  #listenSlowBtnV79 {
+    flex-wrap: nowrap !important;
+  }
+  body.v81-mode-iphone #listenSlowBtnV79 > div,
+  #listenSlowBtnV79 > div {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  body.v81-mode-iphone #listeningAudioControlBar .v86-listen-top-row,
+  #listeningAudioControlBar .v86-listen-top-row {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  body.v81-mode-iphone #listeningAudioControlBar .v86-listen-top-row #listeningExerciseSelect,
+  #listeningAudioControlBar .v86-listen-top-row #listeningExerciseSelect {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 40px !important;
+    font-size: 13.5px !important;
+    padding: 6px 10px !important;
+    margin: 0 !important;
+  }
+  body.v81-mode-iphone #listeningAudioControlBar .v86-listen-top-row .v79-listen-customize-btn,
+  #listeningAudioControlBar .v86-listen-top-row .v79-listen-customize-btn {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    white-space: nowrap !important;
+    min-height: 40px !important;
+    padding: 6px 10px !important;
+    font-size: 12.5px !important;
+    margin: 0 !important;
+  }
+  body.v81-mode-iphone #listeningStickyPlayerBar > div.v86-player-row,
+  #listeningStickyPlayerBar .v86-player-row {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    grid-template-columns: none !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    overflow: hidden !important;
+  }
+  body.v81-mode-iphone #listeningStickyPlayerBar .v86-player-row > button,
+  #listeningStickyPlayerBar .v86-player-row > button {
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 38px !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    white-space: nowrap !important;
+    padding: 6px 12px !important;
+    margin: 0 !important;
+  }
+  body.v81-mode-iphone #listeningStickyPlayerBar .v86-player-row > button.v86-primary-btn,
+  #listeningStickyPlayerBar .v86-player-row > button.v86-primary-btn {
+    flex: 1 1 auto !important;
+  }
+  body.v81-mode-iphone #listeningStickyPlayerBar .v86-player-row > button:not(.v86-primary-btn),
+  #listeningStickyPlayerBar .v86-player-row > button:not(.v86-primary-btn) {
+    flex: 0 0 auto !important;
+  }
+  #listeningStickyPlayerBar .v86-player-hidden {
+    display: none !important;
+  }
+  #listeningStickyPlayerBar .v86-player-extras {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    padding-top: 6px !important;
+    border-top: 1px solid var(--cl-hairline) !important;
+  }
+  #listeningStickyPlayerBar .v86-player-extras.hidden {
+    display: none !important;
+  }
+  /* Inline ⚑ Review button on right of Listening question header */
+  #tab-listening .v86-q-header-row {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  #tab-listening .v86-review-inline {
+    flex: 0 0 auto !important;
+    min-height: 32px !important;
+    padding: 4px 8px !important;
+    font-size: 12px !important;
+    margin: 0 !important;
+    border-radius: var(--cl-r-sm) !important;
+  }
+  #tab-listening input[type="text"],
+  #tab-listening input[id^="input-"] {
+    min-height: 42px !important;
+    font-size: 16px !important;
+    border-radius: var(--cl-r-md) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    background-color: var(--cl-canvas) !important;
+    color: var(--cl-ink) !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     9. TAB 6: WRITING — CUT FROM 5 TOOLBARS TO 2 CLEAN ROWS
+     -------------------------------------------------------------------------- */
+  #fbBarV79W,
+  #fbBarV79S {
+    display: none !important;
+  }
+  /* Active Output: strictly 1 single line when collapsed */
+  #activeOutputMissionWriting,
+  #activeOutputMissionSpeaking {
+    background-color: var(--cl-surface-soft) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-md) !important;
+    padding: 6px 10px !important;
+  }
+  #activeOutputMissionWriting:not([open]) .v86-ao-action-btn,
+  #activeOutputMissionSpeaking:not([open]) .v86-ao-action-btn {
+    display: none !important;
+  }
+  #activeOutputMissionWriting > summary,
+  #activeOutputMissionSpeaking > summary {
+    min-height: 32px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--cl-ink) !important;
+  }
+
+  /* Hide 3-row LỌC DẠNG ĐỀ bar by default on iPhone (opens via Lọc button) */
+  #writingTypeFilterBar:not(.v86-filter-open) {
+    display: none !important;
+  }
+  #writingTypeFilterBar.v86-filter-open {
+    background-color: var(--cl-surface-soft) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-lg) !important;
+    padding: 8px !important;
+  }
+
+  /* Hide secondary Spellcheck/Focus row inside Writing exam bar unless toggled */
+  #tab-writing .v86-write-extra-hidden {
+    display: none !important;
+  }
+
+  /* Clean Writing mobile split bar */
+  #writingMobileSplitBarV792 {
+    background-color: var(--cl-surface-soft) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-lg) !important;
+    padding: 4px !important;
+  }
+  #writingMobileSplitBarV792 button {
+    min-height: 38px !important;
+    font-size: 12.5px !important;
+    border-radius: var(--cl-r-md) !important;
+  }
+  /* Remove duplicate "Đề bài" tab inside #writingLeftTabs on iPhone */
+  #writingLeftTabs [data-wlpane="prompt"] {
+    display: none !important;
+  }
+  #writingLeftTabs {
+    border-bottom-color: var(--cl-hairline-soft) !important;
+    padding-bottom: 6px !important;
+  }
+  #toggleIdeaBankBtn,
+  #toggleBandLadderBtn,
+  #toggleStartersBtn,
+  #toggleOutlineBtn {
+    min-height: 38px !important;
+    padding: 6px 10px !important;
+    background-color: var(--cl-surface-card) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    color: var(--cl-ink) !important;
+    border-radius: var(--cl-r-md) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+  }
+  #writingPromptText,
+  #tab-writing .writing-prompt-body {
+    font-family: "Source Serif 4", Georgia, serif !important;
+    font-size: 16px !important;
+    line-height: 1.65 !important;
+    color: var(--cl-ink) !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     10. TAB 7: SPEAKING — ABOVE-THE-FOLD QUESTIONS & CALM MIC
+     -------------------------------------------------------------------------- */
+  #tab-speaking #miniStartRecBtn,
+  #tab-speaking #startRecBtn,
+  #tab-speaking .v79-rec-fab {
+    background-color: var(--cl-primary) !important;
+    color: var(--cl-on-primary) !important;
+  }
+  #tab-speaking #miniStopRecBtn:not(.hidden),
+  #tab-speaking #stopRecBtn:not(.hidden) {
+    background-color: var(--cl-error) !important;
+    color: var(--cl-on-primary) !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     11. TAB 8: MOCK TEST — SINGLE PICKER, COMPACT HEADER, PASSAGE ABOVE FOLD
+     -------------------------------------------------------------------------- */
+  #v81MockPhoneHint {
+    display: none !important; /* Frees 65px so Reading Passage is immediately visible */
+  }
+  /* Hide 12-button strip permanently on iPhone; single top #mockTestSelect handles all 12 mocks */
+  #mock8ProgressStrip,
+  #v85MockPickerBtn {
+    display: none !important;
+  }
+  /* Compact 1-row timer + Start + Thi thật + Fullscreen */
+  #tab-mocktest .ielts-exam-bar {
+    gap: 8px !important;
+    padding: 8px 10px !important;
+  }
+  #tab-mocktest #mockTimerWrap {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: 6px 10px !important;
+    border-radius: var(--cl-r-md) !important;
+  }
+  /* Hide full-width "Toàn màn hình CD-IELTS" bar on iPhone (redundant on mobile Safari) */
+  #tab-mocktest button[id*="Fullscreen" i],
+  #tab-mocktest button[id*="FsBtn" i] {
+    display: none !important;
+  }
+  /* Single horizontal scrollable row for 5 skill tabs (Reading/Listening/Writing/Speaking/TRF) */
+  #tab-mocktest .v86-mock-skill-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
+    gap: 4px !important;
+    padding: 3px !important;
+    background-color: var(--cl-surface-card) !important;
+    border-radius: var(--cl-r-md) !important;
+  }
+  #tab-mocktest .v86-mock-skill-tabs::-webkit-scrollbar { display: none; }
+  #tab-mocktest .v86-mock-skill-tabs > button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    font-size: 12.5px !important;
+  }
+
+  /* Compact Mock Reading Toolbar: 1-row Passage 1/2/3 + Collapsible Công cụ */
+  #mockReadingView > div:first-child {
+    padding: 8px 10px !important;
+    gap: 8px !important;
+    background-color: var(--cl-surface-soft) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-lg) !important;
+  }
+  #mockReadingPassageBtns {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+  }
+  #mockReadingPassageBtns > button {
+    min-height: 36px !important;
+    padding: 4px 6px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    border-radius: var(--cl-r-md) !important;
+  }
+  #mockReadingView .v86-mock-tools-collapsed {
+    display: none !important;
+  }
+  #tab-mocktest {
+    padding-bottom: 112px !important;
+  }
+  #mockReadingView,
+  #mockListeningView,
+  #mockWritingView,
+  #mockSpeakingView {
+    padding-bottom: 84px !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     12. TAB 9 & 10: ERROR LOG & HANDBOOK — EDITORIAL CALM
+     -------------------------------------------------------------------------- */
+  #tab-errorlog button.v85-due-zero {
+    background-color: var(--cl-primary-disabled) !important;
+    color: var(--cl-muted) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    cursor: default !important;
+  }
+  #handbookRailLinkV79 { display: none !important; }
+  #handbookRootV72 .bg-slate-900,
+  #handbookRootV72 [class*="from-slate-900"],
+  #handbookRootV72 [class*="bg-[#1"] {
+    background: var(--cl-surface-card) !important;
+    background-image: none !important;
+    color: var(--cl-ink) !important;
+    border: 1px solid var(--cl-hairline) !important;
+    border-radius: var(--cl-r-lg) !important;
+  }
+  #handbookRootV72 .hb-prose,
+  #handbookRootV72 p {
+    font-family: "Source Serif 4", Georgia, serif !important;
+    font-size: 15.5px !important;
+    line-height: 1.72 !important;
+    color: var(--cl-body) !important;
+  }
+
+  /* --------------------------------------------------------------------------
+     13. UNIVERSAL PICKER SHEET (DESIGN-CLAUDE.MD STYLE)
+     -------------------------------------------------------------------------- */
+  #v85PickerBackdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 20, 19, 0.45);
+    backdrop-filter: blur(4px);
+    z-index: 75;
+    display: none;
+  }
+  #v85PickerBackdrop.open { display: block; }
+  #v85PickerSheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 76dvh;
+    background: var(--cl-canvas);
+    color: var(--cl-ink);
+    border-top-left-radius: var(--cl-r-xl);
+    border-top-right-radius: var(--cl-r-xl);
+    border-top: 1px solid var(--cl-hairline);
+    z-index: 76;
+    display: none;
+    flex-direction: column;
+    padding: 12px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  #v85PickerSheet.open { display: flex; }
+  #v85PickerList {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .v85-picker-item {
+    width: 100%;
+    text-align: left;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: var(--cl-r-md);
+    border: 1px solid var(--cl-hairline);
+    background: var(--cl-surface-soft);
+    color: var(--cl-ink);
+    font-size: 13.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .v85-picker-item.is-selected {
+    background: var(--cl-primary-soft);
+    border-color: var(--cl-primary-border);
+    color: var(--cl-primary);
+    font-weight: 600;
+  }
+}
+
+/* v90.39: Keep toast non-blocking above bottom-nav on Mobile and bottom-right on Desktop */
+html body #toastContainer {
+  top: auto !important;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
+  right: 1.25rem !important;
+  left: auto !important;
+  max-width: min(420px, calc(100vw - 2rem)) !important;
+}
+@media (max-width: 767px) {
+  html body #toastContainer {
+    top: auto !important;
+    bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)) !important;
+    right: 0.75rem !important;
+    left: 0.75rem !important;
+    max-width: calc(100vw - 1.5rem) !important;
+    align-items: center !important;
+  }
+}
