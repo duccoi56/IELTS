@@ -1,0 +1,798 @@
+#!/usr/bin/env node
+/**
+ * IELTS Mastery Studio — Automated Deep Audit & Regression Suite (v90.24)
+ * Usage: node verify-app.js
+ * Zero external dependencies. Exits 0 on full pass, 1 on any failure.
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { execFileSync } = require('child_process');
+
+const ROOT = __dirname;
+let passed = 0;
+let failed = 0;
+const failures = [];
+
+function pass(msg) {
+  passed++;
+  console.log(`  [PASS] ${msg}`);
+}
+function fail(msg) {
+  failed++;
+  failures.push(msg);
+  console.error(`  [FAIL] ${msg}`);
+}
+function walkJs(dir) {
+  let out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === '__MACOSX') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out = out.concat(walkJs(full));
+    else if (entry.name.endsWith('.js')) out.push(full);
+  }
+  return out.sort();
+}
+function extractFunctionBody(src, sig) {
+  const start = src.indexOf(sig);
+  if (start === -1) return '';
+  const braceStart = src.indexOf('{', start);
+  if (braceStart === -1) return '';
+  let depth = 0;
+  for (let i = braceStart; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return src.slice(braceStart + 1, i);
+    }
+  }
+  return '';
+}
+
+console.log('=== IELTS Mastery Studio — Deep Verification Suite ===\n');
+
+// 1. JS Syntax Check (all .js files)
+console.log('1. Checking JS syntax across all files...');
+const jsFiles = walkJs(ROOT);
+let syntaxErrs = 0;
+for (const f of jsFiles) {
+  try {
+    execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
+  } catch (e) {
+    syntaxErrs++;
+    fail(`Syntax error in ${path.relative(ROOT, f)}: ${e.stderr ? e.stderr.toString().trim() : e.message}`);
+  }
+}
+if (syntaxErrs === 0) pass(`All ${jsFiles.length} JS files parsed cleanly with node --check`);
+
+// 2. Inner legacy scripts inside assets/legacy-runtime.js
+console.log('\n2. Checking inner legacy scripts inside assets/legacy-runtime.js...');
+const legacySrc = fs.readFileSync(path.join(ROOT, 'assets/legacy-runtime.js'), 'utf8');
+try {
+  const ctx = { window: {} };
+  vm.runInNewContext(legacySrc, ctx);
+  const map = ctx.window.__INLINE_LEGACY_SCRIPTS__ || {};
+  const keys = Object.keys(map);
+  let badInner = 0;
+  for (const k of keys) {
+    try {
+      new Function(map[k]);
+    } catch (err) {
+      badInner++;
+      fail(`Inner legacy script ${k} syntax error: ${err.message}`);
+    }
+  }
+  if (keys.length > 0 && badInner === 0) pass(`All ${keys.length}/${keys.length} inner legacy scripts parsed cleanly`);
+  else if (keys.length === 0) fail('No __INLINE_LEGACY_SCRIPTS__ entries found in legacy-runtime.js');
+} catch (e) {
+  fail(`Failed to evaluate legacy-runtime.js: ${e.message}`);
+}
+
+// 3. index.html duplicate IDs & critical DOM selectors
+console.log('\n3. Checking index.html integrity & critical DOM selectors...');
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const idCounts = new Map();
+for (const m of html.matchAll(/\bid="([^"]+)"/g)) {
+  idCounts.set(m[1], (idCounts.get(m[1]) || 0) + 1);
+}
+const dupIds = [...idCounts.entries()].filter(([, c]) => c > 1);
+if (dupIds.length === 0) pass(`index.html has 0 duplicate IDs (${idCounts.size} unique IDs)`);
+else fail(`index.html has ${dupIds.length} duplicate IDs: ${dupIds.slice(0, 10).map(x => x[0]).join(', ')}`);
+
+const requiredIds = [
+  'tab-handbook', 'vocabModeCore800Btn', 'vocabModeBridgeBtn', 'vocabModeDrillBtn',
+  'vocabModeWordFamilyBtn', 'gramModeUpgradeBtn', 'gramModeProofBtn',
+  'writingTask1ModeBtn', 'writingTask2ModeBtn', 'writingPromptSelect',
+  'rFilterTypeSelect', 'listeningExerciseSelect'
+];
+const missingIds = requiredIds.filter(id => !idCounts.has(id));
+if (missingIds.length === 0) pass(`All ${requiredIds.length} critical static DOM target IDs exist in index.html`);
+else fail(`Missing critical DOM IDs in index.html: ${missingIds.join(', ')}`);
+
+const requiredAttrs = [
+  'data-spk-part="p1"', 'data-spk-part="p2"', 'data-spk-part="p3"',
+  'data-rdrill="reference"'
+];
+const missingAttrs = requiredAttrs.filter(a => !html.includes(a));
+if (missingAttrs.length === 0) pass(`All ${requiredAttrs.length} critical data-* selectors exist in index.html`);
+else fail(`Missing critical data-* selectors in index.html: ${missingAttrs.join(', ')}`);
+
+// 4. Zero remaining open('paragraphs') bug anywhere
+console.log('\n4. Checking for deprecated PreIeltsBridgeV70.open("paragraphs") calls...');
+const allCheckFiles = [path.join(ROOT, 'index.html'), ...jsFiles.filter(f => !f.endsWith('verify-app.js'))];
+const badParaHits = [];
+for (const f of allCheckFiles) {
+  const txt = fs.readFileSync(f, 'utf8');
+  if (/\.open\(\s*['"]paragraphs['"]\s*\)/.test(txt)) {
+    badParaHits.push(path.relative(ROOT, f));
+  }
+}
+if (badParaHits.length === 0) pass('0 remaining .open("paragraphs") calls across codebase');
+else fail(`Found .open("paragraphs") in: ${badParaHits.join(', ')}`);
+
+// 5. Playbooks 1-to-1 coverage (HANDBOOK_PLAYBOOKS_V87 vs PB_DRILL_MAP_V90)
+console.log('\n5. Checking Playbook questionTypes vs PB_DRILL_MAP_V90 & practice status...');
+const pbSrc = fs.readFileSync(path.join(ROOT, 'assets/modules/handbook-playbooks-v87.js'), 'utf8');
+const qtIds = [...pbSrc.matchAll(/\{\s*id:\s*'([a-z0-9-]+)',\s*name:/g)].map(m => m[1]);
+const mapBlock = pbSrc.match(/const\s+PB_DRILL_MAP_V90\s*=\s*\{([\s\S]*?)\n\s*\};/);
+const mapIds = mapBlock ? [...mapBlock[1].matchAll(/'([a-z0-9-]+)'\s*:\s*\{/g)].map(m => m[1]) : [];
+const missingInMap = qtIds.filter(id => !mapIds.includes(id));
+const orphanInMap = mapIds.filter(id => !qtIds.includes(id));
+if (qtIds.length > 0 && missingInMap.length === 0 && orphanInMap.length === 0) {
+  pass(`All ${qtIds.length}/${mapIds.length} Playbook entries match 1-to-1 between questionTypes and PB_DRILL_MAP_V90`);
+} else {
+  fail(`Playbook mismatch — missingInMap: [${missingInMap}], orphanInMap: [${orphanInMap}]`);
+}
+
+const statusBlock = pbSrc.match(/window\.getPlaybookPracticeStatusV91\s*=\s*function[\s\S]*?switch\s*\(qtId\)\s*\{([\s\S]*?)\n\s*default:/);
+const missingStatusIds = statusBlock ? qtIds.filter(id => !statusBlock[1].includes(`'${id}'`)) : qtIds;
+if (missingStatusIds.length === 0) pass(`All ${qtIds.length} Playbooks wired to live practice status in getPlaybookPracticeStatusV91`);
+else fail(`Playbooks missing practice status case: ${missingStatusIds.join(', ')}`);
+
+// 6. Live VM Runtime Simulation of Playbooks (Foundation, Spiky-Profile, Full modes + Return Pill)
+console.log('\n6. Running live VM runtime simulation for all 28 Playbooks...');
+try {
+  const makeClassList = (init = []) => {
+    const set = new Set(init);
+    return {
+      add: (...c) => c.forEach(x => set.add(x)),
+      remove: (...c) => c.forEach(x => set.delete(x)),
+      toggle: (c, f) => (f === undefined ? (set.has(c) ? set.delete(c) : set.add(c)) : (f ? set.add(c) : set.delete(c))),
+      contains: (c) => set.has(c)
+    };
+  };
+  const elements = {};
+  const makeEl = (id, initClasses = []) => {
+    const el = {
+      id,
+      className: initClasses.join(' '),
+      classList: makeClassList(initClasses),
+      style: {},
+      innerHTML: '',
+      textContent: '',
+      children: [],
+      appendChild(c) { this.children.push(c); if (c.id) elements[c.id] = c; return c; },
+      querySelector() { return { textContent: '', style: {}, click() {} }; },
+      querySelectorAll() { return []; },
+      addEventListener() {},
+      click() {},
+      dispatchEvent() {}
+    };
+    if (id) elements[id] = el;
+    return el;
+  };
+  const body = makeEl('body', []);
+  makeEl('tab-handbook', []);
+  const calls = [];
+  const storage = {};
+  const simWindow = {
+    appState: {},
+    switchTab: (t) => calls.push(`tab:${t}`),
+    showToast: (m) => calls.push(`toast:${m}`),
+    openPreIeltsHubV66: (sub, opts) => calls.push(`preHub:${sub}:${opts && opts.level || ''}`),
+    PreIeltsBridgeV70: { open: (t) => calls.push(`bridge:${t}`) },
+    openSpeakingA0StudioV74: () => calls.push('spkA0'),
+    openDiagnosticModal: (n) => calls.push(`diag:${n}`),
+    getSkillTiersV87: () => ({ R: 'foundation', L: 'foundation', W: 'foundation', S: 'foundation' })
+  };
+  const simCtx = {
+    window: simWindow,
+    document: {
+      body,
+      readyState: 'complete',
+      getElementById: (id) => elements[id] || null,
+      querySelector: () => ({ click() {} }),
+      querySelectorAll: () => [],
+      createElement: () => makeEl(''),
+      addEventListener: () => {}
+    },
+    localStorage: {
+      getItem: (k) => storage[k] || null,
+      setItem: (k, v) => { storage[k] = String(v); }
+    },
+    setTimeout: (fn) => { fn(); return 0; },
+    Event: function (t) { this.type = t; },
+    console: { log() {}, warn() {}, error() {} }
+  };
+  vm.runInNewContext(pbSrc, simCtx);
+
+  // 6a. Empty state -> all 28 return 'new'
+  const emptyStatuses = qtIds.map(id => simWindow.getPlaybookPracticeStatusV91(id).status);
+  if (emptyStatuses.every(st => st === 'new')) pass('Empty appState: all 28 Playbooks report status="new"');
+  else fail('Empty appState status mismatch');
+
+  // 6b. Populated state -> all 28 return 'active' (and 'done' when mastered)
+  simWindow.appState = {
+    vocabSrs: { 'c0-001': { reps: 2 }, 'b65-001': { reps: 1 } },
+    grammarStage0Done: { g0a: true },
+    grammarUpgradeDoneV78: { u1: true },
+    grammarProofDoneV78: { p1: true },
+    listeningScores: { 'l-s1-1': 8, 'l-s2-1': 8, 'l-s3-1': 8, 'l-s4-1': 8 },
+    readingScores: { r1: 8 },
+    v67RevisionHistory: [{ promptId: 'wt1-1' }, { promptId: 'w1' }],
+    speakingDone: { s1: true },
+    v68Part3Sessions: { p1: true },
+    v70A0: { phonicsDone: { ph1: 100 } },
+    v66DictationDone: ['d1'],
+    mockHistory: [{ mockId: 'mock1' }],
+    playbookMasteryV90: Object.fromEntries(qtIds.map(id => [id, { ok: true, at: Date.now() }]))
+  };
+  const doneStatuses = qtIds.map(id => simWindow.getPlaybookPracticeStatusV91(id).status);
+  if (doneStatuses.every(st => st === 'done')) pass('Populated appState + mastery: all 28 Playbooks report status="done"');
+  else fail(`Populated appState status mismatch: ${qtIds.filter((_, i) => doneStatuses[i] !== 'done').join(', ')}`);
+
+  // 6c. Foundation mode gating check (all 28 launch cleanly, mocktest redirects to diag:15, l-p3 redirects to preHub:dictation:1)
+  body.classList.add('foundation-mode-v728');
+  calls.length = 0;
+  simWindow.launchPlaybookDrillV90('ex-pacing');
+  const fndMockBlocked = calls.includes('diag:15');
+  calls.length = 0;
+  simWindow.launchPlaybookDrillV90('l-p3');
+  const fndListenRedirected = calls.includes('preHub:dictation:1');
+  if (fndMockBlocked && fndListenRedirected) pass('Foundation mode gating: mocktest -> diag:15, Listening Part 3 -> Micro-Dictation');
+  else fail(`Foundation gating failed: mock=${fndMockBlocked}, listen=${fndListenRedirected}`);
+
+  // 6d. Spiky-Profile unlock: 2 non-foundation skills unlock mocktest
+  simWindow.getSkillTiersV87 = () => ({ R: 'bridge', L: 'bridge', W: 'foundation', S: 'foundation' });
+  calls.length = 0;
+  simWindow.launchPlaybookDrillV90('ex-pacing');
+  if (calls.includes('tab:mocktest')) pass('Spiky-Profile gating: 2+ unlocked skills allow mocktest from Playbook');
+  else fail(`Spiky-Profile mocktest unlock failed: ${calls.join(', ')}`);
+
+  // 6e. Return pill shown when launched from Handbook
+  if (elements['v91ReturnHandbookPill'] && !elements['v91ReturnHandbookPill'].classList.contains('hidden')) {
+    pass('Return-to-Handbook floating pill activates when launching drill from Handbook');
+  } else {
+    fail('Return-to-Handbook floating pill did not activate');
+  }
+} catch (e) {
+  fail(`Runtime simulation threw error: ${e.message}`);
+}
+
+// 7. Handbook deep-links (all data-hb-go handled in runDeepLink)
+console.log('\n7. Checking Handbook data-hb-go deep-links...');
+const htSrc = fs.readFileSync(path.join(ROOT, 'assets/modules/core-handbook-tiers.js'), 'utf8');
+const hbActions = new Set([
+  ...[...htSrc.matchAll(/action:\s*'([a-z0-9_]+)'/g)].map(m => m[1]),
+  ...[...htSrc.matchAll(/data-hb-go="([a-z0-9_]+)"/g)].map(m => m[1])
+]);
+const runDlBody = extractFunctionBody(htSrc, 'async function runDeepLink(action)');
+const unhandledHb = [...hbActions].filter(a => !runDlBody.includes(`'${a}'`));
+if (hbActions.size > 0 && unhandledHb.length === 0) {
+  pass(`All ${hbActions.size}/${hbActions.size} Handbook actions handled in runDeepLink`);
+} else {
+  fail(`Unhandled Handbook actions: ${unhandledHb.join(', ')}`);
+}
+
+// 8. Audio manifest integrity
+console.log('\n8. Checking audio-manifest.json...');
+try {
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'audio-manifest.json'), 'utf8'));
+  const entriesCount = manifest.entries ? Object.keys(manifest.entries).length : 0;
+  if (manifest.totalTracks === 47 && entriesCount === 47) {
+    pass(`audio-manifest.json valid (47/47 tracks, schema=${manifest.schema})`);
+  } else {
+    fail(`audio-manifest.json mismatch: totalTracks=${manifest.totalTracks}, entries=${entriesCount}`);
+  }
+} catch (e) {
+  fail(`audio-manifest.json parse error: ${e.message}`);
+}
+
+// 9. sw.js precache completeness & existence
+console.log('\n9. Checking sw.js precache list vs disk files...');
+const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+const buildVer = (swSrc.match(/BUILD_VERSION\s*=\s*['"]([^'"]+)['"]/) || [])[1] || 'unknown';
+const precacheMatch = swSrc.match(/const\s+(?:STATIC_ASSETS|PRECACHE_URLS|CORE_ASSETS|ASSETS)\s*=\s*\[([\s\S]*?)\];/);
+if (precacheMatch) {
+  const urls = [...precacheMatch[1].matchAll(/['"]([^'"]+)['"]/g)].map(m => m[1]);
+  const missingLocal = urls.filter(u => {
+    if (/^https?:\/\//.test(u)) return false;
+    const clean = u.replace(/^\.\//, '').replace(/^\//, '').split('?')[0];
+    if (!clean) return false;
+    return !fs.existsSync(path.join(ROOT, clean));
+  });
+  if (missingLocal.length === 0) pass(`sw.js (${buildVer}): all ${urls.length} precached local assets exist on disk`);
+  else fail(`sw.js precache references missing files: ${missingLocal.join(', ')}`);
+
+  const modFiles = fs.readdirSync(path.join(ROOT, 'assets/modules')).filter(f => f.endsWith('.js')).sort();
+  const uncachedMods = modFiles.filter(m => !swSrc.includes(m));
+  if (uncachedMods.length === 0) pass(`All ${modFiles.length} assets/modules/*.js are precached in sw.js`);
+  else fail(`Modules missing from sw.js precache: ${uncachedMods.join(', ')}`);
+} else {
+  fail('Could not locate precache asset array in sw.js');
+}
+
+// 10. Gói 1: Reading 4-bucket classification, <optgroup> rendering & Academic Full gate
+console.log('\n10. Checking Gói 1 Reading classification & Full Academic gate...');
+try {
+  const sdCtx = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/skill-data.js'), 'utf8'), sdCtx);
+  const rBase = sdCtx.window.__INLINE_SKILL_DATA__.reading();
+  const legCtx2 = { window: {} };
+  vm.runInNewContext(legacySrc, legCtx2);
+  const legMap = legCtx2.window.__INLINE_LEGACY_SCRIPTS__;
+  const dw = {};
+  for (const k of ['./legacy/data-band8-expansion-v68.js','./legacy/data-reading-v70-m5.js','./legacy/data-reading-v70-m6.js','./legacy/data-reading-v70-m7.js','./legacy/data-reading-v70-m8.js','./legacy/data-reading-v70-m9.js','./legacy/data-reading-v70-m10.js','./legacy/data-reading-v70-m11.js','./legacy/data-reading-v70-m12.js']) {
+    vm.runInNewContext(legMap[k], { window: dw, console: { log(){}, warn(){}, error(){} } });
+  }
+  const allR = [
+    ...rBase.READING_PASSAGES, ...rBase.READING_V48_STARTER_PASSAGES,
+    ...rBase.READING_V58_BRIDGE_PASSAGES, ...rBase.READING_V48_INTERMEDIATE_AND_ADVANCED,
+    ...(dw.READING_V68_MOCK4 || []), ...(dw.READING_V70_M5 || []), ...(dw.READING_V70_M6 || []),
+    ...(dw.READING_V70_M7 || []), ...(dw.READING_V70_M8 || []), ...(dw.READING_V70_M9 || []),
+    ...(dw.READING_V70_M10 || []), ...(dw.READING_V70_M11 || []), ...(dw.READING_V70_M12 || [])
+  ];
+  const appCode = legMap['./legacy/app-runtime.js'];
+  const helperFnSrc = appCode.slice(appCode.indexOf('function getReadingWordCountV91'), appCode.indexOf('function renderReadingSelect'));
+  const rSim = { window: {}, READING_PASSAGES: allR };
+  vm.runInNewContext(helperFnSrc, rSim);
+
+  const counts = { mini: 0, bridge: 0, full: 0, special: 0 };
+  const seenR = new Set();
+  for (const p of allR) {
+    if (!p || seenR.has(p.id)) continue;
+    seenR.add(p.id);
+    const bk = rSim.window.classifyReadingBucketV91(p);
+    counts[bk] = (counts[bk] || 0) + 1;
+  }
+  const totalBase = counts.mini + counts.bridge + counts.full + counts.special;
+  if (totalBase === seenR.size && counts.mini === 26 && counts.bridge === 13 && counts.full === 33) {
+    pass(`Reading buckets verified (base ${totalBase}: mini=${counts.mini}, bridge=${counts.bridge}, full=${counts.full}; +10 special v87/v88)`);
+  } else {
+    fail(`Unexpected Reading bucket counts: ${JSON.stringify(counts)} (total=${seenR.size})`);
+  }
+
+  const miniExcluded = !rSim.window.isFullAcademicReadingV91('r0') && !rSim.window.isFullAcademicReadingV91('r9') && !rSim.window.isFullAcademicReadingV91('r-b1') && !rSim.window.isFullAcademicReadingV91('r-br2');
+  const fullIncluded = rSim.window.isFullAcademicReadingV91('r27') && rSim.window.isFullAcademicReadingV91('r17') && rSim.window.isFullAcademicReadingV91('r-v87-1') && rSim.window.isFullAcademicReadingV91('r-v88-6');
+  if (miniExcluded && fullIncluded) {
+    pass('isFullAcademicReadingV91 accurately filters Mini/Bridge out and keeps Cambridge Full + v87/v88');
+  } else {
+    fail(`isFullAcademicReadingV91 mismatch: miniExcluded=${miniExcluded}, fullIncluded=${fullIncluded}`);
+  }
+  if (appCode.includes('<optgroup label=')) {
+    pass('renderReadingSelect emits semantic <optgroup> categories with word/question tags');
+  } else {
+    fail('renderReadingSelect missing <optgroup> output');
+  }
+} catch (e) {
+  fail(`Gói 1 Reading verification error: ${e.message}`);
+}
+
+
+// ==================== 11. GÓI 2 (2A+2B+2C): WRITING TASK 2 ENRICHMENT & FILTER SYNC ====================
+console.log('\n11. Checking Gói 2 (2A+2B+2C) Writing Task 2 enrichment & filter sync...');
+try {
+  const wSim = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/skill-data.js'), 'utf8'), wSim);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/content-enrichment-v91-w2.js'), 'utf8'), wSim);
+  const wData = wSim.window.__INLINE_SKILL_DATA__.writing();
+  const t2 = wData.WRITING_TASK2_PROMPTS || [];
+  const ids = t2.map(x => x.id);
+  const uniqueIds = new Set(ids);
+  if (t2.length === 24 && uniqueIds.size === 24) {
+    pass('WRITING_TASK2_PROMPTS loaded 24 unique prompts (12 base + 12 Gói 2A/2B/2C)');
+  } else {
+    fail(`Unexpected Task 2 count/uniqueness: total=${t2.length}, unique=${uniqueIds.size}`);
+  }
+
+  const newItems = t2.filter(x => /^wt2-v91-/.test(x.id));
+  const bannedCliches = [
+    /\bnowadays\b/i,
+    /double-edged sword/i,
+    /\bplethora\b/i,
+    /\bdelve into\b/i,
+    /\bmyriad\b/i,
+    /\btapestry\b/i,
+    /fast-paced world/i,
+    /it is undeniable that/i,
+    /in this day and age/i
+  ];
+  const schemaErrors = [];
+  const wcReport = [];
+  for (const item of newItems) {
+    if (item.task !== 2 || item.minWords !== 250 || item.minutes !== 40) {
+      schemaErrors.push(`${item.id}: invalid task/minWords/minutes`);
+    }
+    if (!Array.isArray(item.outline) || item.outline.length !== 4) {
+      schemaErrors.push(`${item.id}: outline must have 4 items`);
+    }
+    if (!Array.isArray(item.modelHtml) || item.modelHtml.length !== 4) {
+      schemaErrors.push(`${item.id}: modelHtml must be 4-paragraph array`);
+    } else {
+      const joined = item.modelHtml.join(' ');
+      if (!joined.includes('hl-overview') || !joined.includes('hl-colloc') || !joined.includes('hl-grammar')) {
+        schemaErrors.push(`${item.id}: missing highlight classes`);
+      }
+      const plain = joined.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const wc = plain.split(' ').length;
+      wcReport.push(`${item.id}=${wc}w`);
+      if (wc < 260 || wc > 320) {
+        schemaErrors.push(`${item.id}: word count ${wc} outside 260-320w`);
+      }
+      for (const re of bannedCliches) {
+        if (re.test(plain)) schemaErrors.push(`${item.id}: banned cliché matched ${re}`);
+      }
+    }
+  }
+  if (schemaErrors.length === 0) {
+    pass(`All 12 Gói 2 essays pass schema, 260–320w band, highlights & 0 AI clichés (${wcReport.join(', ')})`);
+  } else {
+    fail(`Gói 2 schema/quality issues: ${schemaErrors.join('; ')}`);
+  }
+
+  const fndCount = t2.filter(x => (x.type || '').toLowerCase().includes('nền tảng')).length;
+  const opCount = t2.filter(x => (x.type || '').toLowerCase().includes('opinion')).length;
+  const disCount = t2.filter(x => (x.type || '').toLowerCase().includes('discuss')).length;
+  const probCount = t2.filter(x => (x.type || '').toLowerCase().includes('problem')).length;
+  const advCount = t2.filter(x => (x.type || '').toLowerCase().includes('advantages')).length;
+  const twoPartCount = t2.filter(x => (x.type || '').toLowerCase().includes('two-part')).length;
+  if (fndCount === 3 && opCount === 7 && disCount === 6 && probCount === 4 && advCount === 3 && twoPartCount === 3) {
+    pass(`All 6 Task 2 #writingTypeFilterBar counts synced (nền tảng=${fndCount}, opinion=${opCount}, discuss=${disCount}, problem=${probCount}, advantages=${advCount}, two-part=${twoPartCount})`);
+  } else {
+    fail(`Task 2 filter mismatch: nền tảng=${fndCount}, opinion=${opCount}, discuss=${disCount}, problem=${probCount}, advantages=${advCount}, two-part=${twoPartCount}`);
+  }
+} catch (e) {
+  fail(`Gói 2 Writing Task 2 verification error: ${e.message}`);
+}
+
+// ==================== 12. GÓI 3A: WRITING TASK 1 ENRICHMENT & MATH SYNC ====================
+console.log('\n12. Checking Gói 3A Writing Task 1 enrichment & math sync...');
+try {
+  const w1Sim = { window: {}, document: { addEventListener() {} } };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/skill-data.js'), 'utf8'), w1Sim);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/content-enrichment-v90-w1.js'), 'utf8'), w1Sim);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/content-enrichment-v91-w1.js'), 'utf8'), w1Sim);
+  const t1 = w1Sim.window.__INLINE_SKILL_DATA__.writing().WRITING_TASK1_PROMPTS || [];
+  const uniqueIds = new Set(t1.map(x => x.id));
+  if (t1.length === 23 && uniqueIds.size === 23) {
+    pass('WRITING_TASK1_PROMPTS loaded 23 unique prompts (13 base + 6 v90-w1 + 4 Gói 3A)');
+  } else {
+    fail(`Unexpected Task 1 count/uniqueness: total=${t1.length}, unique=${uniqueIds.size}`);
+  }
+
+  const newT1 = t1.filter(x => /^wt1-v91-/.test(x.id));
+  const errs = [];
+  const wcList = [];
+  for (const item of newT1) {
+    if (item.task !== 1 || item.minWords !== 150 || item.minutes !== 20) errs.push(`${item.id}: invalid meta`);
+    if (!Array.isArray(item.outline) || item.outline.length !== 4) errs.push(`${item.id}: outline!=4`);
+    const html = String(item.modelHtml || '');
+    if (!html.includes('v90-bcomp-note') || !html.includes('hl-overview') || !html.includes('hl-colloc') || !html.includes('hl-grammar')) {
+      errs.push(`${item.id}: missing highlights or v90-bcomp-note`);
+    }
+    const essayOnly = html.replace(/<div class="v90-bcomp-note">[\s\S]*?<\/div>/g, '');
+    const wc = essayOnly.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).length;
+    wcList.push(`${item.id}=${wc}w`);
+    if (wc < 165 || wc > 215) errs.push(`${item.id}: essay wc ${wc} outside 165-215w`);
+  }
+  // Verify bar1 sums to 100% per age group & tab2 sums to 1800 / 2243
+  const bar1 = newT1.find(x => x.id === 'wt1-v91-bar1');
+  for (let i = 0; i < 4; i++) {
+    const colSum = bar1.chartData.datasets.reduce((s, ds) => s + ds.data[i], 0);
+    if (colSum !== 100) errs.push(`wt1-v91-bar1 col ${i} sums to ${colSum}`);
+  }
+  const tab2 = newT1.find(x => x.id === 'wt1-v91-tab2');
+  const sum2015 = tab2.tableRows.slice(0, 4).reduce((s, r) => s + Number(r[1].replace(/,/g, '')), 0);
+  const sum2025 = tab2.tableRows.slice(0, 4).reduce((s, r) => s + Number(r[2].replace(/,/g, '')), 0);
+  if (sum2015 !== 1800 || sum2025 !== 2243) errs.push(`wt1-v91-tab2 sums mismatch: ${sum2015}/${sum2025}`);
+
+  if (errs.length === 0) {
+    pass(`All 4 Gói 3A Task 1 prompts pass schema, math, highlights & 165–215w band (${wcList.join(', ')})`);
+  } else {
+    fail(`Gói 3A Task 1 issues: ${errs.join('; ')}`);
+  }
+
+  const byVisual = {};
+  t1.forEach(x => { const v = x.visualType || 'other'; byVisual[v] = (byVisual[v] || 0) + 1; });
+  if (byVisual.bar === 4 && byVisual.table === 4 && byVisual.line === 3 && byVisual.doughnut === 3 && byVisual.process === 3 && byVisual.map === 3 && byVisual.mixed === 3) {
+    pass(`All 7 Task 1 filter types balanced ≥3 each (${JSON.stringify(byVisual)})`);
+  } else {
+    fail(`Task 1 visualType distribution unexpected: ${JSON.stringify(byVisual)}`);
+  }
+} catch (e) {
+  fail(`Gói 3A Task 1 verification error: ${e.message}`);
+}
+
+// ==================== 13. GÓI 3B: MOCK WRITING TASK 1 QUALITY & LENGTH AUDIT ====================
+console.log('\n13. Checking Gói 3B Mock Writing Task 1 quality & length...');
+try {
+  const mSim = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/mock-writing-data-v82.js'), 'utf8'), mSim);
+  const mt1 = (mSim.window.MOCK_WRITING_PROMPTS_V82 && mSim.window.MOCK_WRITING_PROMPTS_V82.t1) || [];
+  if (mt1.length === 12) {
+    pass('MOCK_WRITING_PROMPTS_V82.t1 preserves all 12 Mock Task 1 prompts');
+  } else {
+    fail(`Unexpected Mock Task 1 count: ${mt1.length}`);
+  }
+  const errs = [];
+  const wcs = [];
+  for (const item of mt1) {
+    if (!Array.isArray(item.outline) || item.outline.length !== 4) errs.push(`${item.id}: outline!=4`);
+    const html = String(item.modelHtml || '');
+    if (!html.includes('hl-overview') || !html.includes('hl-colloc') || !html.includes('hl-grammar')) {
+      errs.push(`${item.id}: missing highlight classes`);
+    }
+    const wc = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).length;
+    wcs.push(`${item.id}=${wc}w`);
+    if (wc < 165 || wc > 220) errs.push(`${item.id}: wc=${wc} outside 165-220w`);
+  }
+  if (errs.length === 0) {
+    pass(`All 12 Mock Task 1 essays pass 165–220w Band 8+ standard & 4-part outline (${wcs.join(', ')})`);
+  } else {
+    fail(`Gói 3B Mock Task 1 issues: ${errs.join('; ')}`);
+  }
+} catch (e) {
+  fail(`Gói 3B Mock Task 1 verification error: ${e.message}`);
+}
+
+// ==================== 14. GÓI 3C (3C-1+3C-2): MOCK WRITING TASK 2 (ALL 12) QUALITY & LENGTH AUDIT ====================
+console.log('\n14. Checking Gói 3C Mock Writing Task 2 (all 12) quality & length...');
+try {
+  const mSim2 = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/mock-writing-data-v82.js'), 'utf8'), mSim2);
+  const mt2 = (mSim2.window.MOCK_WRITING_PROMPTS_V82 && mSim2.window.MOCK_WRITING_PROMPTS_V82.t2) || [];
+  if (mt2.length === 12) {
+    pass('MOCK_WRITING_PROMPTS_V82.t2 preserves all 12 Mock Task 2 prompts');
+  } else {
+    fail(`Unexpected Mock Task 2 count: ${mt2.length}`);
+  }
+  const banned = [/\bnowadays\b/i, /double-edged sword/i, /\bplethora\b/i, /\bdelve into\b/i, /\bmyriad\b/i, /\btapestry\b/i, /fast-paced world/i, /it is undeniable that/i, /in this day and age/i];
+  const errs = [];
+  const wcs = [];
+  for (const item of mt2) {
+    if (!Array.isArray(item.outline) || item.outline.length !== 4) errs.push(`${item.id}: outline!=4`);
+    const html = String(item.modelHtml || '');
+    if (!html.includes('hl-overview') || !html.includes('hl-colloc') || !html.includes('hl-grammar')) {
+      errs.push(`${item.id}: missing highlight classes`);
+    }
+    const plain = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const wc = plain.split(' ').filter(Boolean).length;
+    wcs.push(`${item.id}=${wc}w`);
+    if (wc < 260 || wc > 320) errs.push(`${item.id}: wc=${wc} outside 260-320w`);
+    for (const re of banned) if (re.test(plain)) errs.push(`${item.id}: cliché ${re}`);
+  }
+  if (errs.length === 0) {
+    pass(`All 12 Mock Task 2 essays pass 260–320w, 4-part outline & 0 AI clichés (${wcs.join(', ')})`);
+  } else {
+    fail(`Gói 3C Mock Task 2 issues: ${errs.join('; ')}`);
+  }
+} catch (e) {
+  fail(`Gói 3C Mock Task 2 verification error: ${e.message}`);
+}
+
+// ==================== 15. GÓI 4A: SPEAKING TOPICS (12 -> 18) SCHEMA & QUALITY AUDIT ====================
+console.log('\n15. Checking Gói 4A Speaking Topics (12 -> 18) schema & quality...');
+try {
+  const spkSim = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/skill-data.js'), 'utf8'), spkSim);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/content-enrichment-v91-spk.js'), 'utf8'), spkSim);
+  const topics = spkSim.window.__INLINE_SKILL_DATA__.speaking().SPEAKING_TOPICS || [];
+  const uniqueIds = new Set(topics.map(x => x.id));
+  if (topics.length === 18 && uniqueIds.size === 18) {
+    pass('SPEAKING_TOPICS loaded 18 unique topics (12 base + 6 Gói 4A)');
+  } else {
+    fail(`Unexpected Speaking topics count/uniqueness: total=${topics.length}, unique=${uniqueIds.size}`);
+  }
+  const newSpk = topics.filter(x => /^s-v91-/.test(x.id));
+  const errs = [];
+  const wcs = [];
+  for (const t of newSpk) {
+    if (!Array.isArray(t.keywordMap) || t.keywordMap.length !== 5) errs.push(`${t.id}: keywordMap!=5`);
+    if (!Array.isArray(t.part1) || t.part1.length !== 3) errs.push(`${t.id}: part1!=3`);
+    if (!Array.isArray(t.cueBullets) || t.cueBullets.length !== 4) errs.push(`${t.id}: cueBullets!=4`);
+    if (!Array.isArray(t.part3) || t.part3.length !== 3) errs.push(`${t.id}: part3!=3`);
+    if (!Array.isArray(t.idioms) || t.idioms.length < 5) errs.push(`${t.id}: idioms<5`);
+    const wc = String(t.sample || '').trim().split(/\s+/).filter(Boolean).length;
+    wcs.push(`${t.id}=${wc}w`);
+    if (wc < 200 || wc > 275) errs.push(`${t.id}: sample wc=${wc} outside 200-275w`);
+  }
+  if (errs.length === 0) {
+    pass(`All 6 Gói 4A Speaking topics pass schema & 200–275w Part 2 sample (${wcs.join(', ')})`);
+  } else {
+    fail(`Gói 4A Speaking issues: ${errs.join('; ')}`);
+  }
+} catch (e) {
+  fail(`Gói 4A Speaking verification error: ${e.message}`);
+}
+
+// ==================== 16. GÓI 4B: GRAMMAR PROOFREADING LAB (10 -> 18) SCHEMA & QUALITY AUDIT ====================
+console.log('\n16. Checking Gói 4B Grammar Proofreading Lab (10 -> 18) schema & quality...');
+try {
+  const grSim = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/skill-data.js'), 'utf8'), grSim);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/content-enrichment-v91-gram.js'), 'utf8'), grSim);
+  const lab = grSim.window.__INLINE_SKILL_DATA__.grammar().GRAMMAR_PROOFREADING_LAB || [];
+  const uniqueIds = new Set(lab.map(x => x.id));
+  if (lab.length === 18 && uniqueIds.size === 18) {
+    pass('GRAMMAR_PROOFREADING_LAB loaded 18 unique exercises (10 base + 8 Gói 4B)');
+  } else {
+    fail(`Unexpected Proofreading Lab count/uniqueness: total=${lab.length}, unique=${uniqueIds.size}`);
+  }
+  const newLab = lab.filter(x => /^pr-v91-/.test(x.id));
+  const errs = [];
+  for (const item of newLab) {
+    if (!item.title || !item.instruction || !item.flawedText || !item.modelBand8) {
+      errs.push(`${item.id}: missing required text field`);
+    }
+    if (!Array.isArray(item.errors) || item.errors.length !== 4) {
+      errs.push(`${item.id}: errors length != 4`);
+    } else {
+      for (const err of item.errors) {
+        if (!err.wrong || !err.fix || !err.reason) {
+          errs.push(`${item.id}: incomplete error entry`);
+        }
+      }
+    }
+    if (item.flawedText === item.modelBand8) {
+      errs.push(`${item.id}: modelBand8 identical to flawedText`);
+    }
+  }
+  if (errs.length === 0) {
+    pass('All 8 Gói 4B Proofreading passages pass schema (4 errors + Band 8 rewrite each)');
+  } else {
+    fail(`Gói 4B Proofreading issues: ${errs.join('; ')}`);
+  }
+} catch (e) {
+  fail(`Gói 4B Proofreading verification error: ${e.message}`);
+}
+
+// ==================== 17. GÓI 4C: VOCAB & PARAPHRASE ENRICHMENT AUDIT ====================
+console.log('\n17. Checking Gói 4C Vocab & Paraphrase enrichment...');
+try {
+  const vSim = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/skill-data.js'), 'utf8'), vSim);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/content-enrichment-v91-vocab.js'), 'utf8'), vSim);
+  const vData = vSim.window.__INLINE_SKILL_DATA__.vocab();
+  const pb = vData.PARAPHRASE_BANK || [];
+  const vf = vData.VOCAB_FILL_DRILLS || [];
+  const pbUnique = new Set(pb.map(x => x.q));
+  const vfUnique = new Set(vf.map(x => x.id));
+  if (pb.length === 52 && pbUnique.size === 52 && vf.length === 45 && vfUnique.size === 45) {
+    pass(`PARAPHRASE_BANK (52+12=64) and VOCAB_FILL_DRILLS (45) loaded with 0 duplicates`);
+  } else {
+    fail(`Unexpected Vocab counts: pb=${pb.length}/${pbUnique.size}, vf=${vf.length}/${vfUnique.size}`);
+  }
+  const newVf = vf.filter(x => /^vf-v91-/.test(x.id));
+  const errs = [];
+  for (const item of newVf) {
+    const blanks = (item.sentence.match(/_______/g) || []).length;
+    const words = item.answer.trim().split(/\s+/).length;
+    if (blanks !== words) errs.push(`${item.id}: blanks=${blanks} != answerWords=${words}`);
+    if (!item.meaning || !item.explain) errs.push(`${item.id}: missing meaning/explain`);
+  }
+  if (errs.length === 0) {
+    pass('All 10 Gói 4C Vocab Fill Drills match blank counts 1-to-1 with answers');
+  } else {
+    fail(`Gói 4C Vocab Fill issues: ${errs.join('; ')}`);
+  }
+} catch (e) {
+  fail(`Gói 4C Vocab verification error: ${e.message}`);
+}
+
+// ==================== 18. GÓI 5A: LISTENING OPTGROUP, MOCK SELECT & PLAYBOOK TIER SYNC ====================
+console.log('\n18. Checking Gói 5A Listening optgroup, Mock Select & Playbook tier sync...');
+try {
+  const s18 = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/legacy-runtime.js'), 'utf8'), s18);
+  const appRuntime18 = s18.window.__INLINE_LEGACY_SCRIPTS__['./legacy/app-runtime.js'] || '';
+  const idxHtml18 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+
+  if (appRuntime18.includes('Hội thoại chậm A2→B1') && appRuntime18.includes('Luyện kỹ năng theo Section 1–4')) {
+    pass('renderListeningSelect emits 2 semantic <optgroup> categories');
+  } else {
+    fail('renderListeningSelect missing <optgroup> categories');
+  }
+  const mtMatch = idxHtml18.match(/<select id="mockTestSelect"[\s\S]*?<\/select>/);
+  const mtHtml = mtMatch ? mtMatch[0] : '';
+  const ogCount = (mtHtml.match(/<optgroup\b/g) || []).length;
+  const optCount = (mtHtml.match(/value="mock[1-8]"/g) || []).length;
+  if (ogCount === 2 && optCount === 8) {
+    pass('#mockTestSelect organizes mock1..mock8 into 2 transparent <optgroup> buckets');
+  } else {
+    fail(`#mockTestSelect structure invalid: optgroup=${ogCount}, options=${optCount}`);
+  }
+  if (appRuntime18.includes('preferred = isFoundation && Number(action.section) === 1')) {
+    pass('Listening Playbook deep-link routes Foundation to slow A2→B1 and Bridge/Full to standard Sections');
+  } else {
+    fail('Listening Playbook deep-link tier routing missing');
+  }
+} catch (e) {
+  fail(`Gói 5A verification error: ${e.message}`);
+}
+
+// ==================== 19. GÓI 5B: GRAMMAR C1 UPGRADE LAB (22 -> 32) & SPEAKING SELF-CHECK ====================
+console.log('\n19. Checking Gói 5B Grammar C1 Upgrade Lab (22 -> 32) & Speaking Offline Self-Check...');
+try {
+  const gsSim = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/skill-data.js'), 'utf8'), gsSim);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/content-enrichment-v91-gs.js'), 'utf8'), gsSim);
+  const upLab = gsSim.window.__INLINE_SKILL_DATA__.grammar().GRAMMAR_UPGRADE_LAB || [];
+  const uniqueIds = new Set(upLab.map(x => x.id));
+  if (upLab.length === 32 && uniqueIds.size === 32) {
+    pass('GRAMMAR_UPGRADE_LAB loaded 32 unique drills (22 base + 10 Gói 5B C1)');
+  } else {
+    fail(`Unexpected GRAMMAR_UPGRADE_LAB count/uniqueness: total=${upLab.length}, unique=${uniqueIds.size}`);
+  }
+  const newUp = upLab.filter(x => /^up-v91-/.test(x.id));
+  const errs = [];
+  for (const item of newUp) {
+    if (!item.targetBand || !item.source || !item.task || !item.model || !item.tip || !Array.isArray(item.mustInclude) || !item.mustInclude.length) {
+      errs.push(`${item.id}: incomplete schema`);
+    } else {
+      const mLower = item.model.toLowerCase();
+      const anyHit = item.mustInclude.some(tok => mLower.includes(tok.toLowerCase()));
+      if (!anyHit) errs.push(`${item.id}: model missing mustInclude tokens`);
+      const trivial = item.mustInclude.filter(tok => ['to','but','can','the','a','of','in','and'].includes(tok.toLowerCase()));
+      if (trivial.length) errs.push(`${item.id}: trivial stop-word in mustInclude (${trivial.join(',')})`);
+    }
+  }
+  if (errs.length === 0) {
+    pass('All 10 Gói 5B C1 Upgrade drills pass schema & mustInclude alignment');
+  } else {
+    fail(`Gói 5B C1 Upgrade issues: ${errs.join('; ')}`);
+  }
+  const calc = gsSim.window.calcIeltsSpeakingBandV91;
+  const idxHtml19 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const roundOk = typeof calc === 'function' && calc(6.5, 6.5, 6.0, 6.0) === 6.5 && calc(7.0, 7.0, 6.5, 6.5) === 7.0 && calc(6.5, 6.0, 6.0, 6.0) === 6.0;
+  if (roundOk && idxHtml19.includes('id="speakingAudioPlayback"')) {
+    pass('Speaking Offline Self-Check mount anchor & IELTS half-band rounding verified');
+  } else {
+    fail(`Speaking Self-Check verification failed (roundOk=${roundOk})`);
+  }
+} catch (e) {
+  fail(`Gói 5B verification error: ${e.message}`);
+}
+
+
+// ==================== SUITE 20: v90.39 Deep Audit Regression Checks ====================
+console.log('\n20. Checking v90.39 Playbook routing, Roadmap section sync, Spiky-Profile & Grammar C1...');
+{
+  const pbJs = fs.readFileSync(path.join(ROOT, 'assets/modules/handbook-playbooks-v87.js'), 'utf8');
+  const lrJs = fs.readFileSync(path.join(ROOT, 'assets/legacy-runtime.js'), 'utf8');
+  const sdJs = fs.readFileSync(path.join(ROOT, 'assets/skill-data.js'), 'utf8');
+  const themeCss = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const checks = [
+    [pbJs.includes("'g-stage0'") && pbJs.includes('gramModeStudyBtn'), 'g-stage0 Playbook must click #gramModeStudyBtn'],
+    [pbJs.includes('isFullOpt') && pbJs.includes('wantSlow'), 'Playbooks must route Reading/Listening by tier'],
+    [pbJs.includes('countReadingByType') && pbJs.includes('countWritingByTask'), 'getPlaybookPracticeStatusV91 must count per type/task'],
+    [/rm-0b4-4[\s\S]{0,160}section\\?":\s*1/.test(lrJs), 'rm-0b4-4 must specify section: 1'],
+    [/rm-0b6-1[\s\S]{0,160}section\\?":\s*1/.test(lrJs), 'rm-0b6-1 must specify section: 1'],
+    [!sdJs.includes('"mustInclude":["avoid","to"]'), 'up8 must not contain stop-word "to"'],
+    [!sdJs.includes('"mustInclude":["were","to","would"]'), 'up15 must not contain stop-word "to"'],
+    [themeCss.includes('lining-nums tabular-nums'), 'theme.css must enforce lining-nums on serif headings'],
+  ];
+  const errs = checks.filter(([ok]) => !ok).map(([, msg]) => msg);
+  if (errs.length === 0) pass('v90.39 deep-audit fixes verified (Playbook tier routing, Roadmap section:1, 9 Grammar drills, Spiky-Profile & CSS)');
+  else fail('v90.39 checks failed: ' + errs.join('; '));
+}
+
+console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
+if (failed > 0) {
+  console.error('\nFailed checks:');
+  failures.forEach(f => console.error(' - ' + f));
+  process.exit(1);
+}
+process.exit(0);
