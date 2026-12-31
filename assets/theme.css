@@ -6053,3 +6053,86 @@ main .text-\[11px\] { font-size: 11.75px; line-height: 1.45; }
     bottom: calc(7.75rem + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+/* ==========================================================================
+   V94.2 VISUAL POLISH, DARK MODE SURFACE HARMONY & WCAG AA+ CONTRAST
+   ========================================================================== */
+/* WCAG AA+ Light Mode brand text contrast on warm stone surfaces (>= 5.8:1) */
+#pomoToggleBtn,
+.v88-band-pill {
+  color: #9a3e22 !important;
+}
+body.dark-mode #pomoToggleBtn,
+body.dark-mode .v88-band-pill {
+  color: #f0a488 !important;
+}
+
+/* WCAG AA+ Dark Mode primary CTA button contrast (>= 5.0:1 with white text) */
+html body.dark-mode .bg-brand-600 {
+  background-color: #b24c2c !important;
+  color: #ffffff !important;
+}
+html body.dark-mode .bg-brand-600:hover {
+  background-color: #9c3f22 !important;
+}
+
+/* Warm espresso Dark Mode harmony — eliminate clashing cold navy (#0f172a) cards */
+html body.dark-mode #v79TodayStack section,
+html body.dark-mode #v79TodayStack #todayPlanV79,
+html body.dark-mode #todayPlanV79,
+html body.dark-mode #fbBarV79W,
+html body.dark-mode #fbBarV79S {
+  background: var(--ui-surface) !important;
+  background-color: var(--ui-surface) !important;
+  border-color: var(--ui-border-strong) !important;
+}
+html body.dark-mode #v79TodayStack #v80NextActionHero {
+  background: linear-gradient(135deg, #2e1b14 0%, #43251a 100%) !important;
+  border: 1px solid rgba(224, 130, 98, 0.34) !important;
+}
+html body.dark-mode #v79TodayStack #v80NextActionHero .bg-white {
+  background-color: #fffdfa !important;
+  color: #9a3e22 !important;
+}
+html body.dark-mode ::-webkit-scrollbar-track {
+  background: #131210;
+}
+html body.dark-mode ::-webkit-scrollbar-thumb {
+  background: #3d3932;
+}
+html body.dark-mode ::-webkit-scrollbar-thumb:hover {
+  background: #575148;
+}
+
+/* Speaking Tab desktop header & topic selector refinement */
+#playSpeakingSampleBtn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#spkRightCol > div > .flex.items-center.justify-between {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+/* Keep #speakingTopicSelect flex-safe with zero overlap against stepper pills */
+#speakingTopicSelect {
+  min-width: 0;
+}
+
+/* Mobile Dashboard checklist checkbox proportion fix */
+@media (max-width: 640px) {
+  html body #todayPlanV79 button.w-6.h-6,
+  html body[data-layout="iphone"] #todayPlanV79 button.w-6.h-6 {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+    padding: 0 !important;
+    border-radius: 7px !important;
+  }
+}
+
+/* Editorial serif heading touch on Reading passage title */
+#readingTitle {
+  font-family: var(--claude-font-display);
+  letter-spacing: -0.015em;
+}

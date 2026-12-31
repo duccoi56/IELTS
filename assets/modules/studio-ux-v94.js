@@ -137,11 +137,27 @@
     hbPill.classList.toggle('v94-pill-lifted', focusVisible);
   }
 
+
+  // 5. Offline-safe Sun/Moon SVG icon for Theme Toggle (prevents blank button when Lucide CDN is offline)
+  const SUN_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+  const MOON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+
+  function syncThemeToggleIcon() {
+    const btn = document.getElementById('themeToggleBtn');
+    if (!btn) return;
+    const isDark = document.body && document.body.classList.contains('dark-mode');
+    const desired = isDark ? 'sun' : 'moon';
+    if (btn.getAttribute('data-v94-icon') === desired && btn.querySelector('svg')) return;
+    btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+    btn.setAttribute('data-v94-icon', desired);
+  }
+
   function boot() {
     setupVocabFilterDisclosure();
     setupFocusModeKeyboard();
     enhanceErrorLogEmptyState();
     syncFloatingDockPositions();
+    syncThemeToggleIcon();
 
     const errTabBtn = document.querySelector('#desktopNav [data-tab="errorlog"]');
     if (errTabBtn) {
@@ -158,7 +174,7 @@
       }
 
       if (document.body) {
-        const bodyObs = new MutationObserver(syncFloatingDockPositions);
+        const bodyObs = new MutationObserver(() => { syncFloatingDockPositions(); syncThemeToggleIcon(); });
         bodyObs.observe(document.body, {
           attributes: true,
           attributeFilter: ['class'],
@@ -175,10 +191,11 @@
   }
 
   window.IeltsStudioUxV94 = {
-    version: 'v94.1',
+    version: 'v94.2',
     setupVocabFilterDisclosure,
     enhanceErrorLogEmptyState,
     syncFloatingDockPositions,
+    syncThemeToggleIcon,
   };
 
   if (typeof document !== 'undefined') {
