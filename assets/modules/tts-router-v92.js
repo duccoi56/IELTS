@@ -958,33 +958,33 @@
 
     const panel = document.createElement('div');
     panel.id = 'v92TtsRouterPanel';
-    panel.className = 'pt-2 mt-1.5 border-t border-slate-100 space-y-2 text-[11px]';
+    panel.className = 'v93-tts-panel';
     panel.innerHTML = `
-      <div class="flex items-center justify-between gap-1 px-1">
-        <span class="font-extrabold text-slate-800">Nguồn đọc Neural TTS</span>
-        <span id="v92TtsEngineBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold text-[10px]">Edge-TTS → Piper</span>
+      <div class="v93-tts-row">
+        <span class="v93-tts-title">Nguồn đọc Neural TTS</span>
+        <span id="v92TtsEngineBadge" class="v93-tts-badge">Edge-TTS → Piper</span>
       </div>
-      <div class="px-1">
-        <select id="v92TtsModeSelect" aria-label="Chế độ nguồn TTS" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-800">
+      <div class="v93-tts-row">
+        <select id="v92TtsModeSelect" aria-label="Chế độ nguồn TTS" class="v93-tts-select">
           <option value="auto">Tự động: Edge-TTS → Piper → Hệ thống</option>
           <option value="piper">Chỉ Piper Offline (WASM)</option>
           <option value="system">Mặc định trình duyệt (Web Speech)</option>
         </select>
       </div>
-      <div class="px-1 space-y-1">
-        <label for="v92EdgeProxyInput" class="block font-bold text-slate-600 text-[10px]">Edge-TTS Proxy URL (Cloudflare Worker)</label>
+      <div class="px-1">
+        <label for="v92EdgeProxyInput" class="v93-tts-label">Edge-TTS Proxy URL (Cloudflare Worker)</label>
         <div class="flex items-center gap-1">
-          <input id="v92EdgeProxyInput" type="url" placeholder="https://your-worker.workers.dev/tts" class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-200 text-[11px] text-slate-800 bg-white" />
-          <button type="button" id="v92EdgeProxySaveBtn" class="px-2 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-bold text-[10px] shrink-0">Lưu</button>
+          <input id="v92EdgeProxyInput" type="url" placeholder="https://your-worker.workers.dev/tts" class="v93-tts-input" />
+          <button type="button" id="v92EdgeProxySaveBtn" class="v93-tts-btn v93-tts-btn-primary">Lưu</button>
         </div>
       </div>
-      <div class="flex items-center justify-between gap-1 px-1">
-        <button type="button" id="v92PiperPreloadBtn" class="flex-1 px-2 py-1 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-[10px]">⬇ Tải Piper Offline</button>
-        <button type="button" id="v92TtsTestBtn" class="px-2 py-1 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-[10px]">▶ Thử giọng</button>
+      <div class="v93-tts-row">
+        <button type="button" id="v92PiperPreloadBtn" class="v93-tts-btn v93-tts-btn-emerald">⬇ Tải Piper Offline</button>
+        <button type="button" id="v92TtsTestBtn" class="v93-tts-btn v93-tts-btn-soft">▶ Thử giọng</button>
       </div>
-      <div class="flex items-center justify-between gap-1 px-1 pt-0.5 text-[10px] text-slate-500">
+      <div class="v93-tts-row v93-tts-meta">
         <span id="v92TtsCacheStats">Cache IDB: 0 clip (0.0 MB)</span>
-        <button type="button" id="v92TtsClearCacheBtn" class="text-rose-600 hover:underline font-bold">Xóa cache</button>
+        <button type="button" id="v92TtsClearCacheBtn" class="v93-tts-clear">Xóa cache</button>
       </div>
     `;
     pop.appendChild(panel);

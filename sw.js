@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v90.40-20261231-99ff98';
+const BUILD_VERSION = 'v90.40-20261231-aa0587';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   './assets/modules/speaking-recorder-v92.js',
   './assets/modules/tts-piper-worker.js',
   './assets/modules/stt-whisper-worker.js',
+  './assets/modules/studio-ux-v94.js',
   './assets/mobile-iphone.css',
   './assets/iphone-pedagogical-v85.css',
   './assets/skill-data.js',

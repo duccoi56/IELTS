@@ -225,11 +225,9 @@
     }
     const wrap = document.getElementById('v92SpkUpgradeWrap');
     if (wrap && typeof wrap.querySelectorAll === 'function') {
-      wrap.querySelectorAll('.v92-spd-btn').forEach((b) => {
+      wrap.querySelectorAll('.v93-spd-btn').forEach((b) => {
         const active = Math.abs((Number(b.getAttribute('data-v92-spd')) || 1.0) - spd) < 0.01;
-        b.className = active
-          ? 'v92-spd-btn px-2 py-0.5 rounded-md border border-indigo-500 bg-indigo-600 font-bold text-white'
-          : 'v92-spd-btn px-2 py-0.5 rounded-md border border-slate-300 bg-white font-bold text-slate-700';
+        b.classList.toggle('is-active', active);
       });
     }
   }
@@ -339,9 +337,9 @@
       ? ' • ⚠ Có đoạn mic hơi rè'
       : (summary.lowSignalDetected ? ' • ⚠ Âm lượng mic rất nhỏ' : '');
     box.innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <span class="font-extrabold text-indigo-900 dark:text-indigo-200">📊 Fluency Offline: ${fluencyTag}${extraWarn}</span>
-        <span class="text-slate-600 dark:text-slate-300 font-semibold">
+      <div class="v93-spk-fluency-inner">
+        <span class="v93-spk-fluency-title">📊 Fluency Offline: ${fluencyTag}${extraWarn}</span>
+        <span class="v93-spk-fluency-metrics">
           Nói thực tế: <strong>${summary.speechRatioPct}%</strong> (${summary.durationSec}s) •
           Ngập ngừng &gt;1.2s: <strong>${summary.longPauses}</strong> (dài nhất ${summary.longestPauseSec}s)
         </span>
@@ -609,48 +607,48 @@
 
     const wrap = document.createElement('div');
     wrap.id = 'v92SpkUpgradeWrap';
-    wrap.className = 'mt-2.5 space-y-2';
+    wrap.className = 'v93-spk-wrap';
     wrap.innerHTML = `
-      <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 px-3 py-2 flex items-center justify-between gap-2">
-        <canvas id="v92SpkWaveCanvas" width="220" height="32" class="rounded bg-slate-50 dark:bg-slate-800 shrink-0" aria-label="Sóng âm micro trực tiếp"></canvas>
-        <span id="v92SpkLiveWarn" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 text-right truncate">Sẵn sàng phân tích sóng âm &amp; độ trôi chảy</span>
+      <div class="v93-spk-wavebar">
+        <canvas id="v92SpkWaveCanvas" width="220" height="32" class="v93-spk-canvas" aria-label="Sóng âm micro trực tiếp"></canvas>
+        <span id="v92SpkLiveWarn" class="v93-spk-warn">Sẵn sàng phân tích sóng âm &amp; độ trôi chảy</span>
       </div>
-      <div id="v92SpkFluencySummary" class="hidden rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 px-3 py-2"></div>
-      <div id="v92SpkReviewBar" class="hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-2.5 space-y-2 text-[11px]">
-        <div class="flex flex-wrap items-center justify-between gap-1.5">
-          <div class="flex items-center gap-1">
-            <span class="font-bold text-slate-600 dark:text-slate-300">Tốc độ:</span>
-            <button type="button" data-v92-spd="0.8" class="v92-spd-btn px-2 py-0.5 rounded-md border border-slate-300 bg-white font-bold text-slate-700">0.8x</button>
-            <button type="button" data-v92-spd="1.0" class="v92-spd-btn px-2 py-0.5 rounded-md border border-indigo-500 bg-indigo-600 font-bold text-white">1.0x</button>
-            <button type="button" data-v92-spd="1.25" class="v92-spd-btn px-2 py-0.5 rounded-md border border-slate-300 bg-white font-bold text-slate-700">1.25x</button>
+      <div id="v92SpkFluencySummary" class="hidden v93-spk-fluency"></div>
+      <div id="v92SpkReviewBar" class="hidden v93-spk-review">
+        <div class="v93-spk-controls-row">
+          <div class="v93-spk-group">
+            <span class="v93-spk-lbl">Tốc độ:</span>
+            <button type="button" data-v92-spd="0.8" class="v93-spd-btn">0.8x</button>
+            <button type="button" data-v92-spd="1.0" class="v93-spd-btn is-active">1.0x</button>
+            <button type="button" data-v92-spd="1.25" class="v93-spd-btn">1.25x</button>
           </div>
-          <div class="flex items-center gap-1">
-            <span class="font-bold text-slate-600 dark:text-slate-300">Lặp A–B:</span>
-            <button type="button" id="v92LoopABtn" class="px-2 py-0.5 rounded-md border border-slate-300 bg-white font-bold text-slate-700">Đặt A</button>
-            <button type="button" id="v92LoopBBtn" class="px-2 py-0.5 rounded-md border border-slate-300 bg-white font-bold text-slate-700">Đặt B</button>
-            <button type="button" id="v92LoopClearBtn" class="hidden px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 font-bold">Tắt</button>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-200 dark:border-slate-700">
-          <span id="v92SpkSttStatus" class="text-[11px] text-slate-600 dark:text-slate-300 flex-1 min-w-[150px]">Sẵn sàng chép lời Whisper (hỗ trợ iOS &amp; Offline)</span>
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" id="v92SpkSttSettingsBtn" title="Cài đặt model Whisper / Groq API" aria-label="Cài đặt Whisper STT" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-[11px]">⚙</button>
-            <button type="button" id="v92CancelWhisperSttBtn" class="hidden px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px]">✕ Hủy</button>
-            <button type="button" id="v92RunWhisperSttBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]">📝 Chép lời Whisper</button>
+          <div class="v93-spk-group">
+            <span class="v93-spk-lbl">Lặp A–B:</span>
+            <button type="button" id="v92LoopABtn" class="v93-loop-btn">Đặt A</button>
+            <button type="button" id="v92LoopBBtn" class="v93-loop-btn">Đặt B</button>
+            <button type="button" id="v92LoopClearBtn" class="hidden v93-loop-clear">Tắt</button>
           </div>
         </div>
-        <div id="v92SpkSttSettingsPanel" class="hidden pt-2 border-t border-slate-200 dark:border-slate-700 space-y-1.5">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <label for="v92SpkSttEngineSelect" class="font-bold text-slate-600 dark:text-slate-300 text-[10px]">Model chép lời:</label>
-            <select id="v92SpkSttEngineSelect" class="flex-1 min-w-[180px] px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-800 font-semibold text-[11px]">
+        <div class="v93-spk-stt-row">
+          <span id="v92SpkSttStatus" class="v93-spk-stt-status">Sẵn sàng chép lời Whisper (hỗ trợ iOS &amp; Offline)</span>
+          <div class="v93-spk-stt-actions">
+            <button type="button" id="v92SpkSttSettingsBtn" title="Cài đặt model Whisper / Groq API" aria-label="Cài đặt Whisper STT" class="v93-icon-btn">⚙</button>
+            <button type="button" id="v92CancelWhisperSttBtn" class="hidden v93-loop-clear">✕ Hủy</button>
+            <button type="button" id="v92RunWhisperSttBtn" class="v93-spk-whisper-btn">📝 Chép lời Whisper</button>
+          </div>
+        </div>
+        <div id="v92SpkSttSettingsPanel" class="hidden v93-spk-settings">
+          <div class="v93-spk-settings-row">
+            <label for="v92SpkSttEngineSelect" class="v93-spk-lbl">Model chép lời:</label>
+            <select id="v92SpkSttEngineSelect" class="v93-tts-select" style="flex:1;min-width:170px">
               <option value="whisper-tiny">Whisper Tiny Offline (~40 MB — Nhanh)</option>
               <option value="whisper-base">Whisper Base Offline (~75 MB — Chính xác hơn)</option>
               <option value="groq">Groq Whisper API (Siêu tốc — BYOK)</option>
             </select>
           </div>
-          <div id="v92SpkGroqKeyRow" class="hidden flex items-center gap-1.5">
-            <input id="v92SpkGroqKeyInput" type="password" placeholder="Nhập Groq API Key (gsk_...)" class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-800 text-[11px]" />
-            <button type="button" id="v92SpkSttSaveBtn" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[10px] shrink-0">Lưu Key</button>
+          <div id="v92SpkGroqKeyRow" class="hidden v93-spk-settings-row">
+            <input id="v92SpkGroqKeyInput" type="password" placeholder="Nhập Groq API Key (gsk_...)" class="v93-tts-input" />
+            <button type="button" id="v92SpkSttSaveBtn" class="v93-tts-btn v93-tts-btn-primary">Lưu Key</button>
           </div>
         </div>
       </div>
@@ -658,7 +656,7 @@
     audioEl.insertAdjacentElement('afterend', wrap);
 
     // Playback speed buttons
-    wrap.querySelectorAll('.v92-spd-btn').forEach((btn) => {
+    wrap.querySelectorAll('.v93-spd-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         setPlaybackSpeedUi(Number(btn.getAttribute('data-v92-spd')) || 1.0);
       });
