@@ -92,10 +92,12 @@ async def render_track_edge_tts(track, out_mp3: Path, rate: str, pause_ms: int):
             )
             concat_list = tmp_dir / "concat.txt"
             lines = []
+            def _ff_quote(p_str: str) -> str:
+                return p_str.replace("'", "'\\''")
             for idx, pf in enumerate(part_files):
-                lines.append(f"file '{pf.as_posix()}'")
+                lines.append(f"file '{_ff_quote(pf.as_posix())}'")
                 if idx < len(part_files) - 1:
-                    lines.append(f"file '{gap_path.as_posix()}'")
+                    lines.append(f"file '{_ff_quote(gap_path.as_posix())}'")
             concat_list.write_text("\n".join(lines), encoding="utf-8")
             subprocess.run(
                 [
@@ -119,7 +121,7 @@ def write_manifest(out_dir: Path, tracks, base_url: str):
         "version": "v90.18",
         "baseUrl": base_url.rstrip("/"),
         "ext": ".mp3",
-        "totalTracks": len(tracks),
+        "totalTracks": 0,
         "entries": {},
     }
     for t in tracks:
@@ -132,6 +134,7 @@ def write_manifest(out_dir: Path, tracks, base_url: str):
                 "accent": t["accent"],
                 "url": f"{base_url.rstrip('/')}/{tid}.mp3",
             }
+    manifest["totalTracks"] = len(manifest["entries"])
     manifest_path = out_dir / "audio-manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return manifest_path

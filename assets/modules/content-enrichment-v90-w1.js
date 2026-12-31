@@ -80,7 +80,7 @@
         'In the northern half, the abandoned shipping warehouses in the north-west <span class="hl-grammar">were demolished to make way for</span> a landscaped waterfront promenade and dedicated cycling path. Adjacent to it in the north-east, the former cargo pier and crane yard <span class="hl-colloc">were repurposed into</span> a modern ferry terminal and marina. Meanwhile, the concrete freight road cutting across the center was removed and replaced by botanical gardens connected by a pedestrian footbridge.',
         'Turning to the southern sector, the gravel storage lot in the south-west underwent major construction to become a community arts center with an open-air amphitheater. In contrast, the 1892 lighthouse in the south-east <span class="hl-colloc">retained its original footprint</span>, receiving structural restoration alongside a new café to serve park visitors.',
         '<div class="v90-bcomp-note"><strong>⚖️ Đối chiếu nhanh Band 6.5 vs Band 8.0:</strong> Band 6.5 thường liệt kê lần lượt từng ô bản đồ và lặp động từ <em>"changed into"</em>. Band 8.0 nhóm theo trục địa lý (Bắc–Trung tâm vs. Nam), chỉ rõ xu hướng tổng thể ở Overview (industrial → recreational) và dùng đa dạng bị động chuẩn (<em>were repurposed into, retained its original footprint</em>).</div>'
-      ].join(' ')
+      ]
     },
 
     // =========================================================================
@@ -128,7 +128,7 @@
         'In the northern half of the building, the printed journal stacks in the north-west <span class="hl-grammar">are scheduled to be converted into</span> digital media and podcast studios. Beside them in the north-east, the individual quiet study desks will be retained and enlarged into an expanded silent reading zone. At the center of the floor, the bulky reception and borrowing desk <span class="hl-colloc">will give way to</span> self-service kiosks surrounding an open atrium.',
         'In the southern section, the current staff offices and storage room in the south-west will be replaced by six glass-walled collaborative group pods. Finally, the main entrance in the south-east <span class="hl-grammar">is set to remain in its current location</span>, but it will be upgraded with an accessible ramp and a small café to improve visitor convenience.',
         '<div class="v90-bcomp-note"><strong>⚖️ Đối chiếu nhanh Band 6.5 vs Band 8.0:</strong> Lỗi phổ biến nhất ở đề Bản đồ tương lai là dùng nhầm thì quá khứ (<em>was replaced</em>). Band 8.0 sử dụng chính xác cấu trúc dự kiến tương lai (<em>is scheduled to be converted into, will give way to, is set to remain</em>).</div>'
-      ].join(' ')
+      ]
     },
 
     // =========================================================================
@@ -177,7 +177,7 @@
         'In 2010, coal dominated electricity output, accounting for 46% of the total. By 2025, however, <span class="hl-colloc">its share had plummeted</span> to just 18%, a drop of 28 percentage points. Conversely, solar and wind generation <span class="hl-grammar">more than quadrupled</span>, surging from a modest 8% in 2010 to 37% in 2025 and supplying well over a third of national electricity.',
         'The remaining three sources <span class="hl-colloc">remained virtually unchanged</span>. Natural gas edged down slightly from 28% to 26%, retaining second place in 2025. Hydropower rose marginally from 12% to 13%, while nuclear energy held steady as the smallest contributor at exactly 6% in both years.',
         '<div class="v90-bcomp-note"><strong>⚖️ Đối chiếu nhanh Band 6.5 vs Band 8.0:</strong> Band 6.5 hay tách Body 1 = toàn bộ năm 2010, Body 2 = toàn bộ năm 2025 (dễ liệt kê rời rạc). Band 8.0 gom theo <strong>nhóm biến động mạnh</strong> (Coal + Solar/Wind) và <strong>nhóm ổn định</strong> (Gas, Hydro, Nuclear), dùng chuẩn <em>percentage points</em> khi trừ hai tỷ lệ %.</div>'
-      ].join(' ')
+      ]
     },
 
     // =========================================================================
@@ -226,7 +226,7 @@
         'Among 25-to-34-year-olds, dining and socializing <span class="hl-colloc">accounted for the largest portion</span> at 32%, nearly double the 18% recorded by the 55–64 cohort. The sharpest contrast appeared in technology and subscriptions, which absorbed 24% of younger adults’ spending—<span class="hl-grammar">nearly triple the 9% share</span> among older respondents. Combined, these two lifestyle categories made up 56% of the younger group’s budget.',
         '<span class="hl-colloc">By stark contrast</span>, adults aged 55–64 spent 36% of their discretionary funds on travel and holidays, compared with 21% for the younger group. Health and wellness showed a similar divergence, taking 25% of older adults’ budgets versus 13% for those aged 25–34 (a combined 61% share for travel and health). Hobbies and culture displayed the narrowest gap, standing at 12% for the older cohort and 10% for the younger one.',
         '<div class="v90-bcomp-note"><strong>⚖️ Đối chiếu nhanh Band 6.5 vs Band 8.0:</strong> Thay vì dùng lặp cụm <em>"old people / young people"</em> (khẩu ngữ), Band 8.0 dùng linh hoạt <em>"the 55–64 cohort, younger respondents, adults aged 25–34"</em> và so sánh bội số trực tiếp (<em>nearly double, nearly triple</em>).</div>'
-      ].join(' ')
+      ]
     },
 
     // =========================================================================
@@ -289,7 +289,7 @@
         'In 2020, business and finance led international enrolments at 65,000 students, ahead of engineering (48,000) and computer science and AI (42,000). Over the next five years, however, computer science and AI <span class="hl-colloc">experienced the most rapid expansion</span>, nearly doubling to 78,000 and overtaking business, which grew more modestly to 71,000. Engineering rose steadily to 56,000, whereas humanities and arts was <span class="hl-grammar">the sole discipline to record a decline</span>, falling from 35,000 to 27,000.',
         'The 2025 outcomes table mirrors these enrolment shifts. Computer science and AI graduates achieved the highest employment rate (92%) and <span class="hl-colloc">commanded the highest median salary</span> ($64,000), closely followed by engineering (89% and $61,000). Business and finance posted solid figures (84% and $54,000), while humanities and arts lagged considerably behind at 68% employment and $41,000.',
         '<div class="v90-bcomp-note"><strong>⚖️ Đối chiếu nhanh Band 6.5 vs Band 8.0:</strong> Nhiều thí sinh xử lý Mixed Charts như 2 bài rời nhau. Band 8.0 luôn tạo 1 câu nối chủ đề (<em>"The 2025 outcomes table mirrors these enrolment shifts"</em>) để ghi điểm tối đa tiêu chí Coherence &amp; Task Achievement.</div>'
-      ].join(' ')
+      ]
     },
 
     // =========================================================================
@@ -356,7 +356,7 @@
         'Metro rail carried 120 million passengers in 2015 and climbed to 145 million by 2018. After dipping to 110 million in 2021, <span class="hl-colloc">usage rebounded sharply to a peak of</span> 178 million in 2025. Electric buses followed a parallel trajectory, rising from 95 million to 102 million, dropping to 84 million in 2021, and recovering to 126 million by 2025. Commuter ferries accounted for the smallest volume throughout, moving from 22 million in 2015 to 25 million in 2018, slipping to 19 million in 2021, and finishing at 31 million.',
         'The 2025 service table highlights clear trade-offs. Metro rail achieved the top on-time rate at 96% for a $2.40 fare. Electric buses offered <span class="hl-grammar">the most budget-friendly option</span> at $1.80 per trip, albeit with the lowest punctuality (88%). Conversely, despite strong punctuality (93%), commuter ferries charged the steepest fare ($3.50), consistent with their modest ridership.',
         '<div class="v90-bcomp-note"><strong>⚖️ Đối chiếu nhanh Band 6.5 vs Band 8.0:</strong> Band 6.5 chỉ đọc tuần tự từng năm 2015–2018–2021–2025. Band 8.0 nhận diện đúng <strong>mẫu hình chung</strong> (<em>suffered a temporary downturn in 2021 before rebounding</em>) và giải thích sự tương quan giữa giá vé $3.50 với lượng khách thấp của phà.</div>'
-      ].join(' ')
+      ]
     }
   ];
 

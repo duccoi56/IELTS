@@ -5090,7 +5090,7 @@
           const sc = scores[ex.id];
           return '<button type="button" data-slow-open="' + esc(ex.id) + '" class="text-left rounded-xl border ' + (sc && sc.best >= 3 ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-white hover:bg-sky-50') + ' p-2.5">' +
             '<p class="text-xs font-extrabold text-slate-900">#' + (i + 1) + ' ' + esc(String(ex.title || '').replace('[Slow A2→B1] ', '')) + '</p>' +
-            '<p class="text-[11px] text-slate-500">' + esc((String(ex.part || '').match(/\(([^•)]+)/) || [, ''])[1].trim()) + (sc ? ' • Tốt nhất ' + sc.best + '/' + (sc.total || 5) : ' • Chưa làm') + '</p></button>';
+            '<p class="text-[11px] text-slate-500">' + esc((String(ex.part || '').match(/\(([^•)]+)/) || ['', ''])[1].trim()) + (sc ? ' • Tốt nhất ' + sc.best + '/' + (sc.total || 5) : ' • Chưa làm') + '</p></button>';
         }).join('') + '</div>';
       box.querySelectorAll('[data-slow-open]').forEach(b => b.addEventListener('click', () => {
         slow.ex = slow.list.find(x => x.id === b.dataset.slowOpen) || null;

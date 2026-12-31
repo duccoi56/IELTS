@@ -182,10 +182,15 @@
     audioEl.insertAdjacentElement('afterend', card);
 
     const refresh = () => {
-      const fc = document.getElementById('v91SpkFC').value;
-      const lr = document.getElementById('v91SpkLR').value;
-      const gra = document.getElementById('v91SpkGRA').value;
-      const pr = document.getElementById('v91SpkPR').value;
+      const fcEl = document.getElementById('v91SpkFC');
+      const lrEl = document.getElementById('v91SpkLR');
+      const graEl = document.getElementById('v91SpkGRA');
+      const prEl = document.getElementById('v91SpkPR');
+      if (!fcEl || !lrEl || !graEl || !prEl) return { fc: 6.5, lr: 6.5, gra: 6.5, pr: 6.5, overall: 6.5, flags: 0 };
+      const fc = fcEl.value;
+      const lr = lrEl.value;
+      const gra = graEl.value;
+      const pr = prEl.value;
       const overall = calcIeltsSpeakingBandV91(fc, lr, gra, pr).toFixed(1);
       const badge = document.getElementById('v91SpkBandBadge');
       if (badge) badge.textContent = `Ước tính: Band ${overall}`;

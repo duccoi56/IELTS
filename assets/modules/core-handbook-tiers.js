@@ -457,7 +457,8 @@
       return JSON.stringify({ schema: 'ielts-mastery-backup-v71', exportedAt: new Date().toISOString(), state }, null, 2);
     }
     async importBackupJson(rawJson) {
-      const parsed = JSON.parse(rawJson);
+      let parsed;
+      try { parsed = JSON.parse(rawJson); } catch { throw new Error('Tệp sao lưu JSON không hợp lệ.'); }
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         throw new Error('Tệp sao lưu JSON không hợp lệ.');
       }

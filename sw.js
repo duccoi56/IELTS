@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v90.39-20261214-a9039f';
+const BUILD_VERSION = 'v90.40-20261231-99ff98';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -8,6 +8,10 @@ const CORE_ASSETS = [
   './assets/chart.umd.min.js',
   './assets/modules/polish-v845.js',
   './assets/modules/iphone-ux-v85.js',
+  './assets/modules/tts-router-v92.js',
+  './assets/modules/speaking-recorder-v92.js',
+  './assets/modules/tts-piper-worker.js',
+  './assets/modules/stt-whisper-worker.js',
   './assets/mobile-iphone.css',
   './assets/iphone-pedagogical-v85.css',
   './assets/skill-data.js',
@@ -32,6 +36,7 @@ const CORE_ASSETS = [
   './assets/modules/roadmap-today-v82.js',
   './assets/modules/mobile-skills-ux.js',
   './assets/modules/i18n-vocab-studio.js',
+  './audio-manifest.json',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',

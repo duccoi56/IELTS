@@ -256,6 +256,140 @@
     }
   ];
 
+
+  const TASK2_IDEA_BANK_V91 = {
+    'wt2-v91-1': {
+      sideA: [
+        'Tiết kiệm 1–2 giờ đi lại mỗi ngày, giảm căng thẳng giao thông và giúp nhân viên tập trung sâu cho công việc phân tích.',
+        'Giảm mật độ phương tiện giờ cao điểm, cắt giảm khí thải đô thị và giúp doanh nghiệp tiết kiệm chi phí thuê văn phòng.'
+      ],
+      sideB: [
+        'Giảm tương tác tự phát, gây khó khăn cho việc kèm cặp nhân sự mới và làm mờ nhòa ranh giới công việc – nghỉ ngơi (occupational burnout).',
+        'Ảnh hưởng đến các dịch vụ ăn uống, bán lẻ quanh khu văn phòng trung tâm.'
+      ],
+      example: 'Ví dụ thực tế: Nhiều tập đoàn công nghệ và tài chính chọn lịch Hybrid cố định (2–3 ngày tại văn phòng) để cân bằng hiệu suất cá nhân và gắn kết đội ngũ.'
+    },
+    'wt2-v91-2': {
+      sideA: [
+        'Thanh toán tức thì, tiện lợi, hạn chế rủi ro mang tiền mặt và tăng tính minh bạch tài chính (giảm trốn thuế, rửa tiền).',
+        'Giảm chi phí in ấn, vận chuyển và bảo quản tiền giấy cho hệ thống ngân hàng.'
+      ],
+      sideB: [
+        'Người cao tuổi, người thu nhập thấp hoặc vùng sâu thiếu tài khoản ngân hàng/smartphone dễ bị gạt ra ngoài lề (financial exclusion).',
+        'Nguy cơ mất an toàn dữ liệu, lừa đảo mạng và tê liệt giao dịch khi mất điện hoặc lỗi hạ tầng mạng.'
+      ],
+      example: 'Ví dụ thực tế: Thụy Điển tiến gần xã hội không tiền mặt nhưng vẫn ban hành luật yêu cầu các ngân hàng lớn duy trì điểm rút tiền để bảo vệ nhóm yếu thế.'
+    },
+    'wt2-v91-3': {
+      sideA: [
+        'Nguyên nhân: Tự chủ tài chính cao hơn, kết hôn muộn, di cư lao động lên đô thị lớn và sự phổ biến của căn hộ studio nhỏ gọn.',
+        'Lợi ích cá nhân: Tự do tuyệt đối về lối sống, không gian yên tĩnh và giảm mâu thuẫn sinh hoạt.'
+      ],
+      sideB: [
+        'Hệ lụy xã hội: Tăng nguy cơ cô đơn đô thị (urban loneliness), thiếu hỗ trợ khẩn cấp khi ốm đau và tăng tiêu thụ năng lượng/điện nước bình quân đầu người.'
+      ],
+      example: 'Ví dụ thực tế: Tại Tokyo và Stockholm, hơn 40% hộ gia đình là hộ đơn thân, thúc đẩy các mô hình nhà ở co-living có không gian sinh hoạt chung.'
+    },
+    'wt2-v91-4': {
+      sideA: [
+        'Nguyên nhân phổ biến: Thuật toán cá nhân hóa cực nhạy, thời lượng ngắn dưới 60 giây dễ tiêu thụ trong lúc chờ đợi/đi lại và sản xuất nội dung miễn phí.',
+        'Lợi ích: Truyền tải kiến thức nhanh, cập nhật tin tức tức thời và hỗ trợ doanh nghiệp nhỏ quảng bá.'
+      ],
+      sideB: [
+        'Tác động tiêu cực: Phân mảnh khả năng tập trung sâu (attention fragmentation), lệ thuộc dopamine tức thì, suy giảm thói quen đọc dài và lan truyền thông tin sai lệch.'
+      ],
+      example: 'Ví dụ thực tế: Nhiều nghiên cứu giáo dục ghi nhận học sinh xem video ngắn kéo dài gặp khó khăn hơn khi đọc văn bản học thuật nhiều trang.'
+    },
+    'wt2-v91-5': {
+      sideA: [
+        'Nguyên nhân: Công việc văn phòng ngồi nhiều (sedentary lifestyle), phụ thuộc xe cá nhân, thời gian làm việc dài và thiếu không gian xanh an toàn gần nhà.'
+      ],
+      sideB: [
+        'Giải pháp của Chính phủ: Mở rộng công viên công cộng, làn đường đi bộ/xe đạp an toàn, trợ giá phòng tập cộng đồng và lồng ghép vận động học đường.'
+      ],
+      example: 'Ví dụ thực tế: Hà Lan và Đan Mạch duy trì tỷ lệ vận động cao nhờ mạng lưới làn xe đạp tách biệt và công viên nằm trong bán kính đi bộ.'
+    },
+    'wt2-v91-6': {
+      sideA: [
+        'Chỉ tập trung học: Dành trọn thời gian cho nghiên cứu chuyên sâu, đạt GPA cao và tránh kiệt sức do thiếu ngủ.',
+        'Phù hợp hơn với các ngành nặng thực hành như y khoa hoặc kỹ thuật.'
+      ],
+      sideB: [
+        'Làm thêm có chọn lọc: Rèn kỹ năng quản lý thời gian, giao tiếp thực tế, giảm gánh nặng tài chính và tạo lợi thế hồ sơ khi ra trường (employability).'
+      ],
+      example: 'Ví dụ thực tế: Sinh viên làm trợ giảng hoặc thực tập bán thời gian 10–15 giờ/tuần thường thích nghi nhanh hơn với môi trường công sở sau tốt nghiệp.'
+    },
+    'wt2-v91-7': {
+      sideA: [
+        'Nguyên nhân: Siêu thị loại bỏ nông sản hình thức xấu (cosmetic standards), nhập hàng dư thừa; hộ gia đình mua sắm quá tay và hiểu nhầm nhãn "best before" với hạn hỏng thực sự.'
+      ],
+      sideB: [
+        'Giải pháp: Quy định siêu thị quyên góp thực phẩm cận hạn cho ngân hàng thực phẩm, chuẩn hóa nhãn hạn sử dụng và dùng ứng dụng bán giảm giá cuối ngày.'
+      ],
+      example: 'Ví dụ thực tế: Pháp cấm siêu thị lớn tiêu hủy thực phẩm chưa bán hết còn ăn được, buộc chuyển giao cho các tổ chức từ thiện địa phương.'
+    },
+    'wt2-v91-8': {
+      sideA: [
+        'Hệ lụy: Rò rỉ kim loại nặng (chì, thủy ngân, cadimi) gây ô nhiễm đất và nguồn nước ngầm; lãng phí khoáng sản đất hiếm và tạo bãi rác độc hại ở các nước đang phát triển.'
+      ],
+      sideB: [
+        'Giải pháp: Luật "quyền tự sửa chữa" (right-to-repair), buộc nhà sản xuất chịu trách nhiệm thu hồi – tái chế (EPR) và kéo dài chu kỳ cập nhật phần mềm.'
+      ],
+      example: 'Ví dụ thực tế: Liên minh châu Âu (EU) chuẩn hóa cổng sạc USB-C và yêu cầu thiết bị điện tử dễ thay pin để kéo dài vòng đời sản phẩm.'
+    },
+    'wt2-v91-9': {
+      sideA: [
+        'Ưu tiên vấn đề trên Trái Đất: Ngân sách công hữu hạn; y tế, giáo dục, nhà ở giá rẻ và ứng phó biến đổi khí hậu mang lại lợi ích trực tiếp và cấp bách hơn cho người đóng thuế.'
+      ],
+      sideB: [
+        'Giá trị của nghiên cứu vũ trụ: Vệ tinh hỗ trợ dự báo thời tiết, giám sát cháy rừng/mực nước biển, định vị GPS và tạo ra nhiều đột phá công nghệ vật liệu – y học.'
+      ],
+      example: 'Ví dụ thực tế: Hệ thống vệ tinh quan sát Trái Đất của NASA và ESA đóng vai trò cốt lõi trong theo dõi biến đổi khí hậu và cảnh báo thiên tai.'
+    },
+    'wt2-v91-10': {
+      sideA: [
+        'Ủng hộ cấm quảng cáo nhắm vào trẻ em: Trẻ nhỏ chưa đủ tư duy phản biện để phân biệt nội dung giải trí với chiêu trò tiếp thị, dễ dẫn đến thói quen ăn đồ ngọt/béo phì và chủ nghĩa tiêu dùng sớm.'
+      ],
+      sideB: [
+        'Quan điểm thận trọng (quản lý thay vì cấm tuyệt đối): Có thể cấm quảng cáo thực phẩm không lành mạnh và đồ chơi bạo lực, nhưng vẫn cho phép giới thiệu sách, sản phẩm giáo dục minh bạch dưới sự kiểm soát của phụ huynh.'
+      ],
+      example: 'Ví dụ thực tế: Thụy Điển và Na Uy cấm quảng cáo truyền hình nhắm trực tiếp vào trẻ em dưới 12 tuổi nhằm bảo vệ sức khỏe và tâm lý lứa tuổi.'
+    },
+    'wt2-v91-11': {
+      sideA: [
+        'Bảo tồn công trình lịch sử: Giữ gìn bản sắc kiến trúc, ký ức tập thể, giá trị giáo dục lịch sử và tạo sức hút du lịch văn hóa bền vững.'
+      ],
+      sideB: [
+        'Xây mới hạ tầng hiện đại: Công trình quá cũ xuống cấp, tốn chi phí bảo trì lớn và không đáp ứng nhu cầu nhà ở giá rẻ, giao thông công cộng ở đô thị đông dân; giải pháp cân bằng là bảo tồn có chọn lọc (adaptive reuse).'
+      ],
+      example: 'Ví dụ thực tế: Nhiều nhà ga và nhà máy cổ ở London (như Tate Modern) được cải tạo công năng thành bảo tàng và không gian cộng đồng hiện đại.'
+    },
+    'wt2-v91-12': {
+      sideA: [
+        'Góc nhìn lo ngại (thương mại hóa & quá tải): Overtourism đẩy giá thuê nhà tăng vọt khiến người dân phải rời đi; lễ hội và nghề thủ công bị sân khấu hóa để chiều lòng du khách ngắn ngày.'
+      ],
+      sideB: [
+        'Góc nhìn ủng hộ + Giải pháp: Tạo ngoại tệ, việc làm địa phương và nguồn thu trùng tu di tích; cần áp giới hạn lượng khách, thuế du lịch và đặt cộng đồng địa phương làm trung tâm.'
+      ],
+      example: 'Ví dụ thực tế: Venice và Kyoto áp dụng phí tham quan ngày cao điểm và siết cho thuê ngắn hạn nhằm bảo vệ đời sống cư dân bản địa.'
+    }
+  };
+
+  const TASK2_VOCAB_CHIPS_V91 = {
+    'wt2-v91-1': ['hybrid work arrangements', 'occupational burnout', 'spontaneous collaboration', 'daily commuting fatigue', 'work-life boundaries', 'urban emissions'],
+    'wt2-v91-2': ['financial exclusion', 'cashless infrastructure', 'transaction transparency', 'cybersecurity vulnerabilities', 'digital literacy gap', 'contactless payments'],
+    'wt2-v91-3': ['single-occupancy households', 'personal autonomy', 'urban loneliness', 'per-capita energy consumption', 'co-living communities', 'housing affordability'],
+    'wt2-v91-4': ['short-form video algorithms', 'attentional fragmentation', 'instant gratification', 'sustained deep reading', 'cognitive overload', 'misinformation spread'],
+    'wt2-v91-5': ['sedentary lifestyle', 'walkable urban design', 'preventive public health', 'dedicated cycling lanes', 'chronic cardiovascular disease', 'accessible green spaces'],
+    'wt2-v91-6': ['academic performance', 'practical workplace skills', 'financial self-reliance', 'time-management discipline', 'graduate employability', 'academic burnout'],
+    'wt2-v91-7': ['cosmetic produce standards', 'edible food surplus', 'misleading expiry labels', 'food redistribution networks', 'landfill methane emissions', 'household meal planning'],
+    'wt2-v91-8': ['planned obsolescence', 'toxic heavy metals', 'right-to-repair legislation', 'extended producer responsibility', 'closed-loop recycling', 'product lifecycle'],
+    'wt2-v91-9': ['scarce public funds', 'earth-observation satellites', 'technological spin-offs', 'pressing terrestrial crises', 'climate monitoring', 'fiscal prioritization'],
+    'wt2-v91-10': ['cognitive vulnerability', 'persuasive marketing tactics', 'childhood obesity', 'pester power', 'strict regulatory safeguards', 'commercial exploitation'],
+    'wt2-v91-11': ['architectural heritage', 'adaptive reuse', 'cultural continuity', 'affordable urban housing', 'selective preservation', 'high maintenance outlay'],
+    'wt2-v91-12': ['cultural commodification', 'overtourism pressures', 'sustainable tourism governance', 'local heritage restoration', 'housing displacement', 'visitor capacity caps']
+  };
+
   // Hook into window.__INLINE_SKILL_DATA__.writing cleanly before legacy-runtime initializes
   if (window.__INLINE_SKILL_DATA__ && typeof window.__INLINE_SKILL_DATA__.writing === 'function') {
     const origWriting = window.__INLINE_SKILL_DATA__.writing;
@@ -265,6 +399,16 @@
         const existingIds = new Set(data.WRITING_TASK2_PROMPTS.map(x => x && x.id));
         WRITING_T2_V91_EXTRA.forEach(item => {
           if (!existingIds.has(item.id)) data.WRITING_TASK2_PROMPTS.push(item);
+        });
+      }
+      if (data && data.TASK2_IDEA_BANK && typeof data.TASK2_IDEA_BANK === 'object') {
+        Object.keys(TASK2_IDEA_BANK_V91).forEach(k => {
+          if (!data.TASK2_IDEA_BANK[k]) data.TASK2_IDEA_BANK[k] = TASK2_IDEA_BANK_V91[k];
+        });
+      }
+      if (data && data.TASK2_VOCAB_CHIPS && typeof data.TASK2_VOCAB_CHIPS === 'object') {
+        Object.keys(TASK2_VOCAB_CHIPS_V91).forEach(k => {
+          if (!data.TASK2_VOCAB_CHIPS[k]) data.TASK2_VOCAB_CHIPS[k] = TASK2_VOCAB_CHIPS_V91[k];
         });
       }
       return data;

@@ -479,7 +479,8 @@ try {
   for (const item of newT1) {
     if (item.task !== 1 || item.minWords !== 150 || item.minutes !== 20) errs.push(`${item.id}: invalid meta`);
     if (!Array.isArray(item.outline) || item.outline.length !== 4) errs.push(`${item.id}: outline!=4`);
-    const html = String(item.modelHtml || '');
+    if (!Array.isArray(item.modelHtml) || item.modelHtml.length < 4) errs.push(`${item.id}: modelHtml must be Array(>=4)`);
+    const html = Array.isArray(item.modelHtml) ? item.modelHtml.join(' ') : String(item.modelHtml || '');
     if (!html.includes('v90-bcomp-note') || !html.includes('hl-overview') || !html.includes('hl-colloc') || !html.includes('hl-grammar')) {
       errs.push(`${item.id}: missing highlights or v90-bcomp-note`);
     }

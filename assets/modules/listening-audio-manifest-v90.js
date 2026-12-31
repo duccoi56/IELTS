@@ -20,6 +20,10 @@
   let dbPromise = null;
   let activeObjectUrl = null;
   let activeTrackId = '';
+  const failedAudioTracks = new Set();
+  function isTrackFailed(id) { return failedAudioTracks.has(String(id || '').trim().toLowerCase()); }
+  function markTrackFailed(id) { const k = String(id || '').trim().toLowerCase(); if (k) failedAudioTracks.add(k); }
+  function clearFailedTracks() { failedAudioTracks.clear(); }
 
   function safeParse(raw, fallback) {
     try { return JSON.parse(raw); } catch (_) { return fallback; }
@@ -48,6 +52,7 @@
       entries: cfg.entries && typeof cfg.entries === 'object' ? cfg.entries : {}
     };
     try { localStorage.setItem(CONFIG_KEY, JSON.stringify(clean)); } catch (_) {}
+    clearFailedTracks();
     return clean;
   }
 
@@ -108,6 +113,7 @@
   async function putTrack(id, blob, meta) {
     const key = String(id || '').trim().toLowerCase();
     if (!key || !blob) throw new Error('Invalid track id or blob');
+    failedAudioTracks.delete(key);
     const record = {
       id: key,
       blob: blob,
@@ -242,18 +248,25 @@
       if (options.fetchCloud && typeof fetch === 'function') {
         try {
           const resp = await fetch(cloudUrl, { mode: 'cors' });
-          if (resp.ok) {
+          const ct = String((resp.headers && resp.headers.get && resp.headers.get('content-type')) || '').toLowerCase();
+          const isBadMime = ct.includes('text/html') || ct.includes('text/plain') || ct.includes('application/json') || ct.includes('application/xml');
+          if (resp.ok && !isBadMime) {
             const blob = await resp.blob();
-            if (cfg.autoCache && blob && blob.size > 0) {
-              await putTrack(key, blob, { fileName: id + cfg.ext, source: 'cloud', mimeType: blob.type || 'audio/mpeg' });
-              return { tier: 'offline', source: 'cloud-cached', blob, fileName: id + cfg.ext, size: blob.size, cached: true };
+            const blobMime = String((blob && blob.type) || '').toLowerCase();
+            const isValidAudio = blob && blob.size > 512 && !blobMime.includes('text/html') && !blobMime.includes('text/plain');
+            if (isValidAudio) {
+              if (cfg.autoCache) {
+                await putTrack(key, blob, { fileName: id + cfg.ext, source: 'cloud', mimeType: blob.type || 'audio/mpeg' });
+                return { tier: 'offline', source: 'cloud-cached', blob, fileName: id + cfg.ext, size: blob.size, cached: true };
+              }
+              return { tier: 'cloud', source: 'cloud', blob, url: cloudUrl, fileName: id + cfg.ext, cached: false };
             }
-            return { tier: 'cloud', source: 'cloud', blob, url: cloudUrl, fileName: id + cfg.ext, cached: false };
           }
+          markTrackFailed(key);
         } catch (_) {
           // Network/CORS failure -> gracefully fall back to Tier 3 TTS
         }
-      } else {
+      } else if (!isTrackFailed(key)) {
         return { tier: 'cloud', source: 'cloud-url', url: cloudUrl, fileName: id + cfg.ext, cached: false };
       }
     }
@@ -604,6 +617,47 @@
       if (tWrap) tWrap.querySelectorAll('.v922-active-turn').forEach(el => el.classList.remove('v922-active-turn'));
       if (typeof window.syncListeningMiniPlayerV90 === 'function') window.syncListeningMiniPlayerV90();
     });
+    audioEl.addEventListener('error', () => {
+      if (audioEl.dataset.source !== 'v90-offline' && audioEl.dataset.source !== 'v90-cloud') return;
+      const sel = document.getElementById('listeningExerciseSelect');
+      const curId = String((sel && sel.value) || activeTrackId || '').trim();
+      const shouldAutoFallback = audioEl.dataset.v90PlayRequested === '1';
+      audioEl.dataset.v90PlayRequested = '';
+      fallbackMissingAudioToTtsV90(audioEl, curId, shouldAutoFallback);
+    });
+  }
+
+  function fallbackMissingAudioToTtsV90(audioEl, trackId, triggerLegacyPlay) {
+    if (trackId) markTrackFailed(trackId);
+    if (audioEl) {
+      revokeActiveObjectUrl();
+      try { audioEl.pause(); } catch (_) {}
+      audioEl.removeAttribute('src');
+      try { audioEl.load(); } catch (_) {}
+      audioEl.dataset.source = '';
+      audioEl.dataset.v90PlayRequested = '';
+    }
+    const wrap = document.getElementById('customListenAudioWrap');
+    if (wrap) wrap.classList.add('hidden');
+    const scrubWrap = document.getElementById('v90ScrubberWrap');
+    if (scrubWrap) scrubWrap.classList.add('hidden');
+    updateSourceBadge('tts');
+    setPlayBtnVisualV90('idle');
+    const badge = document.getElementById('listeningStatusBadge');
+    if (badge) badge.textContent = 'Chế độ Web Speech / AI TTS';
+    if (typeof window.showToast === 'function') {
+      window.showToast('Không tìm thấy file MP3 — tự động chuyển sang giọng đọc Web Speech / AI TTS.', 'info');
+    }
+    if (triggerLegacyPlay) {
+      const playBtn = document.getElementById('listenPlayBtn');
+      if (playBtn) {
+        setTimeout(() => {
+          if (!audioEl || !audioEl.dataset.source) {
+            playBtn.click();
+          }
+        }, 30);
+      }
+    }
   }
 
   function arrangeCompactHeaderV90() {
@@ -1147,13 +1201,6 @@
     }
   }
 
-  // Always re-attach offline MP3 whenever user switches Listening exercise
-  document.addEventListener('change', (e) => {
-    if (e.target && e.target.id === 'listeningExerciseSelect') {
-      setTimeout(() => syncActiveExerciseAudioV90(e.target.value), 0);
-    }
-  });
-
   // Live speed sync whenever #listenSpeedSelect changes
   document.addEventListener('change', (e) => {
     if (e.target && e.target.id === 'listenSpeedSelect') {
@@ -1175,14 +1222,15 @@
     // 1. Main Play/Pause button (#listenPlayBtn)
     const playBtn = e.target && e.target.closest ? e.target.closest('#listenPlayBtn') : null;
     if (playBtn && audioEl && wrap && curId) {
-      if (!audioEl.src || wrap.classList.contains('hidden')) {
+      if ((!audioEl.src || wrap.classList.contains('hidden')) && !isTrackFailed(curId)) {
         const cfg = loadConfig();
         const url = resolveCloudUrl(curId, cfg);
         if (url) {
+          const isBundledLocal = /^\.\//.test(url) || url.startsWith('./audio');
           audioEl.src = url;
-          audioEl.dataset.source = 'v90-offline';
+          audioEl.dataset.source = isBundledLocal ? 'v90-offline' : 'v90-cloud';
           wrap.classList.remove('hidden');
-          updateSourceBadge('offline', url);
+          updateSourceBadge(isBundledLocal ? 'offline' : 'cloud', url);
           bindAudioElementEventsV90(audioEl);
           ensureCompactScrubberV90();
         }
@@ -1200,7 +1248,17 @@
         const rate = parseFloat(document.getElementById('listenSpeedSelect')?.value || '1') || 1.0;
         audioEl.playbackRate = isExamStrictActiveV90() ? Math.max(1.0, rate) : rate;
         if (audioEl.ended) audioEl.currentTime = 0;
-        audioEl.play().catch(() => {});
+        audioEl.dataset.v90PlayRequested = '1';
+        audioEl.play().then(() => {
+          audioEl.dataset.v90PlayRequested = '';
+        }).catch((err) => {
+          const errName = err && err.name ? String(err.name) : '';
+          if (errName === 'AbortError' || errName === 'NotAllowedError') {
+            audioEl.dataset.v90PlayRequested = '';
+            return;
+          }
+          fallbackMissingAudioToTtsV90(audioEl, curId, true);
+        });
         return;
       }
     }
@@ -1236,7 +1294,12 @@
         const cues = getTurnCuesV90(curId, audioEl.duration, turns);
         if (cues[tIdx] !== undefined) {
           audioEl.currentTime = cues[tIdx];
-          audioEl.play().catch(() => {});
+          audioEl.play().catch((err) => {
+            const errName = err && err.name ? String(err.name) : '';
+            if (errName !== 'AbortError' && errName !== 'NotAllowedError') {
+              fallbackMissingAudioToTtsV90(audioEl, curId, false);
+            }
+          });
           syncMp3UiStateV90(audioEl);
         }
       }
@@ -1291,6 +1354,9 @@
     exportManifestTemplateV90,
     exportAllScriptsBundleV90,
     syncActiveExerciseAudioV90,
-    openAudioVaultModalV90
+    openAudioVaultModalV90,
+    isTrackFailed,
+    markTrackFailed,
+    clearFailedTracks
   };
 })();

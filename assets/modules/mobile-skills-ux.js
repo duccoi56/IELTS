@@ -454,6 +454,7 @@
       '<button type="button" data-rview="questions" class="v792-seg-btn" aria-pressed="false">❓ Câu hỏi <span id="v792ReadAnsBadge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-slate-900/15 font-extrabold"></span></button>' +
       '<button type="button" id="v792ReadFilterToggleBtn" class="v792-filter-toggle-btn" aria-expanded="false" aria-label="Mở bộ lọc bài đọc">⚙️ Lọc</button>';
 
+    if (!grid.parentNode) return;
     grid.parentNode.insertBefore(bar, grid);
     setReadingMobileView('passage');
 
