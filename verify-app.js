@@ -1283,7 +1283,7 @@ try {
   if (!api98) throw new Error('IeltsPolishV98 not exposed');
 
   const parsed = api98.parseBuildVersion(swSrc25);
-  if (parsed && parsed.startsWith('v110.0')) {
+  if (parsed && parsed.startsWith('v112.0')) {
     pass(`PWA Update Checker parses live sw.js BUILD_VERSION accurately (${parsed})`);
   } else {
     fail(`parseBuildVersion mismatch: ${parsed}`);
@@ -1833,9 +1833,9 @@ try {
   const preloadStats = V110 && typeof V110.getPreloadStats === 'function' ? V110.getPreloadStats() : null;
 
   const wired35 =
-    V110 && V110.version === '110.0' &&
+    V110 && parseFloat(V110.version) >= 110 &&
     volSet && muteToggled && st1 && st1.bossKey === 'vocab' && p2 === 2 &&
-    preloadStats && preloadStats.total === 21 &&
+    preloadStats && preloadStats.total >= 21 &&
     typeof V110.preloadBossArtSmart === 'function' &&
     arcSrc35.includes('v110BgmToggle') && arcSrc35.includes('v110BgmVol') && arcSrc35.includes('preloadBossArtSmart') &&
     cssSrc35.includes('.v110-bgm-ctrl') && cssSrc35.includes('.v110-eq-bars');
@@ -1843,6 +1843,148 @@ try {
   else fail('v110.0 Stage 4 verification incomplete');
 } catch (e) {
   fail(`Suite 35 v110 verification error: ${e.message}`);
+}
+
+// ==================== 36. v111.0: HERO PASSIVES, RELIC LOADOUT (6 RELICS), COLD-START BOSS BANKS & BAND 9.0 EXAMINER RAID BOSS ====================
+console.log('\n36. Checking v111.0 (Hero Passives, 6 Academic Relics, Cold-Start Banks & Band 9.0 Hidden Examiner Raid Boss)...');
+try {
+  const artDir36 = path.join(ROOT, 'assets/boss-art');
+  const exFiles = ['arena_examiner.webp', 'boss_examiner_p1.webp', 'boss_examiner_p2.webp'];
+  if (exFiles.every(fn => fs.existsSync(path.join(artDir36, fn)) && fs.statSync(path.join(artDir36, fn)).size > 20000)) {
+    pass('All 3 Band 9.0 Examiner High-Art WebP assets exist & valid');
+  } else {
+    fail('Missing Band 9.0 Examiner High-Art WebP assets');
+  }
+
+  const sw36 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  if (exFiles.every(fn => sw36.includes(`./assets/boss-art/${fn}`))) pass('All 3 Examiner WebP assets precached in sw.js');
+  else fail('Examiner WebP assets missing from sw.js');
+
+  const bossSrc36 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-boss-visuals-v104.js'), 'utf8');
+  const arcSrc36 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-skill-arcade-v101.js'), 'utf8');
+  const cssSrc36 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const store36 = {};
+  let deskCoins = 120;
+  const sb36 = {
+    window: {}, globalThis: {}, console, setInterval, clearInterval, setTimeout,
+    localStorage: { getItem: k => (k in store36 ? store36[k] : null), setItem: (k, v) => { store36[k] = String(v); } },
+    IeltsDreamDeskV104: { loadState: () => ({ coins: deskCoins }), saveState: st => { deskCoins = st.coins; } },
+    __INLINE_SKILL_DATA__: {
+      grammar: () => ({ GRAMMAR_PROOFREADING_LAB: [{ id: 'g1', errors: [{ wrong: 'he go', fix: 'he goes', reason: '3rd' }] }] }),
+      vocab: () => ({ VOCAB_FILL_DRILLS: [{ id: 'v1', sentence: 'We ___ awareness.', meaning: 'nâng cao', answer: 'raise', explain: 'raise' }] })
+    }
+  };
+  sb36.window = sb36; sb36.globalThis = sb36;
+  const ctx36 = vm.createContext(sb36);
+  vm.runInContext(bossSrc36, ctx36);
+  vm.runInContext(arcSrc36, ctx36);
+  const V111 = sb36.IeltsBossArenaV105;
+  const A111 = sb36.IeltsSkillArcadeV101;
+
+  const coldGram = A111.buildSkillBossDeck('grammar', 5);
+  const coldVoc = A111.buildSkillBossDeck('vocab', 5);
+  if (coldGram[0] && coldGram[0].tag.includes('Boss Ngữ pháp') && coldVoc[0] && coldVoc[0].tag.includes('Boss Từ vựng')) {
+    pass('v111.0 Regression guard: Grammar & Vocab Bosses load authentic Proofreading/Vocab banks on cold start');
+  } else {
+    fail('Grammar or Vocab Boss failed cold-start __INLINE_SKILL_DATA__ hydration');
+  }
+
+  const passivesOk = V111.HERO_AVATARS.every(h => h.passiveTitle && h.passiveDesc && h.passiveEffects);
+  const buyOk = V111.buyRelic('aegis_charm');
+  const relicsAfter = V111.loadRelicState();
+  const exDeck = A111.buildSkillBossDeck('examiner', 10);
+  const hasAudioTrap = exDeck.some(q => q.isAudioTrap && q.audioTarget && q.audioAccent);
+  const exArena = V111.renderArenaHtml({ bossKey: 'examiner', hp: 70, maxHp: 250, shields: 3 });
+
+  if (
+    parseFloat(V111.version) >= 111 && passivesOk &&
+    V111.RELIC_CATALOG.length === 6 && buyOk.ok && deskCoins === 80 && relicsAfter.equipped.length === 2 &&
+    V111.BOSS_PROFILES.examiner && V111.BOSS_PROFILES.examiner.baseHp === 250 &&
+    hasAudioTrap && exArena.includes('is-phase3') && exArena.includes('arena_examiner.webp') &&
+    cssSrc36.includes('.v111-relic-drawer') && cssSrc36.includes('.v111-foil-mythic')
+  ) {
+    pass('v111.0 Hero Passives (4), Academic Relics (6, Matcha Coins buy/equip), & Band 9.0 Examiner 3-Phase Raid Boss (+Audio Traps) verified');
+  } else {
+    fail('v111.0 verification incomplete');
+  }
+} catch (e) {
+  fail(`Suite 36 v111 verification error: ${e.message}`);
+}
+
+
+// =========================================================================
+// SUITE 37: v112.0 Finisher Foil 3D Codex Album & Daily Boss Seed + Speed Rank
+// =========================================================================
+try {
+  const visSrc112 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-boss-visuals-v104.js'), 'utf8');
+  const arcSrc112 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-skill-arcade-v101.js'), 'utf8');
+  const cssSrc112 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const store112 = {};
+  const sb112 = {
+    window: {},
+    localStorage: {
+      getItem: k => (k in store112 ? store112[k] : null),
+      setItem: (k, v) => { store112[k] = String(v); },
+      removeItem: k => { delete store112[k]; }
+    },
+    document: { readyState: 'complete', createElement: () => ({ getContext: () => null }), getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} },
+    Math, Date, JSON, Object, Array, Number, String, Boolean, Error,
+    setTimeout, clearTimeout, console: { log() {}, warn() {}, error() {} }
+  };
+  sb112.window = sb112;
+  vm.createContext(sb112);
+  vm.runInContext(visSrc112, sb112);
+  vm.runInContext(arcSrc112, sb112);
+
+  const V112 = sb112.window.IeltsBossVisualsV104;
+  const A112 = sb112.window.IeltsSkillArcadeV101;
+
+  // 1. Finisher Foil 3D Codex save + dedupe + rarity upgrade
+  V112.saveFinisherCard({ text: 'mitigate environmental degradation — giảm suy thoái', bossKey: 'vocab', rarity: 'rare' });
+  V112.saveFinisherCard({ text: 'mitigate environmental degradation — giảm suy thoái', bossKey: 'vocab', rarity: 'ssr' });
+  V112.saveFinisherCard({ text: 'Not only did emissions fall, but output rose.', bossKey: 'examiner', rarity: 'mythic' });
+  const codex = V112.loadFinisherCodex();
+  const upgraded = codex.find(c => c.text.startsWith('mitigate'));
+  const codexOk = codex.length === 2 && upgraded && upgraded.rarity === 'ssr' && codex[0].rarity === 'mythic';
+
+  // 2. Deterministic Daily Seed + identical seeded decks
+  const dInfo1 = V112.getDailySeedInfo('2027-01-01');
+  const dInfo2 = V112.getDailySeedInfo('2027-01-01');
+  const rng1 = V112.createSeededRng(dInfo1.seed);
+  const rng2 = V112.createSeededRng(dInfo2.seed);
+  const deckA = A112.buildSkillBossDeck('errors', 5, rng1);
+  const deckB = A112.buildSkillBossDeck('errors', 5, rng2);
+  const dailyDeterministic = dInfo1.challengeCode === dInfo2.challengeCode &&
+    dInfo1.challengeCode.startsWith('DAILY-20270101-') &&
+    deckA.length === 5 &&
+    JSON.stringify(deckA.map(x => x.prompt)) === JSON.stringify(deckB.map(x => x.prompt));
+
+  // 3. Speed Rank SSS / S+ / S / A + Daily Clear PB persistence
+  const rSSS = V112.computeSpeedRank(18, 100);
+  const rSPlus = V112.computeSpeedRank(30, 100);
+  const rS = V112.computeSpeedRank(48, 100);
+  const rA = V112.computeSpeedRank(70, 100);
+  const rExSSS = V112.computeSpeedRank(40, 250);
+  const dSave1 = V112.saveDailyClear(dInfo1.dateKey, 30, rSPlus, dInfo1.bossKey, 4, 80);
+  const dSave2 = V112.saveDailyClear(dInfo1.dateKey, 18, rSSS, dInfo1.bossKey, 6, 100);
+  const dRec = V112.loadDailyRecord();
+  const rankAndPbOk = rSSS.rank === 'SSS' && rSPlus.rank === 'S+' && rS.rank === 'S' && rA.rank === 'A' && rExSSS.rank === 'SSS' &&
+    dSave1.isNewPb === true && dSave2.isNewPb === true && dRec.byDate[dInfo1.dateKey].bestSec === 18 && dRec.byDate[dInfo1.dateKey].bestRank === 'SSS';
+
+  // 4. UI / CSS / Story Card hooks
+  const uiHooksOk = arcSrc112.includes('v112CodexDrawer') &&
+    arcSrc112.includes('data-sb="daily"') &&
+    arcSrc112.includes('v112CopyDailyBtn') &&
+    visSrc112.includes('s.speedRank') &&
+    cssSrc112.includes('.v112-codex-card.is-mythic');
+
+  if (V112.version === '112.0' && codexOk && dailyDeterministic && rankAndPbOk && uiHooksOk) {
+    pass('Suite 37 v112.0: Finisher Foil 3D Codex Album + Deterministic Daily Boss Seed + Speed Rank SSS & Story Card Medallion verified');
+  } else {
+    fail(`v112.0 verification incomplete (ver=${V112.version}, codex=${codexOk}, daily=${dailyDeterministic}, rank=${rankAndPbOk}, ui=${uiHooksOk})`);
+  }
+} catch (e) {
+  fail(`Suite 37 v112 verification error: ${e.message}`);
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

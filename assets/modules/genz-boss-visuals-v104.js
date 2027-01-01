@@ -130,6 +130,28 @@
         'Mỗi lần ngươi sai, ta lại hút thêm +15 HP sinh lực!',
         'Hãy đập tan những mảnh gương lỗi cũ để chạm Band 8.0+!'
       ]
+    },
+    examiner: {
+      key: 'examiner',
+      name: 'Giám Khảo Ánh Kim',
+      titleEn: 'THE GRAND EXAMINER · BAND 9.0 CELESTIAL SOVEREIGN',
+      subtitle: 'Band 9.0 Hidden Raid Boss · 3 Phases',
+      arenaName: 'Điện Đường Hoàng Kim 9.0',
+      mechanicName: 'Thẩm Định 3 Tầng + Bẫy Nghe',
+      mechanicIcon: '👑',
+      mechanicDesc: '250 HP · 3 Phase: Trộn 4 kỹ năng + câu Nghe bẫy âm UK/US 0ms. Hạ gục để nhận Thẻ Mythic Foil & danh hiệu Band 9.0 Grandmaster!',
+      baseHp: 250,
+      isHiddenRaid: true,
+      accent: '#eab308',
+      accent2: '#a855f7',
+      glow: 'rgba(234, 179, 8, 0.48)',
+      bgTop: '#1e1b4b',
+      bgBot: '#0f172a',
+      taunts: [
+        'Chào mừng tới Điện Đường 9.0. Hãy chứng minh phản xạ học thuật của ngươi!',
+        'Đừng để đôi tai đánh lừa — nghe thật kỹ từng nguyên âm chuẩn UK/US!',
+        'Phase 3: Phán Quyết Band 9.0! Chỉ học giả toàn diện mới vượt qua được ta!'
+      ]
     }
   };
 
@@ -325,6 +347,11 @@
         bass: [130.81, 130.81, 138.59, 116.54, 130.81, 155.56, 138.59, 116.54],
         lead: [261.63, 311.13, 392.0, 415.30, 392.0, 311.13, 277.18, 261.63],
         wave: 'sawtooth'
+      },
+      examiner: {
+        bass: [130.81, 146.83, 164.81, 196.0, 174.61, 164.81, 146.83, 196.0],
+        lead: [523.25, 659.25, 783.99, 1046.5, 987.77, 880.0, 783.99, 659.25],
+        wave: 'triangle'
       }
     };
 
@@ -600,7 +627,8 @@
   // ==================== 3. 5 ANIMATED BOSS SVG STATES ====================
   function getBossSvg(bossKey, hp, state) {
     const numHp = Number(hp != null ? hp : 100);
-    const p2 = state === 'enraged' || (numHp <= 40 && numHp > 0);
+    const p2Threshold = bossKey === 'examiner' ? 65 : 40;
+    const p2 = state === 'enraged' || (numHp <= p2Threshold && numHp > 0);
     const effState = state || (numHp <= 0 ? 'defeated' : (p2 ? 'enraged' : 'idle'));
     const stateCls = `v104-boss-svg ${p2 ? 'is-phase2' : ''} is-state-${effState}`;
 
@@ -948,6 +976,11 @@
       arena: './assets/boss-art/arena_errors.webp',
       p1: './assets/boss-art/boss_errors_p1.webp',
       p2: './assets/boss-art/boss_errors_p2.webp'
+    },
+    examiner: {
+      arena: './assets/boss-art/arena_examiner.webp',
+      p1: './assets/boss-art/boss_examiner_p1.webp',
+      p2: './assets/boss-art/boss_examiner_p2.webp'
     }
   };
 
@@ -1058,11 +1091,229 @@
 
   const HERO_AVATAR_STORAGE_KEY = 'ielts_boss_avatar_v109';
   const HERO_AVATARS = [
-    { id: 'mage', name: 'Pháp sư Từ vựng', short: 'Pháp sư', role: 'Lexical Mage', img: './assets/boss-art/avatar_mage.webp', accent: '#10b981' },
-    { id: 'blade', name: 'Kiếm sĩ Ngữ pháp', short: 'Kiếm sĩ', role: 'Grammar Blade', img: './assets/boss-art/avatar_blade.webp', accent: '#f59e0b' },
-    { id: 'ranger', name: 'Trinh sát Reading', short: 'Trinh sát', role: 'Reading Ranger', img: './assets/boss-art/avatar_ranger.webp', accent: '#6366f1' },
-    { id: 'champion', name: 'Chiến binh Band 8.5', short: 'Chiến binh', role: 'Band 8.5 Champion', img: './assets/boss-art/avatar_champion.webp', accent: '#f43f5e' }
+    {
+      id: 'mage', name: 'Pháp sư Từ vựng', short: 'Pháp sư', role: 'Lexical Mage',
+      img: './assets/boss-art/avatar_mage.webp', accent: '#10b981',
+      passiveTitle: 'Tụ Nộ Huyễn Thuật',
+      passiveDesc: '+20% tốc độ nạp Nộ · Miễn nhiễm sương mờ Huyễn Ảnh',
+      passiveEffects: { rageMult: 1.2, illusionImmune: true }
+    },
+    {
+      id: 'blade', name: 'Kiếm sĩ Ngữ pháp', short: 'Kiếm sĩ', role: 'Grammar Blade',
+      img: './assets/boss-art/avatar_blade.webp', accent: '#f59e0b',
+      passiveTitle: 'Phá Giáp Chuẩn C1',
+      passiveDesc: 'Xuyên Giáp Đá từ Combo x1 · +4 sát thương cơ bản',
+      passiveEffects: { armorPierceCombo: 1, baseDmgBonus: 4 }
+    },
+    {
+      id: 'ranger', name: 'Trinh sát Reading', short: 'Trinh sát', role: 'Reading Ranger',
+      img: './assets/boss-art/avatar_ranger.webp', accent: '#6366f1',
+      passiveTitle: 'Nhãn Quan Distractor',
+      passiveDesc: '+0.8s cửa sổ Speed-Crit · Né bẫy Distractor +20% Nộ',
+      passiveEffects: { critSecBonus: 0.8, trapDodgeRageBonus: 20 }
+    },
+    {
+      id: 'champion', name: 'Chiến binh Band 8.5', short: 'Chiến binh', role: 'Band 8.5 Champion',
+      img: './assets/boss-art/avatar_champion.webp', accent: '#f43f5e',
+      passiveTitle: 'Bất Khuất Band 8.5',
+      passiveDesc: '+1 Khiên khởi đầu · Đòn Tất Sát tăng lên ×3.0 DMG',
+      passiveEffects: { bonusShields: 1, ultMult: 3.0 }
+    }
   ];
+
+  const RELIC_STORAGE_KEY = 'ielts_boss_relics_v111';
+  const RELIC_CATALOG = [
+    { id: 'oxford_lens', icon: '🔍', name: 'Kính Lúp Oxford', cost: 0, desc: 'Miễn phí 1 lần Tẩy Nhiễu 50/50 không tốn Nộ mỗi trận' },
+    { id: 'aegis_charm', icon: '🛡️', name: 'Bùa Chặn Lỗi', cost: 40, desc: 'Hấp thụ hoàn toàn đòn mất Khiên đầu tiên mỗi trận' },
+    { id: 'gold_hourglass', icon: '⏳', name: 'Đồng Hồ Cát Vàng', cost: 55, desc: '+1.2s cửa sổ Speed-Crit ×1.5 DMG' },
+    { id: 'rage_quill', icon: '🪶', name: 'Bút Lông Tụ Nộ', cost: 65, desc: 'Khởi đầu trận với 55% Nộ thay vì 25%' },
+    { id: 'echo_crystal', icon: '🎧', name: 'Pha Lê Thính Giác', cost: 75, desc: '+30% DMG câu Nghe UK/US & +15% Nộ khi nghe đúng' },
+    { id: 'band_crown', icon: '👑', name: 'Vương Miện Band 9', cost: 85, desc: '+25% sát thương khi Combo ≥ 3 & +20% Matcha Coins' }
+  ];
+
+  function loadRelicState() {
+    const def = { owned: ['oxford_lens'], equipped: ['oxford_lens'] };
+    try {
+      const raw = localStorage.getItem(RELIC_STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && Array.isArray(p.owned) && Array.isArray(p.equipped)) {
+          if (!p.owned.includes('oxford_lens')) p.owned.unshift('oxford_lens');
+          p.equipped = p.equipped.filter(id => p.owned.includes(id)).slice(0, 2);
+          return p;
+        }
+      }
+    } catch (_) {}
+    return def;
+  }
+
+  function saveRelicState(st) {
+    try { localStorage.setItem(RELIC_STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
+    return st;
+  }
+
+  function getMatchaCoins() {
+    try {
+      if (typeof window !== 'undefined' && window.IeltsDreamDeskV104 && typeof window.IeltsDreamDeskV104.loadState === 'function') {
+        return Number(window.IeltsDreamDeskV104.loadState().coins) || 0;
+      }
+    } catch (_) {}
+    return 0;
+  }
+
+  function spendMatchaCoins(cost) {
+    try {
+      if (typeof window !== 'undefined' && window.IeltsDreamDeskV104 && typeof window.IeltsDreamDeskV104.loadState === 'function') {
+        const ds = window.IeltsDreamDeskV104.loadState();
+        const cur = Number(ds.coins) || 0;
+        if (cur < cost) return { ok: false, coins: cur };
+        ds.coins = cur - cost;
+        window.IeltsDreamDeskV104.saveState(ds);
+        return { ok: true, coins: ds.coins };
+      }
+    } catch (_) {}
+    return { ok: false, coins: 0 };
+  }
+
+  function buyRelic(id) {
+    const item = RELIC_CATALOG.find(r => r.id === id);
+    if (!item) return { ok: false, reason: 'not_found' };
+    const st = loadRelicState();
+    if (st.owned.includes(id)) return { ok: true, alreadyOwned: true, state: st };
+    if (item.cost > 0) {
+      const sp = spendMatchaCoins(item.cost);
+      if (!sp.ok) return { ok: false, reason: 'insufficient_coins', need: item.cost, have: sp.coins };
+    }
+    st.owned.push(id);
+    if (st.equipped.length < 2) st.equipped.push(id);
+    saveRelicState(st);
+    return { ok: true, state: st };
+  }
+
+  function toggleEquipRelic(id) {
+    const st = loadRelicState();
+    if (!st.owned.includes(id)) return { ok: false, reason: 'not_owned', state: st };
+    const idx = st.equipped.indexOf(id);
+    if (idx >= 0) {
+      st.equipped.splice(idx, 1);
+    } else {
+      if (st.equipped.length >= 2) st.equipped.shift();
+      st.equipped.push(id);
+    }
+    saveRelicState(st);
+    return { ok: true, state: st };
+  }
+
+  // ==================== 4B. FINISHER FOIL 3D CODEX ALBUM (v112.0) ====================
+  const CODEX_STORAGE_KEY = 'ielts_boss_codex_v112';
+  const RARITY_ORDER = { rare: 1, ssr: 2, mythic: 3 };
+
+  function loadFinisherCodex() {
+    try {
+      const raw = localStorage.getItem(CODEX_STORAGE_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr;
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  function saveFinisherCard(card) {
+    if (!card || !card.text) return loadFinisherCodex();
+    const list = loadFinisherCodex();
+    const norm = String(card.text).trim();
+    const rarity = RARITY_ORDER[card.rarity] ? card.rarity : 'rare';
+    const existingIdx = list.findIndex(c => c && c.text === norm);
+    const entry = {
+      id: (existingIdx >= 0 && list[existingIdx].id) ? list[existingIdx].id : ('foil_' + Date.now() + '_' + Math.floor(Math.random() * 999)),
+      text: norm,
+      bossKey: card.bossKey || 'grammar',
+      bossName: card.bossName || getProfile(card.bossKey || 'grammar').name,
+      heroId: card.heroId || loadHeroAvatar().id,
+      heroName: card.heroName || getHeroAvatar(card.heroId || loadHeroAvatar().id).name,
+      heroImg: card.heroImg || getHeroAvatar(card.heroId || loadHeroAvatar().id).img,
+      rarity: existingIdx >= 0 && (RARITY_ORDER[list[existingIdx].rarity] || 1) > (RARITY_ORDER[rarity] || 1) ? list[existingIdx].rarity : rarity,
+      diffLabel: card.diffLabel || 'Thường',
+      collectedAt: Date.now()
+    };
+    if (existingIdx >= 0) list.splice(existingIdx, 1);
+    list.unshift(entry);
+    const trimmed = list.slice(0, 60);
+    try { localStorage.setItem(CODEX_STORAGE_KEY, JSON.stringify(trimmed)); } catch (_) {}
+    return trimmed;
+  }
+
+  // ==================== 4C. DAILY BOSS SEED & SPEED RANK S/S+/SSS (v112.0) ====================
+  const DAILY_STORAGE_KEY = 'ielts_boss_daily_v112';
+  const DAILY_BOSS_CYCLE = ['grammar', 'vocab', 'reading', 'errors', 'examiner'];
+
+  function createSeededRng(seed) {
+    let a = (Number(seed) || 1) >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getDailySeedInfo(dateOverride) {
+    const d = dateOverride ? new Date(dateOverride) : new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const dateKey = `${y}-${m}-${day}`;
+    const numSeed = Number(`${y}${m}${day}`) ^ 0x5A3C9;
+    const bossKey = DAILY_BOSS_CYCLE[(y + d.getMonth() + d.getDate()) % DAILY_BOSS_CYCLE.length];
+    const codeHash = ((numSeed >>> 0).toString(36).toUpperCase()).slice(-3).padStart(3, '0');
+    return {
+      dateKey,
+      seed: numSeed >>> 0,
+      bossKey,
+      bossName: getProfile(bossKey).name,
+      challengeCode: `DAILY-${y}${m}${day}-${codeHash}`
+    };
+  }
+
+  function computeSpeedRank(clearSec, maxHp) {
+    const sec = Math.max(1, Number(clearSec) || 60);
+    const scale = (Number(maxHp) || 100) >= 200 ? 2.0 : 1.0;
+    if (sec <= Math.round(22 * scale)) return { rank: 'SSS', label: '🏆 SSS · Thần Tốc', color: '#facc15' };
+    if (sec <= Math.round(35 * scale)) return { rank: 'S+', label: '⚡ S+ · Siêu Phản Xạ', color: '#c084fc' };
+    if (sec <= Math.round(52 * scale)) return { rank: 'S', label: '✨ S · Chuẩn Band 8+', color: '#38bdf8' };
+    return { rank: 'A', label: '⚔️ A · Vững Chắc', color: '#34d399' };
+  }
+
+  function loadDailyRecord() {
+    try {
+      const raw = localStorage.getItem(DAILY_STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') return p;
+      }
+    } catch (_) {}
+    return { byDate: {}, totalClears: 0 };
+  }
+
+  function saveDailyClear(dateKey, clearSec, rankObj, bossKey, maxCombo, critRate) {
+    const rec = loadDailyRecord();
+    if (!rec.byDate) rec.byDate = {};
+    const prev = rec.byDate[dateKey];
+    const isNewPb = !prev || clearSec < prev.bestSec;
+    rec.byDate[dateKey] = {
+      bestSec: isNewPb ? clearSec : prev.bestSec,
+      bestRank: isNewPb ? (rankObj ? rankObj.rank : 'S') : prev.bestRank,
+      bossKey: bossKey || (prev && prev.bossKey) || 'grammar',
+      maxCombo: Math.max(Number(maxCombo) || 0, prev ? (Number(prev.maxCombo) || 0) : 0),
+      critRate: Math.max(Number(critRate) || 0, prev ? (Number(prev.critRate) || 0) : 0),
+      clears: (prev ? (Number(prev.clears) || 0) : 0) + 1
+    };
+    rec.totalClears = (Number(rec.totalClears) || 0) + 1;
+    try { localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(rec)); } catch (_) {}
+    return { record: rec.byDate[dateKey], isNewPb, totalClears: rec.totalClears };
+  }
   const CHEST_ART = {
     closed: './assets/boss-art/chest_closed.webp',
     open: './assets/boss-art/chest_open.webp'
@@ -1225,7 +1476,9 @@
     const taunt = o.taunt || '';
     const bossState = o.bossState || (hp <= 0 ? 'defeated' : (hpPct <= 40 ? 'enraged' : 'idle'));
     const prof = getProfile(bossKey);
-    const p2 = hpPct <= 40 && hp > 0;
+    const isExaminer = bossKey === 'examiner';
+    const p3 = isExaminer && hpPct <= 33 && hp > 0;
+    const p2 = (isExaminer ? hpPct <= 65 : hpPct <= 40) && hp > 0;
     const fullS = Math.floor(shields);
     const halfS = (shields - fullS) >= 0.4 ? 1 : 0;
     const emptyS = Math.max(0, maxShields - fullS - halfS);
@@ -1242,13 +1495,13 @@
       : '';
 
     return (
-      `<div class="v104-boss-arena v105-boss-arena ${p2 ? 'is-phase2' : ''} ${o.frozen ? 'is-frozen' : ''}" id="v104BossArenaStage" style="--boss-accent:${prof.accent};--boss-accent2:${prof.accent2};--boss-glow:${prof.glow}">` +
+      `<div class="v104-boss-arena v105-boss-arena ${p2 ? 'is-phase2' : ''} ${p3 ? 'is-phase3' : ''} ${isExaminer ? 'is-examiner' : ''} ${o.frozen ? 'is-frozen' : ''}" id="v104BossArenaStage" style="--boss-accent:${prof.accent};--boss-accent2:${prof.accent2};--boss-glow:${prof.glow}">` +
         `<div class="v105-backdrop-wrap v107-parallax-bg"><img class="v107-arena-img" src="${getBossArtPaths(bossKey).arena}" alt="${prof.arenaName}" decoding="async" /><div class="v107-arena-vignette"></div></div>` +
         '<canvas id="v105ArenaCanvas" class="v105-fx-canvas" aria-hidden="true"></canvas>' +
         '<div class="v105-arena-foreground">' +
           rushBanner +
           '<div class="v104-arena-top">' +
-            `<div class="v104-boss-id"><strong>${prof.name}</strong><small>${prof.arenaName}${p2 ? ' · 🔥 PHASE 2 ENRAGED' : ''}</small></div>` +
+            `<div class="v104-boss-id"><strong>${prof.name}</strong><small>${prof.arenaName}${p3 ? ' · ⚡ PHASE 3 PHÁN QUYẾT 9.0' : (p2 ? (isExaminer ? ' · 🎧 PHASE 2 THÍNH GIÁC' : ' · 🔥 PHASE 2 ENRAGED') : '')}</small></div>` +
             '<div class="v104-player-hud">' +
               `<span class="v104-hud-chip" title="Khiên bảo vệ">${shieldStr}</span>` +
               `<span class="v104-hud-chip ${combo >= 3 ? 'is-crit' : ''}" title="Chuỗi combo">${combo >= 3 ? '⚡ CRIT' : '🔥'} x${combo}</span>` +
@@ -1377,7 +1630,7 @@
     ctx.fillStyle = '#fde047';
     ctx.font = 'bold 28px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('IELTS MASTERY STUDIO · v110.0 HIGH-ART', 540, 150);
+    ctx.fillText('IELTS MASTERY STUDIO · v112.0 HIGH-ART', 540, 150);
 
     // High-Art Boss P2 portrait (or crown fallback)
     if (bossImg && bossImg.naturalWidth > 0) {
@@ -1389,6 +1642,28 @@
     } else {
       ctx.font = '150px system-ui, sans-serif';
       ctx.fillText(s.isRush ? '👑' : '🏆', 540, 440);
+    }
+
+    // Speed Rank Medallion (top-left of Boss showcase)
+    if (s.speedRank) {
+      const rx = 265, ry = 315, rr = 78;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(rx, ry, rr + 6, 0, Math.PI * 2);
+      ctx.fillStyle = s.speedRankColor || '#facc15';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '800 22px system-ui, sans-serif';
+      ctx.fillText('RANK', rx, ry - 18);
+      ctx.fillStyle = s.speedRankColor || '#facc15';
+      ctx.font = '900 54px system-ui, sans-serif';
+      ctx.fillText(String(s.speedRank), rx, ry + 34);
+      ctx.restore();
     }
 
     // Circular Hero Avatar medallion badge at bottom-right of Boss showcase
@@ -1447,7 +1722,7 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = '#94a3b8';
     ctx.font = '600 28px system-ui, sans-serif';
-    ctx.fillText('Chinh phục Band 8.0+ mỗi ngày · #IELTSBossSlayer', 540, 1790);
+    ctx.fillText(s.dailyCode ? `Daily Seed: ${s.dailyCode} · #IELTSBossSlayer` : 'Chinh phục Band 8.0+ mỗi ngày · #IELTSBossSlayer', 540, 1790);
     return c.toDataURL('image/png');
   }
 
@@ -1474,7 +1749,7 @@
       try {
         const a = document.createElement('a');
         a.href = dataUrl;
-        a.download = `ielts-boss-slayer-v110-${Date.now()}.png`;
+        a.download = `ielts-boss-slayer-v112-${Date.now()}.png`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1484,10 +1759,23 @@
   }
 
   window.IeltsBossVisualsV104 = {
-    version: '110.0',
+    version: '112.0',
     BOSS_PROFILES,
     DIFFICULTIES,
     HERO_AVATARS,
+    RELIC_CATALOG,
+    loadRelicState,
+    saveRelicState,
+    buyRelic,
+    toggleEquipRelic,
+    getMatchaCoins,
+    loadFinisherCodex,
+    saveFinisherCard,
+    createSeededRng,
+    getDailySeedInfo,
+    computeSpeedRank,
+    loadDailyRecord,
+    saveDailyClear,
     CHEST_ART,
     getProfile,
     getDifficulty,

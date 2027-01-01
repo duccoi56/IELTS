@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v110.0-20270101-93d7f1';
+const BUILD_VERSION = 'v112.0-20270101-df8b15';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -27,6 +27,9 @@ const CORE_ASSETS = [
   './assets/boss-art/avatar_champion.webp',
   './assets/boss-art/chest_closed.webp',
   './assets/boss-art/chest_open.webp',
+  './assets/boss-art/arena_examiner.webp',
+  './assets/boss-art/boss_examiner_p1.webp',
+  './assets/boss-art/boss_examiner_p2.webp',
   './assets/boss-art/arena_grammar.webp',
   './assets/boss-art/arena_reading.webp',
   './assets/boss-art/arena_vocab.webp',

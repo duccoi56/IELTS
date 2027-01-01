@@ -10,10 +10,13 @@
 
   if (window.IeltsSkillArcadeV101) return;
 
-  function shuffle(arr) {
+  let activeRng = Math.random;
+
+  function shuffle(arr, rng) {
+    const r = typeof rng === 'function' ? rng : activeRng;
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(r() * (i + 1));
       const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
     }
     return a;
@@ -186,7 +189,7 @@
   function buildMinimalPairsDeck(count) {
     const pairs = shuffle(collectMinimalPairs()).slice(0, count || 10);
     return pairs.map(p => {
-      const pickA = Math.random() < 0.5;
+      const pickA = activeRng() < 0.5;
       return {
         a: p.a,
         b: p.b,
@@ -302,13 +305,20 @@
     }
   ];
 
-  function buildSkillBossDeck(skillType, count) {
+  function buildSkillBossDeck(skillType, count, rngFn) {
+    const prevRng = activeRng;
+    if (typeof rngFn === 'function') activeRng = rngFn;
+    try {
     const kind = skillType || 'grammar';
     const targetCount = Math.max(5, Number(count || 5));
     const deck = [];
 
     if (kind === 'grammar') {
-      const passages = Array.isArray(window.GRAMMAR_PROOFREADING_LAB) ? window.GRAMMAR_PROOFREADING_LAB : [];
+      const passages = (Array.isArray(window.GRAMMAR_PROOFREADING_LAB) && window.GRAMMAR_PROOFREADING_LAB.length)
+        ? window.GRAMMAR_PROOFREADING_LAB
+        : (window.__INLINE_SKILL_DATA__ && typeof window.__INLINE_SKILL_DATA__.grammar === 'function'
+            ? (window.__INLINE_SKILL_DATA__.grammar().GRAMMAR_PROOFREADING_LAB || [])
+            : []);
       const allErrs = [];
       passages.forEach(p => {
         (p && Array.isArray(p.errors) ? p.errors : []).forEach(err => {
@@ -329,7 +339,11 @@
         });
       });
     } else if (kind === 'vocab') {
-      const fills = Array.isArray(window.VOCAB_FILL_DRILLS) ? window.VOCAB_FILL_DRILLS : [];
+      const fills = (Array.isArray(window.VOCAB_FILL_DRILLS) && window.VOCAB_FILL_DRILLS.length)
+        ? window.VOCAB_FILL_DRILLS
+        : (window.__INLINE_SKILL_DATA__ && typeof window.__INLINE_SKILL_DATA__.vocab === 'function'
+            ? (window.__INLINE_SKILL_DATA__.vocab().VOCAB_FILL_DRILLS || [])
+            : []);
       const allAnswers = fills.map(f => f && f.answer).filter(Boolean);
       shuffle(fills).slice(0, targetCount).forEach(f => {
         if (!f || !f.sentence || !f.answer) return;
@@ -382,6 +396,36 @@
           deck.push({ ...item, options: shuffle(item.options.slice()) });
         }
       });
+    } else if (kind === 'examiner') {
+      // Band 9.0 Hidden Raid Boss: mixes Grammar + Vocab + Reading + UK/US Audio Traps (Minimal Pairs)
+      const gDeck = buildSkillBossDeck('grammar', 5);
+      const vDeck = buildSkillBossDeck('vocab', 5);
+      const rDeck = buildSkillBossDeck('reading', 5);
+      const mpDeck = buildMinimalPairsDeck(6);
+      const audioCards = mpDeck.map((mp, i) => {
+        const acc = i % 2 === 0 ? 'en-GB' : 'en-US';
+        const accLbl = acc === 'en-GB' ? '🇬🇧 UK' : '🇺🇸 US';
+        return {
+          tag: `🎧 Bẫy Nghe Band 9.0 (${accLbl} · ${mp.contrast})`,
+          prompt: `🎧 Nghe Giám Khảo đọc (${accLbl}) và chọn đúng từ (${mp.contrast}):`,
+          options: shuffle([mp.a, mp.b]),
+          correctOption: mp.target,
+          isAudioTrap: true,
+          audioTarget: mp.target,
+          audioAccent: acc,
+          finisher: `${mp.target} vs ${mp.target === mp.a ? mp.b : mp.a} (${mp.contrast})`,
+          hint: `Chú ý cặp âm ${mp.contrast} — nhấn nút Nghe lại để bắt âm cuối!`,
+          explain: `Từ Giám Khảo đọc là "${mp.target}" (cặp âm ${mp.a} vs ${mp.b} · ${mp.contrast}).`
+        };
+      });
+      // Interleave: G, V, Audio, R, Audio, G, V, Audio, R, Audio...
+      const pools = [gDeck, vDeck, audioCards, rDeck];
+      let pIdx = 0;
+      while (deck.length < targetCount && pools.some(pl => pl.length > 0)) {
+        const pl = pools[pIdx % pools.length];
+        if (pl.length > 0) deck.push(pl.shift());
+        pIdx++;
+      }
     }
 
     // Fallback padding so Hard/Nightmare always have enough cards
@@ -400,6 +444,9 @@
       });
     }
     return deck.slice(0, targetCount);
+    } finally {
+      activeRng = prevRng;
+    }
   }
 
   // ==================== MODAL INFRASTRUCTURE ====================
@@ -706,9 +753,15 @@
     const RUSH_ORDER = ['grammar', 'vocab', 'reading', 'errors'];
 
     let isRush = !!opts.rush;
+    let isDaily = !!opts.daily || initialSkill === 'daily';
     let rushStep = 0;
     let diffId = opts.difficulty || 'normal';
-    let skill = isRush ? RUSH_ORDER[0] : (initialSkill === 'errorlog' ? 'errors' : (initialSkill || 'grammar'));
+    function getDailyInfo() {
+      const vis = getVis();
+      return (vis && vis.getDailySeedInfo) ? vis.getDailySeedInfo() : { dateKey: '2027-01-01', seed: 20270101, bossKey: 'grammar', bossName: 'Boss Ngữ pháp', challengeCode: 'DAILY-20270101-001' };
+    }
+    let dailyInfo = getDailyInfo();
+    let skill = isDaily ? dailyInfo.bossKey : (isRush ? RUSH_ORDER[0] : (initialSkill === 'errorlog' ? 'errors' : (initialSkill || 'grammar')));
 
     function getVis() { return window.IeltsBossArenaV105 || window.IeltsBossVisualsV104 || null; }
     function getDiff() {
@@ -724,15 +777,55 @@
       return (vis && vis.BossBgm) ? vis.BossBgm : null;
     }
 
+    // v111.0-v112.0 Hero Passives, Relic Loadout & Finisher Foil Codex state
+    let heroId = (getVis() && getVis().loadHeroAvatar) ? getVis().loadHeroAvatar().id : 'mage';
+    let relicDrawerOpen = false;
+    let codexDrawerOpen = false;
+    let codexFilter = 'all';
+    let detachCodexFoils = [];
+    let codexSavedThisWin = false;
+    let dailyResultThisWin = null;
+    function getHeroObj() {
+      const vis = getVis();
+      return (vis && vis.getHeroAvatar) ? vis.getHeroAvatar(heroId) : { id: 'mage', short: 'Pháp sư', name: 'Pháp sư Từ vựng', passiveTitle: '', passiveDesc: '', passiveEffects: {} };
+    }
+    function getHeroFx() { return getHeroObj().passiveEffects || {}; }
+    function getEquippedRelics() {
+      const vis = getVis();
+      return (vis && vis.loadRelicState) ? vis.loadRelicState().equipped : [];
+    }
+    function hasRelic(id) { return getEquippedRelics().includes(id); }
+    function calcMaxHp(sk, df) {
+      if (sk === 'examiner') return df.id === 'nightmare' ? 320 : (df.id === 'hard' ? 280 : 250);
+      return df.bossHp;
+    }
+    function calcMaxShields(df) {
+      return (isRush ? 4 : df.shields) + (Number(getHeroFx().bonusShields) || 0);
+    }
+    function calcCritSec(df) {
+      return Number((df.critSec + (Number(getHeroFx().critSecBonus) || 0) + (hasRelic('gold_hourglass') ? 1.2 : 0)).toFixed(2));
+    }
+
     let diff = getDiff();
-    let maxHp = diff.bossHp;
-    let maxShields = isRush ? 4 : diff.shields;
-    let deck = buildSkillBossDeck(skill, Math.max(7, Math.ceil(maxHp / 18) + 2));
+    let maxHp = calcMaxHp(skill, diff);
+    let maxShields = calcMaxShields(diff);
+    function buildActiveDeck(sk, hp) {
+      const cnt = Math.max(7, Math.ceil(hp / 18) + 3);
+      if (isDaily) {
+        const vis = getVis();
+        const rng = (vis && vis.createSeededRng) ? vis.createSeededRng(dailyInfo.seed) : null;
+        return buildSkillBossDeck(sk, cnt, rng);
+      }
+      return buildSkillBossDeck(sk, cnt);
+    }
+    let deck = buildActiveDeck(skill, maxHp);
     let idx = 0, turnNum = 0;
     let bossHp = maxHp;
     let playerShields = maxShields;
     let combo = 0, maxCombo = 0;
-    let rage = 25; // start with 25% tactical energy
+    let rage = hasRelic('rage_quill') ? 55 : 25;
+    let freePurgeAvailable = hasRelic('oxford_lens');
+    let aegisAvailable = hasRelic('aegis_charm');
     let ultimateArmed = false;
     let purgeUsedThisTurn = false;
     let frozenUntil = 0;
@@ -741,6 +834,7 @@
     let lastTaunt = '';
     let bossState = 'idle';
     let phase2Triggered = false;
+    let phase3Triggered = false;
     let entranceShownForKey = "";
     let cancelSplash = null;
     let totalAnswers = 0, totalCrits = 0, totalDmgDealt = 0;
@@ -757,13 +851,12 @@
     let detachParallax = null;
     let activeTrapIdx = -1;
 
-    // Stage 3 (v109.0): Hero Avatar + Loot Chest + 3D Foil Finisher Card
-    let heroId = (getVis() && getVis().loadHeroAvatar) ? getVis().loadHeroAvatar().id : 'mage';
+    // Stage 3-5 (v111.0): Foil cleanup + Loot chest state
     let detachFoil = null;
     let chestOpened = false;
     let finisherSaved = false;
 
-    const { wrap, body, close } = createModalShell('v101SkillBossModal', '⚔️ Đấu trường Boss High-Art · v110.0');
+    const { wrap, body, close } = createModalShell('v101SkillBossModal', '⚔️ Đấu trường Boss High-Art · v112.0');
 
     function stopTimers() {
       if (turnTimerId) { clearInterval(turnTimerId); turnTimerId = null; }
@@ -777,6 +870,7 @@
       if (typeof detachParallax === 'function') { try { detachParallax(); } catch (_) {} detachParallax = null; }
       if (typeof cancelSplash === 'function') { try { cancelSplash(); } catch (_) {} cancelSplash = null; }
       if (typeof detachFoil === 'function') { try { detachFoil(); } catch (_) {} detachFoil = null; }
+      if (detachCodexFoils.length) { detachCodexFoils.forEach(fn => { try { fn(); } catch (_) {} }); detachCodexFoils = []; }
     }
     wrap._cleanup = () => { stopTimers(); destroyFx(); const bgm = getBgm(); if (bgm) bgm.stop(); };
 
@@ -824,22 +918,26 @@
       return false;
     }
 
-    function resetRun(nextSkill, nextDiff, nextRush) {
+    function resetRun(nextSkill, nextDiff, nextRush, nextDaily) {
       stopTimers();
       destroyFx();
       isRush = !!nextRush;
+      isDaily = !!nextDaily;
       rushStep = 0;
       diffId = nextDiff || diffId;
       diff = getDiff();
-      skill = isRush ? RUSH_ORDER[0] : (nextSkill || skill);
-      maxHp = diff.bossHp;
-      maxShields = isRush ? 4 : diff.shields;
-      deck = buildSkillBossDeck(skill, Math.max(7, Math.ceil(maxHp / 18) + 2));
+      if (isDaily) dailyInfo = getDailyInfo();
+      skill = isDaily ? dailyInfo.bossKey : (isRush ? RUSH_ORDER[0] : (nextSkill || skill));
+      maxHp = calcMaxHp(skill, diff);
+      maxShields = calcMaxShields(diff);
+      deck = buildActiveDeck(skill, maxHp);
       idx = 0; turnNum = 0;
       bossHp = maxHp;
       playerShields = maxShields;
       combo = 0; maxCombo = 0;
-      rage = 25;
+      rage = hasRelic('rage_quill') ? 55 : 25;
+      freePurgeAvailable = hasRelic('oxford_lens');
+      aegisAvailable = hasRelic('aegis_charm');
       ultimateArmed = false;
       purgeUsedThisTurn = false;
       frozenUntil = 0;
@@ -848,6 +946,7 @@
       lastTaunt = '';
       bossState = 'idle';
       phase2Triggered = false;
+      phase3Triggered = false;
       entranceShownForKey = "";
       totalAnswers = 0; totalCrits = 0; totalDmgDealt = 0;
       runStartMs = Date.now();
@@ -855,6 +954,8 @@
       masteredErrorIds = [];
       chestOpened = false;
       finisherSaved = false;
+      codexSavedThisWin = false;
+      dailyResultThisWin = null;
       renderBoss();
     }
 
@@ -878,7 +979,9 @@
     }
 
     function isStoneArmorActive() {
-      return skill === 'grammar' && (turnNum % 3 === 2) && bossHp > 0;
+      if (skill === 'grammar') return (turnNum % 3 === 2) && bossHp > 0;
+      if (skill === 'examiner' && Math.round((bossHp / maxHp) * 100) <= 33) return (turnNum % 2 === 1) && bossHp > 0;
+      return false;
     }
 
     function mountCanvas() {
@@ -918,9 +1021,10 @@
         const pctLeft = Math.max(0, 100 - (elapsed / diff.limitSec) * 100);
         if (barFill) barFill.style.width = `${pctLeft}%`;
 
-        if (elapsed <= diff.critSec) {
+        const effCritSec = calcCritSec(diff);
+        if (elapsed <= effCritSec) {
           if (barWrap) barWrap.className = 'v105-speed-bar is-crit';
-          if (barLabel) barLabel.textContent = `⚡ SPEED-CRIT ×1.5 DMG (${(diff.critSec - elapsed).toFixed(1)}s)`;
+          if (barLabel) barLabel.textContent = `⚡ SPEED-CRIT ×1.5 DMG (${(effCritSec - elapsed).toFixed(1)}s)`;
         } else if (elapsed <= diff.limitSec) {
           if (barWrap) barWrap.className = 'v105-speed-bar is-normal';
           if (barLabel) barLabel.textContent = `⚔️ Sát thương chuẩn 100% (${(diff.limitSec - elapsed).toFixed(1)}s)`;
@@ -936,6 +1040,17 @@
           if (barLabel) barLabel.textContent = '🔥 HẾT GIỜ! Boss phản công (−0.5 Khiên · Mất Combo)';
           combo = 0;
           playerShields = Math.max(0, Number((playerShields - 0.5).toFixed(1)));
+          const heroPip = body.querySelector('#v109HeroBadge .v109-hero-shield-pip');
+          if (heroPip) heroPip.textContent = `🛡️${playerShields}`;
+          const heroBadgeEl = body.querySelector('#v109HeroBadge');
+          if (heroBadgeEl) heroBadgeEl.classList.toggle('is-low', playerShields <= 1);
+          const hudShieldChip = body.querySelector('.v104-player-hud .v104-hud-chip');
+          if (hudShieldChip) {
+            const fS = Math.floor(playerShields);
+            const hS = (playerShields - fS) >= 0.4 ? 1 : 0;
+            const eS = Math.max(0, maxShields - fS - hS);
+            hudShieldChip.textContent = '🛡️'.repeat(fS) + (hS ? '💔' : '') + '🤍'.repeat(eS);
+          }
           const sfx = getSfx(); if (sfx) sfx.shieldHit();
           if (canvasFx) canvasFx.playShieldShatter();
           const vis = getVis();
@@ -950,7 +1065,7 @@
 
       // Vocab Phase 2 Mechanic: Huyễn Ảnh (blur 1 option after 4.5s hesitation)
       const hpPct = Math.round((bossHp / maxHp) * 100);
-      if (skill === 'vocab' && hpPct <= 40 && bossHp > 0) {
+      if (skill === 'vocab' && hpPct <= 40 && bossHp > 0 && !getHeroFx().illusionImmune) {
         illusionTimerId = setTimeout(() => {
           if (locked || Date.now() < frozenUntil) return;
           const btns = Array.from(body.querySelectorAll('.v101-opt-btn:not(.is-eliminated)'));
@@ -971,10 +1086,34 @@
       const prof = vis && vis.getProfile ? vis.getProfile(skill) : { name: 'Boss IELTS' };
       const clearSec = Math.max(1, Math.round((Date.now() - runStartMs) / 1000));
       const critRate = totalAnswers > 0 ? Math.round((totalCrits / totalAnswers) * 100) : 0;
-      const rushBonus = isRush ? 2 : 1;
+      const isExaminerWin = won && skill === 'examiner';
+      const rushBonus = isExaminerWin ? 2.5 : (isRush ? 2 : 1);
+      const crownMult = hasRelic('band_crown') ? 1.2 : 1;
       const xpReward = won ? Math.round(diff.baseXp * rushBonus) : 18;
-      const coinReward = won ? Math.round(diff.baseCoins * rushBonus) : 5;
-      const gotFreeze = won && (isRush || diffId === 'nightmare');
+      const coinReward = won ? Math.round(diff.baseCoins * rushBonus * crownMult) : 5;
+      const gotFreeze = won && (isRush || isExaminerWin || diffId === 'nightmare');
+      const speedRank = (vis && vis.computeSpeedRank) ? vis.computeSpeedRank(clearSec, maxHp) : { rank: 'S', label: '✨ S · Chuẩn Band 8+', color: '#38bdf8' };
+      const cardRarity = isExaminerWin ? 'mythic' : ((isRush || diffId !== 'normal') ? 'ssr' : 'rare');
+
+      if (won && !codexSavedThisWin) {
+        codexSavedThisWin = true;
+        if (lastFinisher && vis && typeof vis.saveFinisherCard === 'function') {
+          const curH = (vis.getHeroAvatar) ? vis.getHeroAvatar(heroId) : { id: heroId, name: 'Học giả IELTS', img: '' };
+          vis.saveFinisherCard({
+            text: lastFinisher,
+            bossKey: skill,
+            bossName: prof.name,
+            heroId: curH.id,
+            heroName: curH.name,
+            heroImg: curH.img,
+            rarity: cardRarity,
+            diffLabel: diff.label
+          });
+        }
+        if (isDaily && vis && typeof vis.saveDailyClear === 'function') {
+          dailyResultThisWin = vis.saveDailyClear(dailyInfo.dateKey, clearSec, speedRank, skill, maxCombo, critRate);
+        }
+      }
 
       if (!chestOpened && won) {
         if (sfx) sfx.victoryFanfare();
@@ -1023,7 +1162,7 @@
               '<button type="button" id="v101SbDone" class="v95-btn-ghost">Đóng</button>' +
             '</div>' +
           '</div>';
-        body.querySelector('#v101SbAgain').addEventListener('click', () => resetRun(skill, diffId, isRush));
+        body.querySelector('#v101SbAgain').addEventListener('click', () => resetRun(skill, diffId, isRush, isDaily));
         body.querySelector('#v101SbDone').addEventListener('click', close);
         return;
       }
@@ -1052,11 +1191,11 @@
               `<div class="v105-loot-item"><span>${gotFreeze ? '❄️' : '⚡'}</span><strong>${gotFreeze ? '+1 Freeze' : critRate + '%'}</strong><small>${gotFreeze ? 'Mảnh Streak' : 'Speed-Crit'}</small></div>` +
             '</div>' +
             (lastFinisher
-              ? '<div class="v105-finisher-card v109-foil-card" id="v109FoilCard">' +
+              ? `<div class="v105-finisher-card v109-foil-card ${isExaminerWin ? 'v111-foil-mythic' : ''}" id="v109FoilCard">` +
                   '<div class="v109-foil-sheen" aria-hidden="true"></div>' +
                   '<div class="v105-finisher-head v109-foil-head">' +
-                    '<span>🗡️ THẺ FINISHER · ĐÒN KẾT LIỄU</span>' +
-                    '<span class="v109-foil-rarity">★ SSR FOIL</span>' +
+                    `<span>${isExaminerWin ? '👑 THẺ FINISHER BAND 9.0 · PHÁN QUYẾT' : '🗡️ THẺ FINISHER · ĐÒN KẾT LIỄU'}</span>` +
+                    `<span class="v109-foil-rarity ${isExaminerWin ? 'is-mythic' : ''}">${isExaminerWin ? '✦ MYTHIC FOIL' : '★ SSR FOIL'}</span>` +
                   '</div>' +
                   `<div class="v105-finisher-txt v109-foil-txt">${escapeHtml(lastFinisher)}</div>` +
                   '<div class="v109-foil-meta">' +
@@ -1072,12 +1211,18 @@
         '<div class="v101-finish-box v104-boss-finish v105-victory-box">' +
           `<div class="v101-finish-emoji">${isRush ? '👑' : '🏆'}</div>` +
           `<h3>${isRush ? 'CHINH PHỤC BOSS RUSH 4-IN-1!' : `Hạ gục ${escapeHtml(prof.name)} thành công!`}</h3>` +
-          (isRush ? '<div class="v105-slayer-pill">👑 Danh hiệu mở khóa: IELTS Boss Slayer</div>' : '') +
+          '<div class="v112-victory-badges">' +
+            `<span class="v112-rank-badge" style="--rank-col:${speedRank.color}">${escapeHtml(speedRank.label)}</span>` +
+            (isDaily ? `<span class="v112-daily-win-pill">📅 ${escapeHtml(dailyInfo.challengeCode)}${dailyResultThisWin && dailyResultThisWin.isNewPb ? ' · 🔥 KỶ LỤC MỚI!' : ''}</span>` : '') +
+            (lastFinisher ? '<span class="v112-codex-saved-pill">🃏 Đã lưu vào Album Foil 3D</span>' : '') +
+          '</div>' +
+          (isExaminerWin ? '<div class="v105-slayer-pill v111-mythic-pill">👑 Danh hiệu tối thượng: Band 9.0 Grandmaster</div>' : (isRush ? '<div class="v105-slayer-pill">👑 Danh hiệu mở khóa: IELTS Boss Slayer</div>' : '')) +
           `<p>Độ khó: <strong>${diff.emoji} ${diff.label}</strong> · Max Combo: <strong>🔥 x${maxCombo}</strong> · Speed-Crit: <strong>${critRate}%</strong> · Thời gian: <strong>${clearSec}s</strong></p>` +
           chestHtml +
           (badgeStrip ? `<div class="v104-badge-strip-wrap">${badgeStrip}</div>` : '') +
           '<div class="v101-finish-actions">' +
             '<button type="button" id="v105ExportStoryBtn" class="v105-story-btn">📸 Xuất thẻ Story 9:16</button>' +
+            (isDaily ? '<button type="button" id="v112CopyDailyBtn" class="v112-copy-daily-btn">📋 Copy mã Thử thách</button>' : '') +
             '<button type="button" id="v101SbAgain" class="v95-btn-primary">⚔️ Đánh tiếp</button>' +
             '<button type="button" id="v101SbDone" class="v95-btn-ghost">Đóng</button>' +
           '</div>' +
@@ -1123,13 +1268,25 @@
               critRate,
               clearSec,
               xp: xpReward,
-              coins: coinReward
+              coins: coinReward,
+              speedRank: speedRank.rank,
+              speedRankColor: speedRank.color,
+              dailyCode: isDaily ? dailyInfo.challengeCode : ''
             });
             if (typeof window.showToast === 'function') window.showToast('Đã tải thẻ Story 9:16 Boss Slayer!', 'success');
           }
         });
       }
-      body.querySelector('#v101SbAgain').addEventListener('click', () => resetRun(skill, diffId, isRush));
+      const copyDailyBtn = body.querySelector('#v112CopyDailyBtn');
+      if (copyDailyBtn && isDaily) {
+        copyDailyBtn.addEventListener('click', () => {
+          const shareTxt = `⚔️ IELTS Daily Boss (${dailyInfo.challengeCode}) · ${prof.name} · Hạng ${speedRank.rank} (${clearSec}s · Combo x${maxCombo} · Crit ${critRate}%)`;
+          try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareTxt); } catch (_) {}
+          copyDailyBtn.textContent = '✅ Đã copy mã!';
+          if (typeof window.showToast === 'function') window.showToast('Đã copy kết quả Daily Boss để thách đấu bạn bè!', 'success');
+        });
+      }
+      body.querySelector('#v101SbAgain').addEventListener('click', () => resetRun(skill, diffId, isRush, isDaily));
       body.querySelector('#v101SbDone').addEventListener('click', close);
     }
 
@@ -1185,6 +1342,17 @@
       } else if (skill === 'errors') {
         mechanicBadge = '🩸 HÚT MÁU KÝ ỨC: Sai hồi +15 HP · Thắng thanh tẩy Sổ lỗi!';
         mechanicActive = true;
+      } else if (skill === 'examiner') {
+        if (hpPct <= 33) {
+          mechanicBadge = stoneArmor ? '⚡ PHASE 3 · GIÁP PHÁN QUYẾT 9.0 (-50% DMG)' : '⚡ PHASE 3 PHÁN QUYẾT 9.0 · TỔNG LỰC!';
+          mechanicActive = true;
+        } else if (hpPct <= 65) {
+          mechanicBadge = '🎧 PHASE 2 THÍNH GIÁC: Bẫy Nghe UK/US 0ms + 4 Kỹ năng!';
+          mechanicActive = true;
+        } else {
+          mechanicBadge = '👑 PHASE 1 SƠ KHẢO (250 HP · 3 Phase · Rớt Thẻ Mythic)';
+          mechanicActive = false;
+        }
       }
 
       const tauntText = lastTaunt || (prof.taunts && prof.taunts[idx % prof.taunts.length]) || '';
@@ -1213,11 +1381,13 @@
       body.innerHTML =
         '<div class="v105-topbar">' +
           '<div class="v101-cat-pills v105-boss-tabs">' +
-            `<button type="button" class="v100-stage-chip${!isRush && skill === 'grammar' ? ' is-active' : ''}" data-sb="grammar">🗿 Ngữ pháp</button>` +
-            `<button type="button" class="v100-stage-chip${!isRush && skill === 'vocab' ? ' is-active' : ''}" data-sb="vocab">🦊 Từ vựng</button>` +
-            `<button type="button" class="v100-stage-chip${!isRush && skill === 'reading' ? ' is-active' : ''}" data-sb="reading">🦉 Reading</button>` +
-            `<button type="button" class="v100-stage-chip${!isRush && skill === 'errors' ? ' is-active' : ''}" data-sb="errors">👻 Sổ lỗi</button>` +
-            `<button type="button" class="v100-stage-chip v105-rush-tab${isRush ? ' is-active' : ''}" data-sb="rush">👑 Boss Rush 4-in-1</button>` +
+            `<button type="button" class="v100-stage-chip${!isRush && !isDaily && skill === 'grammar' ? ' is-active' : ''}" data-sb="grammar">🗿 Ngữ pháp</button>` +
+            `<button type="button" class="v100-stage-chip${!isRush && !isDaily && skill === 'vocab' ? ' is-active' : ''}" data-sb="vocab">🦊 Từ vựng</button>` +
+            `<button type="button" class="v100-stage-chip${!isRush && !isDaily && skill === 'reading' ? ' is-active' : ''}" data-sb="reading">🦉 Reading</button>` +
+            `<button type="button" class="v100-stage-chip${!isRush && !isDaily && skill === 'errors' ? ' is-active' : ''}" data-sb="errors">👻 Sổ lỗi</button>` +
+            `<button type="button" class="v100-stage-chip v111-examiner-tab${!isRush && !isDaily && skill === 'examiner' ? ' is-active' : ''}" data-sb="examiner">✨ Band 9.0</button>` +
+            `<button type="button" class="v100-stage-chip v112-daily-tab${isDaily ? ' is-active' : ''}" data-sb="daily">📅 Daily Boss</button>` +
+            `<button type="button" class="v100-stage-chip v105-rush-tab${isRush ? ' is-active' : ''}" data-sb="rush">👑 Boss Rush</button>` +
           '</div>' +
           '<div class="v105-controls-row">' +
             '<div class="v105-diff-pills">' +
@@ -1255,14 +1425,101 @@
                 ).join('') +
               '</div>'
             : '') +
+          (function () {
+            const hObj = getHeroObj();
+            const rSt = (vis && vis.loadRelicState) ? vis.loadRelicState() : { owned: [], equipped: [] };
+            const coinsNow = (vis && vis.getMatchaCoins) ? vis.getMatchaCoins() : 0;
+            const eqIcons = (vis && Array.isArray(vis.RELIC_CATALOG))
+              ? vis.RELIC_CATALOG.filter(r => rSt.equipped.includes(r.id)).map(r => r.icon).join('')
+              : '';
+            const drawerHtml = (relicDrawerOpen && vis && Array.isArray(vis.RELIC_CATALOG))
+              ? '<div class="v111-relic-drawer" id="v111RelicDrawer">' +
+                  '<div class="v111-relic-head">' +
+                    `<strong>🎒 Kho Cổ Vật Học Thuật (Mang tối đa 2 · Đang có 🪙 ${coinsNow} Xu)</strong>` +
+                    '<button type="button" id="v111CloseRelicBtn" class="v111-relic-close">Thu gọn ▴</button>' +
+                  '</div>' +
+                  '<div class="v111-relic-grid">' +
+                    vis.RELIC_CATALOG.map(r => {
+                      const owned = rSt.owned.includes(r.id);
+                      const eq = rSt.equipped.includes(r.id);
+                      const btnLbl = eq ? '✅ Đang mang' : (owned ? 'Trang bị' : `🪙 Mua (${r.cost} Xu)`);
+                      return (
+                        `<div class="v111-relic-card ${eq ? 'is-equipped' : (owned ? 'is-owned' : '')}">` +
+                          `<div class="v111-relic-top"><span class="v111-relic-ico">${r.icon}</span><strong>${escapeHtml(r.name)}</strong></div>` +
+                          `<p class="v111-relic-desc">${escapeHtml(r.desc)}</p>` +
+                          `<button type="button" class="v111-relic-act-btn ${eq ? 'is-eq' : ''}" data-relic-id="${r.id}">${btnLbl}</button>` +
+                        '</div>'
+                      );
+                    }).join('') +
+                  '</div>' +
+                '</div>'
+              : '';
+            const codexAll = (vis && vis.loadFinisherCodex) ? vis.loadFinisherCodex() : [];
+            const codexFiltered = codexFilter === 'all' ? codexAll : codexAll.filter(c => c && c.rarity === codexFilter);
+            const dailyRec = (isDaily && vis && vis.loadDailyRecord) ? vis.loadDailyRecord() : null;
+            const dailyBestToday = (dailyRec && dailyRec.byDate && dailyRec.byDate[dailyInfo.dateKey]) ? dailyRec.byDate[dailyInfo.dateKey] : null;
+            const dailyBannerHtml = isDaily
+              ? '<div class="v112-daily-banner" id="v112DailyBanner">' +
+                  `<span class="v112-daily-code">📅 DAILY SEED: <strong>${escapeHtml(dailyInfo.challengeCode)}</strong></span>` +
+                  `<span>Boss hôm nay: <strong>${escapeHtml(dailyInfo.bossName)}</strong></span>` +
+                  `<span class="v112-daily-pb">${dailyBestToday ? `🏆 Kỷ lục hôm nay: <strong>${escapeHtml(dailyBestToday.bestRank)} · ${dailyBestToday.bestSec}s</strong>` : '🔥 Chưa phá đảo hôm nay — Cùng lập kỷ lục SSS!'}</span>` +
+                '</div>'
+              : '';
+            const codexDrawerHtml = codexDrawerOpen
+              ? '<div class="v112-codex-drawer" id="v112CodexDrawer">' +
+                  '<div class="v111-relic-head">' +
+                    `<strong>🃏 Album Thẻ Finisher Foil 3D (${codexAll.length} thẻ đã sưu tầm)</strong>` +
+                    '<button type="button" id="v112CloseCodexBtn" class="v111-relic-close">Thu gọn ▴</button>' +
+                  '</div>' +
+                  '<div class="v112-codex-filters">' +
+                    `<button type="button" class="v112-cf-btn${codexFilter === 'all' ? ' is-active' : ''}" data-cf="all">Tất cả (${codexAll.length})</button>` +
+                    `<button type="button" class="v112-cf-btn is-mythic${codexFilter === 'mythic' ? ' is-active' : ''}" data-cf="mythic">✦ Mythic (${codexAll.filter(c => c.rarity === 'mythic').length})</button>` +
+                    `<button type="button" class="v112-cf-btn is-ssr${codexFilter === 'ssr' ? ' is-active' : ''}" data-cf="ssr">★ SSR (${codexAll.filter(c => c.rarity === 'ssr').length})</button>` +
+                    `<button type="button" class="v112-cf-btn is-rare${codexFilter === 'rare' ? ' is-active' : ''}" data-cf="rare">◆ Rare (${codexAll.filter(c => c.rarity === 'rare').length})</button>` +
+                  '</div>' +
+                  (codexFiltered.length === 0
+                    ? '<div class="v112-codex-empty">Chưa có Thẻ Finisher nào ở mục này. Hạ gục Boss để sưu tầm thẻ Foil 3D phát sáng!</div>'
+                    : '<div class="v112-codex-grid">' +
+                        codexFiltered.slice(0, 18).map((c, ci) => {
+                          const rLbl = c.rarity === 'mythic' ? '✦ MYTHIC' : (c.rarity === 'ssr' ? '★ SSR' : '◆ RARE');
+                          const speakTerm = String(c.text || '').split(/[—(]/)[0].trim().slice(0, 60);
+                          return (
+                            `<div class="v112-codex-card is-${escapeHtml(c.rarity || 'rare')}" data-codex-idx="${ci}">` +
+                              '<div class="v109-foil-sheen" aria-hidden="true"></div>' +
+                              `<div class="v112-cc-head"><span class="v112-cc-rarity is-${escapeHtml(c.rarity || 'rare')}">${rLbl}</span><span class="v112-cc-boss">${escapeHtml(c.bossName || '')}</span></div>` +
+                              `<div class="v112-cc-txt">${escapeHtml(c.text)}</div>` +
+                              '<div class="v112-codex-tts-row">' +
+                                `<button type="button" class="v112-tts-btn" data-speak-word="${escapeHtml(speakTerm)}" data-speak-acc="en-GB" title="Phát âm chuẩn Anh-Anh 0ms">🔊 UK</button>` +
+                                `<button type="button" class="v112-tts-btn" data-speak-word="${escapeHtml(speakTerm)}" data-speak-acc="en-US" title="Phát âm chuẩn Anh-Mỹ 0ms">🔊 US</button>` +
+                                `<button type="button" class="v112-srs-btn" data-codex-srs="${escapeHtml(c.text)}" data-codex-boss="${escapeHtml(c.bossName || 'Boss')}">📌 SRS</button>` +
+                              '</div>' +
+                            '</div>'
+                          );
+                        }).join('') +
+                      '</div>') +
+                '</div>'
+              : '';
+            return (
+              dailyBannerHtml +
+              '<div class="v111-build-row">' +
+                `<div class="v111-passive-bar" id="v111PassiveBar"><strong>✦ ${escapeHtml(hObj.passiveTitle || 'Nội tại')}:</strong> <span>${escapeHtml(hObj.passiveDesc || '')}</span></div>` +
+                '<div class="v112-build-btns">' +
+                  `<button type="button" id="v111RelicToggleBtn" class="v111-relic-pill ${relicDrawerOpen ? 'is-open' : ''}">🎒 Cổ vật ${eqIcons} (${rSt.equipped.length}/2) · 🪙${coinsNow}</button>` +
+                  `<button type="button" id="v112CodexToggleBtn" class="v112-codex-pill ${codexDrawerOpen ? 'is-open' : ''}">🃏 Album Foil (${codexAll.length})</button>` +
+                '</div>' +
+              '</div>' +
+              drawerHtml +
+              codexDrawerHtml
+            );
+          })() +
         '</div>' +
         arenaHtml +
         '<div class="v105-skills-bar">' +
           `<button type="button" id="v105SkillUlt" class="v105-skill-btn is-ult ${ultimateArmed ? 'is-armed' : ''}" ${(rage < 100 || ultimateArmed) ? 'disabled' : ''}>` +
-            '<img class="v108-skill-ico" src="./assets/boss-art/skill_ultimate.webp" alt="" /><span class="v105-sk-name">Tất Sát ×2.5</span><span class="v105-sk-cost">100% Nộ</span>' +
+            `<img class="v108-skill-ico" src="./assets/boss-art/skill_ultimate.webp" alt="" /><span class="v105-sk-name">Tất Sát ×${getHeroFx().ultMult || 2.5}</span><span class="v105-sk-cost">100% Nộ</span>` +
           '</button>' +
-          `<button type="button" id="v105SkillPurge" class="v105-skill-btn is-purge" ${(rage < 50 || purgeUsedThisTurn || item.options.length <= 2) ? 'disabled' : ''}>` +
-            '<img class="v108-skill-ico" src="./assets/boss-art/skill_purge.webp" alt="" /><span class="v105-sk-name">Tẩy Nhiễu 50/50</span><span class="v105-sk-cost">50% Nộ</span>' +
+          `<button type="button" id="v105SkillPurge" class="v105-skill-btn is-purge" ${((rage < 50 && !freePurgeAvailable) || purgeUsedThisTurn || item.options.length <= 2) ? 'disabled' : ''}>` +
+            `<img class="v108-skill-ico" src="./assets/boss-art/skill_purge.webp" alt="" /><span class="v105-sk-name">Tẩy Nhiễu 50/50</span><span class="v105-sk-cost">${freePurgeAvailable ? '🔍 Miễn phí!' : '50% Nộ'}</span>` +
           '</button>' +
           `<button type="button" id="v105SkillFreeze" class="v105-skill-btn is-freeze" ${(rage < 40 || Date.now() < frozenUntil) ? 'disabled' : ''}>` +
             '<img class="v108-skill-ico" src="./assets/boss-art/skill_freeze.webp" alt="" /><span class="v105-sk-name">Ngưng Đọng</span><span class="v105-sk-cost">40% Nộ</span>' +
@@ -1270,10 +1527,10 @@
         '</div>' +
         '<div id="v105SpeedBar" class="v105-speed-bar is-crit">' +
           '<div class="v105-speed-track"><div id="v105SpeedFill" class="v105-speed-fill" style="width:100%"></div></div>' +
-          `<span id="v105SpeedLabel" class="v105-speed-label">⚡ SPEED-CRIT ×1.5 DMG (${diff.critSec.toFixed(1)}s)</span>` +
+          `<span id="v105SpeedLabel" class="v105-speed-label">⚡ SPEED-CRIT ×1.5 DMG (${calcCritSec(diff).toFixed(1)}s)</span>` +
         '</div>' +
         '<div id="v105HintBox" class="v105-hint-box hidden"></div>' +
-        `<div class="v101-q-prompt v105-q-prompt" style="white-space:pre-line">${escapeHtml(item.prompt)}</div>` +
+        `<div class="v101-q-prompt v105-q-prompt" style="white-space:pre-line">${escapeHtml(item.prompt)}` +(item.isAudioTrap ? `<div class="v111-audio-trap-row"><button type="button" id="v111PlayAudioTrap" class="v111-audio-btn">🔊 Nghe Giám Khảo đọc (${item.audioAccent === 'en-GB' ? '🇬🇧 UK' : '🇺🇸 US'})</button></div>` : '') +'</div>' +
         '<div class="v101-opt-list">' +
           item.options.map((opt, i) => {
             const isTrap = (i === activeTrapIdx);
@@ -1300,12 +1557,13 @@
         startSpeedCritTimer();
       }
 
-      // Switch Boss / Rush
+      // Switch Boss / Daily / Rush
       body.querySelectorAll('[data-sb]').forEach(btn => {
         btn.addEventListener('click', () => {
           const next = btn.getAttribute('data-sb');
-          if (next === 'rush') resetRun('grammar', diffId, true);
-          else resetRun(next, diffId, false);
+          if (next === 'rush') resetRun('grammar', diffId, true, false);
+          else if (next === 'daily') resetRun('daily', diffId, false, true);
+          else resetRun(next, diffId, false, false);
         });
       });
 
@@ -1313,7 +1571,7 @@
       body.querySelectorAll('[data-diff]').forEach(btn => {
         btn.addEventListener('click', () => {
           const nextD = btn.getAttribute('data-diff');
-          if (nextD && nextD !== diffId) resetRun(skill, nextD, isRush);
+          if (nextD && nextD !== diffId) resetRun(skill, nextD, isRush, isDaily);
         });
       });
 
@@ -1389,6 +1647,83 @@
             if (img && saved.img) { img.src = saved.img; img.alt = saved.name; }
             if (nm) nm.textContent = saved.short || saved.name;
           }
+          const pb = body.querySelector('#v111PassiveBar');
+          if (pb) pb.innerHTML = `<strong>✦ ${escapeHtml(saved.passiveTitle || 'Nội tại')}:</strong> <span>${escapeHtml(saved.passiveDesc || '')}</span>`;
+        });
+      });
+
+      // v111.0 Audio Trap TTS button (0ms UK/US Smart Hybrid TTS)
+      const audioTrapBtn = body.querySelector('#v111PlayAudioTrap');
+      if (audioTrapBtn && item.isAudioTrap && item.audioTarget) {
+        const playTrap = () => speakWordSafely(item.audioTarget, item.audioAccent || 'en-GB');
+        audioTrapBtn.addEventListener('click', playTrap);
+        setTimeout(playTrap, 260);
+      }
+
+      // v111.0 Relic Loadout Drawer toggle + Buy/Equip
+      const relicToggle = body.querySelector('#v111RelicToggleBtn');
+      const closeRelicBtn = body.querySelector('#v111CloseRelicBtn');
+      if (relicToggle) relicToggle.addEventListener('click', () => { relicDrawerOpen = !relicDrawerOpen; if (relicDrawerOpen) codexDrawerOpen = false; renderBoss(); });
+      if (closeRelicBtn) closeRelicBtn.addEventListener('click', () => { relicDrawerOpen = false; renderBoss(); });
+
+      // v112.0 Finisher Foil 3D Codex Drawer
+      const codexToggle = body.querySelector('#v112CodexToggleBtn');
+      const closeCodexBtn = body.querySelector('#v112CloseCodexBtn');
+      if (codexToggle) codexToggle.addEventListener('click', () => { codexDrawerOpen = !codexDrawerOpen; if (codexDrawerOpen) relicDrawerOpen = false; renderBoss(); });
+      if (closeCodexBtn) closeCodexBtn.addEventListener('click', () => { codexDrawerOpen = false; renderBoss(); });
+      body.querySelectorAll('[data-cf]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          codexFilter = btn.getAttribute('data-cf') || 'all';
+          renderBoss();
+        });
+      });
+      body.querySelectorAll('[data-speak-word]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const w = btn.getAttribute('data-speak-word');
+          const acc = btn.getAttribute('data-speak-acc') || 'en-GB';
+          if (w) speakWordSafely(w, acc);
+        });
+      });
+      body.querySelectorAll('[data-codex-srs]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const txt = btn.getAttribute('data-codex-srs');
+          const bName = btn.getAttribute('data-codex-boss') || 'Boss';
+          if (txt && saveFinisherToSrs(txt, `Thẻ Foil từ ${bName}`)) {
+            btn.textContent = '✅ SRS';
+            btn.disabled = true;
+            if (typeof window.showToast === 'function') window.showToast('Đã lưu thẻ vào Sổ từ vựng SRS!', 'success');
+          }
+        });
+      });
+      if (detachCodexFoils.length) { detachCodexFoils.forEach(fn => { try { fn(); } catch (_) {} }); detachCodexFoils = []; }
+      if (codexDrawerOpen && vis && typeof vis.attachFoilTilt === 'function') {
+        body.querySelectorAll('.v112-codex-card').forEach(cardEl => {
+          detachCodexFoils.push(vis.attachFoilTilt(cardEl));
+        });
+      }
+      body.querySelectorAll('[data-relic-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rid = btn.getAttribute('data-relic-id');
+          if (!rid || !vis) return;
+          const st = vis.loadRelicState();
+          if (st.owned.includes(rid)) {
+            vis.toggleEquipRelic(rid);
+            freePurgeAvailable = hasRelic('oxford_lens');
+            aegisAvailable = hasRelic('aegis_charm');
+            renderBoss();
+          } else {
+            const res = vis.buyRelic(rid);
+            if (res.ok) {
+              freePurgeAvailable = hasRelic('oxford_lens');
+              aegisAvailable = hasRelic('aegis_charm');
+              if (typeof window.showToast === 'function') window.showToast('Đã mở khóa & trang bị Cổ vật mới!', 'success');
+              renderBoss();
+            } else if (typeof window.showToast === 'function') {
+              window.showToast(`Cần ${res.need || 0} Matcha Coins (hiện có ${res.have || 0} Xu). Thắng Boss để kiếm thêm nhé!`, 'warning');
+            }
+          }
         });
       });
 
@@ -1419,13 +1754,18 @@
       const purgeBtn = body.querySelector('#v105SkillPurge');
       if (purgeBtn) {
         purgeBtn.addEventListener('click', () => {
-          if (locked || rage < 50 || purgeUsedThisTurn) return;
+          if (locked || (rage < 50 && !freePurgeAvailable) || purgeUsedThisTurn) return;
           const wrongBtns = Array.from(body.querySelectorAll('.v101-opt-btn')).filter(b => {
             const oi = Number(b.getAttribute('data-opt-idx'));
             return item.options[oi] !== item.correctOption && !b.classList.contains('is-eliminated');
           });
           if (!wrongBtns.length) return;
-          rage = Math.max(0, rage - 50);
+          if (freePurgeAvailable) {
+            freePurgeAvailable = false;
+            if (vis && vis.triggerCombatFx) vis.triggerCombatFx(body, true, '🔍 Kính Lúp Oxford: Tẩy Nhiễu miễn phí!');
+          } else {
+            rage = Math.max(0, rage - 50);
+          }
           purgeUsedThisTurn = true;
           if (sfx) sfx.purge();
           const dropCount = wrongBtns.length >= 3 ? 2 : 1;
@@ -1487,17 +1827,20 @@
           if (ok) {
             combo++;
             if (combo > maxCombo) maxCombo = combo;
-            const speedCrit = elapsed <= diff.critSec;
+            const hFx = getHeroFx();
+            const speedCrit = elapsed <= calcCritSec(diff);
             if (speedCrit) totalCrits++;
 
-            let dmg = 24;
-            if (speedCrit) dmg = Math.round(dmg * 1.5); // 36
-            if (combo >= 3) dmg += 6;
+            let dmg = 24 + (Number(hFx.baseDmgBonus) || 0);
+            if (speedCrit) dmg = Math.round(dmg * 1.5);
+            if (combo >= 3) dmg = Math.round((dmg + 6) * (hasRelic('band_crown') ? 1.25 : 1));
+            if (item.isAudioTrap && hasRelic('echo_crystal')) dmg = Math.round(dmg * 1.3);
             const usedUlt = ultimateArmed;
+            const pierceNeed = Number(hFx.armorPierceCombo) || 2;
             if (usedUlt) {
-              dmg = Math.round(26 * 2.5); // 65 piercing
+              dmg = Math.round(26 * (Number(hFx.ultMult) || 2.5));
               ultimateArmed = false;
-            } else if (stoneArmor && combo < 2) {
+            } else if (stoneArmor && combo < pierceNeed) {
               dmg = Math.round(dmg * 0.5);
             }
 
@@ -1506,9 +1849,11 @@
             lastFinisher = item.finisher || item.correctOption;
             if (item.errorId) masteredErrorIds.push(item.errorId);
 
-            // Rage gain (Reading trap dodge bonus!)
+            // Rage gain (Hero Passive + Reading trap dodge + Echo Crystal)
             let rageGain = speedCrit ? 35 : 22;
-            if (skill === 'reading' && activeTrapIdx >= 0) rageGain += 15;
+            if (skill === 'reading' && activeTrapIdx >= 0) rageGain += 15 + (Number(hFx.trapDodgeRageBonus) || 0);
+            if (item.isAudioTrap && hasRelic('echo_crystal')) rageGain += 15;
+            rageGain = Math.round(rageGain * (Number(hFx.rageMult) || 1));
             rage = Math.min(100, rage + rageGain);
 
             // FX & SFX + v108.0 Ultimate Cut-in & 80ms Hit-Stop
@@ -1533,7 +1878,15 @@
             }
 
             // Phase 2 transition horn
-            if (!wasPhase2 && newPct <= 40 && bossHp > 0 && !phase2Triggered) {
+            const p2Cut = skill === 'examiner' ? 65 : 40;
+            if (skill === 'examiner' && newPct <= 33 && bossHp > 0 && !phase3Triggered) {
+              phase3Triggered = true;
+              if (sfx) sfx.phase2Horn();
+              if (bgm) { bgm.setPhase(2); syncBgmUi(); }
+              const ar3 = body.querySelector('#v104BossArenaStage');
+              if (ar3) { ar3.classList.add('is-phase3', 'is-p2-flash'); setTimeout(() => ar3.classList.remove('is-p2-flash'), 700); }
+            }
+            if (!wasPhase2 && newPct <= p2Cut && bossHp > 0 && !phase2Triggered) {
               phase2Triggered = true;
               if (sfx) sfx.phase2Horn();
               if (bgm) { bgm.setPhase(2); syncBgmUi(); }
@@ -1565,7 +1918,13 @@
           } else {
             combo = 0;
             const hitTrap = (skill === 'reading' && optIdx === activeTrapIdx);
-            const shieldLoss = hitTrap ? 1.5 : 1;
+            let shieldLoss = hitTrap ? 1.5 : 1;
+            let aegisBlocked = false;
+            if (aegisAvailable) {
+              aegisAvailable = false;
+              shieldLoss = 0;
+              aegisBlocked = true;
+            }
             playerShields = Math.max(0, Number((playerShields - shieldLoss).toFixed(1)));
             rage = Math.min(100, rage + 15); // minor comeback rage
 
@@ -1582,7 +1941,7 @@
 
             if (canvasFx) canvasFx.playShieldShatter();
             if (sfx) sfx.shieldHit();
-            if (vis && vis.triggerCombatFx) vis.triggerCombatFx(body, false, hitTrap ? '☠️ Bẫy -1.5 Khiên!' : '🛡️ -1 Khiên!');
+            if (vis && vis.triggerCombatFx) vis.triggerCombatFx(body, aegisBlocked, aegisBlocked ? '🛡️ Bùa Chặn Lỗi đỡ đòn!' : (hitTrap ? '☠️ Bẫy -1.5 Khiên!' : '🛡️ -1 Khiên!'));
             lastTaunt = hitTrap ? 'Haha! Ngươi đạp trúng Bẫy Chữ Độc rồi!' : `Sập bẫy Band 6 rồi!${healMsg}`;
           }
 
