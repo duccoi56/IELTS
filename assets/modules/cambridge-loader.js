@@ -707,7 +707,9 @@
         grp.setAttribute('data-cambridge-book', bookId);
         sel.appendChild(grp);
       }
-      grp.label = `${book.title} — ${book.spec.mockTests.length} đề chuẩn (${book.audioFormat.toUpperCase()})`;
+      const hasAudioFiles = book.spec && book.spec.audioEntries && Object.keys(book.spec.audioEntries).length > 0;
+        const audioTag = hasAudioFiles ? book.audioFormat.toUpperCase() : 'Audioscript • TTS';
+        grp.label = `${book.title} — ${book.spec.mockTests.length} đề chuẩn (${audioTag})`;
 
       book.spec.mockTests.forEach(m => {
         if (!m || !m.id || STUDIO_MOCK_RE.test(m.id)) return;

@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v90.40-20270101-e83adb';
+const BUILD_VERSION = 'v90.40-20270101-931f7e';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -31,6 +31,9 @@ const CORE_ASSETS = [
   './assets/modules/listening-audio-manifest-v90.js',
   './assets/modules/cambridge-loader.js',
   './assets/modules/cambridge-20.js',
+  './assets/modules/cambridge-19.js',
+  './assets/modules/cambridge-21.js',
+  './assets/modules/cambridge-15.js',
   './assets/mock-writing-data-v82.js',
   './assets/legacy-runtime.js',
   './assets/i18n-en-academic.js',

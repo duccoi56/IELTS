@@ -1,9 +1,10 @@
 /* ============================================================================
- * CAMBRIDGE IELTS 20 — COMPLETE MODULAR BOOK PACK (TESTS 1–4)
- * 160 Reading Qs + 160 Listening Qs + 8 Writing Tasks + 4 Speaking Sets + 16 .m4a
+ * CAMBRIDGE IELTS 20 — COMPLETE MODULAR BOOK PACK (TESTS 1–4 • QA POLISHED)
+ * 160R + 160L (100% hints) + 8W (Band 8+ models) + 4S (Band 8+ samples) + 16 .m4a
  * ============================================================================ */
 (function (root) {
   'use strict';
+
   const CAM20_BOOK_SPEC = {
   "id": "cam20",
   "bookNumber": 20,
@@ -3183,7 +3184,8 @@
           "answers": [
             "A. it lasts longer in the ground."
           ],
-          "answer": "A. it lasts longer in the ground."
+          "answer": "A. it lasts longer in the ground.",
+          "hint": "Part 2 (Edelman Pottery): Đáp án đúng là \"A. it lasts longer in the ground.\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t1-l12",
@@ -3198,7 +3200,8 @@
           "answers": [
             "B. the marks that are on it."
           ],
-          "answer": "B. the marks that are on it."
+          "answer": "B. the marks that are on it.",
+          "hint": "Part 2 (Edelman Pottery): Đáp án đúng là \"B. the marks that are on it.\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t1-l13",
@@ -3213,7 +3216,8 @@
           "answers": [
             "C. make something that will outlive them."
           ],
-          "answer": "C. make something that will outlive them."
+          "answer": "C. make something that will outlive them.",
+          "hint": "Part 2 (Edelman Pottery): Đáp án đúng là \"C. make something that will outlive them.\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t1-l14",
@@ -3228,7 +3232,8 @@
           "answers": [
             "A. its calming effect"
           ],
-          "answer": "A. its calming effect"
+          "answer": "A. its calming effect",
+          "hint": "Part 2 (Edelman Pottery): Đáp án đúng là \"A. its calming effect\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t1-l15",
@@ -3243,7 +3248,8 @@
           "answers": [
             "B. have never made a pot before."
           ],
-          "answer": "B. have never made a pot before."
+          "answer": "B. have never made a pot before.",
+          "hint": "Part 2 (Edelman Pottery): Đáp án đúng là \"B. have never made a pot before.\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t1-l16",
@@ -3258,7 +3264,8 @@
           "answers": [
             "C. take off their jewellery."
           ],
-          "answer": "C. take off their jewellery."
+          "answer": "C. take off their jewellery.",
+          "hint": "Part 2 (Edelman Pottery): Đáp án đúng là \"C. take off their jewellery.\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t1-l17",
@@ -3275,7 +3282,8 @@
           "answers": [
             "A. what their function is"
           ],
-          "answer": "A. what their function is"
+          "answer": "A. what their function is",
+          "hint": "Part 2 (Edelman Pottery): Đáp án đúng là \"A. what their function is\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t1-l18",
@@ -3292,7 +3300,8 @@
           "answers": [
             "E. what some people use instead of one"
           ],
-          "answer": "E. what some people use instead of one"
+          "answer": "E. what some people use instead of one",
+          "hint": "Part 2 (Edelman Pottery): Đáp án đúng là \"E. what some people use instead of one\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t1-l19",
@@ -3309,7 +3318,8 @@
           "answers": [
             "C. Some are essential items."
           ],
-          "answer": "C. Some are essential items."
+          "answer": "C. Some are essential items.",
+          "hint": "Part 2 (Edelman Pottery): Đáp án đúng là \"C. Some are essential items.\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t1-l20",
@@ -3326,7 +3336,8 @@
           "answers": [
             "E. Some are available for use by participants."
           ],
-          "answer": "E. Some are available for use by participants."
+          "answer": "E. Some are available for use by participants.",
+          "hint": "Part 2 (Edelman Pottery): Đáp án đúng là \"E. Some are available for use by participants.\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         }
       ]
     },
@@ -3356,7 +3367,8 @@
           "answers": [
             "C. urban design"
           ],
-          "answer": "C. urban design"
+          "answer": "C. urban design",
+          "hint": "Part 3 (Loneliness & Mental Health): Đáp án đúng là \"C. urban design\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t1-l22",
@@ -3373,7 +3385,8 @@
           "answers": [
             "E. a mobile workforce"
           ],
-          "answer": "E. a mobile workforce"
+          "answer": "E. a mobile workforce",
+          "hint": "Part 3 (Loneliness & Mental Health): Đáp án đúng là \"E. a mobile workforce\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t1-l23",
@@ -3390,7 +3403,8 @@
           "answers": [
             "A. a weakened immune system"
           ],
-          "answer": "A. a weakened immune system"
+          "answer": "A. a weakened immune system",
+          "hint": "Part 3 (Loneliness & Mental Health): Đáp án đúng là \"A. a weakened immune system\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t1-l24",
@@ -3407,7 +3421,8 @@
           "answers": [
             "C. cancer"
           ],
-          "answer": "C. cancer"
+          "answer": "C. cancer",
+          "hint": "Part 3 (Loneliness & Mental Health): Đáp án đúng là \"C. cancer\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t1-l25",
@@ -3424,7 +3439,8 @@
           "answers": [
             "A. It has little practical relevance."
           ],
-          "answer": "A. It has little practical relevance."
+          "answer": "A. It has little practical relevance.",
+          "hint": "Part 3 (Loneliness & Mental Health): Đáp án đúng là \"A. It has little practical relevance.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t1-l26",
@@ -3441,7 +3457,8 @@
           "answers": [
             "B. It needs further investigation."
           ],
-          "answer": "B. It needs further investigation."
+          "answer": "B. It needs further investigation.",
+          "hint": "Part 3 (Loneliness & Mental Health): Đáp án đúng là \"B. It needs further investigation.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t1-l27",
@@ -3456,7 +3473,8 @@
           "answers": [
             "A. doubt that there will ever be a medical cure for loneliness."
           ],
-          "answer": "A. doubt that there will ever be a medical cure for loneliness."
+          "answer": "A. doubt that there will ever be a medical cure for loneliness.",
+          "hint": "Part 3 (Loneliness & Mental Health): Đáp án đúng là \"A. doubt that there will ever be a medical cure for loneliness.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t1-l28",
@@ -3471,7 +3489,8 @@
           "answers": [
             "B. to highlight a situation that most students will recognise"
           ],
-          "answer": "B. to highlight a situation that most students will recognise"
+          "answer": "B. to highlight a situation that most students will recognise",
+          "hint": "Part 3 (Loneliness & Mental Health): Đáp án đúng là \"B. to highlight a situation that most students will recognise\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t1-l29",
@@ -3486,7 +3505,8 @@
           "answers": [
             "A. it creates a sense of belonging."
           ],
-          "answer": "A. it creates a sense of belonging."
+          "answer": "A. it creates a sense of belonging.",
+          "hint": "Part 3 (Loneliness & Mental Health): Đáp án đúng là \"A. it creates a sense of belonging.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t1-l30",
@@ -3501,7 +3521,8 @@
           "answers": [
             "C. an enjoyable experience."
           ],
-          "answer": "C. an enjoyable experience."
+          "answer": "C. an enjoyable experience.",
+          "hint": "Part 3 (Loneliness & Mental Health): Đáp án đúng là \"C. an enjoyable experience.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         }
       ]
     },
@@ -3523,7 +3544,8 @@
           "label": "31. [ONE WORD ONLY] Industrial development led to pollution from _______ on the river bank.",
           "answers": [
             "factories"
-          ]
+          ],
+          "hint": "Part 4 (Reclaiming Urban Rivers) — \"31. [ONE WORD ONLY] Industrial development led to pollution fr…\": Đáp án là \"factories\"; chú ý âm cuối \"-s\" (số nhiều) đúng ngữ pháp của chỗ trống."
         },
         {
           "id": "cam20-t1-l32",
@@ -3532,7 +3554,8 @@
           "label": "32. [ONE WORD ONLY] In 1957, the River Thames in London was declared biologically _______.",
           "answers": [
             "dead"
-          ]
+          ],
+          "hint": "Part 4 (Reclaiming Urban Rivers) — \"32. [ONE WORD ONLY] In 1957, the River Thames in London was de…\": Đáp án là \"dead\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t1-l33",
@@ -3541,7 +3564,8 @@
           "label": "33. [ONE WORD ONLY] Seals and even a _______ have been seen in the River Thames.",
           "answers": [
             "whale"
-          ]
+          ],
+          "hint": "Part 4 (Reclaiming Urban Rivers) — \"33. [ONE WORD ONLY] Seals and even a _______ have been seen in…\": Đáp án là \"whale\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t1-l34",
@@ -3550,7 +3574,8 @@
           "label": "34. [ONE WORD ONLY] Riverside warehouses are converted to restaurants and _______.",
           "answers": [
             "apartments"
-          ]
+          ],
+          "hint": "Part 4 (Reclaiming Urban Rivers) — \"34. [ONE WORD ONLY] Riverside warehouses are converted to rest…\": Đáp án là \"apartments\"; chú ý âm cuối \"-s\" (số nhiều) đúng ngữ pháp của chỗ trống."
         },
         {
           "id": "cam20-t1-l35",
@@ -3559,7 +3584,8 @@
           "label": "35. [ONE WORD ONLY] In Los Angeles, there are plans to build a riverside _______.",
           "answers": [
             "park"
-          ]
+          ],
+          "hint": "Part 4 (Reclaiming Urban Rivers) — \"35. [ONE WORD ONLY] In Los Angeles, there are plans to build a…\": Đáp án là \"park\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t1-l36",
@@ -3568,7 +3594,8 @@
           "label": "36. [ONE WORD ONLY] In Los Angeles, there are plans to display _______ projects.",
           "answers": [
             "art"
-          ]
+          ],
+          "hint": "Part 4 (Reclaiming Urban Rivers) — \"36. [ONE WORD ONLY] In Los Angeles, there are plans to display…\": Đáp án là \"art\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t1-l37",
@@ -3577,7 +3604,8 @@
           "label": "37. [ONE WORD ONLY] In Paris, _______ are created on the sides of the river every summer.",
           "answers": [
             "beaches"
-          ]
+          ],
+          "hint": "Part 4 (Reclaiming Urban Rivers) — \"37. [ONE WORD ONLY] In Paris, _______ are created on the sides…\": Đáp án là \"beaches\"; chú ý âm cuối \"-s\" (số nhiều) đúng ngữ pháp của chỗ trống."
         },
         {
           "id": "cam20-t1-l38",
@@ -3586,7 +3614,8 @@
           "label": "38. [ONE WORD ONLY] Over 2 billion passengers already travel by _______ in cities round the world.",
           "answers": [
             "ferry"
-          ]
+          ],
+          "hint": "Part 4 (Reclaiming Urban Rivers) — \"38. [ONE WORD ONLY] Over 2 billion passengers already travel b…\": Đáp án là \"ferry\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t1-l39",
@@ -3595,7 +3624,8 @@
           "label": "39. [ONE WORD ONLY] Goods could be transported by large freight barges and electric _______...",
           "answers": [
             "bikes"
-          ]
+          ],
+          "hint": "Part 4 (Reclaiming Urban Rivers) — \"39. [ONE WORD ONLY] Goods could be transported by large freigh…\": Đáp án là \"bikes\"; chú ý âm cuối \"-s\" (số nhiều) đúng ngữ pháp của chỗ trống."
         },
         {
           "id": "cam20-t1-l40",
@@ -3604,7 +3634,8 @@
           "label": "40. [ONE WORD ONLY] ...or, in future, by _______.",
           "answers": [
             "drone"
-          ]
+          ],
+          "hint": "Part 4 (Reclaiming Urban Rivers) — \"40. [ONE WORD ONLY] ...or, in future, by _______.\": Đáp án là \"drone\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         }
       ]
     },
@@ -3626,7 +3657,8 @@
           "label": "1. [ONE WORD/NUMBER] Practical support can give the carer time for other responsibilities and a _______.",
           "answers": [
             "break"
-          ]
+          ],
+          "hint": "Part 1 (Local Council Support for Carers) — \"1. [ONE WORD/NUMBER] Practical support can give the carer time…\": Đáp án là \"break\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t2-l2",
@@ -3635,7 +3667,8 @@
           "label": "2. [ONE WORD/NUMBER] Assessment of mother’s needs — how much _______ the caring involves.",
           "answers": [
             "time"
-          ]
+          ],
+          "hint": "Part 1 (Local Council Support for Carers) — \"2. [ONE WORD/NUMBER] Assessment of mother’s needs — how much _…\": Đáp án là \"time\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t2-l3",
@@ -3644,7 +3677,8 @@
           "label": "3. [ONE WORD/NUMBER] Tasks involved — helping her have a _______.",
           "answers": [
             "shower"
-          ]
+          ],
+          "hint": "Part 1 (Local Council Support for Carers) — \"3. [ONE WORD/NUMBER] Tasks involved — helping her have a _______.\": Đáp án là \"shower\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t2-l4",
@@ -3653,7 +3687,8 @@
           "label": "4. [ONE WORD/NUMBER] Tasks involved — dealing with _______.",
           "answers": [
             "money"
-          ]
+          ],
+          "hint": "Part 1 (Local Council Support for Carers) — \"4. [ONE WORD/NUMBER] Tasks involved — dealing with _______.\": Đáp án là \"money\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t2-l5",
@@ -3662,7 +3697,8 @@
           "label": "5. [ONE WORD/NUMBER] Difficult aspects of caring — loss of _______.",
           "answers": [
             "memory"
-          ]
+          ],
+          "hint": "Part 1 (Local Council Support for Carers) — \"5. [ONE WORD/NUMBER] Difficult aspects of caring — loss of ___…\": Đáp án là \"memory\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t2-l6",
@@ -3671,7 +3707,8 @@
           "label": "6. [ONE WORD/NUMBER] Difficult aspects of caring — _______ her.",
           "answers": [
             "lifting"
-          ]
+          ],
+          "hint": "Part 1 (Local Council Support for Carers) — \"6. [ONE WORD/NUMBER] Difficult aspects of caring — _______ her.\": Đáp án là \"lifting\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t2-l7",
@@ -3680,7 +3717,8 @@
           "label": "7. [ONE WORD/NUMBER] Difficult aspects of caring — preventing a _______.",
           "answers": [
             "fall"
-          ]
+          ],
+          "hint": "Part 1 (Local Council Support for Carers) — \"7. [ONE WORD/NUMBER] Difficult aspects of caring — preventing …\": Đáp án là \"fall\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t2-l8",
@@ -3689,7 +3727,8 @@
           "label": "8. [ONE WORD/NUMBER] Support offered — transport costs, e.g. cost of _______.",
           "answers": [
             "taxi"
-          ]
+          ],
+          "hint": "Part 1 (Local Council Support for Carers) — \"8. [ONE WORD/NUMBER] Support offered — transport costs, e.g. c…\": Đáp án là \"taxi\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t2-l9",
@@ -3698,7 +3737,8 @@
           "label": "9. [ONE WORD/NUMBER] Car-related costs, e.g. fuel and _______.",
           "answers": [
             "insurance"
-          ]
+          ],
+          "hint": "Part 1 (Local Council Support for Carers) — \"9. [ONE WORD/NUMBER] Car-related costs, e.g. fuel and _______.\": Đáp án là \"insurance\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t2-l10",
@@ -3707,7 +3747,8 @@
           "label": "10. [ONE WORD/NUMBER] Help to reduce _______.",
           "answers": [
             "stress"
-          ]
+          ],
+          "hint": "Part 1 (Local Council Support for Carers) — \"10. [ONE WORD/NUMBER] Help to reduce _______.\": Đáp án là \"stress\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         }
       ]
     },
@@ -3741,7 +3782,8 @@
           "answers": [
             "D. giving advice to visitors"
           ],
-          "answer": "D. giving advice to visitors"
+          "answer": "D. giving advice to visitors",
+          "hint": "Part 2 (Town Council Volunteering): Đáp án đúng là \"D. giving advice to visitors\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t2-l12",
@@ -3762,7 +3804,8 @@
           "answers": [
             "I. helping people find their seats"
           ],
-          "answer": "I. helping people find their seats"
+          "answer": "I. helping people find their seats",
+          "hint": "Part 2 (Town Council Volunteering): Đáp án đúng là \"I. helping people find their seats\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t2-l13",
@@ -3783,7 +3826,8 @@
           "answers": [
             "H. encouraging cooperation between local organisations"
           ],
-          "answer": "H. encouraging cooperation between local organisations"
+          "answer": "H. encouraging cooperation between local organisations",
+          "hint": "Part 2 (Town Council Volunteering): Đáp án đúng là \"H. encouraging cooperation between local organisations\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t2-l14",
@@ -3804,7 +3848,8 @@
           "answers": [
             "E. collecting feedback on events"
           ],
-          "answer": "E. collecting feedback on events"
+          "answer": "E. collecting feedback on events",
+          "hint": "Part 2 (Town Council Volunteering): Đáp án đúng là \"E. collecting feedback on events\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t2-l15",
@@ -3825,7 +3870,8 @@
           "answers": [
             "A. providing entertainment"
           ],
-          "answer": "A. providing entertainment"
+          "answer": "A. providing entertainment",
+          "hint": "Part 2 (Town Council Volunteering): Đáp án đúng là \"A. providing entertainment\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t2-l16",
@@ -3846,7 +3892,8 @@
           "answers": [
             "B. providing publicity about a council service"
           ],
-          "answer": "B. providing publicity about a council service"
+          "answer": "B. providing publicity about a council service",
+          "hint": "Part 2 (Town Council Volunteering): Đáp án đúng là \"B. providing publicity about a council service\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t2-l17",
@@ -3861,7 +3908,8 @@
           "answers": [
             "B. the science festival"
           ],
-          "answer": "B. the science festival"
+          "answer": "B. the science festival",
+          "hint": "Part 2 (Town Council Volunteering): Đáp án đúng là \"B. the science festival\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t2-l18",
@@ -3876,7 +3924,8 @@
           "answers": [
             "A. interpersonal skills"
           ],
-          "answer": "A. interpersonal skills"
+          "answer": "A. interpersonal skills",
+          "hint": "Part 2 (Town Council Volunteering): Đáp án đúng là \"A. interpersonal skills\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t2-l19",
@@ -3891,7 +3940,8 @@
           "answers": [
             "B. 9 September."
           ],
-          "answer": "B. 9 September."
+          "answer": "B. 9 September.",
+          "hint": "Part 2 (Town Council Volunteering): Đáp án đúng là \"B. 9 September.\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t2-l20",
@@ -3906,7 +3956,8 @@
           "answers": [
             "A. a boat trip"
           ],
-          "answer": "A. a boat trip"
+          "answer": "A. a boat trip",
+          "hint": "Part 2 (Town Council Volunteering): Đáp án đúng là \"A. a boat trip\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         }
       ]
     },
@@ -3938,7 +3989,8 @@
           "answers": [
             "D. It will be easy to find facts about this."
           ],
-          "answer": "D. It will be easy to find facts about this."
+          "answer": "D. It will be easy to find facts about this.",
+          "hint": "Part 3 (Human Geography & Urban Planning): Đáp án đúng là \"D. It will be easy to find facts about this.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t2-l22",
@@ -3957,7 +4009,8 @@
           "answers": [
             "G. The information provided about this was interesting."
           ],
-          "answer": "G. The information provided about this was interesting."
+          "answer": "G. The information provided about this was interesting.",
+          "hint": "Part 3 (Human Geography & Urban Planning): Đáp án đúng là \"G. The information provided about this was interesting.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t2-l23",
@@ -3976,7 +4029,8 @@
           "answers": [
             "B. This may not be relevant to their course."
           ],
-          "answer": "B. This may not be relevant to their course."
+          "answer": "B. This may not be relevant to their course.",
+          "hint": "Part 3 (Human Geography & Urban Planning): Đáp án đúng là \"B. This may not be relevant to their course.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t2-l24",
@@ -3995,7 +4049,8 @@
           "answers": [
             "A. The information given about this was too vague."
           ],
-          "answer": "A. The information given about this was too vague."
+          "answer": "A. The information given about this was too vague.",
+          "hint": "Part 3 (Human Geography & Urban Planning): Đáp án đúng là \"A. The information given about this was too vague.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t2-l25",
@@ -4014,7 +4069,8 @@
           "answers": [
             "E. The facts about this may not be reliable."
           ],
-          "answer": "E. The facts about this may not be reliable."
+          "answer": "E. The facts about this may not be reliable.",
+          "hint": "Part 3 (Human Geography & Urban Planning): Đáp án đúng là \"E. The facts about this may not be reliable.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t2-l26",
@@ -4029,7 +4085,8 @@
           "answers": [
             "C. unemployment."
           ],
-          "answer": "C. unemployment."
+          "answer": "C. unemployment.",
+          "hint": "Part 3 (Human Geography & Urban Planning): Đáp án đúng là \"C. unemployment.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t2-l27",
@@ -4044,7 +4101,8 @@
           "answers": [
             "A. conference centres"
           ],
-          "answer": "A. conference centres"
+          "answer": "A. conference centres",
+          "hint": "Part 3 (Human Geography & Urban Planning): Đáp án đúng là \"A. conference centres\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t2-l28",
@@ -4059,7 +4117,8 @@
           "answers": [
             "A. have unexpected costs."
           ],
-          "answer": "A. have unexpected costs."
+          "answer": "A. have unexpected costs.",
+          "hint": "Part 3 (Human Geography & Urban Planning): Đáp án đúng là \"A. have unexpected costs.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t2-l29",
@@ -4074,7 +4133,8 @@
           "answers": [
             "B. sustainable energy use."
           ],
-          "answer": "B. sustainable energy use."
+          "answer": "B. sustainable energy use.",
+          "hint": "Part 3 (Human Geography & Urban Planning): Đáp án đúng là \"B. sustainable energy use.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t2-l30",
@@ -4089,7 +4149,8 @@
           "answers": [
             "C. how much of it has actually been built."
           ],
-          "answer": "C. how much of it has actually been built."
+          "answer": "C. how much of it has actually been built.",
+          "hint": "Part 3 (Human Geography & Urban Planning): Đáp án đúng là \"C. how much of it has actually been built.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         }
       ]
     },
@@ -4113,7 +4174,8 @@
             "photos",
             "photographs",
             "pictures"
-          ]
+          ],
+          "hint": "Part 4 (Developing Food Trends) — \"31. [ONE WORD ONLY] The growth in interest in food fashions st…\": Đáp án là \"photos\"; chú ý âm cuối \"-s\" (số nhiều) đúng ngữ pháp của chỗ trống; chấp nhận các biến thể: photos / photographs / pictures."
         },
         {
           "id": "cam20-t2-l32",
@@ -4122,7 +4184,8 @@
           "label": "32. [ONE WORD ONLY] Sales of _______ food brands have grown rapidly this way.",
           "answers": [
             "vegan"
-          ]
+          ],
+          "hint": "Part 4 (Developing Food Trends) — \"32. [ONE WORD ONLY] Sales of _______ food brands have grown ra…\": Đáp án là \"vegan\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t2-l33",
@@ -4132,7 +4195,8 @@
           "answers": [
             "chefs",
             "cooks"
-          ]
+          ],
+          "hint": "Part 4 (Developing Food Trends) — \"33. [ONE WORD ONLY] Famous _______ are influential.\": Đáp án là \"chefs\"; chú ý âm cuối \"-s\" (số nhiều) đúng ngữ pháp của chỗ trống; chấp nhận các biến thể: chefs / cooks."
         },
         {
           "id": "cam20-t2-l34",
@@ -4142,7 +4206,8 @@
           "answers": [
             "journalists",
             "reporters"
-          ]
+          ],
+          "hint": "Part 4 (Developing Food Trends) — \"34. [ONE WORD ONLY] The avocado — _______ were invited to visi…\": Đáp án là \"journalists\"; chú ý âm cuối \"-s\" (số nhiều) đúng ngữ pháp của chỗ trống; chấp nhận các biến thể: journalists / reporters."
         },
         {
           "id": "cam20-t2-l35",
@@ -4151,7 +4216,8 @@
           "label": "35. [ONE WORD ONLY] Advertising focused on its _______ benefits.",
           "answers": [
             "health"
-          ]
+          ],
+          "hint": "Part 4 (Developing Food Trends) — \"35. [ONE WORD ONLY] Advertising focused on its _______ benefits.\": Đáp án là \"health\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t2-l36",
@@ -4160,7 +4226,8 @@
           "label": "36. [ONE WORD ONLY] Oat milk — Promotion in the USA through _______ shops reduced the need for advertising.",
           "answers": [
             "coffee"
-          ]
+          ],
+          "hint": "Part 4 (Developing Food Trends) — \"36. [ONE WORD ONLY] Oat milk — Promotion in the USA through __…\": Đáp án là \"coffee\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t2-l37",
@@ -4169,7 +4236,8 @@
           "label": "37. [ONE WORD ONLY] It appealed to consumers who are concerned about the _______.",
           "answers": [
             "environment"
-          ]
+          ],
+          "hint": "Part 4 (Developing Food Trends) — \"37. [ONE WORD ONLY] It appealed to consumers who are concerned…\": Đáp án là \"environment\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t2-l38",
@@ -4178,7 +4246,8 @@
           "label": "38. [ONE WORD ONLY] Norwegian skrei — has helped strengthen the _______ of Norwegian seafood.",
           "answers": [
             "reputation"
-          ]
+          ],
+          "hint": "Part 4 (Developing Food Trends) — \"38. [ONE WORD ONLY] Norwegian skrei — has helped strengthen th…\": Đáp án là \"reputation\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t2-l39",
@@ -4188,7 +4257,8 @@
           "answers": [
             "price",
             "cost"
-          ]
+          ],
+          "hint": "Part 4 (Developing Food Trends) — \"39. [ONE WORD ONLY] Quinoa — Its success led to an increase in…\": Đáp án là \"price\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề; chấp nhận các biến thể: price / cost."
         },
         {
           "id": "cam20-t2-l40",
@@ -4197,7 +4267,8 @@
           "label": "40. [ONE WORD ONLY] Overuse of resources resulted in poor quality _______.",
           "answers": [
             "soil"
-          ]
+          ],
+          "hint": "Part 4 (Developing Food Trends) — \"40. [ONE WORD ONLY] Overuse of resources resulted in poor qual…\": Đáp án là \"soil\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         }
       ]
     },
@@ -4221,7 +4292,8 @@
             "239",
             "two hundred thirty-nine",
             "two hundred and thirty-nine"
-          ]
+          ],
+          "hint": "Part 1 (Furniture Rental Companies) — \"1. [ONE WORD/NUMBER] Peak Rentals — Prices range from $105 to …\": Đáp án là \"239\"; nghe kỹ chữ số/đơn vị và kiểm tra bẫy tự sửa (self-correction); chấp nhận các biến thể: 239 / two hundred thirty-nine / two hundred and thirty-nine."
         },
         {
           "id": "cam20-t3-l2",
@@ -4230,7 +4302,8 @@
           "label": "2. [ONE WORD/NUMBER] Peak Rentals — The furniture is very _______.",
           "answers": [
             "modern"
-          ]
+          ],
+          "hint": "Part 1 (Furniture Rental Companies) — \"2. [ONE WORD/NUMBER] Peak Rentals — The furniture is very ____…\": Đáp án là \"modern\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t3-l3",
@@ -4239,7 +4312,8 @@
           "label": "3. [ONE WORD/NUMBER] Peak Rentals — Special offer: free _______ with every living room set.",
           "answers": [
             "lamp"
-          ]
+          ],
+          "hint": "Part 1 (Furniture Rental Companies) — \"3. [ONE WORD/NUMBER] Peak Rentals — Special offer: free ______…\": Đáp án là \"lamp\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t3-l4",
@@ -4248,7 +4322,8 @@
           "label": "4. [ONE WORD/NUMBER] Name of company: _______ and Oliver.",
           "answers": [
             "aaron"
-          ]
+          ],
+          "hint": "Part 1 (Furniture Rental Companies) — \"4. [ONE WORD/NUMBER] Name of company: _______ and Oliver.\": Đáp án là \"aaron\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t3-l5",
@@ -4257,7 +4332,8 @@
           "label": "5. [ONE WORD/NUMBER] Aaron and Oliver — 12% monthly fee for _______.",
           "answers": [
             "damage"
-          ]
+          ],
+          "hint": "Part 1 (Furniture Rental Companies) — \"5. [ONE WORD/NUMBER] Aaron and Oliver — 12% monthly fee for __…\": Đáp án là \"damage\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t3-l6",
@@ -4266,7 +4342,8 @@
           "label": "6. [ONE WORD/NUMBER] Larch Furniture — Cheapest prices for renting furniture and _______ items.",
           "answers": [
             "electronic"
-          ]
+          ],
+          "hint": "Part 1 (Furniture Rental Companies) — \"6. [ONE WORD/NUMBER] Larch Furniture — Cheapest prices for ren…\": Đáp án là \"electronic\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t3-l7",
@@ -4275,7 +4352,8 @@
           "label": "7. [ONE WORD/NUMBER] Larch Furniture — Must have own _______.",
           "answers": [
             "insurance"
-          ]
+          ],
+          "hint": "Part 1 (Furniture Rental Companies) — \"7. [ONE WORD/NUMBER] Larch Furniture — Must have own _______.\": Đáp án là \"insurance\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t3-l8",
@@ -4284,7 +4362,8 @@
           "label": "8. [ONE WORD/NUMBER] Name of company: _______ Rentals.",
           "answers": [
             "space"
-          ]
+          ],
+          "hint": "Part 1 (Furniture Rental Companies) — \"8. [ONE WORD/NUMBER] Name of company: _______ Rentals.\": Đáp án là \"space\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t3-l9",
@@ -4293,7 +4372,8 @@
           "label": "9. [ONE WORD/NUMBER] Space Rentals — See the _______ for the most up-to-date prices.",
           "answers": [
             "app"
-          ]
+          ],
+          "hint": "Part 1 (Furniture Rental Companies) — \"9. [ONE WORD/NUMBER] Space Rentals — See the _______ for the m…\": Đáp án là \"app\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t3-l10",
@@ -4302,7 +4382,8 @@
           "label": "10. [ONE WORD/NUMBER] Space Rentals — _______ are allowed within 7 days of delivery.",
           "answers": [
             "exchanges"
-          ]
+          ],
+          "hint": "Part 1 (Furniture Rental Companies) — \"10. [ONE WORD/NUMBER] Space Rentals — _______ are allowed with…\": Đáp án là \"exchanges\"; chú ý âm cuối \"-s\" (số nhiều) đúng ngữ pháp của chỗ trống."
         }
       ]
     },
@@ -4330,7 +4411,8 @@
           "answers": [
             "B. a national charity"
           ],
-          "answer": "B. a national charity"
+          "answer": "B. a national charity",
+          "hint": "Part 2 (Bidcaster Archaeological Dig): Đáp án đúng là \"B. a national charity\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t3-l12",
@@ -4345,7 +4427,8 @@
           "answers": [
             "A. Heavy rain had removed some of the soil."
           ],
-          "answer": "A. Heavy rain had removed some of the soil."
+          "answer": "A. Heavy rain had removed some of the soil.",
+          "hint": "Part 2 (Bidcaster Archaeological Dig): Đáp án đúng là \"A. Heavy rain had removed some of the soil.\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t3-l13",
@@ -4360,7 +4443,8 @@
           "answers": [
             "A. the lucky discovery of old records"
           ],
-          "answer": "A. the lucky discovery of old records"
+          "answer": "A. the lucky discovery of old records",
+          "hint": "Part 2 (Bidcaster Archaeological Dig): Đáp án đúng là \"A. the lucky discovery of old records\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t3-l14",
@@ -4375,7 +4459,8 @@
           "answers": [
             "C. pieces of jewellery"
           ],
-          "answer": "C. pieces of jewellery"
+          "answer": "C. pieces of jewellery",
+          "hint": "Part 2 (Bidcaster Archaeological Dig): Đáp án đúng là \"C. pieces of jewellery\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t3-l15",
@@ -4390,7 +4475,8 @@
           "answers": [
             "B. the outline of fields"
           ],
-          "answer": "B. the outline of fields"
+          "answer": "B. the outline of fields",
+          "hint": "Part 2 (Bidcaster Archaeological Dig): Đáp án đúng là \"B. the outline of fields\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t3-l16",
@@ -4405,7 +4491,8 @@
           "answers": [
             "C. start to organise school visits"
           ],
-          "answer": "C. start to organise school visits"
+          "answer": "C. start to organise school visits",
+          "hint": "Part 2 (Bidcaster Archaeological Dig): Đáp án đúng là \"C. start to organise school visits\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t3-l17",
@@ -4424,7 +4511,8 @@
           "answers": [
             "B"
           ],
-          "answer": "B"
+          "answer": "B",
+          "hint": "Part 2 (Bidcaster Archaeological Dig): Đáp án đúng là \"B\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t3-l18",
@@ -4443,7 +4531,8 @@
           "answers": [
             "A"
           ],
-          "answer": "A"
+          "answer": "A",
+          "hint": "Part 2 (Bidcaster Archaeological Dig): Đáp án đúng là \"A\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t3-l19",
@@ -4462,7 +4551,8 @@
           "answers": [
             "G"
           ],
-          "answer": "G"
+          "answer": "G",
+          "hint": "Part 2 (Bidcaster Archaeological Dig): Đáp án đúng là \"G\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t3-l20",
@@ -4481,7 +4571,8 @@
           "answers": [
             "E"
           ],
-          "answer": "E"
+          "answer": "E",
+          "hint": "Part 2 (Bidcaster Archaeological Dig): Đáp án đúng là \"E\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         }
       ]
     },
@@ -4509,7 +4600,8 @@
           "answers": [
             "B. had not been chosen by other students."
           ],
-          "answer": "B. had not been chosen by other students."
+          "answer": "B. had not been chosen by other students.",
+          "hint": "Part 3 (History of Theatre Programmes): Đáp án đúng là \"B. had not been chosen by other students.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t3-l22",
@@ -4524,7 +4616,8 @@
           "answers": [
             "A. theatres pay companies to produce them."
           ],
-          "answer": "A. theatres pay companies to produce them."
+          "answer": "A. theatres pay companies to produce them.",
+          "hint": "Part 3 (History of Theatre Programmes): Đáp án đúng là \"A. theatres pay companies to produce them.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t3-l23",
@@ -4539,7 +4632,8 @@
           "answers": [
             "C. were seen as a kind of contract."
           ],
-          "answer": "C. were seen as a kind of contract."
+          "answer": "C. were seen as a kind of contract.",
+          "hint": "Part 3 (History of Theatre Programmes): Đáp án đúng là \"C. were seen as a kind of contract.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t3-l24",
@@ -4554,7 +4648,8 @@
           "answers": [
             "A. promoted their own plays."
           ],
-          "answer": "A. promoted their own plays."
+          "answer": "A. promoted their own plays.",
+          "hint": "Part 3 (History of Theatre Programmes): Đáp án đúng là \"A. promoted their own plays.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t3-l25",
@@ -4569,7 +4664,8 @@
           "answers": [
             "C. were more informative."
           ],
-          "answer": "C. were more informative."
+          "answer": "C. were more informative.",
+          "hint": "Part 3 (History of Theatre Programmes): Đáp án đúng là \"C. were more informative.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t3-l26",
@@ -4584,7 +4680,8 @@
           "answers": [
             "B. British theatre programmes failed to develop for so long."
           ],
-          "answer": "B. British theatre programmes failed to develop for so long."
+          "answer": "B. British theatre programmes failed to develop for so long.",
+          "hint": "Part 3 (History of Theatre Programmes): Đáp án đúng là \"B. British theatre programmes failed to develop for so long.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t3-l27",
@@ -4602,7 +4699,8 @@
           "answers": [
             "F. It resembles an artwork."
           ],
-          "answer": "F. It resembles an artwork."
+          "answer": "F. It resembles an artwork.",
+          "hint": "Part 3 (History of Theatre Programmes): Đáp án đúng là \"F. It resembles an artwork.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t3-l28",
@@ -4620,7 +4718,8 @@
           "answers": [
             "E. It contains insights into the show."
           ],
-          "answer": "E. It contains insights into the show."
+          "answer": "E. It contains insights into the show.",
+          "hint": "Part 3 (History of Theatre Programmes): Đáp án đúng là \"E. It contains insights into the show.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t3-l29",
@@ -4638,7 +4737,8 @@
           "answers": [
             "B. It is historically significant for a country."
           ],
-          "answer": "B. It is historically significant for a country."
+          "answer": "B. It is historically significant for a country.",
+          "hint": "Part 3 (History of Theatre Programmes): Đáp án đúng là \"B. It is historically significant for a country.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t3-l30",
@@ -4656,7 +4756,8 @@
           "answers": [
             "D. It is included in a recent project."
           ],
-          "answer": "D. It is included in a recent project."
+          "answer": "D. It is included in a recent project.",
+          "hint": "Part 3 (History of Theatre Programmes): Đáp án đúng là \"D. It is included in a recent project.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         }
       ]
     },
@@ -4678,7 +4779,8 @@
           "label": "31. [ONE WORD ONLY] Designing products accessed by diverse people without the need for any _______.",
           "answers": [
             "adaptation"
-          ]
+          ],
+          "hint": "Part 4 (Inclusive Design) — \"31. [ONE WORD ONLY] Designing products accessed by diverse peo…\": Đáp án là \"adaptation\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t3-l32",
@@ -4687,7 +4789,8 @@
           "label": "32. [ONE WORD ONLY] Universal design caters for everyone, including people with _______ problems.",
           "answers": [
             "cognitive"
-          ]
+          ],
+          "hint": "Part 4 (Inclusive Design) — \"32. [ONE WORD ONLY] Universal design caters for everyone, incl…\": Đáp án là \"cognitive\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t3-l33",
@@ -4696,7 +4799,8 @@
           "label": "33. [ONE WORD ONLY] _______ which are adjustable, avoiding back or neck problems.",
           "answers": [
             "desks"
-          ]
+          ],
+          "hint": "Part 4 (Inclusive Design) — \"33. [ONE WORD ONLY] _______ which are adjustable, avoiding bac…\": Đáp án là \"desks\"; chú ý âm cuối \"-s\" (số nhiều) đúng ngữ pháp của chỗ trống."
         },
         {
           "id": "cam20-t3-l34",
@@ -4705,7 +4809,8 @@
           "label": "34. [ONE WORD ONLY] _______ in public toilets which are easier to use.",
           "answers": [
             "taps"
-          ]
+          ],
+          "hint": "Part 4 (Inclusive Design) — \"34. [ONE WORD ONLY] _______ in public toilets which are easier…\": Đáp án là \"taps\"; chú ý âm cuối \"-s\" (số nhiều) đúng ngữ pháp của chỗ trống."
         },
         {
           "id": "cam20-t3-l35",
@@ -4714,7 +4819,8 @@
           "label": "35. [ONE WORD ONLY] To assist the elderly, designers avoid using _______ in interfaces.",
           "answers": [
             "blue"
-          ]
+          ],
+          "hint": "Part 4 (Inclusive Design) — \"35. [ONE WORD ONLY] To assist the elderly, designers avoid usi…\": Đáp án là \"blue\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t3-l36",
@@ -4723,7 +4829,8 @@
           "label": "36. [ONE WORD ONLY] People can make commands using a mouse, keyboard or their _______.",
           "answers": [
             "voice"
-          ]
+          ],
+          "hint": "Part 4 (Inclusive Design) — \"36. [ONE WORD ONLY] People can make commands using a mouse, ke…\": Đáp án là \"voice\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t3-l37",
@@ -4732,7 +4839,8 @@
           "label": "37. [ONE WORD ONLY] Seatbelts are especially problematic for _______ women.",
           "answers": [
             "pregnant"
-          ]
+          ],
+          "hint": "Part 4 (Inclusive Design) — \"37. [ONE WORD ONLY] Seatbelts are especially problematic for _…\": Đáp án là \"pregnant\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t3-l38",
@@ -4741,7 +4849,8 @@
           "label": "38. [ONE WORD ONLY] PPE jackets are often unsuitable because of the size of women’s _______.",
           "answers": [
             "shoulders"
-          ]
+          ],
+          "hint": "Part 4 (Inclusive Design) — \"38. [ONE WORD ONLY] PPE jackets are often unsuitable because o…\": Đáp án là \"shoulders\"; chú ý âm cuối \"-s\" (số nhiều) đúng ngữ pháp của chỗ trống."
         },
         {
           "id": "cam20-t3-l39",
@@ -4750,7 +4859,8 @@
           "label": "39. [ONE WORD ONLY] PPE for female _______ officers dealing with emergencies is the worst.",
           "answers": [
             "police"
-          ]
+          ],
+          "hint": "Part 4 (Inclusive Design) — \"39. [ONE WORD ONLY] PPE for female _______ officers dealing wi…\": Đáp án là \"police\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t3-l40",
@@ -4759,7 +4869,8 @@
           "label": "40. [ONE WORD ONLY] The _______ in offices is often too low for women.",
           "answers": [
             "temperature"
-          ]
+          ],
+          "hint": "Part 4 (Inclusive Design) — \"40. [ONE WORD ONLY] The _______ in offices is often too low fo…\": Đáp án là \"temperature\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         }
       ]
     },
@@ -4782,7 +4893,8 @@
           "answers": [
             "kings",
             "king's"
-          ]
+          ],
+          "hint": "Part 1 (Advice on Family Visit) — \"1. [ONE WORD/NUMBER] Accommodation — _______ Hotel on George S…\": Đáp án là \"kings\"; chú ý âm cuối \"-s\" (số nhiều) đúng ngữ pháp của chỗ trống; chấp nhận các biến thể: kings / king's."
         },
         {
           "id": "cam20-t4-l2",
@@ -4793,7 +4905,8 @@
             "125",
             "one hundred and twenty-five",
             "one hundred twenty-five"
-          ]
+          ],
+          "hint": "Part 1 (Advice on Family Visit) — \"2. [ONE WORD/NUMBER] Cost of family room per night: £_______ (…\": Đáp án là \"125\"; nghe kỹ chữ số/đơn vị và kiểm tra bẫy tự sửa (self-correction); chấp nhận các biến thể: 125 / one hundred and twenty-five / one hundred twenty-five."
         },
         {
           "id": "cam20-t4-l3",
@@ -4802,7 +4915,8 @@
           "label": "3. [ONE WORD/NUMBER] Recommended trips — a _______ tour of the city centre (starts in Carlton Square).",
           "answers": [
             "walking"
-          ]
+          ],
+          "hint": "Part 1 (Advice on Family Visit) — \"3. [ONE WORD/NUMBER] Recommended trips — a _______ tour of the…\": Đáp án là \"walking\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t4-l4",
@@ -4811,7 +4925,8 @@
           "label": "4. [ONE WORD/NUMBER] A trip by _______ to the old fort.",
           "answers": [
             "boat"
-          ]
+          ],
+          "hint": "Part 1 (Advice on Family Visit) — \"4. [ONE WORD/NUMBER] A trip by _______ to the old fort.\": Đáp án là \"boat\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t4-l5",
@@ -4820,7 +4935,8 @@
           "label": "5. [ONE WORD/NUMBER] Science Museum — best day to visit: _______.",
           "answers": [
             "tuesday"
-          ]
+          ],
+          "hint": "Part 1 (Advice on Family Visit) — \"5. [ONE WORD/NUMBER] Science Museum — best day to visit: _______.\": Đáp án là \"tuesday\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t4-l6",
@@ -4829,7 +4945,8 @@
           "label": "6. [ONE WORD/NUMBER] See the exhibition about _______, which opens soon.",
           "answers": [
             "space"
-          ]
+          ],
+          "hint": "Part 1 (Advice on Family Visit) — \"6. [ONE WORD/NUMBER] See the exhibition about _______, which o…\": Đáp án là \"space\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t4-l7",
@@ -4838,7 +4955,8 @@
           "label": "7. [ONE WORD/NUMBER] Clacton Market — good for _______ food.",
           "answers": [
             "vegetarian"
-          ]
+          ],
+          "hint": "Part 1 (Advice on Family Visit) — \"7. [ONE WORD/NUMBER] Clacton Market — good for _______ food.\": Đáp án là \"vegetarian\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t4-l8",
@@ -4849,7 +4967,8 @@
             "2.30",
             "2:30",
             "two thirty"
-          ]
+          ],
+          "hint": "Part 1 (Advice on Family Visit) — \"8. [ONE WORD/NUMBER] Need to have lunch before _______ p.m.\": Đáp án là \"2.30\"; nghe kỹ chữ số/đơn vị và kiểm tra bẫy tự sửa (self-correction); chấp nhận các biến thể: 2.30 / 2:30 / two thirty."
         },
         {
           "id": "cam20-t4-l9",
@@ -4859,7 +4978,8 @@
           "answers": [
             "75",
             "seventy-five"
-          ]
+          ],
+          "hint": "Part 1 (Advice on Family Visit) — \"9. [ONE WORD/NUMBER] Theatre tickets — save up to _______% at …\": Đáp án là \"75\"; nghe kỹ chữ số/đơn vị và kiểm tra bẫy tự sửa (self-correction); chấp nhận các biến thể: 75 / seventy-five."
         },
         {
           "id": "cam20-t4-l10",
@@ -4868,7 +4988,8 @@
           "label": "10. [ONE WORD/NUMBER] Climb Telegraph Hill to see a view of the _______.",
           "answers": [
             "port"
-          ]
+          ],
+          "hint": "Part 1 (Advice on Family Visit) — \"10. [ONE WORD/NUMBER] Climb Telegraph Hill to see a view of th…\": Đáp án là \"port\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         }
       ]
     },
@@ -4898,7 +5019,8 @@
           "answers": [
             "B. There is a competition for children today."
           ],
-          "answer": "B. There is a competition for children today."
+          "answer": "B. There is a competition for children today.",
+          "hint": "Part 2 (Football Stadium Tour & History): Đáp án đúng là \"B. There is a competition for children today.\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t4-l12",
@@ -4915,7 +5037,8 @@
           "answers": [
             "C. Parents must stay with their children at all times."
           ],
-          "answer": "C. Parents must stay with their children at all times."
+          "answer": "C. Parents must stay with their children at all times.",
+          "hint": "Part 2 (Football Stadium Tour & History): Đáp án đúng là \"C. Parents must stay with their children at all times.\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t4-l13",
@@ -4932,7 +5055,8 @@
           "answers": [
             "A. VIP tour"
           ],
-          "answer": "A. VIP tour"
+          "answer": "A. VIP tour",
+          "hint": "Part 2 (Football Stadium Tour & History): Đáp án đúng là \"A. VIP tour\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t4-l14",
@@ -4949,7 +5073,8 @@
           "answers": [
             "C. audio guide"
           ],
-          "answer": "C. audio guide"
+          "answer": "C. audio guide",
+          "hint": "Part 2 (Football Stadium Tour & History): Đáp án đúng là \"C. audio guide\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t4-l15",
@@ -4969,7 +5094,8 @@
           "answers": [
             "D. the introduction of goalkeepers"
           ],
-          "answer": "D. the introduction of goalkeepers"
+          "answer": "D. the introduction of goalkeepers",
+          "hint": "Part 2 (Football Stadium Tour & History): Đáp án đúng là \"D. the introduction of goalkeepers\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t4-l16",
@@ -4989,7 +5115,8 @@
           "answers": [
             "F. two changes to the rules of the game"
           ],
-          "answer": "F. two changes to the rules of the game"
+          "answer": "F. two changes to the rules of the game",
+          "hint": "Part 2 (Football Stadium Tour & History): Đáp án đúng là \"F. two changes to the rules of the game\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t4-l17",
@@ -5009,7 +5136,8 @@
           "answers": [
             "B. a change to the design of the goal"
           ],
-          "answer": "B. a change to the design of the goal"
+          "answer": "B. a change to the design of the goal",
+          "hint": "Part 2 (Football Stadium Tour & History): Đáp án đúng là \"B. a change to the design of the goal\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t4-l18",
@@ -5029,7 +5157,8 @@
           "answers": [
             "H. an agreement on the length of a game"
           ],
-          "answer": "H. an agreement on the length of a game"
+          "answer": "H. an agreement on the length of a game",
+          "hint": "Part 2 (Football Stadium Tour & History): Đáp án đúng là \"H. an agreement on the length of a game\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t4-l19",
@@ -5049,7 +5178,8 @@
           "answers": [
             "C. the first use of lights for matches"
           ],
-          "answer": "C. the first use of lights for matches"
+          "answer": "C. the first use of lights for matches",
+          "hint": "Part 2 (Football Stadium Tour & History): Đáp án đúng là \"C. the first use of lights for matches\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         },
         {
           "id": "cam20-t4-l20",
@@ -5069,7 +5199,8 @@
           "answers": [
             "G. the introduction of a fee for spectators"
           ],
-          "answer": "G. the introduction of a fee for spectators"
+          "answer": "G. the introduction of a fee for spectators",
+          "hint": "Part 2 (Football Stadium Tour & History): Đáp án đúng là \"G. the introduction of a fee for spectators\". Chú ý người nói thường nhắc qua các phương án nhiễu trước khi chốt ý chính bằng từ đồng nghĩa (paraphrase)."
         }
       ]
     },
@@ -5099,7 +5230,8 @@
           "answers": [
             "C. improved concentration"
           ],
-          "answer": "C. improved concentration"
+          "answer": "C. improved concentration",
+          "hint": "Part 3 (Teaching Handwriting): Đáp án đúng là \"C. improved concentration\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t4-l22",
@@ -5116,7 +5248,8 @@
           "answers": [
             "E. improved spatial awareness"
           ],
-          "answer": "E. improved spatial awareness"
+          "answer": "E. improved spatial awareness",
+          "hint": "Part 3 (Teaching Handwriting): Đáp án đúng là \"E. improved spatial awareness\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t4-l23",
@@ -5133,7 +5266,8 @@
           "answers": [
             "A. not spacing letters correctly"
           ],
-          "answer": "A. not spacing letters correctly"
+          "answer": "A. not spacing letters correctly",
+          "hint": "Part 3 (Teaching Handwriting): Đáp án đúng là \"A. not spacing letters correctly\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t4-l24",
@@ -5150,7 +5284,8 @@
           "answers": [
             "C. applying too much pressure when writing"
           ],
-          "answer": "C. applying too much pressure when writing"
+          "answer": "C. applying too much pressure when writing",
+          "hint": "Part 3 (Teaching Handwriting): Đáp án đúng là \"C. applying too much pressure when writing\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t4-l25",
@@ -5165,7 +5300,8 @@
           "answers": [
             "C. Children react more positively if they make a mistake."
           ],
-          "answer": "C. Children react more positively if they make a mistake."
+          "answer": "C. Children react more positively if they make a mistake.",
+          "hint": "Part 3 (Teaching Handwriting): Đáp án đúng là \"C. Children react more positively if they make a mistake.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t4-l26",
@@ -5180,7 +5316,8 @@
           "answers": [
             "A. cursive writing disadvantages a certain group of children."
           ],
-          "answer": "A. cursive writing disadvantages a certain group of children."
+          "answer": "A. cursive writing disadvantages a certain group of children.",
+          "hint": "Part 3 (Teaching Handwriting): Đáp án đúng là \"A. cursive writing disadvantages a certain group of children.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t4-l27",
@@ -5195,7 +5332,8 @@
           "answers": [
             "A. There is evidence to suggest grades are affected by poor handwriting."
           ],
-          "answer": "A. There is evidence to suggest grades are affected by poor handwriting."
+          "answer": "A. There is evidence to suggest grades are affected by poor handwriting.",
+          "hint": "Part 3 (Teaching Handwriting): Đáp án đúng là \"A. There is evidence to suggest grades are affected by poor handwriting.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t4-l28",
@@ -5210,7 +5348,8 @@
           "answers": [
             "B. Children will continue to learn to write by hand."
           ],
-          "answer": "B. Children will continue to learn to write by hand."
+          "answer": "B. Children will continue to learn to write by hand.",
+          "hint": "Part 3 (Teaching Handwriting): Đáp án đúng là \"B. Children will continue to learn to write by hand.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t4-l29",
@@ -5225,7 +5364,8 @@
           "answers": [
             "B. spell and punctuate."
           ],
-          "answer": "B. spell and punctuate."
+          "answer": "B. spell and punctuate.",
+          "hint": "Part 3 (Teaching Handwriting): Đáp án đúng là \"B. spell and punctuate.\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         },
         {
           "id": "cam20-t4-l30",
@@ -5240,7 +5380,8 @@
           "answers": [
             "C. regretful that they have lost the habit"
           ],
-          "answer": "C. regretful that they have lost the habit"
+          "answer": "C. regretful that they have lost the habit",
+          "hint": "Part 3 (Teaching Handwriting): Đáp án đúng là \"C. regretful that they have lost the habit\". Theo dõi sự đồng thuận cuối cùng giữa hai sinh viên — cẩn thận bẫy người đầu tiên đề xuất rồi người thứ hai bác bỏ."
         }
       ]
     },
@@ -5262,7 +5403,8 @@
           "label": "31. [ONE WORD ONLY] Birds of prey destroy _______ and other rodents.",
           "answers": [
             "rats"
-          ]
+          ],
+          "hint": "Part 4 (Chembe Bird Sanctuary) — \"31. [ONE WORD ONLY] Birds of prey destroy _______ and other ro…\": Đáp án là \"rats\"; chú ý âm cuối \"-s\" (số nhiều) đúng ngữ pháp của chỗ trống."
         },
         {
           "id": "cam20-t4-l32",
@@ -5271,7 +5413,8 @@
           "label": "32. [ONE WORD ONLY] They help prevent farmers from being bitten by _______.",
           "answers": [
             "snakes"
-          ]
+          ],
+          "hint": "Part 4 (Chembe Bird Sanctuary) — \"32. [ONE WORD ONLY] They help prevent farmers from being bitte…\": Đáp án là \"snakes\"; chú ý âm cuối \"-s\" (số nhiều) đúng ngữ pháp của chỗ trống."
         },
         {
           "id": "cam20-t4-l33",
@@ -5280,7 +5423,8 @@
           "label": "33. [ONE WORD ONLY] They support the economy by encouraging _______ in the area.",
           "answers": [
             "tourism"
-          ]
+          ],
+          "hint": "Part 4 (Chembe Bird Sanctuary) — \"33. [ONE WORD ONLY] They support the economy by encouraging __…\": Đáp án là \"tourism\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t4-l34",
@@ -5289,7 +5433,8 @@
           "label": "34. [ONE WORD ONLY] Accidentally killed by _______ when hunting or sleeping.",
           "answers": [
             "traffic"
-          ]
+          ],
+          "hint": "Part 4 (Chembe Bird Sanctuary) — \"34. [ONE WORD ONLY] Accidentally killed by _______ when huntin…\": Đáp án là \"traffic\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t4-l35",
@@ -5298,7 +5443,8 @@
           "label": "35. [ONE WORD ONLY] Electrocution from power lines, especially when there is a lot of _______.",
           "answers": [
             "rain"
-          ]
+          ],
+          "hint": "Part 4 (Chembe Bird Sanctuary) — \"35. [ONE WORD ONLY] Electrocution from power lines, especially…\": Đáp án là \"rain\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t4-l36",
@@ -5307,7 +5453,8 @@
           "label": "36. [ONE WORD ONLY] Local farmers may illegally shoot them or _______ them.",
           "answers": [
             "poison"
-          ]
+          ],
+          "hint": "Part 4 (Chembe Bird Sanctuary) — \"36. [ONE WORD ONLY] Local farmers may illegally shoot them or …\": Đáp án là \"poison\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t4-l37",
@@ -5316,7 +5463,8 @@
           "label": "37. [ONE WORD ONLY] Protecting chickens — providing a _______ for chickens (expensive).",
           "answers": [
             "building"
-          ]
+          ],
+          "hint": "Part 4 (Chembe Bird Sanctuary) — \"37. [ONE WORD ONLY] Protecting chickens — providing a _______ …\": Đáp án là \"building\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t4-l38",
@@ -5325,7 +5473,8 @@
           "label": "38. [ONE WORD ONLY] Frightening birds of prey by keeping a _______.",
           "answers": [
             "dog"
-          ]
+          ],
+          "hint": "Part 4 (Chembe Bird Sanctuary) — \"38. [ONE WORD ONLY] Frightening birds of prey by keeping a ___…\": Đáp án là \"dog\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t4-l39",
@@ -5334,7 +5483,8 @@
           "label": "39. [ONE WORD ONLY] Making a _______ (e.g. with metal objects).",
           "answers": [
             "noise"
-          ]
+          ],
+          "hint": "Part 4 (Chembe Bird Sanctuary) — \"39. [ONE WORD ONLY] Making a _______ (e.g. with metal objects).\": Đáp án là \"noise\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         },
         {
           "id": "cam20-t4-l40",
@@ -5343,7 +5493,8 @@
           "label": "40. [ONE WORD ONLY] A _______ of methods is usually most effective.",
           "answers": [
             "combination"
-          ]
+          ],
+          "hint": "Part 4 (Chembe Bird Sanctuary) — \"40. [ONE WORD ONLY] A _______ of methods is usually most effec…\": Đáp án là \"combination\"; viết đúng chính tả và tuân thủ giới hạn số từ của đề."
         }
       ]
     }
@@ -5432,7 +5583,7 @@
         "Body 1: Giai đoạn 1800–1900 (từ 79,216 lên 3,437,202 — mức tăng bùng nổ hơn 43 lần).",
         "Body 2: Giai đoạn 1900–2000 (tiếp tục tăng hơn gấp đôi lên 8,009,185)."
       ],
-      "modelHtml": "<p><em>Gợi ý tự luyện:</em> Viết ít nhất 150 từ nêu rõ xu hướng tăng trưởng dân số theo 2 mốc thế kỷ 1800–1900 và 1900–2000, chú ý dùng động từ mô tả tăng trưởng mạnh (<em>surged, skyrocketed, more than doubled</em>).</p>"
+      "modelHtml": "<p>The table illustrates how the total population of New York City across all five districts—Manhattan, Brooklyn, the Bronx, Queens, and Staten Island—changed at three century intervals between 1800 and 2000.</p>\n<p>Overall, the city underwent <strong>extraordinary demographic expansion</strong> over the two-hundred-year period, multiplying more than a hundredfold. Although the absolute numerical increase was larger during the twentieth century, the <strong>proportional rate of growth</strong> was dramatically steeper during the nineteenth century.</p>\n<p>In 1800, New York City was a relatively modest coastal settlement of just <strong>79,216</strong> residents. Over the following hundred years, however, its population surged more than forty-three-fold, adding over 3.35 million people to reach <strong>3,437,202</strong> by 1900. This remarkable leap reflects the rapid industrialisation and large-scale immigration that reshaped the city during that era.</p>\n<p>Between 1900 and 2000, the population continued to climb substantially, more than doubling to reach <strong>8,009,185</strong>. In absolute terms, this second century added a further <strong>4.57 million</strong> inhabitants—averaging over 45,000 new residents per year—confirming New York’s transformation from a compact port town into one of the world’s largest metropolitan centres.</p>"
     },
     {
       "id": "cam20-t2-wt1",
@@ -5492,7 +5643,7 @@
         "Body 1: Những thay đổi lớn ở nửa Đông và góc Tây Bắc (bỏ bãi cừu → Camping field, Solar panels, Parking; thêm Farm shop; đổi Barn → Holiday cottages).",
         "Body 2: Những khu vực không thay đổi (River, Fruit trees, Soft fruits, Vegetables, Farmhouse, Chickens, Barn nhỏ)."
       ],
-      "modelHtml": "<p><em>Gợi ý tự luyện:</em> Chia 2 đoạn thân bài theo trục không gian (phía Đông/Bắc thay đổi mạnh vs. phía Tây/Nam giữ nguyên), sử dụng câu bị động thì hiện tại hoàn thành (<em>has been converted into, have been installed</em>).</p>"
+      "modelHtml": "<p>The two maps illustrate the layout of Beechwood Farm in 1950 and how the site has been redeveloped into a visitor-friendly complex today.</p>\n<p>Overall, while the core agricultural zones along the western half of the farm have remained intact, the eastern section has been <strong>extensively modernised for tourism and renewable energy</strong>, replacing livestock grazing with camping facilities, holiday accommodation, and parking.</p>\n<p>On the western side, bounded by the river to the west and south, the three cultivation areas—<strong>fruit trees, soft fruits, and vegetables</strong>—retain their original positions running north to south. Likewise, the farmhouse, the chicken coop to its south, and the smaller barn to the southwest remain untouched.</p>\n<p>By contrast, significant commercial additions appear along the main road in the northwest, where a new <strong>farm shop</strong> and a <strong>car park</strong> have been constructed on either side of the access track. In the northeast, the former sheep pasture has been converted into a <strong>camping field</strong>, accompanied by <strong>solar panels</strong> in the far corner and a second parking area. Finally, the large barn north of the farmhouse has been renovated into <strong>holiday cottages</strong>.</p>"
     },
     {
       "id": "cam20-t3-wt1",
@@ -5565,7 +5716,7 @@
         "Body 1: Phân tích biểu đồ tròn độ tuổi (51% vs 22% vs 15% vs 12%) và bảng danh mục (Children’s & Adult fiction cùng 38%, non-fiction 13% & 6%, DVDs/audio/YA chỉ 1–2%).",
         "Body 2: Phân tích xu hướng tổng lượt mượn 2007–2016 (từ ~15,800 tăng vọt 2008–2011 lên ~21,100, giảm nhẹ 2013 còn ~19,600 rồi đạt đỉnh ~21,600 năm 2016)."
       ],
-      "modelHtml": "<p><em>Gợi ý tự luyện:</em> Kết hợp so sánh chéo giữa tỷ lệ thành viên và tỷ lệ mượn (ví dụ trẻ em chỉ chiếm 22% thành viên nhưng sách truyện thiếu nhi chiếm tới 38% lượt mượn).</p>"
+      "modelHtml": "<p>The bar chart tracks total annual book loans at Little Chalfont Library from 2007 to 2016, while the accompanying data break down member age groups and loan categories in 2016.</p>\n<p>Overall, total borrowing followed a <strong>broadly upward trajectory</strong> over the decade despite a temporary dip in 2013. In 2016, working-age adults formed the majority of library members, and <strong>fiction</strong> overwhelmingly dominated total loans.</p>\n<p>Annual loans stood at roughly <strong>15,800</strong> in 2007 before climbing sharply to <strong>18,900</strong> in 2008 and peaking at <strong>21,100</strong> in 2011. After slipping to <strong>19,600</strong> in 2013, borrowing recovered steadily, reaching a ten-year high of <strong>21,600</strong> in 2016—an overall rise of nearly 37%.</p>\n<p>Turning to the 2016 demographics, adults aged 18–64 accounted for <strong>51%</strong> of all members, followed by children (<strong>22%</strong>), young adults aged 13–17 (<strong>15%</strong>), and seniors aged 65 and over (<strong>12%</strong>). In terms of borrowing preferences, <strong>children’s fiction and adult fiction</strong> tied at <strong>38%</strong> each, together representing over three-quarters of all loans. Adult non-fiction comprised <strong>13%</strong>, children’s non-fiction <strong>6%</strong>, and all remaining formats—young adult titles, audio books, and children’s DVDs—made up just <strong>5%</strong> combined.</p>"
     },
     {
       "id": "cam20-t4-wt1",
@@ -5627,7 +5778,7 @@
         "Body 1 (Steps 1–6): Trồng mùa xuân → thu hoạch mùa thu → cắt thanh → nghiền thành bột lỏng → lọc lấy sợi dài → làm mềm bằng nước và amine oxide.",
         "Body 2 (Steps 7–9): Kéo thành sợi yarn → dệt thành vải → may thành trang phục hoàn chỉnh."
       ],
-      "modelHtml": "<p><em>Gợi ý tự luyện:</em> Dùng xuyên suốt câu bị động thì hiện tại đơn (<em>is planted, are cut, are crushed, is filtered, is spun, is woven</em>) và từ nối trình tự (<em>Subsequently, Following this, Once softened</em>).</p>"
+      "modelHtml": "<p>The diagram illustrates the nine-stage manufacturing process used to convert raw bamboo plants into finished clothing items.</p>\n<p>Overall, the production sequence is <strong>linear and combines agricultural harvesting with mechanical and chemical processing</strong> before textile weaving and garment assembly take place.</p>\n<p>The process begins in <strong>spring</strong>, when bamboo plants are cultivated, and continues in <strong>autumn</strong>, when the mature stalks are harvested. Once collected, the bamboo stems are cut into narrow strips and then mechanically crushed to produce a <strong>liquid pulp</strong>. In the fifth stage, this pulp is filtered so that the long fibres can be separated from the excess liquid.</p>\n<p>Next, the extracted fibres undergo a chemical treatment in which <strong>water and amine oxide</strong> are added to soften them. These softened fibres are subsequently spun into continuous strands of <strong>yarn</strong>. In the penultimate stage, the yarn is woven on looms to create sheets of bamboo fabric. Finally, the completed textile is cut and sewn into everyday garments such as <strong>T-shirts and socks</strong>.</p>"
     }
   ],
   "writingTask2": [
@@ -5651,7 +5802,7 @@
         "Body 2: Lập luận phản đối miễn phí hoàn toàn (nguy cơ lãng phí nước, thiếu nguồn vốn bảo trì hệ thống lọc và đường ống).",
         "Conclusion: Khẳng định giải pháp cân bằng (miễn phí hạn mức tối thiểu, tính phí lũy tiến nếu dùng vượt)."
       ],
-      "modelHtml": "<p><em>Gợi ý tự luyện:</em> Trình bày lập trường nhất quán ngay từ mở bài; tránh viết chung chung, hãy đưa ví dụ thực tế về bảo trì hạ tầng cấp nước và định mức tiêu thụ tối thiểu.</p>"
+      "modelHtml": "<p>Because clean drinking water is indispensable for human survival, some argue that governments should supply it to every household completely free of charge. While I agree that no citizen should ever be denied basic water due to poverty, I disagree with making residential water universally free, as doing so would encourage waste and undermine infrastructure funding.</p>\n<p>Making household water entirely free would remove a vital price signal that promotes <strong>responsible conservation</strong>. In regions facing seasonal droughts or shrinking aquifers, tiered water bills remind residents to fix leaking pipes, take shorter showers, and limit lawn irrigation. Without any financial cost, higher-income households with swimming pools or large gardens would consume disproportionately large volumes while facing no penalty. Furthermore, treating, testing, and pumping potable water through thousands of kilometres of ageing pipes requires <strong>sustained capital investment</strong>. If utility companies lost direct user revenue, governments would have to raise general taxes or risk letting water quality deteriorate.</p>\n<p>That said, access to a safe minimum supply truly is a fundamental right and should never depend on household income. A far more practical solution is a <strong>progressive lifeline tariff</strong>: every home receives an essential daily allowance per person free of charge or at a heavily subsidised rate, while consumption above that threshold is billed at rising tiers. Under this model, low-income families are fully protected for drinking, cooking, and sanitation, whereas excessive commercial or luxury domestic use funds system maintenance and encourages efficiency.</p>\n<p>In conclusion, although clean water must remain universally accessible, providing unlimited free supplies to every home is financially and environmentally unsustainable. A subsidised basic allowance paired with tiered pricing best balances human rights with conservation.</p>"
     },
     {
       "id": "cam20-t2-wt2",
@@ -5673,7 +5824,7 @@
         "Body 2 (Arguments for shorter holidays): Giảm tình trạng quên kiến thức (summer learning loss), giảm áp lực trông trẻ cho phụ huynh đi làm và tránh quá tải chương trình trong năm.",
         "Conclusion: Tóm lược 2 chiều vấn đề."
       ],
-      "modelHtml": "<p><em>Gợi ý tự luyện:</em> Đây là dạng Two-Part Question — bắt buộc trả lời cân bằng cả 2 câu hỏi (giá trị của kỳ nghỉ dài & lập luận ủng hộ kỳ nghỉ ngắn hơn).</p>"
+      "modelHtml": "<p>In many educational systems, primary and secondary schools close for two months or more every summer. Extended breaks offer genuine developmental benefits for students and teachers alike, yet critics present compelling educational and practical arguments for shortening them.</p>\n<p>Long summer holidays play an important role in supporting <strong>holistic childhood development</strong> beyond formal exams. After nine or ten months of structured lessons, both pupils and educators need sustained rest to prevent academic burnout and return motivated for the new year. Extended breaks also give families the flexibility to travel, visit distant relatives, and expose children to outdoor sports, summer camps, or creative hobbies that rarely fit into a crowded term-time timetable. For older teenagers, two free months even create space for volunteering or part-time work that builds independence.</p>\n<p>Nevertheless, there are persuasive reasons to favour shorter, more evenly spaced breaks throughout the academic year. Foremost among these is <strong>summer learning loss</strong>: research consistently shows that students—particularly those from lower-income households without access to private tutoring or enrichment programmes—forget significant portions of reading and mathematics skills over an eight-week hiatus. Teachers then spend the first several weeks of autumn re-teaching previous material, widening achievement gaps. In addition, long school closures place heavy financial and logistical strain on <strong>working parents</strong>, who must pay for expensive holiday childcare or struggle to coordinate annual leave.</p>\n<p>In summary, while lengthy summer holidays foster rest and broader life experiences, shortening the main break and redistributing holiday weeks across the year would better protect learning continuity and ease the burden on working families.</p>"
     },
     {
       "id": "cam20-t3-wt2",
@@ -5695,7 +5846,7 @@
         "Body 2 (Environmental benefits): Cắt giảm mạnh khí thải CO2 trên đầu người, tạo áp lực thúc đẩy tàu cao tốc và nhiên liệu hàng không bền vững.",
         "Conclusion: Khẳng định lại cán cân lợi ích và bất lợi."
       ],
-      "modelHtml": "<p><em>Gợi ý tự luyện:</em> Đề dạng <em>Outweigh</em> — bắt buộc phân tích cả hai phía (lợi ích môi trường vs bất lợi cho cá nhân & doanh nghiệp) rồi chốt rõ bên nào nặng ký hơn.</p>"
+      "modelHtml": "<p>Growing awareness of aviation’s carbon footprint has prompted a rising number of travellers to cut back on flights or abandon air travel entirely. Although this shift causes tangible inconvenience for certain individuals and industries, I believe its long-term environmental gains clearly outweigh the drawbacks.</p>\n<p>Reducing air travel inevitably carries economic and personal costs. Aviation supports millions of jobs across airlines, airports, and international tourism, and destinations heavily reliant on overseas visitors could see lower revenue if flight volumes drop sharply. For individuals, giving up flying can also mean fewer face-to-face reunions with relatives living abroad and slower international business trips. While rail networks can replace short-haul flights within Europe or East Asia, long-distance transoceanic journeys still have no realistic high-speed alternative.</p>\n<p>Despite these trade-offs, the ecological benefits are far more consequential. Commercial aviation is one of the <strong>fastest-growing sources of greenhouse gas emissions</strong>, and because pollutants are released at high altitude, their warming effect is amplified. Because sustainable aviation fuels and electric aircraft remain decades away from mass commercial scale, curbing unnecessary demand—especially frequent short-haul and routine corporate flights—is the most immediate way to slow climate change. Moreover, many perceived business disadvantages have diminished dramatically: reliable <strong>video-conferencing tools</strong> now replace routine meetings efficiently, saving companies both money and staff time, while domestic rail tourism redirects spending to local economies rather than eliminating it.</p>\n<p>In conclusion, although flying less disrupts traditional travel habits and parts of the aviation sector, protecting global climate stability is an overriding priority. Cutting avoidable flights delivers environmental rewards that far exceed the manageable adjustments required of travellers and firms.</p>"
     },
     {
       "id": "cam20-t4-wt2",
@@ -5717,7 +5868,7 @@
         "Body 2 (Positive or negative?): Đánh giá rõ lập trường — ví dụ thiên về tiêu cực (rác thải dệt may, mai một trang phục truyền thống, áp lực tiêu dùng) dù có mặt tích cực về đa dạng lựa chọn.",
         "Conclusion: Tóm tắt nguyên nhân và đánh giá cuối."
       ],
-      "modelHtml": "<p><em>Gợi ý tự luyện:</em> Trả lời trực diện cả 2 vế câu hỏi: (1) cơ chế lan tỏa toàn cầu, và (2) đánh giá tích cực hay tiêu cực kèm dẫn chứng cụ thể.</p>"
+      "modelHtml": "<p>From street corners in Hanoi to high streets in London, people’s clothing choices are increasingly shaped by global fashion trends. This worldwide convergence has been driven primarily by digital media and fast-fashion supply chains, and on balance I view it as a predominantly negative development.</p>\n<p>Two interconnected forces explain why global fashion has gained such extraordinary reach. First, <strong>social media platforms and streaming culture</strong> transmit runway styles and celebrity outfits across continents in seconds. Short-form video algorithms actively amplify viral looks, encouraging millions of young consumers to adopt identical aesthetics simultaneously. Second, multinational <strong>fast-fashion retailers</strong> have built rapid, low-cost global distribution networks that turn those online trends into affordable garments within weeks. Combined with aggressive e-commerce marketing, international brands now reach even small towns that once relied exclusively on local tailors.</p>\n<p>Although globalised fashion broadens personal choice and lets individuals experiment creatively with international styles, its cultural and environmental costs are far heavier. Culturally, the dominance of homogeneous Western or globalised streetwear gradually erodes <strong>traditional dress and local textile craftsmanship</strong>, leaving younger generations disconnected from their heritage. Environmentally, the relentless cycle of micro-trends fuels massive overconsumption: garments are worn only a handful of times before being discarded into landfills, while textile dyeing and synthetic fibre production pollute waterways and consume vast quantities of water. Furthermore, intense price competition frequently pressures overseas factories into maintaining poor wages and unsafe working conditions.</p>\n<p>In conclusion, digital platforms and fast-fashion logistics have made global trends almost inescapable. Unless consumers slow down their purchasing habits and support local, sustainable makers, this uniformity will continue to harm both cultural diversity and the planet.</p>"
     }
   ],
   "speakingTopics": [
@@ -5780,11 +5931,13 @@
           "a": "Gợi ý: Thu nhập bấp bênh, lịch trình khắc nghiệt, mất quyền riêng tư."
         }
       ],
-      "sample": "I’d love to rewatch the film Interstellar with my close university friends. It’s a science-fiction drama directed by Christopher Nolan that explores space exploration, time dilation, and the bond between a father and his daughter. Critics and audiences alike have praised its breathtaking cinematography and Hans Zimmer’s unforgettable score. Watching it again with friends would let us debate the scientific theories afterward and experience the emotional climax together on a big screen.",
+      "sample": "A film I would love to watch again with a group of friends is Christopher Nolan's sci-fi drama Interstellar. I first saw it years ago on a fairly small laptop screen, so watching it properly in a cinema or on a large projector with my three closest university friends—who are all huge fans of space documentaries and thought-provoking thrillers—would be a completely different experience. Whenever the movie comes up in conversation, people almost always rave about two things: Hans Zimmer's thunderous pipe-organ soundtrack and the surprisingly emotional core about a father racing against time to reunite with his daughter. Critics and astrophysicists have also praised how accurately it visualises black holes and gravitational time dilation compared with typical Hollywood blockbusters. The main reason I want to rewatch it with friends is that it is the sort of layered film that sparks hours of lively debate afterwards. Every time you watch it, you spot subtle visual clues and lines of dialogue you missed the first time around. Sharing that sense of awe together in a dark room—and then heading to a late-night café to unpack the ending and argue over the science—would make for an unforgettable evening.",
       "idioms": [
-        "on the edge of one’s seat",
-        "steal the show",
-        "food for thought"
+        "thought-provoking — gợi nhiều suy ngẫm",
+        "rave about — khen ngợi hết lời",
+        "race against time — chạy đua với thời gian",
+        "spark hours of lively debate — khơi mào hàng giờ tranh luận sôi nổi",
+        "miss the first time around — bỏ lỡ trong lần xem đầu tiên"
       ]
     },
     {
@@ -5846,11 +5999,13 @@
           "a": "Gợi ý: Ngày càng khả thi nhờ khóa học trực tuyến, nhưng vẫn có rào cản tài chính và tuổi tác."
         }
       ],
-      "sample": "Last autumn, I had planned a three-day motorbike trip to the northern highlands with two friends. However, a severe tropical storm hit the region two days before departure, making mountain roads unsafe. Rather than cancelling our break altogether, we pivoted to a culinary and museum weekend in Hanoi. Initially I felt disappointed, yet the backup plan turned out to be relaxing and taught me the value of staying flexible.",
+      "sample": "A memorable time when I had to rethink my plans happened last summer during a four-day trip to Da Lat. My original itinerary was packed with outdoor adventures: I had booked a guided sunrise trek up Langbiang Mountain, planned a long motorbike loop around the pine hills, and mapped out several lakeside picnic spots. However, the evening we arrived, a tropical depression rolled into the Central Highlands, bringing relentless rain and slippery, fog-covered trails. Our guide called early the next morning to cancel the hike for safety reasons, and it quickly became clear that riding motorbikes in those conditions would be both miserable and risky. Rather than sitting in the hotel feeling disappointed, I sat down with my travel companion over hot coffee and drew up a completely new indoor-focused plan. We visited a local specialty coffee roastery for a hands-on brewing workshop, explored the quirky architecture of the Crazy House between showers, and spent a cosy afternoon reading at a hillside book café overlooking the misty valley. Surprisingly, I ended up feeling relieved rather than annoyed—slowing down gave me a much richer feel for the town's relaxed rhythm than rushing through a rigid checklist ever would have.",
       "idioms": [
-        "play it by ear",
-        "a blessing in disguise",
-        "back to the drawing board"
+        "packed with — dày đặc, đầy ắp",
+        "draw up a new plan — vạch ra kế hoạch mới",
+        "hands-on workshop — buổi thực hành trực tiếp",
+        "get a richer feel for — cảm nhận sâu sắc hơn về",
+        "a rigid checklist — lịch trình cứng nhắc"
       ]
     },
     {
@@ -5912,11 +6067,13 @@
           "a": "Gợi ý: Có thể nếu người lao động được tôn trọng, trả công xứng đáng và thấy ích lợi xã hội."
         }
       ],
-      "sample": "One piece of work I felt deeply proud of was my final-year research project on urban noise reduction. I chose it to fulfil my graduation requirement and tackle a real problem in my neighbourhood. My supervisor guided me on statistical analysis, while open-source mapping tools helped me visualise noise hotspots. Seeing local residents genuinely appreciate our practical recommendations gave me an immense sense of fulfilment.",
+      "sample": "One piece of work that gave me a huge sense of pride was a research report and interactive presentation I produced for a final-year university module on sustainable urban transport. My task was to investigate why university students in my city rarely used public buses and propose practical improvements to boost ridership. I chose to go beyond textbook statistics by designing a bilingual survey, interviewing over a hundred commuters at bus stops, and mapping out the exact walking gaps between dormitories and major routes. I didn't pull it off completely on my own, though. My academic supervisor gave me sharp feedback on how to avoid biased survey questions, and a classmate who was brilliant at data visualisation helped me turn raw spreadsheet numbers into crisp, easy-to-read charts. What made the project so deeply satisfying was seeing hard, messy fieldwork crystallise into clear recommendations that actually resonated with the audience. When I presented our findings, the panel praised the originality of the data and awarded us the highest grade in the cohort. More than the mark itself, it proved to me that I could tackle a complex real-world problem from scratch and deliver something genuinely useful.",
       "idioms": [
-        "a labour of love",
-        "pay off in the end",
-        "go the extra mile"
+        "a huge sense of pride — niềm tự hào to lớn",
+        "go beyond — vượt ra ngoài khuôn khổ",
+        "pull it off — hoàn thành xuất sắc một việc khó",
+        "resonate with the audience — chạm đúng mạch và thuyết phục người nghe",
+        "from scratch — từ con số không"
       ]
     },
     {
@@ -5978,11 +6135,13 @@
           "a": "Gợi ý: Tốt khi mở rộng góc nhìn phản biện; xấu nếu sa đà tranh cãi cảm tính, cực đoan."
         }
       ],
-      "sample": "A few months ago, I spent almost two hours debating a news story about artificial intelligence replacing entry-level office jobs with my older brother and two friends over dinner. My brother argued that automation would create better roles, whereas my friends worried about graduates struggling to gain experience. The conversation lasted so long because the issue directly affects our own career paths and forced us to think carefully about lifelong learning.",
+      "sample": "A news story that triggered a remarkably long conversation for me was a major report earlier this year about artificial intelligence tools rapidly reshaping entry-level jobs in fields like translation, coding, and customer support. I ended up discussing it for nearly three hours over dinner with my older brother, who works in software engineering, and two close friends from the finance and education sectors. Because we came from such different professions, our viewpoints clashed in really interesting ways. My brother was broadly optimistic, arguing that AI acts like a smart co-pilot that automates tedious tasks and lets people focus on creative strategy. In contrast, my friend in education worried that junior workers might lose the chance to learn foundational skills if routine tasks disappear, while I was somewhere in the middle, pointing out that universities and employers need to retrain staff rather than panic. The discussion dragged on well past midnight because the story wasn't some distant headline—it directly affected our own career paths and how we should upskill over the next five years. Hearing three grounded perspectives helped me move past sensational media hype and think much more calmly about adapting to technological change.",
       "idioms": [
-        "food for thought",
-        "see eye to eye",
-        "two sides of the same coin"
+        "trigger a long conversation — khơi mào một cuộc trò chuyện kéo dài",
+        "viewpoints clashed — quan điểm trái chiều nhau",
+        "drag on past midnight — kéo dài qua nửa đêm",
+        "grounded perspectives — góc nhìn thực tế, có cơ sở",
+        "sensational media hype — sự thổi phồng giật gân của truyền thông"
       ]
     }
   ],
@@ -6155,6 +6314,7 @@
     }
   }
 };
+
   if (typeof root.registerCambridgeBook === 'function') {
     root.registerCambridgeBook(CAM20_BOOK_SPEC);
   } else {
