@@ -744,7 +744,7 @@
     setPlayBtnVisualV90('idle');
     const badge = document.getElementById('listeningStatusBadge');
     if (badge) badge.textContent = 'Chế độ Web Speech / AI TTS';
-    if (typeof window.showToast === 'function') {
+    if (triggerLegacyPlay && typeof window.showToast === 'function') {
       window.showToast('Không tìm thấy file MP3 — tự động chuyển sang giọng đọc Web Speech / AI TTS.', 'info');
     }
     if (triggerLegacyPlay) {

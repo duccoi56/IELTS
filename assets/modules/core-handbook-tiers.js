@@ -1706,23 +1706,23 @@
               <span class="text-[11px] font-mono font-semibold text-slate-500">Đồng bộ 100% với Tab Lộ trình</span>
             </div>
             <div class="v84-hb-mobile-cards">
-              <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-1.5">
+              <div class="rounded-xl border border-amber-200/80 bg-orange-50/40 p-3 space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-extrabold text-slate-900">1. Nền tảng (0 → 4.5)</span>
-                  <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[11px] font-mono font-bold">90h app</span>
+                  <span class="px-2 py-0.5 rounded bg-[#B85032] text-white text-[11px] font-mono font-bold">90h app</span>
                 </div>
-                <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-indigo-500 rounded-full" style="width:45%"></div></div>
+                <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-[#B85032] rounded-full" style="width:45%"></div></div>
                 <p class="text-[11px] text-slate-600">8 chặng A0→B1 • <strong>~220h tổng</strong> (Phonics, Core 800, A1–A2)</p>
               </div>
               <div class="flex items-center justify-center">
                 <span class="px-3 py-1 rounded-full border border-amber-400 bg-amber-50 text-amber-900 text-[11px] font-extrabold">🔒 Cổng B1 Gate (sau 90h app)</span>
               </div>
-              <div class="rounded-xl border border-sky-200 bg-sky-50/40 p-3 space-y-1.5">
+              <div class="rounded-xl border border-amber-200/80 bg-amber-50/40 p-3 space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-extrabold text-slate-900">2. Cầu nối (4.5 → 6.5)</span>
-                  <span class="px-2 py-0.5 rounded bg-sky-600 text-white text-[11px] font-mono font-bold">65h app</span>
+                  <span class="px-2 py-0.5 rounded bg-[#B87D2E] text-white text-[11px] font-mono font-bold">65h app</span>
                 </div>
-                <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-sky-500 rounded-full" style="width:77.5%; margin-left:0"></div></div>
+                <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full bg-[#B87D2E] rounded-full" style="width:77.5%; margin-left:0"></div></div>
                 <p class="text-[11px] text-slate-600">Pha 2A→2B (B1→B2) • <strong>~180h tổng</strong> (Bridge, Cổng 5.5/6.0)</p>
               </div>
               <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 space-y-1.5">
@@ -1754,19 +1754,19 @@
 
                 <text x="188" y="68" text-anchor="end" font-size="13" font-weight="700" class="hb-svg-text-main">1. Nền tảng (0 → 4.5)</text>
                 <text x="188" y="85" text-anchor="end" font-size="11.5" class="hb-svg-text-mute">8 chặng • A0→B1</text>
-                <rect x="202" y="50" width="216" height="34" rx="7" fill="#6366f1"/>
+                <rect x="202" y="50" width="216" height="34" rx="7" fill="#B85032"/>
                 <text x="310" y="72" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="#ffffff">90h app</text>
                 <text x="428" y="72" text-anchor="start" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" class="hb-svg-indigo-txt">~220h tổng (Phonics, Core 800, A1–A2)</text>
 
                 <text x="188" y="136" text-anchor="end" font-size="13" font-weight="700" class="hb-svg-text-main">2. Cầu nối (4.5 → 6.5)</text>
                 <text x="188" y="153" text-anchor="end" font-size="11.5" class="hb-svg-text-mute">Pha 2A→2B • B1→B2</text>
-                <rect x="418" y="118" width="156" height="34" rx="7" fill="#0ea5e9"/>
+                <rect x="418" y="118" width="156" height="34" rx="7" fill="#B87D2E"/>
                 <text x="496" y="140" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="#ffffff">65h app</text>
                 <text x="584" y="140" text-anchor="start" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" class="hb-svg-indigo-txt">~180h tổng (Bridge, A2→B1, Cổng 5.5/6.0)</text>
 
                 <text x="188" y="204" text-anchor="end" font-size="13" font-weight="700" class="hb-svg-text-main">3. Toàn phần (6.5 → 8.0+)</text>
                 <text x="188" y="221" text-anchor="end" font-size="11.5" class="hb-svg-text-mute">7 chặng đích • C1→C2</text>
-                <rect x="574" y="186" width="108" height="34" rx="7" fill="#059669"/>
+                <rect x="574" y="186" width="108" height="34" rx="7" fill="#2D6A4F"/>
                 <text x="628" y="208" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="#ffffff">45h app</text>
                 <text x="692" y="208" text-anchor="start" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" class="hb-svg-emerald-txt">~130h tổng (+12 Mock)</text>
               </svg>
@@ -1803,27 +1803,27 @@
             <div class="w-full overflow-x-auto v84-hb-desktop-svg">
               <svg viewBox="0 0 720 250" class="w-full min-w-[500px] h-auto" role="img" aria-label="Biểu đồ phân bổ thời gian học mỗi ngày theo 3 tầng">
                 <text x="150" y="32" text-anchor="end" font-size="13" font-weight="700" class="hb-svg-text-main">Tầng 1A (0→3.0)</text>
-                <rect x="162" y="12" width="182" height="28" rx="3" fill="#6366f1"/><text x="253" y="31" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">35%</text>
+                <rect x="162" y="12" width="182" height="28" rx="3" fill="#B85032"/><text x="253" y="31" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">35%</text>
                 <rect x="344" y="12" width="182" height="28" fill="#4338ca"/><text x="435" y="31" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">35%</text>
-                <rect x="526" y="12" width="78" height="28" fill="#059669"/><text x="565" y="31" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">15%</text>
+                <rect x="526" y="12" width="78" height="28" fill="#2D6A4F"/><text x="565" y="31" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">15%</text>
                 <rect x="604" y="12" width="78" height="28" rx="3" fill="#0f172a"/><text x="643" y="31" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">15%</text>
 
                 <text x="150" y="86" text-anchor="end" font-size="13" font-weight="700" class="hb-svg-text-main">Tầng 1B (3.0→4.5)</text>
-                <rect x="162" y="66" width="130" height="28" rx="3" fill="#6366f1"/><text x="227" y="85" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">25%</text>
+                <rect x="162" y="66" width="130" height="28" rx="3" fill="#B85032"/><text x="227" y="85" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">25%</text>
                 <rect x="292" y="66" width="156" height="28" fill="#4338ca"/><text x="370" y="85" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">30%</text>
-                <rect x="448" y="66" width="130" height="28" fill="#059669"/><text x="513" y="85" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">25%</text>
+                <rect x="448" y="66" width="130" height="28" fill="#2D6A4F"/><text x="513" y="85" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">25%</text>
                 <rect x="578" y="66" width="104" height="28" rx="3" fill="#0f172a"/><text x="630" y="85" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">20%</text>
 
                 <text x="150" y="140" text-anchor="end" font-size="13" font-weight="700" class="hb-svg-text-main">Tầng 2 Cầu nối (4.5→6.5)</text>
-                <rect x="162" y="120" width="52" height="28" rx="3" fill="#6366f1"/><text x="188" y="139" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">10%</text>
+                <rect x="162" y="120" width="52" height="28" rx="3" fill="#B85032"/><text x="188" y="139" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">10%</text>
                 <rect x="214" y="120" width="130" height="28" fill="#4338ca"/><text x="279" y="139" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">25%</text>
-                <rect x="344" y="120" width="182" height="28" fill="#059669"/><text x="435" y="139" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">35%</text>
+                <rect x="344" y="120" width="182" height="28" fill="#2D6A4F"/><text x="435" y="139" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">35%</text>
                 <rect x="526" y="120" width="156" height="28" rx="3" fill="#0f172a"/><text x="604" y="139" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">30%</text>
 
                 <text x="150" y="194" text-anchor="end" font-size="13" font-weight="700" class="hb-svg-text-main">Tầng 3 Toàn phần (6.5+)</text>
-                <rect x="162" y="174" width="52" height="28" rx="3" fill="#6366f1"/><text x="188" y="193" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">10%</text>
+                <rect x="162" y="174" width="52" height="28" rx="3" fill="#B85032"/><text x="188" y="193" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">10%</text>
                 <rect x="214" y="174" width="78" height="28" fill="#4338ca"/><text x="253" y="193" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">15%</text>
-                <rect x="292" y="174" width="182" height="28" fill="#059669"/><text x="383" y="193" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">35%</text>
+                <rect x="292" y="174" width="182" height="28" fill="#2D6A4F"/><text x="383" y="193" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">35%</text>
                 <rect x="474" y="174" width="208" height="28" rx="3" fill="#0f172a"/><text x="578" y="193" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#fff">40%</text>
 
                 <line x1="162" y1="218" x2="682" y2="218" class="hb-svg-grid" stroke-width="1"/>

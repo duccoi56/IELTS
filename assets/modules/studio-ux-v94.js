@@ -100,7 +100,7 @@
       try {
         list.innerHTML = `
           <div class="v94-empty-state">
-            <div class="v94-empty-title">Chưa có lỗi sai nào được ghi nhận</div>
+            <div class="v94-empty-art mx-auto mb-3 flex justify-center" aria-hidden="true"><svg width="64" height="64" viewBox="0 0 68 68" fill="none"><circle cx="34" cy="34" r="30" fill="#F7EFE5" stroke="#E8DAC8" stroke-width="1.5"/><rect x="20" y="18" width="26" height="32" rx="4" fill="#FFFFFF" stroke="#B85032" stroke-width="1.75"/><path d="M25 26H41M25 32H38M25 38H34" stroke="#D5C7B6" stroke-width="1.75" stroke-linecap="round"/><circle cx="46" cy="44" r="9" fill="#2D6A4F" stroke="#FFFFFF" stroke-width="2"/><path d="M42.5 44L45 46.5L49.5 41.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="v94-empty-title">Chưa có lỗi sai nào được ghi nhận</div>
             <p class="v94-empty-desc">Mọi câu làm sai từ Reading và Listening sẽ tự động lưu vào đây để bạn ôn lại theo dạng bài.</p>
             <div class="v94-empty-actions">
               <button type="button" class="v93-tts-btn v93-tts-btn-primary" data-v94-go="reading">Mở bài Reading</button>

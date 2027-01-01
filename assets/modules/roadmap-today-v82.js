@@ -4652,14 +4652,14 @@
           '<div class="flex flex-wrap items-center gap-1.5">' + pbBtnHtml +
           '<button type="button" id="adaptiveHintGoV80" class="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-[11px] font-extrabold">' + esc(wk.cta) + ' →</button></div></div>';
       })() +
-      '<ol class="space-y-2" id="todayPlanListV79">' + blocks.map(b =>
-        '<li class="rounded-xl border ' + (b.done ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-white') + ' p-2.5 flex flex-wrap items-center gap-2.5" data-v79-block="' + b.id + '" data-mins="' + b.mins + '" data-done="' + (b.done ? '1' : '0') + '">' +
+      '<ol class="space-y-2" id="todayPlanListV79">' + (() => { const _firstUndone = blocks.findIndex(x => !x.done); return blocks.map((b, _bi) => { const _rankCls = b.done ? 'v94-done-task' : (_bi === _firstUndone ? 'v94-next-task' : 'v94-queued-task'); return (
+        '<li class="rounded-xl border ' + _rankCls + ' ' + (b.done ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-white') + ' p-2.5 flex flex-wrap items-center gap-2.5" data-v79-block="' + b.id + '" data-mins="' + b.mins + '" data-done="' + (b.done ? '1' : '0') + '">' +
           '<button type="button" data-v79-tick="' + b.id + '" aria-label="Đánh dấu xong" class="w-6 h-6 shrink-0 rounded-md border-2 flex items-center justify-center text-xs font-extrabold ' + (b.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 text-transparent hover:border-emerald-500') + '">✓</button>' +
           '<div class="flex-1 min-w-[180px]"><p class="text-xs sm:text-sm font-extrabold ' + (b.done ? 'text-emerald-900 line-through decoration-emerald-400' : 'text-slate-900') + '">' + b.icon + ' ' + esc(b.title) + '</p><p class="text-[11px] text-slate-500">' + esc(b.sub) + '</p></div>' +
           '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ' + (b.inProgress ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700') + '">' + (b.inProgress ? ('⏳ ' + b.earnedMins + '/' + b.mins + ' phút') : (b.mins + ' phút')) + '</span>' +
-          (b.extra ? '<button type="button" data-v79-extra="' + b.id + '" class="px-2.5 py-1 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-900 text-[11px] font-extrabold">' + esc(b.extra.label) + '</button>' : '') +
+          (b.extra ? '<button type="button" data-v79-extra="' + b.id + '" class="px-2.5 py-1 rounded-lg border border-amber-300/80 bg-amber-50/70 hover:bg-amber-100/70 text-amber-900 text-[11px] font-extrabold">' + esc(b.extra.label) + '</button>' : '') +
           '<button type="button" data-v79-start="' + b.id + '" class="px-3 py-1.5 rounded-lg ' + (b.done ? 'bg-white border border-slate-300 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-700 text-white') + ' text-[11px] font-extrabold">' + esc(b.label) + ' →</button>' +
-        '</li>').join('') + '</ol>' +
+        '</li>'); }).join(''); })() + '</ol>' +
       (pct >= 100 ? '<p class="text-xs font-extrabold text-emerald-700">🎉 Xong kế hoạch hôm nay! Ngày mai kế hoạch tự cập nhật theo tiến độ của bạn.</p>' : '') +
       '<p class="text-[11px] text-slate-500">Cách chia: ~20% ôn đến hạn • ~50% bài mới của chặng • ~20% nói/viết • ~10% input ngoài app. Dấu ✓ tự bật khi app ghi nhận tiến độ; bạn cũng có thể tự đánh dấu.</p>';
     const adBtn = el.querySelector('#adaptiveHintGoV80');
@@ -4727,16 +4727,29 @@
     const blocks = lastPlanBlocks.length ? lastPlanBlocks : buildPlanBlocks(M);
     const nextBlk = blocks.find(b => !b.done) || blocks[0];
     const tierLbl = t === 'foundation' ? '🌱 NỀN TẢNG • 0 → 4.5' : t === 'bridge' ? '🌉 CẦU NỐI • 4.5 → 6.5' : '🏆 TOÀN PHẦN • 6.5 → 8.5+';
-    el.className = 'bg-gradient-to-r from-brand-900 via-brand-800 to-brand-700 rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 text-white shadow-sm';
+    const _heroDoneCnt = blocks.filter(b => b.done).length;
+    const _heroPct = blocks.length ? Math.round((_heroDoneCnt / blocks.length) * 100) : 0;
+    const _ringCircum = 131.95;
+    const _ringOffset = (_ringCircum * (1 - _heroPct / 100)).toFixed(1);
+    el.className = 'v94-hero-studio bg-gradient-to-r from-brand-900 via-brand-800 to-brand-700 rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 text-white shadow-sm relative overflow-hidden';
     el.innerHTML =
-      '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-        '<div class="space-y-1 min-w-0">' +
+      '<div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+        '<div class="flex items-center gap-3.5 min-w-0">' +
+          '<div class="v94-hero-ring shrink-0" title="Tiến độ kế hoạch hôm nay: ' + _heroPct + '%">' +
+            '<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">' +
+              '<circle cx="26" cy="26" r="21" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="4" />' +
+              '<circle cx="26" cy="26" r="21" fill="none" stroke="#FDE6D8" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + _ringCircum + '" stroke-dashoffset="' + _ringOffset + '" transform="rotate(-90 26 26)" style="transition:stroke-dashoffset .55s cubic-bezier(.16,1,.3,1)" />' +
+            '</svg>' +
+            '<span class="v94-hero-ring-val">' + _heroPct + '%</span>' +
+          '</div>' +
+          '<div class="space-y-1 min-w-0">' +
           '<div class="flex flex-wrap items-center gap-2">' +
             '<span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] uppercase tracking-wider font-extrabold text-white">' + tierLbl + '</span>' +
             '<span class="text-[11px] font-bold text-white/95">Ưu tiên số 1 hôm nay</span>' +
           '</div>' +
           '<h2 class="text-base sm:text-lg font-extrabold leading-snug text-white">' + (nextBlk ? (nextBlk.icon + ' ' + esc(nextBlk.title)) : 'Hoàn thành kế hoạch hôm nay') + '</h2>' +
           '<p class="text-xs text-white/95">' + (nextBlk ? esc(nextBlk.sub) : 'Bạn đã hoàn thành các khối học hôm nay!') + '</p>' +
+          '</div>' +
         '</div>' +
         '<button type="button" id="v80HeroStartNowBtn" class="shrink-0 px-4 py-2.5 rounded-xl bg-white text-brand-700 hover:bg-slate-50 text-xs sm:text-sm font-extrabold shadow-sm transition-colors">▶ Bắt đầu ngay' + (nextBlk && nextBlk.mins ? ' • ' + nextBlk.mins + '\'' : '') + '</button>' +
       '</div>';

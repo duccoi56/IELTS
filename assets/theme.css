@@ -6323,3 +6323,804 @@ body.dark-mode .v95-face-hint {
     visibility: visible;
   }
 }
+
+/* ==================== V94.1 PHASE 1: WARM EDITORIAL POLISH & TOOLBAR COMPACTION ==================== */
+
+/* 1. Unified Warm Editorial Palette & Focus Rings (eliminating leftover indigo/blue clashes) */
+:root {
+  --v94-terracotta: #B85032;
+  --v94-terracotta-hover: #9E4227;
+  --v94-sage: #2D6A4F;
+  --v94-ochre: #B87D2E;
+  --v94-charcoal: #231F1D;
+  --v94-charcoal-2: #2E2825;
+  --v94-parchment: #FAF7F2;
+  --v94-border: #E6DFD3;
+}
+
+input[type=text]:focus-visible,
+input[type=search]:focus-visible,
+input[type=password]:focus-visible,
+input[type=number]:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--v94-terracotta) !important;
+  box-shadow: 0 0 0 3px rgba(184, 80, 50, 0.16) !important;
+  border-color: var(--v94-terracotta) !important;
+}
+body.dark-mode input[type=text]:focus-visible,
+body.dark-mode select:focus-visible,
+body.dark-mode textarea:focus-visible {
+  outline-color: #DF7A57 !important;
+  box-shadow: 0 0 0 3px rgba(223, 122, 87, 0.24) !important;
+  border-color: #DF7A57 !important;
+}
+
+/* Warm Espresso Exam Bars & Dark Hero Cards (replacing harsh slate-900/blue-black) */
+.ielts-exam-bar,
+#nativeAudioHubBox,
+#dashHeroSummaryCard {
+  background: linear-gradient(95deg, #241F1C 0%, #302925 100%) !important;
+  border-color: #3E3530 !important;
+}
+.ielts-exam-bar {
+  border-bottom: 2.5px solid #C2593B !important;
+}
+body.dark-mode .ielts-exam-bar,
+body.dark-mode #nativeAudioHubBox,
+body.dark-mode #dashHeroSummaryCard {
+  background: linear-gradient(95deg, #1E1B18 0%, #27231F 100%) !important;
+  border-color: #3B342E !important;
+}
+
+/* 2. Harmonize Topbar Utility Pills & Offline Indicator */
+header #openCloudSyncBtn,
+header #openHelpGuideBtnV756 {
+  background-color: #F4EFE6 !important;
+  border: 1px solid #E5DDD0 !important;
+  color: #574D45 !important;
+}
+header #openCloudSyncBtn:hover,
+header #openHelpGuideBtnV756:hover {
+  background-color: #EBE3D5 !important;
+  color: #231F1D !important;
+}
+body.dark-mode header #openCloudSyncBtn,
+body.dark-mode header #openHelpGuideBtnV756 {
+  background-color: #262320 !important;
+  border-color: #3A3530 !important;
+  color: #D6CEC4 !important;
+}
+header [id*="offline" i],
+header [id*="syncStatus" i],
+header .bg-amber-50,
+header .bg-yellow-50 {
+  background-color: #F6F1E7 !important;
+  border-color: #E5DAC8 !important;
+  color: #6B5B4B !important;
+}
+body.dark-mode header [id*="offline" i],
+body.dark-mode header [id*="syncStatus" i],
+body.dark-mode header .bg-amber-50,
+body.dark-mode header .bg-yellow-50 {
+  background-color: #25211D !important;
+  border-color: #3B342D !important;
+  color: #D4C5B4 !important;
+}
+
+/* 3. Eliminate Indigo/Blue Leaks in Dark Mode (Spiky-Profile, Handbook, Grammar, Pills) */
+body.dark-mode #v88SpikyStrip,
+body.dark-mode #v88SpikyStrip > div {
+  background-color: #1F1D1A !important;
+  border-color: #342F2A !important;
+}
+body.dark-mode #v88SpikyStrip [class*="border-indigo"],
+body.dark-mode #v88SpikyStrip [class*="bg-indigo"],
+body.dark-mode #v88SpikyStrip [class*="bg-slate-"],
+body.dark-mode #v88SpikyStrip .rounded-xl,
+body.dark-mode #v88SpikyStrip .rounded-2xl {
+  background-color: #262320 !important;
+  border-color: #3D3630 !important;
+  color: #F0EAE1 !important;
+}
+body.dark-mode #v88SpikyStrip select {
+  background-color: #1B1917 !important;
+  border-color: #463E37 !important;
+  color: #F5EFE6 !important;
+}
+body.dark-mode #v88SpikyStrip [class*="text-indigo"] {
+  color: #E5A087 !important;
+}
+
+#tab-handbook .hb-svg-indigo-txt { fill: #5C3A28 !important; }
+#tab-handbook .hb-svg-emerald-txt { fill: #245841 !important; }
+body.dark-mode #tab-handbook .hb-svg-indigo-txt { fill: #E8C5B3 !important; }
+body.dark-mode #tab-handbook .hb-svg-emerald-txt { fill: #8AD4B0 !important; }
+#tab-handbook .hb-toc-item.is-active {
+  background: #F5E8E2 !important;
+  color: #8F3920 !important;
+}
+#tab-handbook .hb-toc-item.is-active::before {
+  background: #B85032 !important;
+}
+body.dark-mode #tab-handbook .hb-toc-item.is-active {
+  background: rgba(184, 80, 50, 0.22) !important;
+  color: #F3C2AE !important;
+}
+body.dark-mode #tab-handbook .hb-toc-item.is-active::before {
+  background: #DF7A57 !important;
+}
+body.dark-mode .ielts-q-pill.answered {
+  background-color: #B85032 !important;
+  border-color: #DF7A57 !important;
+}
+.gram-opt-selected {
+  border-color: #B85032 !important;
+  background-color: #FAF0EC !important;
+  color: #5C2314 !important;
+}
+body.dark-mode .gram-opt-selected {
+  border-color: #DF7A57 !important;
+  background-color: rgba(184, 80, 50, 0.24) !important;
+  color: #FCEAE3 !important;
+}
+
+/* 4. Listening Tab: Restyle A2->B1 Sky-Blue Banner & Compact Stacked Toolbars */
+#listenSlowBtnV79 {
+  background: #FAF5EC !important;
+  border: 1px solid #E5D8C5 !important;
+  padding: 0.45rem 0.85rem !important;
+  border-radius: 0.875rem !important;
+}
+#listenSlowBtnV79 p {
+  color: #3D332B !important;
+}
+#listenSlowBtnV79 button[data-v79-slow] {
+  background: #B85032 !important;
+  color: #FFFFFF !important;
+  padding: 0.35rem 0.85rem !important;
+  border-radius: 0.625rem !important;
+}
+#listenSlowBtnV79 button[data-v79-slow]:hover {
+  background: #9E4227 !important;
+}
+body.dark-mode #listenSlowBtnV79 {
+  background: #24201C !important;
+  border-color: #3E362E !important;
+}
+body.dark-mode #listenSlowBtnV79 p {
+  color: #E8DFD4 !important;
+}
+#tab-listening.space-y-2\.5 > :not([hidden]) ~ :not([hidden]),
+#tab-listening > * + * {
+  margin-top: 0.5rem !important;
+}
+#nativeAudioHubBox {
+  padding: 0.375rem 0.75rem !important;
+  border-radius: 0.875rem !important;
+}
+#listeningAudioControlBar {
+  padding: 0.65rem 0.9rem !important;
+}
+
+/* 5. Toolbar Compaction across Reading, Writing, Speaking, Mock Test & Grammar */
+#tab-reading .ielts-exam-bar,
+#tab-writing .ielts-exam-bar,
+#tab-speaking .ielts-exam-bar {
+  padding: 0.45rem 0.8rem !important;
+  border-radius: 0.875rem !important;
+}
+#tab-reading > * + *,
+#tab-writing > * + *,
+#tab-speaking > * + *,
+#tab-mocktest > * + * {
+  margin-top: 0.5rem !important;
+}
+
+/* Mock Test: Sleeker Exam Header & Single-Line Scrollable #1-#24 Strip */
+#tab-mocktest .ielts-exam-bar {
+  padding: 0.65rem 0.9rem !important;
+  gap: 0.45rem !important;
+}
+#mock8ProgressStrip {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scrollbar-width: thin;
+  padding-top: 0.45rem !important;
+  margin-top: 0.25rem !important;
+  gap: 0.25rem !important;
+}
+#mock8ProgressStrip > button,
+#mock8ProgressStrip > span {
+  flex-shrink: 0 !important;
+}
+
+/* Dashboard: Single-Row Sub-Tabs Balance & Remove Duplicate Spiky-Profile Row */
+#dashSubTabsBar {
+  gap: 0.4rem !important;
+  padding: 0.35rem 0.5rem !important;
+}
+#dashSubTabsBar > div {
+  flex-wrap: nowrap !important;
+  gap: 0.25rem !important;
+}
+#dashSubTabsBar button {
+  white-space: nowrap !important;
+  padding-left: 0.6rem !important;
+  padding-right: 0.6rem !important;
+  font-size: 12px !important;
+}
+#v87SpikyProfileRow {
+  display: none !important;
+}
+
+/* 6. Fix Clipped Dropdowns on Desktop (Writing, Speaking, Listening, Grammar) */
+@media (min-width: 1024px) {
+  #writingPromptSelect {
+    min-width: 260px !important;
+    max-width: 440px !important;
+  }
+  #speakingTopicSelect {
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: 100% !important;
+    flex: 1 1 150px !important;
+  }
+  #tab-speaking .ielts-exam-bar > div {
+    flex-wrap: wrap !important;
+  }
+  #tab-speaking .ielts-exam-bar {
+    flex-wrap: wrap !important;
+    row-gap: 0.4rem !important;
+  }
+  #listeningExerciseSelect {
+    min-width: 300px !important;
+    max-width: 480px !important;
+  }
+  #grammarModuleSelect {
+    min-width: 300px !important;
+    max-width: 480px !important;
+  }
+}
+
+/* Grammar: Compact top intro card padding */
+#tab-grammar > .bg-white:first-of-type {
+  padding: 0.85rem 1.1rem !important;
+}
+
+/* 7. Hide Empty Task 1 Chart Preview Image (prevents broken image indicator) */
+#customChartImgPreview:not([src]),
+#customChartImgPreview[src=""] {
+  display: none !important;
+}
+
+/* 8. Mobile (iPhone) Clean Label Fit */
+@media (max-width: 640px) {
+  #tab-vocab button,
+  #tab-dashboard button {
+    letter-spacing: -0.01em;
+  }
+}
+
+/* ==================== V94.2 PHASE 2: ICONOGRAPHY, LEARNING LAYOUT & MOBILE POLISH ==================== */
+
+/* 1. Single Primary CTA Hierarchy on Today Plan (#todayPlanListV79) */
+#todayPlanListV79 li.v94-next-task {
+  border-color: rgba(184, 80, 50, 0.42) !important;
+  border-left: 3.5px solid #B85032 !important;
+  background: linear-gradient(90deg, rgba(184, 80, 50, 0.045) 0%, #FFFFFF 36%) !important;
+  box-shadow: 0 2px 10px -4px rgba(184, 80, 50, 0.16) !important;
+}
+#todayPlanListV79 li.v94-next-task button[data-v79-start] {
+  background-color: #B85032 !important;
+  border: 1px solid #B85032 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 6px rgba(184, 80, 50, 0.28) !important;
+}
+#todayPlanListV79 li.v94-next-task button[data-v79-start]:hover {
+  background-color: #9E4227 !important;
+}
+#todayPlanListV79 li.v94-queued-task button[data-v79-start] {
+  background-color: #FAF7F2 !important;
+  border: 1px solid #D8CFC2 !important;
+  color: #3D342D !important;
+  box-shadow: none !important;
+}
+#todayPlanListV79 li.v94-queued-task button[data-v79-start]:hover {
+  background-color: #F2EAE0 !important;
+  border-color: #B85032 !important;
+  color: #9E4227 !important;
+}
+body.dark-mode #todayPlanListV79 li.v94-next-task {
+  border-color: rgba(223, 122, 87, 0.45) !important;
+  border-left: 3.5px solid #DF7A57 !important;
+  background: linear-gradient(90deg, rgba(223, 122, 87, 0.12) 0%, #201E1B 45%) !important;
+}
+body.dark-mode #todayPlanListV79 li.v94-next-task button[data-v79-start] {
+  background-color: #C75D3E !important;
+  border-color: #DF7A57 !important;
+  color: #FFFFFF !important;
+}
+body.dark-mode #todayPlanListV79 li.v94-queued-task button[data-v79-start] {
+  background-color: #25221E !important;
+  border-color: #3E3832 !important;
+  color: #E2D9CE !important;
+}
+body.dark-mode #todayPlanListV79 li.v94-queued-task button[data-v79-start]:hover {
+  border-color: #DF7A57 !important;
+  color: #F4B9A2 !important;
+}
+
+/* 2. Onboarding Modal: Clear #1 Recommended CTA vs Secondary Cards */
+#obStartAdaptiveBtn {
+  background: linear-gradient(95deg, #B85032 0%, #C85D3D 100%) !important;
+  border: 1px solid #9E4227 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(184, 80, 50, 0.25) !important;
+}
+#obStartAdaptiveBtn:hover {
+  background: #9E4227 !important;
+}
+#obStartPreTier1Btn,
+#obStartDiag24Btn {
+  background: #FFFFFF !important;
+  border: 1.5px solid #DFD6C9 !important;
+  color: #2D2621 !important;
+  box-shadow: none !important;
+}
+#obStartPreTier1Btn:hover {
+  background: #F4F9F6 !important;
+  border-color: #2D6A4F !important;
+  color: #1F4E3A !important;
+}
+#obStartDiag24Btn:hover {
+  background: #FBF4F0 !important;
+  border-color: #B85032 !important;
+  color: #8F3920 !important;
+}
+body.dark-mode #obStartPreTier1Btn,
+body.dark-mode #obStartDiag24Btn {
+  background: #23201C !important;
+  border-color: #3D3630 !important;
+  color: #EFE8DE !important;
+}
+
+/* 3. Speaking Band 8.0+ Structured Shadowing & Phrase Highlights */
+.spk-shadow-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid #EAE2D6;
+}
+.spk-hl-legend {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: #F8EAE2;
+  color: #9A3F23;
+  border: 1px solid #EBCBB9;
+}
+.spk-shadow-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.spk-shadow-block {
+  background: #FFFFFF;
+  border: 1px solid #EAE3D7;
+  border-left: 3px solid #D99B82;
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.85rem;
+}
+.spk-stage-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #A0462A;
+  margin-bottom: 0.25rem;
+}
+.spk-shadow-para {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: #2A2420;
+}
+.spk-shadow-sent:hover {
+  background-color: #F9EAE2 !important;
+  color: #1F1916;
+}
+.spk-band8-hl {
+  background: #FCEEE6;
+  color: #8E371D;
+  font-weight: 700;
+  padding: 0.5px 4px;
+  border-radius: 4px;
+  border-bottom: 1.5px solid #D67A5A;
+}
+body.dark-mode .spk-shadow-header {
+  border-color: #36302A;
+}
+body.dark-mode .spk-hl-legend {
+  background: rgba(184, 80, 50, 0.22);
+  color: #F3B8A2;
+  border-color: rgba(223, 122, 87, 0.4);
+}
+body.dark-mode .spk-shadow-block {
+  background: #1D1B18;
+  border-color: #35302B;
+  border-left-color: #DF7A57;
+}
+body.dark-mode .spk-stage-tag {
+  color: #E79C80;
+}
+body.dark-mode .spk-shadow-para {
+  color: #ECE5DC;
+}
+body.dark-mode .spk-shadow-sent:hover {
+  background-color: rgba(223, 122, 87, 0.2) !important;
+}
+body.dark-mode .spk-band8-hl {
+  background: rgba(223, 122, 87, 0.22) !important;
+  color: #FAD0C0 !important;
+  border-bottom-color: #DF7A57;
+}
+
+/* 4. Grammar Editorial Left-Accent Cards */
+#grammarFormulaBox {
+  border-left: 3.5px solid #B87D2E !important;
+}
+#tab-grammar .border-rose-200,
+#tab-grammar .bg-rose-50 {
+  border-left: 3.5px solid #C0394B !important;
+}
+#tab-grammar .border-emerald-200,
+#tab-grammar .bg-emerald-50 {
+  border-left: 3.5px solid #2D6A4F !important;
+}
+
+/* 5. Error Log: Unified Neutral Borders with Top Semantic Accent Strip */
+#errorSrsHubV64 .grid > div {
+  border-color: #E6DFD3 !important;
+  background-color: #FCFBF9 !important;
+  border-top-width: 3px !important;
+}
+#errorSrsHubV64 .grid > div:nth-child(1) { border-top-color: #2D6A4F !important; }
+#errorSrsHubV64 .grid > div:nth-child(2) { border-top-color: #B85032 !important; }
+#errorSrsHubV64 .grid > div:nth-child(3) { border-top-color: #B87D2E !important; }
+#errorSrsHubV64 .grid > div:nth-child(4) { border-top-color: #4A7C59 !important; }
+body.dark-mode #errorSrsHubV64 .grid > div {
+  border-color: #36312C !important;
+  background-color: #1F1D1A !important;
+}
+
+/* 6. Writing Word Count Progress Bar Clarity */
+#tab-writing #writingWordProgress,
+#tab-writing .h-1\.5 {
+  height: 7px !important;
+  border-radius: 9999px !important;
+}
+
+/* 7. Mobile (iPhone) Compact Today Plan Rows & Clean Pill Fit */
+@media (max-width: 640px) {
+  #todayPlanListV79 li {
+    display: grid !important;
+    grid-template-columns: 24px 1fr auto !important;
+    align-items: center !important;
+    gap: 0.45rem 0.6rem !important;
+    padding: 0.65rem 0.75rem !important;
+  }
+  #todayPlanListV79 li > button[data-v79-tick] {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    margin-top: 2px;
+  }
+  #todayPlanListV79 li > div.flex-1 {
+    grid-column: 2 / span 2;
+    min-width: 0 !important;
+  }
+  #todayPlanListV79 li > span {
+    grid-column: 2;
+    justify-self: start;
+    font-size: 10.5px !important;
+  }
+  #todayPlanListV79 li > button[data-v79-start] {
+    grid-column: 3;
+    justify-self: end;
+    padding: 0.35rem 0.7rem !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
+  }
+  #tab-vocab .rounded-full,
+  #tab-vocab button {
+    font-size: 11.5px !important;
+  }
+}
+
+/* ==================== V94.3 PHASE 3: EMOTIONAL POLISH, PROGRESS RING & WAVEFORMS ==================== */
+
+/* 1. Hero Card Editorial Depth & Live Progress Ring */
+.v94-hero-studio {
+  background: radial-gradient(circle at 88% 18%, rgba(255, 224, 198, 0.16) 0%, transparent 45%),
+              linear-gradient(100deg, #6E2F1B 0%, #8E3D23 55%, #A64A2C 100%) !important;
+  box-shadow: 0 8px 24px -10px rgba(110, 47, 27, 0.42) !important;
+}
+.v94-hero-studio::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+  pointer-events: none;
+  opacity: 0.55;
+}
+body.dark-mode .v94-hero-studio {
+  background: radial-gradient(circle at 88% 18%, rgba(223, 122, 87, 0.18) 0%, transparent 48%),
+              linear-gradient(100deg, #3D1F15 0%, #4E271A 60%, #5B2E1F 100%) !important;
+  border: 1px solid rgba(223, 122, 87, 0.3) !important;
+}
+.v94-hero-ring {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.v94-hero-ring-val {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 800;
+  color: #FFF7F2;
+  letter-spacing: -0.02em;
+}
+#v80HeroStartNowBtn {
+  color: #8E371D !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14) !important;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease !important;
+}
+#v80HeroStartNowBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* 2. Animated Waveform Visualizer (Speaking & Listening) */
+.v94-waveform {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 18px;
+  padding: 0 4px;
+  vertical-align: middle;
+}
+.v94-waveform i {
+  display: block;
+  width: 2.5px;
+  border-radius: 9999px;
+  background: #C2593B;
+  opacity: 0.72;
+  animation: v94WaveIdle 1.8s ease-in-out infinite;
+}
+.v94-waveform i:nth-child(1) { height: 6px; animation-delay: 0s; }
+.v94-waveform i:nth-child(2) { height: 11px; animation-delay: 0.18s; }
+.v94-waveform i:nth-child(3) { height: 15px; animation-delay: 0.36s; }
+.v94-waveform i:nth-child(4) { height: 9px; animation-delay: 0.54s; }
+.v94-waveform i:nth-child(5) { height: 14px; animation-delay: 0.72s; }
+.v94-waveform i:nth-child(6) { height: 10px; animation-delay: 0.9s; }
+.v94-waveform i:nth-child(7) { height: 6px; animation-delay: 1.08s; }
+.v94-waveform-dark i {
+  background: #E89A7E;
+  opacity: 0.85;
+}
+@keyframes v94WaveIdle {
+  0%, 100% { transform: scaleY(0.55); opacity: 0.55; }
+  50% { transform: scaleY(1.05); opacity: 0.95; }
+}
+
+/* 3. Vocab Flashcard Paper Elevation & Clear Session Progress Bar */
+#tab-vocab .h-1,
+#tab-vocab .h-1\.5 {
+  height: 5px !important;
+  border-radius: 9999px !important;
+}
+.v95-flip-front {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FBF8F3 100%) !important;
+  box-shadow: 0 6px 20px -10px rgba(45, 36, 28, 0.14), 0 1px 2px rgba(45, 36, 28, 0.05) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+.v95-flip-front:hover {
+  box-shadow: 0 12px 28px -12px rgba(184, 80, 50, 0.2), 0 2px 6px rgba(45, 36, 28, 0.06) !important;
+}
+body.dark-mode .v95-flip-front {
+  background: linear-gradient(180deg, #221F1C 0%, #1B1916 100%) !important;
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* 4. Tactile Checkmark Pop & Empty State Art Dark Mode */
+@keyframes v94CheckPop {
+  0% { transform: scale(0.8); }
+  55% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+#todayPlanListV79 li[data-done="1"] button[data-v79-tick] {
+  animation: v94CheckPop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+body.dark-mode .v94-empty-art circle:first-child {
+  fill: #27231E;
+  stroke: #3F3830;
+}
+body.dark-mode .v94-empty-art rect {
+  fill: #1C1A17;
+  stroke: #DF7A57;
+}
+
+/* ==================== V94.4 QA ROUND 1 VISUAL & MOBILE FIXES ==================== */
+
+/* 1. Dark Mode Error Log: Restore Semantic Top Accent Strips & Fix Pale-Indigo Count */
+body.dark-mode #errorSrsHubV64 .grid > div {
+  border-color: #36312C !important;
+  background-color: #1F1D1A !important;
+  border-top-width: 3px !important;
+}
+body.dark-mode #errorSrsHubV64 .grid > div:nth-child(1) { border-top-color: #4CAF82 !important; }
+body.dark-mode #errorSrsHubV64 .grid > div:nth-child(2) { border-top-color: #DF7A57 !important; }
+body.dark-mode #errorSrsHubV64 .grid > div:nth-child(3) { border-top-color: #D9A04E !important; }
+body.dark-mode #errorSrsHubV64 .grid > div:nth-child(4) { border-top-color: #589970 !important; }
+body.dark-mode #errorSrsHubV64 .text-indigo-700,
+body.dark-mode #errorSrsHubV64 .text-indigo-600,
+body.dark-mode #errorSrsHubV64 .text-brand-700 {
+  color: #F0A488 !important;
+}
+
+/* 2. Mobile (iPhone) Comprehensive Visual Fixes */
+@media (max-width: 640px) {
+  /* Fix Grammar 4-mode bar clipping off-screen -> clean 2x2 grid */
+  #tab-grammar div:has(> #gramModeStudyBtn) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.35rem !important;
+    overflow: visible !important;
+  }
+  #tab-grammar .g-mode-btn {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 0.5rem 0.35rem !important;
+    font-size: 11.5px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* Fix Mock Test 5-section bar clipping 'Speaking (14')' & 'TRF' -> clean wrap */
+  #tab-mocktest div:has(> .mock-sec-tab) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    gap: 0.3rem !important;
+  }
+  #tab-mocktest .mock-sec-tab {
+    flex: 1 1 auto !important;
+    font-size: 11.5px !important;
+    padding: 0.38rem 0.55rem !important;
+    text-align: center !important;
+  }
+  /* Soften harsh dark blue-grey Cambridge JSON button on mobile */
+  #tab-mocktest button[id*="Cambridge" i],
+  #tab-mocktest button[id*="cambridge" i],
+  #tab-mocktest label[for*="Cambridge" i] {
+    background-color: #EFEAE1 !important;
+    color: #3D342D !important;
+    border: 1px solid #D8CFC2 !important;
+  }
+
+  /* Fix Mobile Listening: crisp readable Web Speech badge, white Play text, clean speaker spacing, hide floating waveform */
+  #tab-listening .v94-waveform {
+    display: none !important;
+  }
+  #tab-listening #listeningAudioControlBar .text-sky-200,
+  #tab-listening #listeningAudioControlBar .text-blue-200,
+  #tab-listening #listeningAudioControlBar [id*="Source" i] {
+    color: #5C493A !important;
+    background-color: #EFE8DC !important;
+    border-color: #DDD3C3 !important;
+  }
+  #tab-listening #listenPlayBtn,
+  #tab-listening .ms-play-btn {
+    color: #FFFFFF !important;
+    background-color: #B85032 !important;
+  }
+  #tab-listening div:has(> #listeningActiveSpeaker) {
+    gap: 0.75rem !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+  }
+
+  /* Fix Mobile Writing 4-button row clipping '6.0->8.0+' */
+  #tab-writing div:has(> #writingSampleTabBtn),
+  #tab-writing .pill-scroll-bar {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    gap: 0.35rem !important;
+  }
+  #tab-writing div:has(> #writingSampleTabBtn) > button {
+    flex: 1 1 auto !important;
+    font-size: 11.5px !important;
+    padding: 0.4rem 0.55rem !important;
+  }
+
+  /* Fix pale yellow index numbers ('01', '11', '06') on mobile picker buttons */
+  .ms-picker-num,
+  .v85-picker-num,
+  .ms-pick-num,
+  .ms-sel-num,
+  [class*="picker"] [class*="num"],
+  [class*="picker"] [class*="idx"],
+  [class*="pick-btn"] > span:first-child {
+    color: #9E4227 !important;
+    background-color: #F7EAE3 !important;
+    padding: 2px 6px !important;
+    border-radius: 6px !important;
+    font-weight: 800 !important;
+  }
+}
+
+/* ==================== V94.5 QA ROUND 2 FINAL PRECISION FIXES ==================== */
+
+/* 1. Fix faint pale-yellow index numbers ('01', '11', '06') on ALL mobile skill pickers */
+.v89-sel-trig-idx {
+  color: #9E4227 !important;
+  background-color: #F7EAE3 !important;
+  padding: 2px 6px !important;
+  border-radius: 6px !important;
+  font-weight: 800 !important;
+  font-size: 11px !important;
+}
+body.dark-mode .v89-sel-trig-idx {
+  color: #F4B9A2 !important;
+  background-color: rgba(223, 122, 87, 0.22) !important;
+}
+
+/* 2. Fix mobile Listening '▶ Nghe bài' button text contrast (force crisp white on terracotta) */
+@media (max-width: 640px) {
+  body[data-layout="iphone"] #listenPlayBtn,
+  body[data-layout="iphone"] #tab-listening #listenPlayBtn,
+  #tab-listening #listenPlayBtn,
+  #tab-listening #listenPlayBtn * {
+    color: #FFFFFF !important;
+  }
+  body[data-layout="iphone"] #tab-listening #listenPlayBtn,
+  #tab-listening #listenPlayBtn {
+    background-color: #B85032 !important;
+    border-color: #9E4227 !important;
+  }
+
+  /* 3. Fix mobile Writing 4-button strip ('Bài mẫu 8.0+ | Vi mô | + Tự nhập | 6.0->8.0+') */
+  #tab-writing div:has(> .w-left-tab),
+  #tab-writing div:has(> #wSubTabSampleBtn),
+  #tab-writing div:has(> #writingTabSampleBtn),
+  #tab-writing div:has(> button[data-wview="sample"]),
+  #tab-writing div:has(> button[data-wtab="sample"]) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.35rem !important;
+    overflow: visible !important;
+  }
+  #tab-writing div:has(> .w-left-tab) > button,
+  #tab-writing div:has(> #wSubTabSampleBtn) > button,
+  #tab-writing div:has(> #writingTabSampleBtn) > button,
+  #tab-writing div:has(> button[data-wview="sample"]) > button,
+  #tab-writing div:has(> button[data-wtab="sample"]) > button {
+    width: 100% !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    font-size: 11.5px !important;
+    padding: 0.45rem 0.4rem !important;
+  }
+}
