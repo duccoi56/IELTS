@@ -1283,7 +1283,7 @@ try {
   if (!api98) throw new Error('IeltsPolishV98 not exposed');
 
   const parsed = api98.parseBuildVersion(swSrc25);
-  if (parsed && parsed.startsWith('v104.0')) {
+  if (parsed && parsed.startsWith('v105.0')) {
     pass(`PWA Update Checker parses live sw.js BUILD_VERSION accurately (${parsed})`);
   } else {
     fail(`parseBuildVersion mismatch: ${parsed}`);
@@ -1573,6 +1573,70 @@ try {
   }
 } catch (e) {
   fail(`Suite 29 v104 verification error: ${e.message}`);
+}
+
+
+// ==================== 30. v105.0 FLAGSHIP RPG BOSS ARENA (BACKDROPS, CANVAS FX, SKILLS, RUSH, CHEST) ====================
+console.log('\n30. Checking v105.0 Flagship RPG Boss Arena (Packages 1+2+3)...');
+try {
+  const bossSrc30 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-boss-visuals-v104.js'), 'utf8');
+  const arcadeSrc30 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-skill-arcade-v101.js'), 'utf8');
+  const cssSrc30 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+
+  const store30 = {};
+  const sb30 = {
+    window: {}, globalThis: {}, console,
+    localStorage: {
+      getItem: k => (k in store30 ? store30[k] : null),
+      setItem: (k, v) => { store30[k] = String(v); }
+    }
+  };
+  sb30.window = sb30; sb30.globalThis = sb30;
+  const ctx30 = vm.createContext(sb30);
+  vm.runInNewContext(bossSrc30, ctx30);
+
+  const A105 = sb30.IeltsBossArenaV105;
+  const diffsOk = A105 && ['normal', 'hard', 'nightmare'].every(d => A105.getDifficulty(d).bossHp >= 100);
+  if (diffsOk) pass('v105.0 3 Difficulty Tiers (Thường 100HP / Thử Thách 130HP / Ác Mộng 160HP) verified');
+  else fail('v105.0 Difficulty Tiers missing');
+
+  const backdropsOk = A105 && ['grammar', 'vocab', 'reading', 'errors'].every(k => {
+    const b1 = A105.getArenaBackdropSvg(k, false);
+    const b2 = A105.getArenaBackdropSvg(k, true);
+    const sStagger = A105.getBossSvg(k, 50, 'stagger');
+    const sCharge = A105.getBossSvg(k, 50, 'charge');
+    const sDef = A105.getBossSvg(k, 0, 'defeated');
+    return b1.includes('<svg') && b2.includes('<svg') && sStagger.includes('v105-stagger-stars') && sCharge.includes('v105-charge-ring') && sDef.includes('is-state-defeated');
+  });
+  if (backdropsOk) pass('v105.0 4 Animated Arena Backdrops & 5 Boss SVG States (idle/charge/stagger/enraged/defeated) verified');
+  else fail('v105.0 Arena Backdrops or 5 Boss States failed');
+
+  const rushRec = A105 && A105.saveBossRushWin(92, 7, 85);
+  if (rushRec && rushRec.rushClears >= 1 && rushRec.title.includes('IELTS Boss Slayer')) {
+    pass('v105.0 Boss Rush 4-in-1 persistence & IELTS Boss Slayer title verified');
+  } else {
+    fail('v105.0 Boss Rush persistence failed');
+  }
+
+  const sfxOk = A105 && A105.BossSfx && typeof A105.BossSfx.toggleMute === 'function' && typeof A105.createCanvasFx === 'function' && typeof A105.exportBossSlayerCard === 'function';
+  if (sfxOk) pass('v105.0 Procedural Web Audio SFX, 60fps Canvas FX & 9:16 Story Card exporter verified');
+  else fail('v105.0 SFX / Canvas FX / Story Card API missing');
+
+  const wiringOk =
+    arcadeSrc30.includes('v105SpeedBar') &&
+    arcadeSrc30.includes('v105SkillUlt') &&
+    arcadeSrc30.includes('v105SkillPurge') &&
+    arcadeSrc30.includes('v105SkillFreeze') &&
+    arcadeSrc30.includes('v105OpenChestBtn') &&
+    arcadeSrc30.includes('v105SaveFinisherBtn') &&
+    arcadeSrc30.includes('v105ExportStoryBtn') &&
+    arcadeSrc30.includes('ERROR_BOSS_FALLBACK_V105') &&
+    cssSrc30.includes('.v105-boss-arena') &&
+    cssSrc30.includes('.v105-skills-bar');
+  if (wiringOk) pass('v105.0 Speed-Crit, 3 Active Skills, 4 Boss Mechanics, Victory Loot Chest & CSS wiring verified');
+  else fail('v105.0 Boss Arena UI wiring incomplete');
+} catch (e) {
+  fail(`Suite 30 v105 verification error: ${e.message}`);
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

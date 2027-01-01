@@ -221,8 +221,90 @@
     });
   }
 
-  function buildSkillBossDeck(skillType) {
+  const ERROR_BOSS_FALLBACK_V105 = [
+    {
+      tag: '👻 Boss Sổ lỗi (Band 7.5 Trap)',
+      prompt: 'Chọn câu KHÔNG mắc lỗi kép liên từ (Double Conjunction):',
+      options: [
+        'Although the policy was costly, it significantly reduced urban emissions.',
+        'Although the policy was costly, but it significantly reduced urban emissions.',
+        'Despite the policy was costly, it significantly reduced urban emissions.'
+      ],
+      correctOption: 'Although the policy was costly, it significantly reduced urban emissions.',
+      finisher: 'Although + Clause, Clause (không dùng "but" đi kèm "Although")',
+      hint: 'Loại ngay câu có "Although… but" và "Despite + Clause".',
+      explain: 'Không dùng "Although" đi kèm "but", và sau "Despite" phải là danh từ/V-ing.'
+    },
+    {
+      tag: '👻 Boss Sổ lỗi (Subject–Verb Agreement)',
+      prompt: 'Chọn câu chia động từ đúng chuẩn IELTS Writing Task 2:',
+      options: [
+        'The number of remote workers has risen sharply since 2020.',
+        'The number of remote workers have risen sharply since 2020.',
+        'A number of remote workers has risen sharply since 2020.'
+      ],
+      correctOption: 'The number of remote workers has risen sharply since 2020.',
+      finisher: 'The number of + N(s) + V(số ít) vs. A number of + N(s) + V(số nhiều)',
+      hint: '"The number of" luôn đi với động từ số ít (has).',
+      explain: '"The number of + danh từ số nhiều" đi với động từ số ít ("has risen").'
+    },
+    {
+      tag: '👻 Boss Sổ lỗi (Collocation Trap)',
+      prompt: 'Chọn cụm từ học thuật tự nhiên (Band 8.0 Lexical Resource):',
+      options: [
+        'Governments should take decisive measures to curb air pollution.',
+        'Governments should do decisive measures to stop air pollution.',
+        'Governments should make heavy measures for curbing air pollution.'
+      ],
+      correctOption: 'Governments should take decisive measures to curb air pollution.',
+      finisher: 'take decisive measures to curb sth',
+      hint: 'Động từ chuẩn đi với "measures" là "take", không phải "do/make".',
+      explain: 'Collocation chuẩn: "take decisive measures to curb…".'
+    },
+    {
+      tag: '👻 Boss Sổ lỗi (Inversion C1)',
+      prompt: 'Chọn câu đảo ngữ đúng ngữ pháp:',
+      options: [
+        'Not only does public transport cut congestion, but it also lowers emissions.',
+        'Not only public transport cuts congestion, but it also lowers emissions.',
+        'Not only does public transport cuts congestion, but it also lowers emissions.'
+      ],
+      correctOption: 'Not only does public transport cut congestion, but it also lowers emissions.',
+      finisher: 'Not only + trợ động từ + S + V(nguyên mẫu), but … also …',
+      hint: 'Sau trợ động từ "does", động từ chính phải ở dạng nguyên mẫu ("cut").',
+      explain: 'Đảo ngữ với "Not only": trợ động từ đứng trước chủ ngữ và động từ chính nguyên mẫu.'
+    },
+    {
+      tag: '👻 Boss Sổ lỗi (UnCountable Noun)',
+      prompt: 'Chọn câu dùng danh từ không đếm được chính xác:',
+      options: [
+        'The study provides compelling evidence regarding sleep deprivation.',
+        'The study provides many compelling evidences regarding sleep deprivation.',
+        'The study provides a compelling evidence regarding sleep deprivation.'
+      ],
+      correctOption: 'The study provides compelling evidence regarding sleep deprivation.',
+      finisher: 'provide compelling evidence (uncountable)',
+      hint: '"Evidence" là danh từ không đếm được — không thêm "s" hay "a".',
+      explain: '"Evidence" không đếm được nên không dùng "evidences" hay "a evidence".'
+    },
+    {
+      tag: '👻 Boss Sổ lỗi (Relative Clause)',
+      prompt: 'Chọn mệnh đề quan hệ không xác định viết đúng:',
+      options: [
+        'Renewable energy, which is becoming more affordable, attracts vast investment.',
+        'Renewable energy, that is becoming more affordable, attracts vast investment.',
+        'Renewable energy, which becoming more affordable, attracts vast investment.'
+      ],
+      correctOption: 'Renewable energy, which is becoming more affordable, attracts vast investment.',
+      finisher: 'Non-defining relative clause: , which + V,',
+      hint: 'Không dùng "that" sau dấu phẩy trong mệnh đề quan hệ không xác định.',
+      explain: 'Sau dấu phẩy chỉ dùng "which" (không dùng "that") và phải có động từ chia đầy đủ.'
+    }
+  ];
+
+  function buildSkillBossDeck(skillType, count) {
     const kind = skillType || 'grammar';
+    const targetCount = Math.max(5, Number(count || 5));
     const deck = [];
 
     if (kind === 'grammar') {
@@ -233,56 +315,91 @@
           if (err && err.wrong && err.fix) allErrs.push(err);
         });
       });
-      shuffle(allErrs).slice(0, 5).forEach(err => {
+      shuffle(allErrs).slice(0, targetCount).forEach(err => {
+        const extraWrong = err.wrong.endsWith('.') ? err.wrong.slice(0, -1) + ' very much.' : err.wrong + ' (keep original)';
+        const opts = shuffle([err.fix, err.wrong, extraWrong]);
         deck.push({
-          tag: '📘 Boss Ngữ pháp (Proofreading)',
+          tag: '🗿 Boss Ngữ pháp (Proofreading)',
           prompt: `Sửa lỗi ngữ pháp trong cụm: "${err.wrong}"`,
-          options: shuffle([err.fix, err.wrong]),
+          options: opts,
           correctOption: err.fix,
+          finisher: `${err.fix} (sửa từ: ${err.wrong})`,
+          hint: err.reason ? err.reason.slice(0, 72) : 'Kiểm tra thì, hòa hợp chủ–vị và cấu trúc mệnh đề.',
           explain: err.reason || `Cách viết chuẩn: "${err.fix}".`
         });
       });
     } else if (kind === 'vocab') {
       const fills = Array.isArray(window.VOCAB_FILL_DRILLS) ? window.VOCAB_FILL_DRILLS : [];
       const allAnswers = fills.map(f => f && f.answer).filter(Boolean);
-      shuffle(fills).slice(0, 5).forEach(f => {
+      shuffle(fills).slice(0, targetCount).forEach(f => {
         if (!f || !f.sentence || !f.answer) return;
         const dist = shuffle(allAnswers.filter(a => a !== f.answer)).slice(0, 2);
         deck.push({
-          tag: `📗 Boss Từ vựng (${f.meaning || 'Academic'})`,
+          tag: `🦊 Boss Từ vựng (${f.meaning || 'Academic'})`,
           prompt: f.sentence,
-          options: shuffle([f.answer, ...(dist.length ? dist : ['outdated approach', 'minor drawback'])]),
+          options: shuffle([f.answer, ...(dist.length >= 2 ? dist : ['outdated approach', 'minor drawback'])]),
           correctOption: f.answer,
+          finisher: `${f.answer}${f.meaning ? ' — ' + f.meaning : ''}`,
+          hint: f.meaning ? `Nghĩa gợi ý: "${f.meaning}"` : 'Chọn collocation học thuật chuẩn C1.',
           explain: f.explain || `Đáp án đúng: "${f.answer}".`
         });
       });
     } else if (kind === 'reading') {
-      const traps = buildReadingTrapDeck(5, 'all', 'all');
+      const traps = buildReadingTrapDeck(targetCount, 'all', 'all');
       traps.forEach(t => {
         deck.push({
-          tag: `📕 Boss Reading (${t.catLabel})`,
+          tag: `🦉 Boss Reading (${t.catLabel})`,
           prompt: (t.passage ? `"${t.passage}"\n→ ` : '') + t.statement,
           options: t.options.slice(),
           correctOption: t.answer,
+          finisher: `${t.catLabel}: ${t.answer}`,
+          hint: 'Đối chiếu chặt chữ trong câu trích dẫn, tuyệt đối không suy diễn thêm.',
           explain: t.explain
         });
       });
+    } else if (kind === 'errors') {
+      const userErrs = (window.appState && Array.isArray(window.appState.errorLog))
+        ? window.appState.errorLog.filter(e => e && !e.mastered && (e.fix || e.correction || e.note))
+        : [];
+      shuffle(userErrs).slice(0, 3).forEach(e => {
+        const fix = String(e.fix || e.correction || e.note).trim();
+        const wrong = String(e.mistake || e.wrong || e.title || 'Lỗi cần tránh').trim();
+        if (fix && wrong && fix !== wrong) {
+          deck.push({
+            tag: '👻 Sổ lỗi cá nhân (SRS)',
+            prompt: `Khắc phục lỗi cũ của bạn: "${wrong}"`,
+            options: shuffle([fix, wrong, wrong + ' (giữ nguyên)']),
+            correctOption: fix,
+            errorId: e.id || null,
+            finisher: fix,
+            hint: 'Đây là lỗi bạn từng ghi vào Sổ lỗi sai — nhớ quy tắc sửa chuẩn!',
+            explain: e.note || `Cách sửa chuẩn: "${fix}".`
+          });
+        }
+      });
+      shuffle(ERROR_BOSS_FALLBACK_V105).forEach(item => {
+        if (deck.length < targetCount) {
+          deck.push({ ...item, options: shuffle(item.options.slice()) });
+        }
+      });
     }
 
-    // Fallback padding if a skill bank wasn't loaded in isolation
-    if (deck.length < 5) {
-      const extraGrammar = buildGrammarBlitzDeck(5 - deck.length);
+    // Fallback padding so Hard/Nightmare always have enough cards
+    if (deck.length < targetCount) {
+      const extraGrammar = buildGrammarBlitzDeck(targetCount - deck.length);
       extraGrammar.forEach(g => {
         deck.push({
           tag: '⚔️ Boss Thử thách C1',
           prompt: `Nâng cấp câu: "${g.source}"`,
           options: g.options,
           correctOption: g.correctOption,
+          finisher: g.correctOption,
+          hint: g.tip || 'Chú ý cấu trúc học thuật C1 và tránh lỗi kép.',
           explain: g.tip
         });
       });
     }
-    return deck.slice(0, 5);
+    return deck.slice(0, targetCount);
   }
 
   // ==================== MODAL INFRASTRUCTURE ====================
@@ -582,138 +699,735 @@
     renderRound();
   }
 
-  // ==================== 4. SKILL-SPECIFIC BOSS ARENA MODAL (v104.0 VISUAL EDITION) ====================
-  function openSkillBossModal(initialSkill) {
+  // ==================== 4. FLAGSHIP RPG BOSS ARENA MODAL (v105.0) ====================
+  function openSkillBossModal(initialSkill, initialOpts) {
     if (typeof document === 'undefined') return;
-    let skill = initialSkill || 'grammar';
-    let deck = buildSkillBossDeck(skill);
-    let idx = 0, bossHp = 100, playerShields = 3, combo = 0, maxCombo = 0, locked = false;
-    let lastTaunt = '';
-    const { body, close } = createModalShell('v101SkillBossModal', '⚔️ Đấu trường Boss 4 Kỹ năng');
+    const opts = initialOpts || {};
+    const RUSH_ORDER = ['grammar', 'vocab', 'reading', 'errors'];
 
-    function getVis() { return window.IeltsBossVisualsV104 || null; }
+    let isRush = !!opts.rush;
+    let rushStep = 0;
+    let diffId = opts.difficulty || 'normal';
+    let skill = isRush ? RUSH_ORDER[0] : (initialSkill === 'errorlog' ? 'errors' : (initialSkill || 'grammar'));
 
-    function renderBoss() {
+    function getVis() { return window.IeltsBossArenaV105 || window.IeltsBossVisualsV104 || null; }
+    function getDiff() {
       const vis = getVis();
-      const prof = vis && vis.getProfile ? vis.getProfile(skill) : { name: 'Boss IELTS', taunts: [''] };
-      const totalDefeated = bossHp <= 0;
-      const outOfShields = playerShields <= 0;
-      const outOfCards = idx >= deck.length;
+      return (vis && vis.getDifficulty) ? vis.getDifficulty(diffId) : { id: 'normal', label: 'Thường', emoji: '⚔️', bossHp: 100, shields: 3, critSec: 3.5, limitSec: 8.5, rewardMult: 1, baseCoins: 25, baseXp: 45 };
+    }
+    function getSfx() {
+      const vis = getVis();
+      return (vis && vis.BossSfx) ? vis.BossSfx : null;
+    }
 
-      if (totalDefeated || outOfShields || outOfCards) {
-        const won = !outOfShields && bossHp <= 40;
-        const damageDealt = 100 - bossHp;
-        const xp = won ? (bossHp <= 0 ? 45 : 35) : 15;
-        let winsCount = 0;
-        let tierLbl = '';
-        if (won && vis && typeof vis.saveBadgeWin === 'function') {
-          const rec = vis.saveBadgeWin(skill, playerShields, maxCombo);
-          winsCount = rec && rec.wins ? rec.wins : 1;
-          tierLbl = vis.getTierLabel && rec ? vis.getTierLabel(rec.tier) : '';
+    let diff = getDiff();
+    let maxHp = diff.bossHp;
+    let maxShields = isRush ? 4 : diff.shields;
+    let deck = buildSkillBossDeck(skill, Math.max(7, Math.ceil(maxHp / 18) + 2));
+    let idx = 0, turnNum = 0;
+    let bossHp = maxHp;
+    let playerShields = maxShields;
+    let combo = 0, maxCombo = 0;
+    let rage = 25; // start with 25% tactical energy
+    let ultimateArmed = false;
+    let purgeUsedThisTurn = false;
+    let frozenUntil = 0;
+    let hintText = '';
+    let locked = false;
+    let lastTaunt = '';
+    let bossState = 'idle';
+    let phase2Triggered = false;
+    let totalAnswers = 0, totalCrits = 0, totalDmgDealt = 0;
+    let runStartMs = Date.now();
+    let lastFinisher = '';
+    let masteredErrorIds = [];
+
+    // Live per-question timers & Canvas FX handle
+    let turnStartMs = Date.now();
+    let turnTimerId = null;
+    let illusionTimerId = null;
+    let timeoutPunished = false;
+    let canvasFx = null;
+    let activeTrapIdx = -1;
+
+    // Loot chest state on victory
+    let chestOpened = false;
+    let finisherSaved = false;
+
+    const { wrap, body, close } = createModalShell('v101SkillBossModal', '⚔️ Đấu trường Boss RPG · v105.0');
+
+    function stopTimers() {
+      if (turnTimerId) { clearInterval(turnTimerId); turnTimerId = null; }
+      if (illusionTimerId) { clearTimeout(illusionTimerId); illusionTimerId = null; }
+    }
+    function destroyFx() {
+      if (canvasFx && typeof canvasFx.destroy === 'function') {
+        try { canvasFx.destroy(); } catch (_) {}
+      }
+      canvasFx = null;
+    }
+    wrap._cleanup = () => { stopTimers(); destroyFx(); };
+
+    function awardMatchaCoins(amount) {
+      if (!amount || amount <= 0) return 0;
+      try {
+        if (window.IeltsDreamDeskV104 && typeof window.IeltsDreamDeskV104.loadState === 'function') {
+          const st = window.IeltsDreamDeskV104.loadState();
+          st.coins = (Number(st.coins) || 0) + amount;
+          window.IeltsDreamDeskV104.saveState(st);
+          return st.coins;
         }
-        awardArcadeXp(xp, `${prof.name} (${damageDealt}% sát thương)`);
-        const badges = vis && vis.loadBadges ? vis.loadBadges() : {};
-        const badgeStrip = vis && vis.BOSS_PROFILES
-          ? '<div class="v104-badge-strip">' +
-              Object.keys(vis.BOSS_PROFILES).map(k => {
-                const b = badges[k] || { wins: 0, tier: 'none' };
-                const w = Number(b.wins) || 0;
-                const p = vis.BOSS_PROFILES[k];
-                const t = vis.getTierLabel ? vis.getTierLabel(b.tier) : '';
-                return `<span class="v104-badge-chip ${w > 0 ? '' : 'is-locked'}">${escapeHtml(p.name)}: ${w > 0 ? escapeHtml(t) + ' (' + w + ')' : 'Chưa mở'}</span>`;
-              }).join('') +
-            '</div>'
-          : '';
+      } catch (_) {}
+      return 0;
+    }
 
+    function awardFreezeShard() {
+      try {
+        if (window.appState) {
+          if (!window.appState.streakFreeze) window.appState.streakFreeze = { count: 0, usedDates: [] };
+          window.appState.streakFreeze.count = (Number(window.appState.streakFreeze.count) || 0) + 1;
+          if (typeof window.saveState === 'function') window.saveState();
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function saveFinisherToSrs(text, explain) {
+      try {
+        if (window.appState) {
+          if (!Array.isArray(window.appState.customVocab)) window.appState.customVocab = [];
+          window.appState.customVocab.unshift({
+            id: 'boss_' + Date.now(),
+            word: String(text || '').slice(0, 120),
+            meaning: String(explain || 'Cấu trúc Finisher từ Đấu trường Boss v105.0').slice(0, 180),
+            band: diffId === 'nightmare' ? 'Band 8.0+' : 'Band 7.5',
+            topic: 'Boss Arena',
+            addedAt: Date.now()
+          });
+          if (typeof window.saveState === 'function') window.saveState();
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function resetRun(nextSkill, nextDiff, nextRush) {
+      stopTimers();
+      destroyFx();
+      isRush = !!nextRush;
+      rushStep = 0;
+      diffId = nextDiff || diffId;
+      diff = getDiff();
+      skill = isRush ? RUSH_ORDER[0] : (nextSkill || skill);
+      maxHp = diff.bossHp;
+      maxShields = isRush ? 4 : diff.shields;
+      deck = buildSkillBossDeck(skill, Math.max(7, Math.ceil(maxHp / 18) + 2));
+      idx = 0; turnNum = 0;
+      bossHp = maxHp;
+      playerShields = maxShields;
+      combo = 0; maxCombo = 0;
+      rage = 25;
+      ultimateArmed = false;
+      purgeUsedThisTurn = false;
+      frozenUntil = 0;
+      hintText = '';
+      locked = false;
+      lastTaunt = '';
+      bossState = 'idle';
+      phase2Triggered = false;
+      totalAnswers = 0; totalCrits = 0; totalDmgDealt = 0;
+      runStartMs = Date.now();
+      lastFinisher = '';
+      masteredErrorIds = [];
+      chestOpened = false;
+      finisherSaved = false;
+      renderBoss();
+    }
+
+    function advanceRushBoss() {
+      stopTimers();
+      rushStep++;
+      skill = RUSH_ORDER[rushStep];
+      maxHp = diff.bossHp;
+      bossHp = maxHp;
+      deck = buildSkillBossDeck(skill, Math.max(7, Math.ceil(maxHp / 18) + 2));
+      idx = 0; turnNum = 0;
+      phase2Triggered = false;
+      bossState = 'idle';
+      ultimateArmed = false;
+      purgeUsedThisTurn = false;
+      frozenUntil = 0;
+      hintText = '';
+      lastTaunt = `⚔️ Boss ${rushStep + 1}/4 xuất chiến! Sẵn sàng nghênh chiến!`;
+      renderBoss();
+    }
+
+    function isStoneArmorActive() {
+      return skill === 'grammar' && (turnNum % 3 === 2) && bossHp > 0;
+    }
+
+    function mountCanvas() {
+      destroyFx();
+      const vis = getVis();
+      const prof = vis && vis.getProfile ? vis.getProfile(skill) : { accent2: '#f59e0b' };
+      const cv = body.querySelector('#v105ArenaCanvas');
+      if (cv && vis && typeof vis.createCanvasFx === 'function') {
+        canvasFx = vis.createCanvasFx(cv, prof.accent2 || '#f59e0b');
+      }
+    }
+
+    function startSpeedCritTimer() {
+      stopTimers();
+      turnStartMs = Date.now();
+      timeoutPunished = false;
+      const barFill = body.querySelector('#v105SpeedFill');
+      const barLabel = body.querySelector('#v105SpeedLabel');
+      const barWrap = body.querySelector('#v105SpeedBar');
+
+      turnTimerId = setInterval(() => {
+        if (locked) { stopTimers(); return; }
+        const now = Date.now();
+        if (frozenUntil > now) {
+          const remFreeze = ((frozenUntil - now) / 1000).toFixed(1);
+          if (barWrap) barWrap.className = 'v105-speed-bar is-frozen';
+          if (barLabel) barLabel.textContent = `⏳ NGƯNG ĐỌNG THỜI GIAN (${remFreeze}s) — Giữ nguyên hệ số Crit!`;
+          turnStartMs += 50; // pause elapsed clock
+          return;
+        }
+        const elapsed = (now - turnStartMs) / 1000;
+        const pctLeft = Math.max(0, 100 - (elapsed / diff.limitSec) * 100);
+        if (barFill) barFill.style.width = `${pctLeft}%`;
+
+        if (elapsed <= diff.critSec) {
+          if (barWrap) barWrap.className = 'v105-speed-bar is-crit';
+          if (barLabel) barLabel.textContent = `⚡ SPEED-CRIT ×1.5 DMG (${(diff.critSec - elapsed).toFixed(1)}s)`;
+        } else if (elapsed <= diff.limitSec) {
+          if (barWrap) barWrap.className = 'v105-speed-bar is-normal';
+          if (barLabel) barLabel.textContent = `⚔️ Sát thương chuẩn 100% (${(diff.limitSec - elapsed).toFixed(1)}s)`;
+          if (elapsed >= diff.limitSec - 1.8 && bossState !== 'charge') {
+            bossState = 'charge';
+            const vis = getVis();
+            const fig = body.querySelector('#v104BossFigure');
+            if (fig && vis && vis.getBossSvg) fig.innerHTML = vis.getBossSvg(skill, Math.round((bossHp / maxHp) * 100), 'charge');
+          }
+        } else if (!timeoutPunished) {
+          timeoutPunished = true;
+          if (barWrap) barWrap.className = 'v105-speed-bar is-danger';
+          if (barLabel) barLabel.textContent = '🔥 HẾT GIỜ! Boss phản công (−0.5 Khiên · Mất Combo)';
+          combo = 0;
+          playerShields = Math.max(0, Number((playerShields - 0.5).toFixed(1)));
+          const sfx = getSfx(); if (sfx) sfx.shieldHit();
+          if (canvasFx) canvasFx.playShieldShatter();
+          const vis = getVis();
+          if (vis && vis.triggerCombatFx) vis.triggerCombatFx(body, false, '⏱️ -0.5 Khiên!');
+          if (playerShields <= 0) {
+            locked = true;
+            stopTimers();
+            setTimeout(() => renderBoss(), 750);
+          }
+        }
+      }, 50);
+
+      // Vocab Phase 2 Mechanic: Huyễn Ảnh (blur 1 option after 4.5s hesitation)
+      const hpPct = Math.round((bossHp / maxHp) * 100);
+      if (skill === 'vocab' && hpPct <= 40 && bossHp > 0) {
+        illusionTimerId = setTimeout(() => {
+          if (locked || Date.now() < frozenUntil) return;
+          const btns = Array.from(body.querySelectorAll('.v101-opt-btn:not(.is-eliminated)'));
+          if (btns.length > 1) {
+            const pick = btns[Math.floor(Math.random() * btns.length)];
+            pick.classList.add('v105-illusion-blur');
+            pick.title = '🌀 Huyễn Ảnh của Boss — di chuột hoặc chạm để nhìn rõ!';
+          }
+        }, 4500);
+      }
+    }
+
+    function renderVictoryOrDefeat(won, outOfShields) {
+      stopTimers();
+      const vis = getVis();
+      const sfx = getSfx();
+      const prof = vis && vis.getProfile ? vis.getProfile(skill) : { name: 'Boss IELTS' };
+      const clearSec = Math.max(1, Math.round((Date.now() - runStartMs) / 1000));
+      const critRate = totalAnswers > 0 ? Math.round((totalCrits / totalAnswers) * 100) : 0;
+      const rushBonus = isRush ? 2 : 1;
+      const xpReward = won ? Math.round(diff.baseXp * rushBonus) : 18;
+      const coinReward = won ? Math.round(diff.baseCoins * rushBonus) : 5;
+      const gotFreeze = won && (isRush || diffId === 'nightmare');
+
+      if (!chestOpened && won) {
+        if (sfx) sfx.victoryFanfare();
+        if (vis && typeof vis.saveBadgeWin === 'function') {
+          if (isRush) {
+            RUSH_ORDER.forEach(k => vis.saveBadgeWin(k, Math.ceil(playerShields), maxCombo));
+            if (vis.saveBossRushWin) vis.saveBossRushWin(clearSec, maxCombo, critRate);
+          } else {
+            vis.saveBadgeWin(skill, Math.ceil(playerShields), maxCombo);
+          }
+        }
+        // Mark mastered errors if errors boss defeated
+        if (masteredErrorIds.length && window.appState && Array.isArray(window.appState.errorLog)) {
+          window.appState.errorLog.forEach(e => {
+            if (e && masteredErrorIds.includes(e.id)) e.mastered = true;
+          });
+          if (typeof window.saveState === 'function') window.saveState();
+        }
+      } else if (!won) {
+        if (sfx) sfx.defeat();
+        awardArcadeXp(xpReward, `${prof.name} (luyện tập)`);
+      }
+
+      const badges = vis && vis.loadBadges ? vis.loadBadges() : {};
+      const badgeStrip = vis && vis.BOSS_PROFILES
+        ? '<div class="v104-badge-strip">' +
+            Object.keys(vis.BOSS_PROFILES).map(k => {
+              const b = badges[k] || { wins: 0, tier: 'none' };
+              const w = Number(b.wins) || 0;
+              const p = vis.BOSS_PROFILES[k];
+              const t = vis.getTierLabel ? vis.getTierLabel(b.tier) : '';
+              return `<span class="v104-badge-chip ${w > 0 ? '' : 'is-locked'}">${escapeHtml(p.name)}: ${w > 0 ? escapeHtml(t) + ' (' + w + ')' : 'Chưa mở'}</span>`;
+            }).join('') +
+          '</div>'
+        : '';
+
+      if (!won) {
         body.innerHTML =
           '<div class="v101-finish-box v104-boss-finish">' +
-            `<div class="v101-finish-emoji">${won ? '🏆' : (outOfShields ? '🛡️' : '⚔️')}</div>` +
-            `<h3>${won ? 'Hạ gục Boss thành công!' : (outOfShields ? 'Hết Khiên bảo vệ rồi!' : 'Boss vẫn còn trụ được!')}</h3>` +
-            `<p>Sát thương gây ra: <strong>${damageDealt} HP</strong> · Max Combo: <strong>🔥 x${maxCombo}</strong> · Thưởng <strong>+${xp} XP</strong>.</p>` +
-            (tierLbl ? `<div class="v104-badge-earned">Huy hiệu hiện tại: <strong>${escapeHtml(tierLbl)}</strong> (Thắng ${winsCount} lần)</div>` : '') +
+            `<div class="v101-finish-emoji">${outOfShields ? '🛡️' : '⚔️'}</div>` +
+            `<h3>${outOfShields ? 'Khiên bảo vệ đã vỡ!' : 'Boss vẫn còn trụ được!'}</h3>` +
+            `<p>Tổng sát thương: <strong>${totalDmgDealt} HP</strong> · Max Combo: <strong>🔥 x${maxCombo}</strong> · Speed-Crit: <strong>${critRate}%</strong> · Nhận <strong>+${xpReward} XP</strong>.</p>` +
             (badgeStrip ? `<div class="v104-badge-strip-wrap">${badgeStrip}</div>` : '') +
             '<div class="v101-finish-actions">' +
-              '<button type="button" id="v101SbAgain" class="v95-btn-primary">⚔️ Đánh lại Boss này</button>' +
+              '<button type="button" id="v101SbAgain" class="v95-btn-primary">⚔️ Tái đấu ngay</button>' +
               '<button type="button" id="v101SbDone" class="v95-btn-ghost">Đóng</button>' +
             '</div>' +
           '</div>';
-        body.querySelector('#v101SbAgain').addEventListener('click', () => { close(); openSkillBossModal(skill); });
+        body.querySelector('#v101SbAgain').addEventListener('click', () => resetRun(skill, diffId, isRush));
         body.querySelector('#v101SbDone').addEventListener('click', close);
         return;
       }
 
-      locked = false;
-      const item = deck[idx];
-      const tauntText = lastTaunt || (prof.taunts && prof.taunts[idx % prof.taunts.length]) || '';
-      const arenaHtml = vis && typeof vis.renderArenaHtml === 'function'
-        ? vis.renderArenaHtml({ bossKey: skill, hp: bossHp, shields: playerShields, combo, taunt: tauntText })
-        : `<div class="v101-boss-bar-wrap"><div class="v101-boss-head"><span>${escapeHtml(prof.name)}</span><strong>HP ${bossHp}/100</strong></div></div>`;
+      const chestHtml = !chestOpened
+        ? '<div class="v105-chest-stage">' +
+            '<button type="button" id="v105OpenChestBtn" class="v105-chest-btn">' +
+              '<span class="v105-chest-icon">🎁</span>' +
+              '<strong>Nhấn để mở Rương Chiến Lợi Phẩm!</strong>' +
+              `<small>Chứa XP, Matcha Coins 🪙${gotFreeze ? ', Mảnh Đóng Băng ❄️' : ''} & Thẻ Finisher SRS</small>` +
+            '</button>' +
+          '</div>'
+        : '<div class="v105-loot-revealed">' +
+            '<div class="v105-loot-grid">' +
+              `<div class="v105-loot-item"><span>⭐</span><strong>+${xpReward} XP</strong><small>Kinh nghiệm</small></div>` +
+              `<div class="v105-loot-item is-coins"><span>🪙</span><strong>+${coinReward} Xu</strong><small>Matcha Coins</small></div>` +
+              `<div class="v105-loot-item"><span>${gotFreeze ? '❄️' : '⚡'}</span><strong>${gotFreeze ? '+1 Freeze' : critRate + '%'}</strong><small>${gotFreeze ? 'Mảnh Streak' : 'Speed-Crit'}</small></div>` +
+            '</div>' +
+            (lastFinisher
+              ? '<div class="v105-finisher-card">' +
+                  '<div class="v105-finisher-head"><span>🗡️ THẺ FINISHER (ĐÒN KẾT LIỄU)</span></div>' +
+                  `<div class="v105-finisher-txt">${escapeHtml(lastFinisher)}</div>` +
+                  `<button type="button" id="v105SaveFinisherBtn" class="v105-finisher-save-btn" ${finisherSaved ? 'disabled' : ''}>${finisherSaved ? '✅ Đã lưu vào Sổ từ vựng SRS!' : '📌 Lưu 1-chạm vào Sổ SRS'}</button>` +
+                '</div>'
+              : '') +
+          '</div>';
 
       body.innerHTML =
-        '<div class="v101-cat-pills">' +
-          `<button type="button" class="v100-stage-chip${skill === 'grammar' ? ' is-active' : ''}" data-sb="grammar">🗿 Ngữ pháp</button>` +
-          `<button type="button" class="v100-stage-chip${skill === 'vocab' ? ' is-active' : ''}" data-sb="vocab">🦊 Từ vựng</button>` +
-          `<button type="button" class="v100-stage-chip${skill === 'reading' ? ' is-active' : ''}" data-sb="reading">🦉 Reading</button>` +
-          '<button type="button" class="v100-stage-chip" data-sb="errorlog">👻 Sổ lỗi sai</button>' +
+        '<div class="v101-finish-box v104-boss-finish v105-victory-box">' +
+          `<div class="v101-finish-emoji">${isRush ? '👑' : '🏆'}</div>` +
+          `<h3>${isRush ? 'CHINH PHỤC BOSS RUSH 4-IN-1!' : `Hạ gục ${escapeHtml(prof.name)} thành công!`}</h3>` +
+          (isRush ? '<div class="v105-slayer-pill">👑 Danh hiệu mở khóa: IELTS Boss Slayer</div>' : '') +
+          `<p>Độ khó: <strong>${diff.emoji} ${diff.label}</strong> · Max Combo: <strong>🔥 x${maxCombo}</strong> · Speed-Crit: <strong>${critRate}%</strong> · Thời gian: <strong>${clearSec}s</strong></p>` +
+          chestHtml +
+          (badgeStrip ? `<div class="v104-badge-strip-wrap">${badgeStrip}</div>` : '') +
+          '<div class="v101-finish-actions">' +
+            '<button type="button" id="v105ExportStoryBtn" class="v105-story-btn">📸 Xuất thẻ Story 9:16</button>' +
+            '<button type="button" id="v101SbAgain" class="v95-btn-primary">⚔️ Đánh tiếp</button>' +
+            '<button type="button" id="v101SbDone" class="v95-btn-ghost">Đóng</button>' +
+          '</div>' +
+        '</div>';
+
+      const chestBtn = body.querySelector('#v105OpenChestBtn');
+      if (chestBtn) {
+        chestBtn.addEventListener('click', () => {
+          chestOpened = true;
+          if (sfx) sfx.chestOpen();
+          awardArcadeXp(xpReward, isRush ? 'Boss Rush 4-in-1' : `${prof.name} (${diff.label})`);
+          awardMatchaCoins(coinReward);
+          if (gotFreeze) awardFreezeShard();
+          renderVictoryOrDefeat(true, false);
+        });
+      }
+      const saveFinBtn = body.querySelector('#v105SaveFinisherBtn');
+      if (saveFinBtn) {
+        saveFinBtn.addEventListener('click', () => {
+          if (finisherSaved) return;
+          finisherSaved = saveFinisherToSrs(lastFinisher, `Finisher từ ${prof.name} (${diff.label})`);
+          saveFinBtn.disabled = true;
+          saveFinBtn.textContent = '✅ Đã lưu vào Sổ từ vựng SRS!';
+          if (typeof window.showToast === 'function') window.showToast('Đã lưu Thẻ Finisher vào Sổ từ vựng SRS!', 'success');
+        });
+      }
+      const storyBtn = body.querySelector('#v105ExportStoryBtn');
+      if (storyBtn) {
+        storyBtn.addEventListener('click', () => {
+          if (vis && typeof vis.exportBossSlayerCard === 'function') {
+            vis.exportBossSlayerCard({
+              isRush,
+              subtitle: isRush ? 'Hạ gục trọn bộ 4 Boss IELTS' : `${prof.name} · ${prof.arenaName}`,
+              diffLabel: `${diff.emoji} ${diff.label}`,
+              maxCombo,
+              critRate,
+              clearSec,
+              xp: xpReward,
+              coins: coinReward
+            });
+            if (typeof window.showToast === 'function') window.showToast('Đã tải thẻ Story 9:16 Boss Slayer!', 'success');
+          }
+        });
+      }
+      body.querySelector('#v101SbAgain').addEventListener('click', () => resetRun(skill, diffId, isRush));
+      body.querySelector('#v101SbDone').addEventListener('click', close);
+    }
+
+    function renderBoss() {
+      stopTimers();
+      const vis = getVis();
+      const sfx = getSfx();
+      const prof = vis && vis.getProfile ? vis.getProfile(skill) : { name: 'Boss IELTS', arenaName: 'Đấu trường', mechanicIcon: '⚔️', mechanicName: '', taunts: [''] };
+      const totalDefeated = bossHp <= 0;
+      const outOfShields = playerShields <= 0;
+      const outOfCards = idx >= deck.length;
+
+      if (totalDefeated) {
+        if (isRush && rushStep < RUSH_ORDER.length - 1) {
+          advanceRushBoss();
+          return;
+        }
+        renderVictoryOrDefeat(true, false);
+        return;
+      }
+      if (outOfShields || outOfCards) {
+        const won = !outOfShields && Math.round((bossHp / maxHp) * 100) <= 35;
+        renderVictoryOrDefeat(won, outOfShields);
+        return;
+      }
+
+      locked = false;
+      purgeUsedThisTurn = false;
+      hintText = '';
+      const item = deck[idx];
+      const hpPct = Math.round((bossHp / maxHp) * 100);
+      bossState = hpPct <= 40 ? 'enraged' : 'idle';
+
+      // Reading Boss Mechanic: pick 1 wrong option as Poison Trap
+      activeTrapIdx = -1;
+      if (skill === 'reading') {
+        const wrongIndices = item.options.map((o, i) => (o !== item.correctOption ? i : -1)).filter(i => i >= 0);
+        if (wrongIndices.length) activeTrapIdx = wrongIndices[turnNum % wrongIndices.length];
+      }
+
+      const stoneArmor = isStoneArmorActive();
+      let mechanicBadge = `${prof.mechanicIcon} ${prof.mechanicName}`;
+      let mechanicActive = false;
+      if (skill === 'grammar') {
+        mechanicBadge = stoneArmor ? '🪨 GIÁP ĐÁ BẬT (-50% DMG · Phá bằng Combo ≥ 2 hoặc Tất Sát!)' : '🪨 Giáp Đá: Nghỉ (Bật mỗi 3 lượt)';
+        mechanicActive = stoneArmor;
+      } else if (skill === 'vocab') {
+        mechanicBadge = hpPct <= 40 ? '🌀 HUYỄN ẢNH KÍCH HOẠT (Do dự >4.5s sẽ mờ đáp án!)' : '🌀 Huyễn Ảnh: Chờ Phase 2 (HP ≤ 40%)';
+        mechanicActive = hpPct <= 40;
+      } else if (skill === 'reading') {
+        mechanicBadge = '☠️ BẪY CHỮ ĐỘC: Né trúng +30% Nộ · Đạp nhầm −1.5 Khiên!';
+        mechanicActive = true;
+      } else if (skill === 'errors') {
+        mechanicBadge = '🩸 HÚT MÁU KÝ ỨC: Sai hồi +15 HP · Thắng thanh tẩy Sổ lỗi!';
+        mechanicActive = true;
+      }
+
+      const tauntText = lastTaunt || (prof.taunts && prof.taunts[idx % prof.taunts.length]) || '';
+      const arenaHtml = vis && typeof vis.renderArenaHtml === 'function'
+        ? vis.renderArenaHtml({
+            bossKey: skill,
+            hp: bossHp,
+            maxHp,
+            shields: playerShields,
+            maxShields,
+            combo,
+            rage,
+            taunt: tauntText,
+            bossState,
+            mechanicBadge,
+            mechanicActive,
+            ultimateArmed,
+            frozen: Date.now() < frozenUntil,
+            rushInfo: isRush ? { step: rushStep + 1, total: RUSH_ORDER.length, arenaLabel: prof.arenaName } : null
+          })
+        : `<div class="v101-boss-bar-wrap"><div class="v101-boss-head"><span>${escapeHtml(prof.name)}</span><strong>HP ${bossHp}/${maxHp}</strong></div></div>`;
+
+      const muted = sfx && sfx.isMuted ? sfx.isMuted() : false;
+
+      body.innerHTML =
+        '<div class="v105-topbar">' +
+          '<div class="v101-cat-pills v105-boss-tabs">' +
+            `<button type="button" class="v100-stage-chip${!isRush && skill === 'grammar' ? ' is-active' : ''}" data-sb="grammar">🗿 Ngữ pháp</button>` +
+            `<button type="button" class="v100-stage-chip${!isRush && skill === 'vocab' ? ' is-active' : ''}" data-sb="vocab">🦊 Từ vựng</button>` +
+            `<button type="button" class="v100-stage-chip${!isRush && skill === 'reading' ? ' is-active' : ''}" data-sb="reading">🦉 Reading</button>` +
+            `<button type="button" class="v100-stage-chip${!isRush && skill === 'errors' ? ' is-active' : ''}" data-sb="errors">👻 Sổ lỗi</button>` +
+            `<button type="button" class="v100-stage-chip v105-rush-tab${isRush ? ' is-active' : ''}" data-sb="rush">👑 Boss Rush 4-in-1</button>` +
+          '</div>' +
+          '<div class="v105-controls-row">' +
+            '<div class="v105-diff-pills">' +
+              `<button type="button" class="v105-diff-btn${diffId === 'normal' ? ' is-active' : ''}" data-diff="normal">⚔️ Thường</button>` +
+              `<button type="button" class="v105-diff-btn${diffId === 'hard' ? ' is-active' : ''}" data-diff="hard">🔥 Thử Thách</button>` +
+              `<button type="button" class="v105-diff-btn is-nightmare${diffId === 'nightmare' ? ' is-active' : ''}" data-diff="nightmare">💀 Ác Mộng 8.0+</button>` +
+            '</div>' +
+            `<button type="button" id="v105SfxToggle" class="v105-sfx-btn" title="Bật/Tắt âm thanh chiến đấu">${muted ? '🔇 Tắt SFX' : '🔊 SFX'}</button>` +
+          '</div>' +
         '</div>' +
         arenaHtml +
-        `<div class="v101-q-prompt" style="white-space:pre-line">${escapeHtml(item.prompt)}</div>` +
+        '<div class="v105-skills-bar">' +
+          `<button type="button" id="v105SkillUlt" class="v105-skill-btn is-ult ${ultimateArmed ? 'is-armed' : ''}" ${(rage < 100 || ultimateArmed) ? 'disabled' : ''}>` +
+            '<span class="v105-sk-ico">⚡</span><span class="v105-sk-name">Tất Sát ×2.5</span><span class="v105-sk-cost">100% Nộ</span>' +
+          '</button>' +
+          `<button type="button" id="v105SkillPurge" class="v105-skill-btn is-purge" ${(rage < 50 || purgeUsedThisTurn || item.options.length <= 2) ? 'disabled' : ''}>` +
+            '<span class="v105-sk-ico">🛡️</span><span class="v105-sk-name">Tẩy Nhiễu 50/50</span><span class="v105-sk-cost">50% Nộ</span>' +
+          '</button>' +
+          `<button type="button" id="v105SkillFreeze" class="v105-skill-btn is-freeze" ${(rage < 40 || Date.now() < frozenUntil) ? 'disabled' : ''}>` +
+            '<span class="v105-sk-ico">⏳</span><span class="v105-sk-name">Ngưng Đọng + Gợi ý</span><span class="v105-sk-cost">40% Nộ</span>' +
+          '</button>' +
+        '</div>' +
+        '<div id="v105SpeedBar" class="v105-speed-bar is-crit">' +
+          '<div class="v105-speed-track"><div id="v105SpeedFill" class="v105-speed-fill" style="width:100%"></div></div>' +
+          `<span id="v105SpeedLabel" class="v105-speed-label">⚡ SPEED-CRIT ×1.5 DMG (${diff.critSec.toFixed(1)}s)</span>` +
+        '</div>' +
+        '<div id="v105HintBox" class="v105-hint-box hidden"></div>' +
+        `<div class="v101-q-prompt v105-q-prompt" style="white-space:pre-line">${escapeHtml(item.prompt)}</div>` +
         '<div class="v101-opt-list">' +
-          item.options.map((opt, i) => `<button type="button" class="v101-opt-btn" data-opt-idx="${i}">${escapeHtml(opt)}</button>`).join('') +
+          item.options.map((opt, i) => {
+            const isTrap = (i === activeTrapIdx);
+            return `<button type="button" class="v101-opt-btn${isTrap ? ' v105-trap-aura' : ''}" data-opt-idx="${i}">${isTrap ? '<span class="v105-trap-tag">☠️ Bẫy?</span> ' : ''}${escapeHtml(opt)}</button>`;
+          }).join('') +
         '</div>' +
         '<div id="v101SbFeedback" class="v101-feedback"></div>';
 
+      mountCanvas();
+      startSpeedCritTimer();
+
+      // Switch Boss / Rush
       body.querySelectorAll('[data-sb]').forEach(btn => {
         btn.addEventListener('click', () => {
           const next = btn.getAttribute('data-sb');
-          if (next === 'errorlog') {
-            close();
-            if (window.IeltsGenZEngagementV95 && window.IeltsGenZEngagementV95.openBossFightModal) {
-              window.IeltsGenZEngagementV95.openBossFightModal();
-            }
-            return;
-          }
-          skill = next;
-          deck = buildSkillBossDeck(skill);
-          idx = 0; bossHp = 100; playerShields = 3; combo = 0; maxCombo = 0; lastTaunt = '';
-          renderBoss();
+          if (next === 'rush') resetRun('grammar', diffId, true);
+          else resetRun(next, diffId, false);
         });
       });
 
+      // Switch Difficulty
+      body.querySelectorAll('[data-diff]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextD = btn.getAttribute('data-diff');
+          if (nextD && nextD !== diffId) resetRun(skill, nextD, isRush);
+        });
+      });
+
+      // SFX toggle
+      const sfxBtn = body.querySelector('#v105SfxToggle');
+      if (sfxBtn && sfx) {
+        sfxBtn.addEventListener('click', () => {
+          const m = sfx.toggleMute();
+          sfxBtn.textContent = m ? '🔇 Tắt SFX' : '🔊 SFX';
+        });
+      }
+
+      // Active Skill 1: Ultimate Slash (100% Rage)
+      const ultBtn = body.querySelector('#v105SkillUlt');
+      if (ultBtn) {
+        ultBtn.addEventListener('click', () => {
+          if (locked || rage < 100 || ultimateArmed) return;
+          rage = 0;
+          ultimateArmed = true;
+          if (sfx) sfx.ultimate();
+          if (canvasFx) canvasFx.playCritBurst();
+          ultBtn.disabled = true;
+          ultBtn.classList.add('is-armed');
+          const rf = body.querySelector('.v105-rage-fill');
+          const rt = body.querySelector('.v105-rage-txt');
+          if (rf) { rf.style.width = '0%'; rf.classList.remove('is-full'); }
+          if (rt) rt.textContent = '⚡ Nộ 0%';
+          const fb = body.querySelector('#v101SbFeedback');
+          if (fb) {
+            fb.className = 'v101-feedback is-ok';
+            fb.textContent = '⚡ TẤT SÁT ĐÃ NẠP! Trả lời đúng câu này để tung đòn ×2.5 DMG xuyên Giáp Đá!';
+          }
+        });
+      }
+
+      // Active Skill 2: Purge 50/50 (50% Rage)
+      const purgeBtn = body.querySelector('#v105SkillPurge');
+      if (purgeBtn) {
+        purgeBtn.addEventListener('click', () => {
+          if (locked || rage < 50 || purgeUsedThisTurn) return;
+          const wrongBtns = Array.from(body.querySelectorAll('.v101-opt-btn')).filter(b => {
+            const oi = Number(b.getAttribute('data-opt-idx'));
+            return item.options[oi] !== item.correctOption && !b.classList.contains('is-eliminated');
+          });
+          if (!wrongBtns.length) return;
+          rage = Math.max(0, rage - 50);
+          purgeUsedThisTurn = true;
+          if (sfx) sfx.purge();
+          const dropCount = wrongBtns.length >= 3 ? 2 : 1;
+          wrongBtns.slice(0, dropCount).forEach(b => {
+            b.classList.add('is-eliminated');
+            b.disabled = true;
+          });
+          purgeBtn.disabled = true;
+          const rf = body.querySelector('.v105-rage-fill');
+          const rt = body.querySelector('.v105-rage-txt');
+          if (rf) { rf.style.width = `${rage}%`; rf.classList.remove('is-full'); }
+          if (rt) rt.textContent = `⚡ Nộ ${rage}%`;
+          if (body.querySelector('#v105SkillUlt')) body.querySelector('#v105SkillUlt').disabled = rage < 100;
+          if (body.querySelector('#v105SkillFreeze')) body.querySelector('#v105SkillFreeze').disabled = rage < 40;
+        });
+      }
+
+      // Active Skill 3: Chrono Freeze + Hint (40% Rage)
+      const freezeBtn = body.querySelector('#v105SkillFreeze');
+      if (freezeBtn) {
+        freezeBtn.addEventListener('click', () => {
+          if (locked || rage < 40) return;
+          rage = Math.max(0, rage - 40);
+          frozenUntil = Date.now() + 8000;
+          hintText = item.hint || item.explain || 'Tập trung vào từ khóa chính và ngữ pháp chuẩn C1.';
+          if (sfx) sfx.freeze();
+          if (canvasFx) canvasFx.playFreezeAura();
+          const arenaEl = body.querySelector('#v104BossArenaStage');
+          if (arenaEl) arenaEl.classList.add('is-frozen');
+          body.querySelectorAll('.v105-illusion-blur').forEach(el => el.classList.remove('v105-illusion-blur'));
+          const hb = body.querySelector('#v105HintBox');
+          if (hb) {
+            hb.classList.remove('hidden');
+            hb.innerHTML = `⏳ <strong>Ngưng Đọng (8s) · Gợi ý chiến thuật:</strong> ${escapeHtml(hintText)}`;
+          }
+          freezeBtn.disabled = true;
+          const rf = body.querySelector('.v105-rage-fill');
+          const rt = body.querySelector('.v105-rage-txt');
+          if (rf) { rf.style.width = `${rage}%`; rf.classList.remove('is-full'); }
+          if (rt) rt.textContent = `⚡ Nộ ${rage}%`;
+          if (body.querySelector('#v105SkillUlt')) body.querySelector('#v105SkillUlt').disabled = rage < 100;
+          if (body.querySelector('#v105SkillPurge')) body.querySelector('#v105SkillPurge').disabled = rage < 50;
+        });
+      }
+
+      // Answer Option Click
       body.querySelectorAll('.v101-opt-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (locked) return;
+          if (locked || btn.classList.contains('is-eliminated')) return;
           locked = true;
+          stopTimers();
+          totalAnswers++;
+
+          const elapsed = (Date.now() - turnStartMs) / 1000;
           const optIdx = Number(btn.getAttribute('data-opt-idx'));
           const ok = item.options[optIdx] === item.correctOption;
+          const wasPhase2 = Math.round((bossHp / maxHp) * 100) <= 40;
 
           if (ok) {
             combo++;
             if (combo > maxCombo) maxCombo = combo;
-            const isCrit = combo >= 3;
-            const dmg = isCrit ? 30 : 20;
+            const speedCrit = elapsed <= diff.critSec;
+            if (speedCrit) totalCrits++;
+
+            let dmg = 24;
+            if (speedCrit) dmg = Math.round(dmg * 1.5); // 36
+            if (combo >= 3) dmg += 6;
+            const usedUlt = ultimateArmed;
+            if (usedUlt) {
+              dmg = Math.round(26 * 2.5); // 65 piercing
+              ultimateArmed = false;
+            } else if (stoneArmor && combo < 2) {
+              dmg = Math.round(dmg * 0.5);
+            }
+
             bossHp = Math.max(0, bossHp - dmg);
-            lastTaunt = isCrit ? 'Critical hit! My IELTS armor is cracking!' : 'Ugh! Solid Band 8 accuracy!';
+            totalDmgDealt += dmg;
+            lastFinisher = item.finisher || item.correctOption;
+            if (item.errorId) masteredErrorIds.push(item.errorId);
+
+            // Rage gain (Reading trap dodge bonus!)
+            let rageGain = speedCrit ? 35 : 22;
+            if (skill === 'reading' && activeTrapIdx >= 0) rageGain += 15;
+            rage = Math.min(100, rage + rageGain);
+
+            // FX & SFX
+            const newPct = Math.round((bossHp / maxHp) * 100);
+            if (bossHp <= 0) {
+              if (canvasFx) canvasFx.playDefeatDissolve();
+              if (sfx) sfx.ultimate();
+            } else if (usedUlt) {
+              if (canvasFx) canvasFx.playSlash(true);
+              if (sfx) sfx.ultimate();
+            } else if (speedCrit || combo >= 3) {
+              if (canvasFx) { canvasFx.playSlash(false); canvasFx.playCritBurst(); }
+              if (sfx) { sfx.crit(); sfx.combo(combo); }
+            } else {
+              if (canvasFx) canvasFx.playSlash(false);
+              if (sfx) { sfx.slash(); sfx.combo(combo); }
+            }
+
+            // Phase 2 transition horn
+            if (!wasPhase2 && newPct <= 40 && bossHp > 0 && !phase2Triggered) {
+              phase2Triggered = true;
+              if (sfx) sfx.phase2Horn();
+            }
+
+            // Update Boss SVG to stagger/defeated immediately
+            const fig = body.querySelector('#v104BossFigure');
+            if (fig && vis && vis.getBossSvg) {
+              const hitState = bossHp <= 0 ? 'defeated' : ((usedUlt || speedCrit) ? 'stagger' : (newPct <= 40 ? 'enraged' : 'idle'));
+              fig.innerHTML = vis.getBossSvg(skill, newPct, hitState);
+            }
             const hpFill = body.querySelector('.v104-hp-fill');
             const hpTxt = body.querySelector('.v104-hp-txt');
-            if (hpFill) hpFill.style.width = `${bossHp}%`;
-            if (hpTxt) hpTxt.textContent = `HP ${bossHp}/100`;
-            if (vis && vis.triggerCombatFx) vis.triggerCombatFx(body, true, isCrit ? `⚡ CRIT -${dmg} HP!` : `💥 -${dmg} HP`);
+            if (hpFill) hpFill.style.width = `${newPct}%`;
+            if (hpTxt) hpTxt.textContent = `HP ${bossHp}/${maxHp}`;
+
+            const popLabel = usedUlt
+              ? `⚡ TẤT SÁT -${dmg} HP!`
+              : (speedCrit ? `⚡ SPEED-CRIT -${dmg} HP!` : (stoneArmor && combo < 2 ? `🪨 Giáp cản -${dmg} HP` : `💥 -${dmg} HP`));
+            if (vis && vis.triggerCombatFx) vis.triggerCombatFx(body, true, popLabel);
+            lastTaunt = usedUlt ? 'Không thể nào! Đòn Tất Sát phá nát phòng tuyến của ta!' : (speedCrit ? 'Phản xạ Band 8.5+! Đòn chí mạng quá nhanh!' : 'Khá lắm! Nhưng trận chiến chưa kết thúc!');
           } else {
             combo = 0;
-            playerShields = Math.max(0, playerShields - 1);
-            lastTaunt = 'Ha! Caught you with a classic Band 6 trap!';
-            if (vis && vis.triggerCombatFx) vis.triggerCombatFx(body, false, '🛡️ -1 Khiên!');
+            const hitTrap = (skill === 'reading' && optIdx === activeTrapIdx);
+            const shieldLoss = hitTrap ? 1.5 : 1;
+            playerShields = Math.max(0, Number((playerShields - shieldLoss).toFixed(1)));
+            rage = Math.min(100, rage + 15); // minor comeback rage
+
+            // Errors Boss Mechanic: Hút Máu Ký Ức (+15 HP)
+            let healMsg = '';
+            if (skill === 'errors' && bossHp > 0) {
+              bossHp = Math.min(maxHp, bossHp + 15);
+              healMsg = ' · Boss hồi +15 HP!';
+              const hpFill = body.querySelector('.v104-hp-fill');
+              const hpTxt = body.querySelector('.v104-hp-txt');
+              if (hpFill) hpFill.style.width = `${Math.round((bossHp / maxHp) * 100)}%`;
+              if (hpTxt) hpTxt.textContent = `HP ${bossHp}/${maxHp}`;
+            }
+
+            if (canvasFx) canvasFx.playShieldShatter();
+            if (sfx) sfx.shieldHit();
+            if (vis && vis.triggerCombatFx) vis.triggerCombatFx(body, false, hitTrap ? '☠️ Bẫy -1.5 Khiên!' : '🛡️ -1 Khiên!');
+            lastTaunt = hitTrap ? 'Haha! Ngươi đạp trúng Bẫy Chữ Độc rồi!' : `Sập bẫy Band 6 rồi!${healMsg}`;
           }
 
           body.querySelectorAll('.v101-opt-btn').forEach((b, i) => {
+            b.classList.remove('v105-illusion-blur');
             if (item.options[i] === item.correctOption) b.classList.add('is-correct');
             else if (i === optIdx) b.classList.add('is-wrong');
           });
           const fb = body.querySelector('#v101SbFeedback');
-          fb.innerHTML = (ok ? (combo >= 3 ? '⚡ ĐÒN CHÍ MẠNG! ' : '💥 Trúng điểm yếu Boss! ') : '🛡️ Boss phản đòn (-1 Khiên)! ') + escapeHtml(item.explain);
+          fb.innerHTML = (ok ? '⚡ Chuẩn xác! ' : '🛡️ Boss phản đòn! ') + escapeHtml(item.explain);
           fb.className = 'v101-feedback ' + (ok ? 'is-ok' : 'is-err');
-          setTimeout(() => { idx++; renderBoss(); }, 1150);
+          setTimeout(() => { idx++; turnNum++; renderBoss(); }, 1150);
         });
       });
     }

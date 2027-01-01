@@ -9411,3 +9411,705 @@ body.dark-mode .v104-coin-pill {
   background: rgba(16, 185, 129, 0.22);
   color: #a7f3d0;
 }
+
+/* ==========================================================================
+ * v105.0 FLAGSHIP RPG BOSS ARENA (BACKDROPS, CANVAS FX, SKILLS, SPEED-CRIT, CHEST)
+ * ========================================================================== */
+.v105-topbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.v105-boss-tabs {
+  margin-bottom: 0 !important;
+}
+.v105-rush-tab {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.18), rgba(245, 158, 11, 0.28)) !important;
+  border-color: rgba(217, 119, 6, 0.45) !important;
+  color: #92400e !important;
+  font-weight: 800 !important;
+}
+.v105-rush-tab.is-active {
+  background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+  color: #ffffff !important;
+  border-color: #b45309 !important;
+}
+.v105-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.v105-diff-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.v105-diff-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1.5px solid rgba(100, 116, 139, 0.28);
+  background: #f8fafc;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.v105-diff-btn:hover {
+  border-color: #6366f1;
+  color: #4338ca;
+}
+.v105-diff-btn.is-active {
+  background: #4f46e5;
+  border-color: #4338ca;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
+}
+.v105-diff-btn.is-nightmare.is-active {
+  background: linear-gradient(135deg, #be123c, #7f1d1d);
+  border-color: #9f1239;
+  color: #fef2f2;
+  box-shadow: 0 3px 12px rgba(190, 18, 60, 0.36);
+}
+.v105-sfx-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1.5px solid rgba(100, 116, 139, 0.28);
+  background: #f1f5f9;
+  color: #334155;
+  cursor: pointer;
+}
+.v105-sfx-btn:hover {
+  background: #e2e8f0;
+}
+
+/* Layered RPG Arena Stage */
+.v105-boss-arena {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px !important;
+  padding: 12px 14px !important;
+  background: #0f172a !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+}
+.v105-boss-arena.is-phase2 {
+  border-color: rgba(239, 68, 68, 0.72) !important;
+  box-shadow: 0 12px 32px rgba(220, 38, 38, 0.32), inset 0 0 28px rgba(239, 68, 68, 0.18);
+}
+.v105-boss-arena.is-frozen {
+  border-color: rgba(56, 189, 248, 0.85) !important;
+  box-shadow: 0 12px 30px rgba(14, 165, 233, 0.35), inset 0 0 28px rgba(56, 189, 248, 0.22);
+}
+.v105-backdrop-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.v105-backdrop-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.v105-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+.v105-arena-foreground {
+  position: relative;
+  z-index: 3;
+}
+.v105-rush-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fef08a;
+  background: rgba(245, 158, 11, 0.24);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+.v105-boss-arena .v104-boss-id strong {
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+.v105-boss-arena .v104-boss-id small {
+  color: #cbd5e1 !important;
+}
+.v105-boss-arena .v104-hud-chip {
+  background: rgba(15, 23, 42, 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: #f8fafc !important;
+  backdrop-filter: blur(6px);
+}
+.v105-boss-arena .v104-hud-chip.is-crit {
+  background: rgba(245, 158, 11, 0.28) !important;
+  border-color: rgba(250, 204, 21, 0.65) !important;
+  color: #fef08a !important;
+}
+.v105-status-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.v105-mech-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.68);
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  color: #e2e8f0;
+}
+.v105-mech-badge.is-hot {
+  background: rgba(217, 119, 6, 0.26);
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fef3c7;
+}
+.v105-ult-armed-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #eab308, #f97316);
+  color: #111827;
+  animation: v105Pulse 0.9s infinite alternate;
+}
+@keyframes v105Pulse {
+  from { transform: scale(1); box-shadow: 0 0 8px rgba(250, 204, 21, 0.5); }
+  to { transform: scale(1.03); box-shadow: 0 0 16px rgba(250, 204, 21, 0.9); }
+}
+
+/* Boss 5 States Animations */
+.v104-boss-svg.is-state-stagger .v104-boss-float {
+  animation: v105Stagger 0.45s ease-in-out infinite alternate;
+}
+.v104-boss-svg.is-state-charge .v104-boss-float {
+  animation: v105Charge 0.35s ease-in-out infinite alternate;
+}
+.v104-boss-svg.is-state-defeated {
+  opacity: 0.32;
+  filter: grayscale(0.75) blur(1px);
+  transition: all 0.55s ease;
+}
+.v105-charge-ring {
+  transform-origin: 90px 72px;
+  animation: v105Spin 2.4s linear infinite;
+}
+.v105-stagger-stars {
+  animation: v105Stagger 0.5s ease-in-out infinite alternate;
+}
+@keyframes v105Stagger {
+  from { transform: translateX(-5px) rotate(-4deg); }
+  to { transform: translateX(5px) rotate(4deg); }
+}
+@keyframes v105Charge {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+@keyframes v105Spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* HP + Rage Dual Bars */
+.v105-bars-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+.v105-boss-arena .v104-hp-bar {
+  position: relative;
+  background: rgba(15, 23, 42, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.v105-boss-arena .v104-hp-txt {
+  color: #f8fafc !important;
+  font-weight: 800;
+  min-width: 82px;
+  text-align: right;
+}
+.v105-p2-marker {
+  position: absolute;
+  left: 40%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(254, 240, 138, 0.85);
+  z-index: 2;
+}
+.v105-rage-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.v105-rage-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.v105-rage-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+  transition: width 0.25s ease;
+}
+.v105-rage-fill.is-full {
+  background: linear-gradient(90deg, #facc15, #f97316, #ef4444);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
+}
+.v105-rage-txt {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #bae6fd;
+  min-width: 82px;
+  text-align: right;
+}
+.v105-boss-arena .v104-boss-taunt {
+  background: rgba(15, 23, 42, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #f1f5f9 !important;
+  margin-top: 8px;
+}
+
+/* 3 Active Skills Bar */
+.v105-skills-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+.v105-skill-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(99, 102, 241, 0.3);
+  background: linear-gradient(135deg, #f8fafc, #eef2ff);
+  color: #1e293b;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  text-align: center;
+}
+.v105-skill-btn:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(79, 70, 229, 0.18);
+}
+.v105-skill-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+.v105-skill-btn.is-ult:not(:disabled) {
+  background: linear-gradient(135deg, #fef08a, #f59e0b);
+  border-color: #d97706;
+  color: #451a03;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+}
+.v105-skill-btn.is-ult.is-armed {
+  opacity: 1;
+  filter: none;
+  background: linear-gradient(135deg, #f97316, #dc2626);
+  color: #ffffff;
+  border-color: #fca5a5;
+}
+.v105-skill-btn.is-purge:not(:disabled) {
+  background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+  border-color: #7c3aed;
+  color: #4c1d95;
+}
+.v105-skill-btn.is-freeze:not(:disabled) {
+  background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+  border-color: #0284c7;
+  color: #0c4a6e;
+}
+.v105-sk-ico { font-size: 16px; line-height: 1; }
+.v105-sk-name { font-size: 11.5px; font-weight: 800; line-height: 1.2; }
+.v105-sk-cost { font-size: 10px; font-weight: 700; opacity: 0.8; }
+
+/* Speed-Crit Live Timer Bar */
+.v105-speed-bar {
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1.5px solid rgba(148, 163, 184, 0.25);
+}
+.v105-speed-track {
+  height: 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin-bottom: 5px;
+}
+.v105-speed-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.06s linear;
+  background: linear-gradient(90deg, #10b981, #eab308);
+}
+.v105-speed-bar.is-normal .v105-speed-fill {
+  background: linear-gradient(90deg, #6366f1, #3b82f6);
+}
+.v105-speed-bar.is-danger .v105-speed-fill {
+  background: #ef4444;
+}
+.v105-speed-bar.is-frozen {
+  background: #ecfeff;
+  border-color: #38bdf8;
+}
+.v105-speed-bar.is-frozen .v105-speed-fill {
+  background: linear-gradient(90deg, #06b6d4, #38bdf8);
+}
+.v105-speed-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #0f766e;
+}
+.v105-speed-bar.is-normal .v105-speed-label { color: #4338ca; }
+.v105-speed-bar.is-danger .v105-speed-label { color: #dc2626; }
+.v105-speed-bar.is-frozen .v105-speed-label { color: #0369a1; }
+
+.v105-hint-box {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: #ecfeff;
+  border: 1.5px solid #38bdf8;
+  color: #0c4a6e;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.v105-hint-box.hidden { display: none; }
+
+/* Option Mechanics: Eliminated, Trap Aura, Illusion Blur */
+.v101-opt-btn.is-eliminated {
+  opacity: 0.25 !important;
+  text-decoration: line-through;
+  pointer-events: none;
+  transform: scale(0.98);
+}
+.v101-opt-btn.v105-trap-aura {
+  border-style: dashed;
+  border-color: rgba(225, 29, 72, 0.45);
+}
+.v105-trap-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(225, 29, 72, 0.14);
+  color: #be123c;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.v101-opt-btn.v105-illusion-blur {
+  filter: blur(3px);
+  transition: filter 0.2s ease;
+}
+.v101-opt-btn.v105-illusion-blur:hover,
+.v101-opt-btn.v105-illusion-blur:focus {
+  filter: blur(0);
+}
+
+/* Victory Loot Chest & Finisher Card */
+.v105-slayer-pill {
+  display: inline-block;
+  margin: 4px 0 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+}
+.v105-chest-stage {
+  margin: 14px 0;
+}
+.v105-chest-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  border: 2px dashed #f59e0b;
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  color: #78350f;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.v105-chest-btn:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 10px 24px rgba(245, 158, 11, 0.28);
+}
+.v105-chest-icon {
+  font-size: 40px;
+  animation: v105Pulse 1.1s infinite alternate;
+}
+.v105-chest-btn strong { font-size: 15px; font-weight: 800; }
+.v105-chest-btn small { font-size: 12px; opacity: 0.85; }
+.v105-loot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+.v105-loot-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border-radius: 13px;
+  background: #f8fafc;
+  border: 1.5px solid rgba(148, 163, 184, 0.26);
+}
+.v105-loot-item.is-coins {
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+  border-color: #34d399;
+}
+.v105-loot-item span { font-size: 22px; }
+.v105-loot-item strong { font-size: 15px; font-weight: 900; color: #0f172a; }
+.v105-loot-item small { font-size: 11px; color: #64748b; }
+.v105-finisher-card {
+  margin: 10px 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+  border: 1.5px solid rgba(99, 102, 241, 0.32);
+  text-align: left;
+}
+.v105-finisher-head {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #4f46e5;
+  margin-bottom: 4px;
+}
+.v105-finisher-txt {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1e1b4b;
+  margin-bottom: 8px;
+  line-height: 1.45;
+}
+.v105-finisher-save-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: none;
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v105-finisher-save-btn:disabled {
+  background: #10b981;
+  cursor: default;
+}
+.v105-story-btn {
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1.5px solid #f59e0b;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #78350f;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Dark Mode Overrides for v105.0 */
+body.dark-mode .v105-diff-btn,
+[data-theme="dark"] .v105-diff-btn,
+body.dark-mode .v105-sfx-btn,
+[data-theme="dark"] .v105-sfx-btn {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.32);
+}
+body.dark-mode .v105-rush-tab,
+[data-theme="dark"] .v105-rush-tab {
+  color: #fef08a !important;
+}
+body.dark-mode .v105-skill-btn,
+[data-theme="dark"] .v105-skill-btn {
+  background: #1e293b;
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.32);
+}
+body.dark-mode .v105-skill-btn.is-purge:not(:disabled) {
+  background: rgba(124, 58, 237, 0.28);
+  color: #ede9fe;
+}
+body.dark-mode .v105-skill-btn.is-freeze:not(:disabled) {
+  background: rgba(2, 132, 199, 0.28);
+  color: #e0f2fe;
+}
+body.dark-mode .v105-speed-bar,
+[data-theme="dark"] .v105-speed-bar {
+  background: #0f172a;
+  border-color: rgba(148, 163, 184, 0.28);
+}
+body.dark-mode .v105-speed-track { background: #1e293b; }
+body.dark-mode .v105-speed-label { color: #34d399; }
+body.dark-mode .v105-speed-bar.is-normal .v105-speed-label { color: #a5b4fc; }
+body.dark-mode .v105-speed-bar.is-frozen { background: rgba(14, 165, 233, 0.16); }
+body.dark-mode .v105-speed-bar.is-frozen .v105-speed-label { color: #7dd3fc; }
+body.dark-mode .v105-hint-box {
+  background: rgba(14, 165, 233, 0.16);
+  color: #e0f2fe;
+}
+body.dark-mode .v105-chest-btn {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(180, 83, 9, 0.28));
+  color: #fef3c7;
+}
+body.dark-mode .v105-loot-item {
+  background: #1e293b;
+  border-color: rgba(148, 163, 184, 0.28);
+}
+body.dark-mode .v105-loot-item.is-coins {
+  background: rgba(16, 185, 129, 0.22);
+}
+body.dark-mode .v105-loot-item strong { color: #f8fafc; }
+body.dark-mode .v105-loot-item small { color: #cbd5e1; }
+body.dark-mode .v105-finisher-card {
+  background: rgba(79, 70, 229, 0.2);
+  border-color: rgba(129, 140, 248, 0.4);
+}
+body.dark-mode .v105-finisher-head { color: #a5b4fc; }
+body.dark-mode .v105-finisher-txt { color: #f8fafc; }
+body.dark-mode .v105-trap-tag {
+  background: rgba(244, 63, 94, 0.26);
+  color: #fda4af;
+}
+
+/* Mobile Responsive (<= 520px, 0px overflow) */
+@media (max-width: 520px) {
+  .v105-skills-bar {
+    gap: 5px;
+  }
+  .v105-skill-btn {
+    padding: 7px 4px;
+  }
+  .v105-sk-name { font-size: 10.5px; }
+  .v105-loot-grid {
+    gap: 6px;
+  }
+  .v105-boss-arena {
+    padding: 10px 10px !important;
+  }
+  .v105-diff-btn {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+}
+
+/* v105.0 Visual Polish Pass — Compact Above-the-Fold Arena + Crisp Readability */
+.v105-boss-arena {
+  padding: 10px 12px !important;
+}
+.v105-boss-arena .v104-boss-stage-center {
+  min-height: 100px !important;
+  margin: 0 !important;
+}
+.v105-boss-arena .v104-boss-svg {
+  width: 138px !important;
+  height: 106px !important;
+}
+.v105-boss-arena .v104-boss-taunt {
+  padding: 4px 10px !important;
+  font-size: 11.5px !important;
+  margin-top: 6px !important;
+}
+.v105-skills-bar {
+  margin: 7px 0 6px !important;
+  gap: 6px !important;
+}
+.v105-skill-btn {
+  flex-direction: row !important;
+  justify-content: center;
+  gap: 6px !important;
+  padding: 6px 8px !important;
+  min-height: 36px;
+}
+.v105-skill-btn:disabled {
+  opacity: 0.64 !important;
+  filter: grayscale(0.22) !important;
+}
+.v105-sk-cost {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+}
+body.dark-mode .v105-sk-cost,
+[data-theme="dark"] .v105-sk-cost {
+  background: rgba(255, 255, 255, 0.12);
+}
+.v105-speed-bar {
+  padding: 5px 10px !important;
+  margin-bottom: 7px !important;
+}
+.v105-q-prompt {
+  margin-bottom: 7px !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+}
+@media (max-width: 520px) {
+  .v105-boss-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .v105-boss-tabs .v100-stage-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .v105-skill-btn {
+    flex-direction: column !important;
+    gap: 2px !important;
+    padding: 6px 4px !important;
+  }
+  .v105-boss-arena .v104-boss-svg {
+    width: 118px !important;
+    height: 92px !important;
+  }
+  .v105-boss-arena .v104-boss-stage-center {
+    min-height: 88px !important;
+  }
+}
