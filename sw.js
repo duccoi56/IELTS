@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v90.40-20261231-260fae';
+const BUILD_VERSION = 'v90.40-20270101-e83adb';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -29,6 +29,8 @@ const CORE_ASSETS = [
   './assets/modules/content-enrichment-v90-colloc.js',
   './assets/modules/content-enrichment-v90-spk3.js',
   './assets/modules/listening-audio-manifest-v90.js',
+  './assets/modules/cambridge-loader.js',
+  './assets/modules/cambridge-20.js',
   './assets/mock-writing-data-v82.js',
   './assets/legacy-runtime.js',
   './assets/i18n-en-academic.js',
@@ -94,7 +96,7 @@ self.addEventListener('fetch', (event) => {
   if (!isSameOrigin && !isAllowedCdn) return;
   // Bypass Service Worker for MP3 streams so iOS Safari Range (206) seeking works cleanly
   // and tracks are cached once in IndexedDB via Kho Audio instead of duplicated in CacheStorage
-  if (url.pathname.endsWith('.mp3')) return;
+  if (/\.(mp3|m4a|wav|ogg)$/i.test(url.pathname)) return;
 
   event.respondWith(
     caches.match(event.request).then((cached) => {

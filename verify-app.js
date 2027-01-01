@@ -790,6 +790,204 @@ console.log('\n20. Checking v90.39 Playbook routing, Roadmap section sync, Spiky
   else fail('v90.39 checks failed: ' + errs.join('; '));
 }
 
+
+// ==================== SUITE 21: ĐỢT 0 — CAMBRIDGE MODULAR LOADER, .M4A/.MP3 AUDIO & MOCK FILTER ====================
+console.log('\n21. Checking Đợt 0 Cambridge Loader framework, .m4a/.mp3 audio support & book validator...');
+try {
+  const loaderPath = path.join(ROOT, 'assets/modules/cambridge-loader.js');
+  const lamPath = path.join(ROOT, 'assets/modules/listening-audio-manifest-v90.js');
+  const swText21 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const htmlText21 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const amJson21 = JSON.parse(fs.readFileSync(path.join(ROOT, 'audio-manifest.json'), 'utf8'));
+
+  if (!fs.existsSync(loaderPath)) {
+    fail('Missing assets/modules/cambridge-loader.js');
+  } else {
+    const loaderCode = fs.readFileSync(loaderPath, 'utf8');
+    const wiredHtml = htmlText21.includes('./assets/modules/cambridge-loader.js');
+    const wiredSw = swText21.includes("'./assets/modules/cambridge-loader.js'");
+    const hasFilterUI = loaderCode.includes('cambridgeSourceFilterBar') && loaderCode.includes('cambridgeLocalPackInput');
+    if (wiredHtml && wiredSw && hasFilterUI) {
+      pass('cambridge-loader.js wired in index.html, sw.js CORE_ASSETS & Mock Center filter UI');
+    } else {
+      fail(`cambridge-loader wiring incomplete: html=${wiredHtml}, sw=${wiredSw}, filterUI=${hasFilterUI}`);
+    }
+
+    const swAudioBypassOk = /\(mp3\|m4a\|wav\|ogg\)/.test(swText21);
+    const amFormatsOk = Array.isArray(amJson21.supportedFormats) && amJson21.supportedFormats.includes('.mp3') && amJson21.supportedFormats.includes('.m4a');
+    if (swAudioBypassOk && amFormatsOk) {
+      pass('sw.js Range bypass & audio-manifest.json support both .mp3 and .m4a');
+    } else {
+      fail(`Multi-format audio config failed: swBypass=${swAudioBypassOk}, manifestFormats=${amFormatsOk}`);
+    }
+
+    // End-to-end VM sandbox test for listening-audio-manifest-v90.js + cambridge-loader.js
+    const noop = () => {};
+    const simWin = {
+      addEventListener: noop,
+      dispatchEvent: noop,
+      READING_PASSAGES: [],
+      FULL_LISTENING_SECTIONS: [],
+      FULL_LISTENING_TESTS: [],
+      SPEAKING_TOPICS: [],
+      MOCK_TESTS: { mock1: { id: 'mock1', name: 'Studio Mock 1' } },
+      MOCK_WRITING_PROMPTS_V82: { t1: [], t2: [] },
+      __INLINE_SKILL_DATA__: { listening: () => ({ LISTENING_EXERCISES: [], FULL_LISTENING_SECTIONS: [], FULL_LISTENING_TESTS: [] }) }
+    };
+    const stubDoc = {
+      readyState: 'complete',
+      addEventListener: noop,
+      getElementById: () => null,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      head: { appendChild: noop },
+      createElement: () => ({ setAttribute: noop, appendChild: noop, querySelector: () => null, querySelectorAll: () => [], classList: { toggle: noop, add: noop, remove: noop } })
+    };
+    const simCtx = {
+      window: simWin,
+      globalThis: simWin,
+      document: stubDoc,
+      console: { log: noop, warn: noop, error: noop },
+      setTimeout: noop,
+      READING_PASSAGES: simWin.READING_PASSAGES,
+      FULL_LISTENING_SECTIONS: simWin.FULL_LISTENING_SECTIONS,
+      FULL_LISTENING_TESTS: simWin.FULL_LISTENING_TESTS,
+      SPEAKING_TOPICS: simWin.SPEAKING_TOPICS,
+      MOCK_TESTS: simWin.MOCK_TESTS
+    };
+    vm.runInNewContext(fs.readFileSync(lamPath, 'utf8'), simCtx);
+    vm.runInNewContext(loaderCode, simCtx);
+
+    const audioApi = simWin.LISTENING_AUDIO_V90;
+    const camApi = simWin.CAMBRIDGE_REGISTRY_V1;
+    const mimeOk = audioApi && audioApi.inferAudioMime('.m4a') === 'audio/mp4' && audioApi.inferAudioMime('.mp3') === 'audio/mpeg';
+
+    // Synthetic 40R + 40L valid book
+    const makeRQs = (prefix, count, quote) => Array.from({ length: count }, (_, i) => ({
+      id: `${prefix}-q${i + 1}`, type: 'True / False / Not Given', inputType: 'radio',
+      text: `Question ${i + 1}`, answer: 'TRUE', evidenceQuote: quote
+    }));
+    const makeLQs = (prefix, count) => Array.from({ length: count }, (_, i) => ({
+      id: `${prefix}-q${i + 1}`, type: 'Form / Note Completion', inputType: 'text',
+      text: `Listening Q${i + 1}`, answer: 'test'
+    }));
+    const syntheticBook = {
+      id: 'cam99',
+      bookNumber: 99,
+      title: 'Cambridge IELTS 99 (Synthetic Test)',
+      audioFormat: '.m4a',
+      readingPassages: [
+        { id: 'cam99-t1-p1', title: 'P1', paragraphs: [{ id: 'A', text: 'The quick brown fox jumps over the lazy dog.' }], questions: makeRQs('r1', 13, 'quick brown fox') },
+        { id: 'cam99-t1-p2', title: 'P2', paragraphs: [{ id: 'A', text: 'Marine ecosystems adapt to rising temperatures.' }], questions: makeRQs('r2', 13, 'Marine ecosystems adapt') },
+        { id: 'cam99-t1-p3', title: 'P3', paragraphs: [{ id: 'A', text: 'Urban architecture shapes community resilience.' }], questions: makeRQs('r3', 14, 'Urban architecture shapes') }
+      ],
+      listeningSections: [
+        { id: 'cam99-t1-s1', part: 'Part 1', title: 'S1', turns: [], questions: makeLQs('l1', 10) },
+        { id: 'cam99-t1-s2', part: 'Part 2', title: 'S2', turns: [], questions: makeLQs('l2', 10) },
+        { id: 'cam99-t1-s3', part: 'Part 3', title: 'S3', turns: [], questions: makeLQs('l3', 10) },
+        { id: 'cam99-t1-s4', part: 'Part 4', title: 'S4', turns: [], questions: makeLQs('l4', 10) }
+      ],
+      listeningTests: [{ id: 'cam99-t1-full', name: 'Cam 99 Test 1', sectionIds: ['cam99-t1-s1', 'cam99-t1-s2', 'cam99-t1-s3', 'cam99-t1-s4'] }],
+      writingTask1: [{ id: 'cam99-t1-wt1', title: 'Chart', prompt: 'Describe chart' }],
+      writingTask2: [{ id: 'cam99-t1-wt2', title: 'Essay', prompt: 'Discuss both views' }],
+      speakingTopics: [{ id: 'cam99-t1-spk', title: 'Travel', part1: [], part2: {}, part3: [] }],
+      mockTests: [{
+        id: 'cam99-t1',
+        name: 'Cambridge 99 — Test 1',
+        readingIds: ['cam99-t1-p1', 'cam99-t1-p2', 'cam99-t1-p3'],
+        listeningIds: ['cam99-t1-s1', 'cam99-t1-s2', 'cam99-t1-s3', 'cam99-t1-s4'],
+        writingTask1Id: 'cam99-t1-wt1',
+        writingTask2Id: 'cam99-t1-wt2'
+      }],
+      audioEntries: {
+        'cam99-t1-s1': { file: 'cam99/T1_S1.m4a', ext: '.m4a' },
+        'cam99-t1-s2': { ext: '.m4a' }
+      }
+    };
+
+    const regOk = camApi.registerBook(syntheticBook, { strictCounts: true });
+    const m4aUrl1 = audioApi.resolveCloudUrl('cam99-t1-s1');
+    const m4aUrl2 = audioApi.resolveCloudUrl('cam99-t1-s2');
+    const catalogHasCam = audioApi.getCanonicalCatalog().byId['cam99-t1-s1'] != null;
+
+    // Collision guard test (must reject Studio mock1)
+    const collisionRes = camApi.registerBook({
+      id: 'cam98', bookNumber: 98, title: 'Bad Collision',
+      mockTests: [{ id: 'mock1', name: 'Illegal Overwrite', readingIds: [], listeningIds: [] }]
+    });
+
+    // Bad evidenceQuote test (must reject non-verbatim quote)
+    const badQuoteRes = camApi.registerBook({
+      id: 'cam97', bookNumber: 97, title: 'Bad Quote',
+      readingPassages: [{
+        id: 'cam97-p1', title: 'P1',
+        paragraphs: [{ id: 'A', text: 'Only apples and oranges grow here.' }],
+        questions: [{ id: 'q1', evidenceQuote: 'bananas grow on mars' }]
+      }]
+    });
+
+    if (
+      mimeOk && regOk.ok &&
+      simWin.READING_PASSAGES.length === 3 &&
+      simWin.FULL_LISTENING_SECTIONS.length === 4 &&
+      Boolean(simWin.MOCK_TESTS['cam99-t1']) &&
+      m4aUrl1.endsWith('/cam99/T1_S1.m4a') &&
+      m4aUrl2.endsWith('/cam99-t1-s2.m4a') &&
+      catalogHasCam &&
+      !collisionRes.ok &&
+      !badQuoteRes.ok
+    ) {
+      pass('Cambridge loader end-to-end VM test passed (40R/40L merge, .m4a URL/MIME, Studio ID guard, evidenceQuote guard)');
+    } else {
+      fail(`Cambridge loader VM test failed: mimeOk=${mimeOk}, regOk=${regOk.ok}, m4a1=${m4aUrl1}, m4a2=${m4aUrl2}, cat=${catalogHasCam}, colRejected=${!collisionRes.ok}, quoteRejected=${!badQuoteRes.ok}`);
+    }
+
+    // Auto-audit any installed assets/modules/cambridge-*.js book modules
+    const modDir = path.join(ROOT, 'assets/modules');
+    const bookFiles = fs.readdirSync(modDir)
+      .filter(f => /^cambridge-[a-z0-9_-]+\.js$/i.test(f) && f !== 'cambridge-loader.js')
+      .sort();
+    if (bookFiles.length === 0) {
+      pass('Cambridge book modules audit ready (0 book modules installed yet — Đợt 0 baseline)');
+    } else {
+      const bookErrs = [];
+      for (const bf of bookFiles) {
+        try {
+          const bWin = {
+            addEventListener: noop, dispatchEvent: noop,
+            READING_PASSAGES: [], FULL_LISTENING_SECTIONS: [], FULL_LISTENING_TESTS: [],
+            SPEAKING_TOPICS: [], MOCK_TESTS: {}, MOCK_WRITING_PROMPTS_V82: { t1: [], t2: [] }
+          };
+          const bCtx = {
+            window: bWin, globalThis: bWin, console: { log: noop, warn: noop, error: noop }, setTimeout: noop,
+            READING_PASSAGES: bWin.READING_PASSAGES, FULL_LISTENING_SECTIONS: bWin.FULL_LISTENING_SECTIONS,
+            FULL_LISTENING_TESTS: bWin.FULL_LISTENING_TESTS, SPEAKING_TOPICS: bWin.SPEAKING_TOPICS,
+            MOCK_TESTS: bWin.MOCK_TESTS
+          };
+          vm.runInNewContext(loaderCode, bCtx);
+          vm.runInNewContext(fs.readFileSync(path.join(modDir, bf), 'utf8'), bCtx);
+          const loaded = bWin.CAMBRIDGE_REGISTRY_V1.listBooks();
+          if (!loaded.length) bookErrs.push(`${bf}: did not register any Cambridge book`);
+          loaded.forEach(meta => {
+            const rec = bWin.CAMBRIDGE_REGISTRY_V1.getBook(meta.id);
+            const v = bWin.CAMBRIDGE_REGISTRY_V1.validateBookSpec(rec.spec, { strictCounts: true, allowOverwriteSameBook: true });
+            if (!v.valid) bookErrs.push(`${bf} (${meta.id}): ${v.errors.join('; ')}`);
+          });
+        } catch (be) {
+          bookErrs.push(`${bf}: ${be.message}`);
+        }
+      }
+      if (bookErrs.length === 0) {
+        pass(`All ${bookFiles.length} Cambridge book module(s) passed strict 40R/40L & verbatim evidenceQuote audit`);
+      } else {
+        fail(`Cambridge book module audit issues: ${bookErrs.join(' | ')}`);
+      }
+    }
+  }
+} catch (e) {
+  fail(`Suite 21 Cambridge Loader verification error: ${e.message}`);
+}
+
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
 if (failed > 0) {
   console.error('\nFailed checks:');

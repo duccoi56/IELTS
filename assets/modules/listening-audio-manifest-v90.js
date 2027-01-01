@@ -56,6 +56,42 @@
     return clean;
   }
 
+  const runtimeAudioEntries = Object.create(null);
+
+  function normalizeAudioExt(ext, fallback) {
+    const raw = String(ext || fallback || '.mp3').trim().toLowerCase();
+    if (!raw) return '.mp3';
+    return raw.startsWith('.') ? raw : ('.' + raw);
+  }
+
+  function inferAudioExt(urlOrName, fallbackExt) {
+    const clean = String(urlOrName || '').split('#')[0].split('?')[0].trim().toLowerCase();
+    const m = clean.match(/\.(m4a|mp4|mp3|ogg|wav|aac|webm)$/);
+    if (m) return '.' + (m[1] === 'mp4' ? 'm4a' : m[1]);
+    return normalizeAudioExt(fallbackExt, '.mp3');
+  }
+
+  function inferAudioMime(extOrName) {
+    const ext = inferAudioExt(extOrName, '.mp3');
+    if (ext === '.m4a' || ext === '.mp4' || ext === '.aac') return 'audio/mp4';
+    if (ext === '.ogg') return 'audio/ogg';
+    if (ext === '.wav') return 'audio/wav';
+    if (ext === '.webm') return 'audio/webm';
+    return 'audio/mpeg';
+  }
+
+  function registerRuntimeAudioEntries(entriesMap) {
+    if (!entriesMap || typeof entriesMap !== 'object') return 0;
+    let count = 0;
+    Object.keys(entriesMap).forEach(k => {
+      const key = String(k || '').trim().toLowerCase();
+      if (!key) return;
+      runtimeAudioEntries[key] = entriesMap[k];
+      count++;
+    });
+    return count;
+  }
+
   function getCanonicalCatalog() {
     const data = window.__INLINE_SKILL_DATA__ && typeof window.__INLINE_SKILL_DATA__.listening === 'function'
       ? window.__INLINE_SKILL_DATA__.listening()
@@ -79,6 +115,40 @@
       name: String(ft.name || ft.id || ''),
       sectionIds: Array.isArray(ft.sectionIds) ? ft.sectionIds.slice() : []
     }));
+    const seenSec = new Set(sections.map(s => s.id.toLowerCase()));
+    const runtimeSections = (typeof FULL_LISTENING_SECTIONS !== 'undefined' && Array.isArray(FULL_LISTENING_SECTIONS))
+      ? FULL_LISTENING_SECTIONS
+      : (Array.isArray(window.FULL_LISTENING_SECTIONS) ? window.FULL_LISTENING_SECTIONS : []);
+    if (runtimeSections.length) {
+      runtimeSections.forEach(sec => {
+        const sid = String((sec && sec.id) || '').trim();
+        if (!sid || seenSec.has(sid.toLowerCase())) return;
+        seenSec.add(sid.toLowerCase());
+        sections.push({
+          id: sid,
+          title: String(sec.title || sid),
+          part: String(sec.part || ''),
+          group: sec._sourceType === 'cambridge' ? 'cambridge' : 'fulltest',
+          turnsCount: Array.isArray(sec.turns) ? sec.turns.length : 0
+        });
+      });
+    }
+    const seenFt = new Set(fullTests.map(ft => ft.id.toLowerCase()));
+    const runtimeFullTests = (typeof FULL_LISTENING_TESTS !== 'undefined' && Array.isArray(FULL_LISTENING_TESTS))
+      ? FULL_LISTENING_TESTS
+      : (Array.isArray(window.FULL_LISTENING_TESTS) ? window.FULL_LISTENING_TESTS : []);
+    if (runtimeFullTests.length) {
+      runtimeFullTests.forEach(ft => {
+        const fid = String((ft && ft.id) || '').trim();
+        if (!fid || seenFt.has(fid.toLowerCase())) return;
+        seenFt.add(fid.toLowerCase());
+        fullTests.push({
+          id: fid,
+          name: String(ft.name || fid),
+          sectionIds: Array.isArray(ft.sectionIds) ? ft.sectionIds.slice() : []
+        });
+      });
+    }
     const all = sections.concat(exercises);
     const byId = Object.create(null);
     all.forEach(item => { byId[item.id.toLowerCase()] = item; });
@@ -118,7 +188,7 @@
       id: key,
       blob: blob,
       size: Number(blob.size || 0),
-      mimeType: String(blob.type || (meta && meta.mimeType) || 'audio/mpeg'),
+      mimeType: String(blob.type || (meta && meta.mimeType) || inferAudioMime((meta && meta.fileName) || '.mp3')),
       fileName: String((meta && meta.fileName) || (key + '.mp3')),
       source: String((meta && meta.source) || 'local'),
       savedAt: Date.now()
@@ -209,16 +279,43 @@
   }
 
   // ==================== 3-TIER AUDIO RESOLUTION ====================
+  function resolveEntryToUrl(entry, id, config) {
+    if (!entry) return '';
+    if (typeof entry === 'string') {
+      const s = entry.trim();
+      if (!s) return '';
+      if (/^(https?:\/\/|\.{1,2}\/|\/)/i.test(s)) return s;
+      return config.baseUrl ? (config.baseUrl + '/' + s.replace(/^\/+/, '')) : s;
+    }
+    if (typeof entry === 'object') {
+      if (entry.url && String(entry.url).trim()) return String(entry.url).trim();
+      const base = String(entry.baseUrl || config.baseUrl || '').replace(/\/+$/, '');
+      if (entry.file && String(entry.file).trim()) {
+        const f = String(entry.file).trim();
+        if (/^(https?:\/\/|\.{1,2}\/|\/)/i.test(f)) return f;
+        return base ? (base + '/' + f.replace(/^\/+/, '')) : f;
+      }
+      if (entry.ext && String(entry.ext).trim() && base) {
+        return base + '/' + encodeURIComponent(id) + normalizeAudioExt(entry.ext, config.ext);
+      }
+    }
+    return '';
+  }
+
   function resolveCloudUrl(id, cfg) {
     const key = String(id || '').trim().toLowerCase();
     const config = cfg || loadConfig();
     if (config.entries) {
       const direct = config.entries[id] || config.entries[key];
-      if (direct && typeof direct === 'string' && direct.trim()) return direct.trim();
-      if (direct && typeof direct === 'object' && direct.url && String(direct.url).trim()) return String(direct.url).trim();
+      const resolved = resolveEntryToUrl(direct, id, config);
+      if (resolved) return resolved;
+    }
+    if (runtimeAudioEntries[key]) {
+      const rtResolved = resolveEntryToUrl(runtimeAudioEntries[key], id, config);
+      if (rtResolved) return rtResolved;
     }
     if (config.baseUrl) {
-      return config.baseUrl + '/' + encodeURIComponent(id) + config.ext;
+      return config.baseUrl + '/' + encodeURIComponent(id) + normalizeAudioExt(config.ext, '.mp3');
     }
     return '';
   }
@@ -255,11 +352,13 @@
             const blobMime = String((blob && blob.type) || '').toLowerCase();
             const isValidAudio = blob && blob.size > 512 && !blobMime.includes('text/html') && !blobMime.includes('text/plain');
             if (isValidAudio) {
+              const resolvedExt = inferAudioExt(cloudUrl, cfg.ext);
+              const resolvedMime = blob.type || inferAudioMime(resolvedExt);
               if (cfg.autoCache) {
-                await putTrack(key, blob, { fileName: id + cfg.ext, source: 'cloud', mimeType: blob.type || 'audio/mpeg' });
-                return { tier: 'offline', source: 'cloud-cached', blob, fileName: id + cfg.ext, size: blob.size, cached: true };
+                await putTrack(key, blob, { fileName: id + resolvedExt, source: 'cloud', mimeType: resolvedMime });
+                return { tier: 'offline', source: 'cloud-cached', blob, fileName: id + resolvedExt, size: blob.size, cached: true };
               }
-              return { tier: 'cloud', source: 'cloud', blob, url: cloudUrl, fileName: id + cfg.ext, cached: false };
+              return { tier: 'cloud', source: 'cloud', blob, url: cloudUrl, fileName: id + resolvedExt, cached: false };
             }
           }
           markTrackFailed(key);
@@ -267,7 +366,7 @@
           // Network/CORS failure -> gracefully fall back to Tier 3 TTS
         }
       } else if (!isTrackFailed(key)) {
-        return { tier: 'cloud', source: 'cloud-url', url: cloudUrl, fileName: id + cfg.ext, cached: false };
+        return { tier: 'cloud', source: 'cloud-url', url: cloudUrl, fileName: id + inferAudioExt(cloudUrl, cfg.ext), cached: false };
       }
     }
 
@@ -789,7 +888,7 @@
         target = catalog.byId[currentId.toLowerCase()];
       }
       if (target) {
-        await putTrack(target.id, file, { fileName: file.name, source: 'local', mimeType: file.type || 'audio/mpeg' });
+        await putTrack(target.id, file, { fileName: file.name, source: 'local', mimeType: file.type || inferAudioMime(file.name) });
         matched++;
       } else {
         unmatched.push(file.name);
@@ -963,7 +1062,7 @@
           '<div class="font-extrabold">1. Nạp hàng loạt MP3/M4A từ thiết bị (Lưu bền vững trong IndexedDB)</div>' +
           '<div class="text-[11px] opacity-80">Đặt tên file trùng ID bài (vd: <code>l-full-s1.mp3</code>, <code>l0-sec1f.mp3</code>) để tự khớp hàng loạt; hoặc chọn 1 file để gắn cho bài đang mở. Không bị mất sau khi tải lại trang.</div>' +
           '<div class="flex flex-wrap items-center gap-2">' +
-            '<label class="v90-audio-btn is-primary cursor-pointer">📂 Chọn nhiều file MP3/M4A<input id="v90BulkAudioInput" type="file" accept="audio/*" multiple class="hidden" /></label>' +
+            '<label class="v90-audio-btn is-primary cursor-pointer">📂 Chọn nhiều file MP3/M4A<input id="v90BulkAudioInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple class="hidden" /></label>' +
             (cachedMeta.length ? '<button type="button" id="v90ClearAudioCacheBtn" class="v90-audio-btn is-danger">🗑 Xóa toàn bộ cache (' + formatBytes(totalBytes) + ')</button>' : '') +
           '</div>' +
         '</div>' +
@@ -1344,6 +1443,9 @@
     getCanonicalCatalog,
     resolveCloudUrl,
     resolveTrackV90,
+    registerRuntimeAudioEntries,
+    inferAudioExt,
+    inferAudioMime,
     putTrack,
     getTrack,
     deleteTrack,

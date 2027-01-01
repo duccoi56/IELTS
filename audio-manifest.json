@@ -1290,5 +1290,10 @@
         70.26
       ]
     }
-  }
+  },
+  "supportedFormats": [
+    ".mp3",
+    ".m4a"
+  ],
+  "cambridgeNote": "Hỗ trợ đồng thời .mp3 (Studio, Cam 18/19/21) và .m4a (Cam 20) qua các trường per-entry { url | file | ext }."
 }
