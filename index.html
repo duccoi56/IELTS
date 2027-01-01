@@ -1090,44 +1090,64 @@
               </div>
             </div>
 
-            <div id="vocabCardTapArea" class="text-center py-4 space-y-2 cursor-pointer select-none rounded-xl hover:bg-slate-50/70 transition-colors" title="Chạm để lật xem nghĩa">
-              <div class="flex items-center justify-center gap-2">
-                <h3 id="cardWord" class="text-2xl sm:text-3xl font-extrabold text-slate-900"></h3>
-                <button type="button" id="speakWordBtn" class="p-2 rounded-full bg-brand-50 text-brand-600 hover:bg-brand-100 transition-colors" title="Nghe phát âm" aria-label="Nghe phát âm từ vựng">
-                  <i data-lucide="volume-2" class="w-5 h-5"></i>
-                </button>
-              </div>
-              <p id="cardIpa" class="text-sm font-mono text-slate-500"></p>
-              <div class="flex flex-wrap items-center justify-center gap-2">
-                <span id="cardBandBadge" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700"></span>
-                <span id="cardRegisterBadge" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700"></span>
-                <span id="cardSrsBadge" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Chưa ôn SRS</span>
-                <span id="cardFrontOveruseBadgeV82" class="hidden inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">⚠️ Dễ lạm dụng &gt;7.0</span>
-              </div>
-            </div>
+            <div id="vocabFlipStage" class="v95-flip-stage">
+              <div id="vocabFlipInner" class="v95-flip-inner">
+                <!-- MẶT TRƯỚC -->
+                <div id="vocabCardTapArea" class="v95-flip-face v95-flip-front text-center cursor-pointer select-none" title="Chạm vào thẻ để lật sang mặt sau">
+                  <div class="v95-face-cue">
+                    <span class="v95-face-pill">Mặt trước</span>
+                    <span class="v95-face-hint">Chạm để lật ↻</span>
+                  </div>
+                  <div class="v95-front-center space-y-2.5">
+                    <div class="flex items-center justify-center gap-2">
+                      <h3 id="cardWord" class="text-2xl sm:text-3xl font-extrabold text-slate-900"></h3>
+                      <button type="button" id="speakWordBtn" class="p-2 rounded-full bg-brand-50 text-brand-600 hover:bg-brand-100 transition-colors" title="Nghe phát âm" aria-label="Nghe phát âm từ vựng">
+                        <i data-lucide="volume-2" class="w-5 h-5"></i>
+                      </button>
+                    </div>
+                    <p id="cardIpa" class="text-sm font-mono text-slate-500"></p>
+                    <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                      <span id="cardBandBadge" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700"></span>
+                      <span id="cardRegisterBadge" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700"></span>
+                      <span id="cardSrsBadge" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Chưa ôn SRS</span>
+                      <span id="cardFrontOveruseBadgeV82" class="hidden inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">⚠️ Dễ lạm dụng &gt;7.0</span>
+                    </div>
+                  </div>
+                </div>
 
-            <div id="cardRevealContainer" class="hidden space-y-3.5 pt-4 border-t border-slate-100">
-              <div class="bg-slate-50 rounded-xl p-4 space-y-2">
-                <div>
-                  <p class="text-xs font-bold text-slate-500 uppercase mb-0.5">Nghĩa tiếng Việt</p>
-                  <p id="cardMeaning" class="text-base font-bold text-slate-900"></p>
-                </div>
-                <div class="pt-1.5 border-t border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                  <p class="text-slate-600"><strong class="text-slate-800">Word Family:</strong> <span id="cardWordFamily"></span></p>
-                </div>
-                <div id="cardOveruseAlertV65" class="hidden rounded-xl border border-rose-200 bg-rose-50/90 px-3 py-2 text-xs text-rose-900 leading-relaxed"></div>
-                <p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                  <strong>Lưu ý lỗi hay sai:</strong> <span id="cardCommonMistake"></span>
-                </p>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3.5">
-                  <p class="text-[11px] font-bold text-rose-700 uppercase mb-1">Cách viết Band 5.5</p>
-                  <p id="cardBand5" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
-                </div>
-                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
-                  <div class="flex items-center justify-between mb-1"><p class="text-[11px] font-bold text-emerald-700 uppercase">Nâng cấp Band 8.0+</p><button type="button" id="speakBand8Btn" class="px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-extrabold">🔊 Nghe cả câu</button></div>
-                  <p id="cardBand8" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></p>
+                <!-- MẶT SAU -->
+                <div id="cardRevealContainer" class="hidden v95-flip-face v95-flip-back space-y-3" title="Chạm vào vùng trống để lật về mặt trước">
+                  <div class="v95-back-head">
+                    <div class="v95-back-word-group">
+                      <span id="v95BackWordMirror" class="v95-back-word"></span>
+                      <span id="v95BackIpaMirror" class="v95-back-ipa"></span>
+                      <button type="button" id="v95BackSpeakBtn" class="v95-back-speak-btn" title="Nghe phát âm" aria-label="Nghe phát âm mặt sau">🔊</button>
+                    </div>
+                    <span class="v95-face-hint">Lật lại ↺</span>
+                  </div>
+                  <div class="bg-slate-50 rounded-xl p-3.5 space-y-2">
+                    <div>
+                      <p class="text-xs font-bold text-slate-500 uppercase mb-0.5">Nghĩa tiếng Việt</p>
+                      <p id="cardMeaning" class="text-base font-bold text-slate-900"></p>
+                    </div>
+                    <div class="pt-1.5 border-t border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                      <p class="text-slate-600"><strong class="text-slate-800">Word Family:</strong> <span id="cardWordFamily"></span></p>
+                    </div>
+                    <div id="cardOveruseAlertV65" class="hidden rounded-xl border border-rose-200 bg-rose-50/90 px-3 py-2 text-xs text-rose-900 leading-relaxed"></div>
+                    <p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                      <strong>Lưu ý lỗi hay sai:</strong> <span id="cardCommonMistake"></span>
+                    </p>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3.5">
+                      <p class="text-[11px] font-bold text-rose-700 uppercase mb-1">Cách viết Band 5.5</p>
+                      <p id="cardBand5" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
+                      <div class="flex items-center justify-between mb-1"><p class="text-[11px] font-bold text-emerald-700 uppercase">Nâng cấp Band 8.0+</p><button type="button" id="speakBand8Btn" class="px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-extrabold">🔊 Nghe cả câu</button></div>
+                      <p id="cardBand8" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed"></p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

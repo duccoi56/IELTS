@@ -152,12 +152,121 @@
     btn.setAttribute('data-v94-icon', desired);
   }
 
+
+  // 6. True 3D Flip Vocab Flashcard Controller (Front <-> Back face switch)
+  function setupVocabFlipCard() {
+    const stage = document.getElementById('vocabFlipStage');
+    const inner = document.getElementById('vocabFlipInner');
+    const front = document.getElementById('vocabCardTapArea');
+    const back = document.getElementById('cardRevealContainer');
+    const toggleBtn = document.getElementById('toggleRevealBtn');
+    const wordEl = document.getElementById('cardWord');
+    const ipaEl = document.getElementById('cardIpa');
+    const mirrorWord = document.getElementById('v95BackWordMirror');
+    const mirrorIpa = document.getElementById('v95BackIpaMirror');
+    const backSpeakBtn = document.getElementById('v95BackSpeakBtn');
+    if (!stage || !inner || !front || !back) return;
+
+    let lastWordText = '';
+
+    const syncHeight = () => {
+      const flipped = stage.classList.contains('is-flipped');
+      const activeFace = flipped ? back : front;
+      const h = Math.max(230, activeFace.scrollHeight || 0);
+      if (h > 0) inner.style.height = h + 'px';
+    };
+
+    const syncMirror = () => {
+      const wTxt = wordEl ? (wordEl.textContent || '').trim() : '';
+      const iTxt = ipaEl ? (ipaEl.textContent || '').trim() : '';
+      if (mirrorWord) mirrorWord.textContent = wTxt;
+      if (mirrorIpa) {
+        const isRev = Boolean(window.__vocabReverseModeActive);
+        mirrorIpa.textContent = isRev ? '' : iTxt;
+        mirrorIpa.style.display = (!isRev && iTxt) ? '' : 'none';
+      }
+      // If card content changed while previously flipped, reset without backwards flash
+      if (wTxt && lastWordText && wTxt !== lastWordText && stage.classList.contains('is-flipped')) {
+        stage.classList.add('v95-no-anim');
+        stage.classList.remove('is-flipped');
+        requestAnimationFrame(() => {
+          syncHeight();
+          requestAnimationFrame(() => stage.classList.remove('v95-no-anim'));
+        });
+      }
+      lastWordText = wTxt;
+    };
+
+    const syncFlipState = () => {
+      const flipped = !back.classList.contains('hidden');
+      stage.classList.toggle('is-flipped', flipped);
+      stage.setAttribute('data-flipped', String(flipped));
+      if (toggleBtn) {
+        const desired = flipped ? '↺ Lật về mặt trước' : '↻ Lật thẻ xem nghĩa';
+        if (toggleBtn.textContent.trim() !== desired) toggleBtn.textContent = desired;
+      }
+      syncMirror();
+      requestAnimationFrame(syncHeight);
+    };
+
+    // Click on back face empty area flips back to front
+    back.addEventListener('click', (ev) => {
+      if (ev.target.closest('button, a, input, select, textarea')) return;
+      const sel = window.getSelection ? window.getSelection().toString() : '';
+      if (sel && sel.trim().length > 0) return;
+      if (toggleBtn) toggleBtn.click();
+    });
+
+    // Back face speak button proxies cleanly to #speakWordBtn without flipping
+    if (backSpeakBtn) {
+      backSpeakBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const origSpeak = document.getElementById('speakWordBtn');
+        if (origSpeak) origSpeak.click();
+      });
+    }
+
+    if (typeof MutationObserver === 'function') {
+      const backObs = new MutationObserver(syncFlipState);
+      backObs.observe(back, { attributes: true, attributeFilter: ['class'] });
+
+      if (wordEl) {
+        const wordObs = new MutationObserver(() => {
+          syncMirror();
+          requestAnimationFrame(syncHeight);
+        });
+        wordObs.observe(wordEl, { childList: true, characterData: true, subtree: true });
+      }
+      const meanEl = document.getElementById('cardMeaning');
+      if (meanEl) {
+        const meanObs = new MutationObserver(() => requestAnimationFrame(syncHeight));
+        meanObs.observe(meanEl, { childList: true, characterData: true, subtree: true });
+      }
+    }
+
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(() => requestAnimationFrame(syncHeight));
+      ro.observe(stage);
+      ro.observe(front);
+      ro.observe(back);
+    } else {
+      window.addEventListener('resize', syncHeight);
+    }
+
+    // Re-measure when switching to Vocab tab
+    const vocabNavBtns = document.querySelectorAll('[data-tab="vocab"]');
+    vocabNavBtns.forEach((b) => b.addEventListener('click', () => setTimeout(syncHeight, 80)));
+
+    syncFlipState();
+  }
+
   function boot() {
     setupVocabFilterDisclosure();
     setupFocusModeKeyboard();
     enhanceErrorLogEmptyState();
     syncFloatingDockPositions();
     syncThemeToggleIcon();
+    setupVocabFlipCard();
 
     const errTabBtn = document.querySelector('#desktopNav [data-tab="errorlog"]');
     if (errTabBtn) {
@@ -191,11 +300,12 @@
   }
 
   window.IeltsStudioUxV94 = {
-    version: 'v94.2',
+    version: 'v95.0',
     setupVocabFilterDisclosure,
     enhanceErrorLogEmptyState,
     syncFloatingDockPositions,
     syncThemeToggleIcon,
+    setupVocabFlipCard,
   };
 
   if (typeof document !== 'undefined') {
