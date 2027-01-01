@@ -11431,3 +11431,25 @@ html.dark .v112-codex-saved-pill, body.dark-mode .v112-codex-saved-pill {
   .v112-codex-pill { font-size: 0.73rem; padding: 5px 9px; }
   .v112-codex-grid { grid-template-columns: 1fr; max-height: 250px; }
 }
+
+
+/* ==================== v112.1: FOIL CODEX 3D SHEEN & VICTORY RARE FOIL POLISH ==================== */
+.v112-codex-card.is-tilting {
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.36);
+}
+.v112-codex-card.is-mythic.is-tilting {
+  box-shadow: 0 12px 30px rgba(250, 204, 21, 0.38);
+}
+.v112-codex-card .v109-foil-sheen {
+  opacity: 0.22;
+}
+.v112-codex-card.is-tilting .v109-foil-sheen {
+  opacity: 0.58;
+}
+.v109-foil-card.is-rare {
+  border-color: rgba(56, 189, 248, 0.65);
+}
+.v109-foil-rarity.is-rare {
+  background: linear-gradient(135deg, #0284c7, #0d9488);
+  color: #ffffff;
+}

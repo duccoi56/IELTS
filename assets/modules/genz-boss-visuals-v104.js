@@ -1040,7 +1040,8 @@
 
   function getBossArtHtml(bossKey, hpPct, state) {
     const numHp = Number(hpPct != null ? hpPct : 100);
-    const p2 = state === 'enraged' || (numHp <= 40 && numHp > 0);
+    const p2Cut = bossKey === 'examiner' ? 65 : 40;
+    const p2 = state === 'enraged' || (numHp <= p2Cut && numHp > 0);
     const effState = state || (numHp <= 0 ? 'defeated' : (p2 ? 'enraged' : 'idle'));
     const prof = getProfile(bossKey);
     const art = getBossArtPaths(bossKey);
@@ -1630,7 +1631,7 @@
     ctx.fillStyle = '#fde047';
     ctx.font = 'bold 28px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('IELTS MASTERY STUDIO · v112.0 HIGH-ART', 540, 150);
+    ctx.fillText('IELTS MASTERY STUDIO · v112.1 HIGH-ART', 540, 150);
 
     // High-Art Boss P2 portrait (or crown fallback)
     if (bossImg && bossImg.naturalWidth > 0) {
@@ -1759,7 +1760,7 @@
   }
 
   window.IeltsBossVisualsV104 = {
-    version: '112.0',
+    version: '112.1',
     BOSS_PROFILES,
     DIFFICULTIES,
     HERO_AVATARS,

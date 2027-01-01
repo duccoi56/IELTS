@@ -805,6 +805,7 @@
     function calcCritSec(df) {
       return Number((df.critSec + (Number(getHeroFx().critSecBonus) || 0) + (hasRelic('gold_hourglass') ? 1.2 : 0)).toFixed(2));
     }
+    function getP2Cut(sk) { return sk === 'examiner' ? 65 : 40; }
 
     let diff = getDiff();
     let maxHp = calcMaxHp(skill, diff);
@@ -856,7 +857,7 @@
     let chestOpened = false;
     let finisherSaved = false;
 
-    const { wrap, body, close } = createModalShell('v101SkillBossModal', '⚔️ Đấu trường Boss High-Art · v112.0');
+    const { wrap, body, close } = createModalShell('v101SkillBossModal', '⚔️ Đấu trường Boss High-Art · v112.1');
 
     function stopTimers() {
       if (turnTimerId) { clearInterval(turnTimerId); turnTimerId = null; }
@@ -968,6 +969,7 @@
       deck = buildSkillBossDeck(skill, Math.max(7, Math.ceil(maxHp / 18) + 2));
       idx = 0; turnNum = 0;
       phase2Triggered = false;
+      phase3Triggered = false;
       entranceShownForKey = "";
       bossState = 'idle';
       ultimateArmed = false;
@@ -1191,11 +1193,11 @@
               `<div class="v105-loot-item"><span>${gotFreeze ? '❄️' : '⚡'}</span><strong>${gotFreeze ? '+1 Freeze' : critRate + '%'}</strong><small>${gotFreeze ? 'Mảnh Streak' : 'Speed-Crit'}</small></div>` +
             '</div>' +
             (lastFinisher
-              ? `<div class="v105-finisher-card v109-foil-card ${isExaminerWin ? 'v111-foil-mythic' : ''}" id="v109FoilCard">` +
+              ? `<div class="v105-finisher-card v109-foil-card ${cardRarity === 'mythic' ? 'v111-foil-mythic' : ('is-' + cardRarity)}" id="v109FoilCard">` +
                   '<div class="v109-foil-sheen" aria-hidden="true"></div>' +
                   '<div class="v105-finisher-head v109-foil-head">' +
-                    `<span>${isExaminerWin ? '👑 THẺ FINISHER BAND 9.0 · PHÁN QUYẾT' : '🗡️ THẺ FINISHER · ĐÒN KẾT LIỄU'}</span>` +
-                    `<span class="v109-foil-rarity ${isExaminerWin ? 'is-mythic' : ''}">${isExaminerWin ? '✦ MYTHIC FOIL' : '★ SSR FOIL'}</span>` +
+                    `<span>${cardRarity === 'mythic' ? '👑 THẺ FINISHER BAND 9.0 · PHÁN QUYẾT' : '🗡️ THẺ FINISHER · ĐÒN KẾT LIỄU'}</span>` +
+                    `<span class="v109-foil-rarity is-${cardRarity}">${cardRarity === 'mythic' ? '✦ MYTHIC FOIL' : (cardRarity === 'ssr' ? '★ SSR FOIL' : '◆ RARE FOIL')}</span>` +
                   '</div>' +
                   `<div class="v105-finisher-txt v109-foil-txt">${escapeHtml(lastFinisher)}</div>` +
                   '<div class="v109-foil-meta">' +
@@ -1318,7 +1320,7 @@
       hintText = '';
       const item = deck[idx];
       const hpPct = Math.round((bossHp / maxHp) * 100);
-      bossState = hpPct <= 40 ? 'enraged' : 'idle';
+      bossState = hpPct <= getP2Cut(skill) ? 'enraged' : 'idle';
 
       // Reading Boss Mechanic: pick 1 wrong option as Poison Trap
       activeTrapIdx = -1;
@@ -1401,7 +1403,7 @@
                 const bgm = getBgm();
                 const bMuted = bgm && bgm.isMuted ? bgm.isMuted() : false;
                 const bVol = bgm && bgm.getVolume ? Math.round(bgm.getVolume() * 100) : 45;
-                const p2Now = hpPct <= 40;
+                const p2Now = hpPct <= getP2Cut(skill);
                 return (
                   `<div class="v110-bgm-ctrl ${bMuted ? 'is-muted' : 'is-playing'} ${p2Now ? 'is-phase2' : ''}" id="v110BgmCtrl">` +
                     `<button type="button" id="v110BgmToggle" class="v110-bgm-btn" title="Bật/Tắt nhạc nền chiến đấu 2 tầng">` +
@@ -1425,93 +1427,7 @@
                 ).join('') +
               '</div>'
             : '') +
-          (function () {
-            const hObj = getHeroObj();
-            const rSt = (vis && vis.loadRelicState) ? vis.loadRelicState() : { owned: [], equipped: [] };
-            const coinsNow = (vis && vis.getMatchaCoins) ? vis.getMatchaCoins() : 0;
-            const eqIcons = (vis && Array.isArray(vis.RELIC_CATALOG))
-              ? vis.RELIC_CATALOG.filter(r => rSt.equipped.includes(r.id)).map(r => r.icon).join('')
-              : '';
-            const drawerHtml = (relicDrawerOpen && vis && Array.isArray(vis.RELIC_CATALOG))
-              ? '<div class="v111-relic-drawer" id="v111RelicDrawer">' +
-                  '<div class="v111-relic-head">' +
-                    `<strong>🎒 Kho Cổ Vật Học Thuật (Mang tối đa 2 · Đang có 🪙 ${coinsNow} Xu)</strong>` +
-                    '<button type="button" id="v111CloseRelicBtn" class="v111-relic-close">Thu gọn ▴</button>' +
-                  '</div>' +
-                  '<div class="v111-relic-grid">' +
-                    vis.RELIC_CATALOG.map(r => {
-                      const owned = rSt.owned.includes(r.id);
-                      const eq = rSt.equipped.includes(r.id);
-                      const btnLbl = eq ? '✅ Đang mang' : (owned ? 'Trang bị' : `🪙 Mua (${r.cost} Xu)`);
-                      return (
-                        `<div class="v111-relic-card ${eq ? 'is-equipped' : (owned ? 'is-owned' : '')}">` +
-                          `<div class="v111-relic-top"><span class="v111-relic-ico">${r.icon}</span><strong>${escapeHtml(r.name)}</strong></div>` +
-                          `<p class="v111-relic-desc">${escapeHtml(r.desc)}</p>` +
-                          `<button type="button" class="v111-relic-act-btn ${eq ? 'is-eq' : ''}" data-relic-id="${r.id}">${btnLbl}</button>` +
-                        '</div>'
-                      );
-                    }).join('') +
-                  '</div>' +
-                '</div>'
-              : '';
-            const codexAll = (vis && vis.loadFinisherCodex) ? vis.loadFinisherCodex() : [];
-            const codexFiltered = codexFilter === 'all' ? codexAll : codexAll.filter(c => c && c.rarity === codexFilter);
-            const dailyRec = (isDaily && vis && vis.loadDailyRecord) ? vis.loadDailyRecord() : null;
-            const dailyBestToday = (dailyRec && dailyRec.byDate && dailyRec.byDate[dailyInfo.dateKey]) ? dailyRec.byDate[dailyInfo.dateKey] : null;
-            const dailyBannerHtml = isDaily
-              ? '<div class="v112-daily-banner" id="v112DailyBanner">' +
-                  `<span class="v112-daily-code">📅 DAILY SEED: <strong>${escapeHtml(dailyInfo.challengeCode)}</strong></span>` +
-                  `<span>Boss hôm nay: <strong>${escapeHtml(dailyInfo.bossName)}</strong></span>` +
-                  `<span class="v112-daily-pb">${dailyBestToday ? `🏆 Kỷ lục hôm nay: <strong>${escapeHtml(dailyBestToday.bestRank)} · ${dailyBestToday.bestSec}s</strong>` : '🔥 Chưa phá đảo hôm nay — Cùng lập kỷ lục SSS!'}</span>` +
-                '</div>'
-              : '';
-            const codexDrawerHtml = codexDrawerOpen
-              ? '<div class="v112-codex-drawer" id="v112CodexDrawer">' +
-                  '<div class="v111-relic-head">' +
-                    `<strong>🃏 Album Thẻ Finisher Foil 3D (${codexAll.length} thẻ đã sưu tầm)</strong>` +
-                    '<button type="button" id="v112CloseCodexBtn" class="v111-relic-close">Thu gọn ▴</button>' +
-                  '</div>' +
-                  '<div class="v112-codex-filters">' +
-                    `<button type="button" class="v112-cf-btn${codexFilter === 'all' ? ' is-active' : ''}" data-cf="all">Tất cả (${codexAll.length})</button>` +
-                    `<button type="button" class="v112-cf-btn is-mythic${codexFilter === 'mythic' ? ' is-active' : ''}" data-cf="mythic">✦ Mythic (${codexAll.filter(c => c.rarity === 'mythic').length})</button>` +
-                    `<button type="button" class="v112-cf-btn is-ssr${codexFilter === 'ssr' ? ' is-active' : ''}" data-cf="ssr">★ SSR (${codexAll.filter(c => c.rarity === 'ssr').length})</button>` +
-                    `<button type="button" class="v112-cf-btn is-rare${codexFilter === 'rare' ? ' is-active' : ''}" data-cf="rare">◆ Rare (${codexAll.filter(c => c.rarity === 'rare').length})</button>` +
-                  '</div>' +
-                  (codexFiltered.length === 0
-                    ? '<div class="v112-codex-empty">Chưa có Thẻ Finisher nào ở mục này. Hạ gục Boss để sưu tầm thẻ Foil 3D phát sáng!</div>'
-                    : '<div class="v112-codex-grid">' +
-                        codexFiltered.slice(0, 18).map((c, ci) => {
-                          const rLbl = c.rarity === 'mythic' ? '✦ MYTHIC' : (c.rarity === 'ssr' ? '★ SSR' : '◆ RARE');
-                          const speakTerm = String(c.text || '').split(/[—(]/)[0].trim().slice(0, 60);
-                          return (
-                            `<div class="v112-codex-card is-${escapeHtml(c.rarity || 'rare')}" data-codex-idx="${ci}">` +
-                              '<div class="v109-foil-sheen" aria-hidden="true"></div>' +
-                              `<div class="v112-cc-head"><span class="v112-cc-rarity is-${escapeHtml(c.rarity || 'rare')}">${rLbl}</span><span class="v112-cc-boss">${escapeHtml(c.bossName || '')}</span></div>` +
-                              `<div class="v112-cc-txt">${escapeHtml(c.text)}</div>` +
-                              '<div class="v112-codex-tts-row">' +
-                                `<button type="button" class="v112-tts-btn" data-speak-word="${escapeHtml(speakTerm)}" data-speak-acc="en-GB" title="Phát âm chuẩn Anh-Anh 0ms">🔊 UK</button>` +
-                                `<button type="button" class="v112-tts-btn" data-speak-word="${escapeHtml(speakTerm)}" data-speak-acc="en-US" title="Phát âm chuẩn Anh-Mỹ 0ms">🔊 US</button>` +
-                                `<button type="button" class="v112-srs-btn" data-codex-srs="${escapeHtml(c.text)}" data-codex-boss="${escapeHtml(c.bossName || 'Boss')}">📌 SRS</button>` +
-                              '</div>' +
-                            '</div>'
-                          );
-                        }).join('') +
-                      '</div>') +
-                '</div>'
-              : '';
-            return (
-              dailyBannerHtml +
-              '<div class="v111-build-row">' +
-                `<div class="v111-passive-bar" id="v111PassiveBar"><strong>✦ ${escapeHtml(hObj.passiveTitle || 'Nội tại')}:</strong> <span>${escapeHtml(hObj.passiveDesc || '')}</span></div>` +
-                '<div class="v112-build-btns">' +
-                  `<button type="button" id="v111RelicToggleBtn" class="v111-relic-pill ${relicDrawerOpen ? 'is-open' : ''}">🎒 Cổ vật ${eqIcons} (${rSt.equipped.length}/2) · 🪙${coinsNow}</button>` +
-                  `<button type="button" id="v112CodexToggleBtn" class="v112-codex-pill ${codexDrawerOpen ? 'is-open' : ''}">🃏 Album Foil (${codexAll.length})</button>` +
-                '</div>' +
-              '</div>' +
-              drawerHtml +
-              codexDrawerHtml
-            );
-          })() +
+'<div id="v112BuildHost"></div>' +
         '</div>' +
         arenaHtml +
         '<div class="v105-skills-bar">' +
@@ -1578,8 +1494,9 @@
       // Start or sync 2-tier Battle BGM
       const bgm = getBgm();
       if (bgm) {
-        if (!bgm.isMuted()) bgm.start(skill, hpPct <= 40 ? 2 : 1);
-        else bgm.setPhase(hpPct <= 40 ? 2 : 1);
+        const p2Init = hpPct <= getP2Cut(skill) ? 2 : 1;
+        if (!bgm.isMuted()) bgm.start(skill, p2Init);
+        else bgm.setPhase(p2Init);
       }
 
       // SFX toggle
@@ -1599,7 +1516,7 @@
         if (!bgm || !bgmCtrl) return;
         const m = bgm.isMuted();
         const vPct = Math.round(bgm.getVolume() * 100);
-        const p2Now = Math.round((bossHp / maxHp) * 100) <= 40;
+        const p2Now = Math.round((bossHp / maxHp) * 100) <= getP2Cut(skill);
         bgmCtrl.classList.toggle('is-muted', m);
         bgmCtrl.classList.toggle('is-playing', !m);
         bgmCtrl.classList.toggle('is-phase2', p2Now);
@@ -1613,7 +1530,7 @@
       if (bgmBtn && bgm) {
         bgmBtn.addEventListener('click', () => {
           const m = bgm.toggleMute();
-          if (!m) bgm.start(skill, Math.round((bossHp / maxHp) * 100) <= 40 ? 2 : 1);
+          if (!m) bgm.start(skill, Math.round((bossHp / maxHp) * 100) <= getP2Cut(skill) ? 2 : 1);
           syncBgmUi();
         });
       }
@@ -1624,7 +1541,7 @@
             bgm.setMuted(true);
           } else {
             bgm.setVolume(pct / 100);
-            bgm.start(skill, Math.round((bossHp / maxHp) * 100) <= 40 ? 2 : 1);
+            bgm.start(skill, Math.round((bossHp / maxHp) * 100) <= getP2Cut(skill) ? 2 : 1);
           }
           syncBgmUi();
         });
@@ -1649,6 +1566,10 @@
           }
           const pb = body.querySelector('#v111PassiveBar');
           if (pb) pb.innerHTML = `<strong>✦ ${escapeHtml(saved.passiveTitle || 'Nội tại')}:</strong> <span>${escapeHtml(saved.passiveDesc || '')}</span>`;
+          const ultName = body.querySelector('#v105SkillUlt .v105-sk-name');
+          if (ultName) ultName.textContent = `Tất Sát ×${getHeroFx().ultMult || 2.5}`;
+          const spLbl = body.querySelector('#v105SpeedLabel');
+          if (spLbl && !locked) spLbl.textContent = `⚡ SPEED-CRIT ×1.5 DMG (${calcCritSec(diff).toFixed(1)}s)`;
         });
       });
 
@@ -1660,72 +1581,174 @@
         setTimeout(playTrap, 260);
       }
 
-      // v111.0 Relic Loadout Drawer toggle + Buy/Equip
-      const relicToggle = body.querySelector('#v111RelicToggleBtn');
-      const closeRelicBtn = body.querySelector('#v111CloseRelicBtn');
-      if (relicToggle) relicToggle.addEventListener('click', () => { relicDrawerOpen = !relicDrawerOpen; if (relicDrawerOpen) codexDrawerOpen = false; renderBoss(); });
-      if (closeRelicBtn) closeRelicBtn.addEventListener('click', () => { relicDrawerOpen = false; renderBoss(); });
+      // v112.1 In-place Build Row + Relic/Codex Drawers (zero timer reset, zero canvas flicker)
+      function cleanCodexSpeakText(raw) {
+        const s = String(raw || '').split(/[—(]/)[0].trim();
+        const noLabel = s.includes(':') ? s.split(':').slice(1).join(':').trim() : s;
+        return (noLabel || s).slice(0, 80);
+      }
 
-      // v112.0 Finisher Foil 3D Codex Drawer
-      const codexToggle = body.querySelector('#v112CodexToggleBtn');
-      const closeCodexBtn = body.querySelector('#v112CloseCodexBtn');
-      if (codexToggle) codexToggle.addEventListener('click', () => { codexDrawerOpen = !codexDrawerOpen; if (codexDrawerOpen) relicDrawerOpen = false; renderBoss(); });
-      if (closeCodexBtn) closeCodexBtn.addEventListener('click', () => { codexDrawerOpen = false; renderBoss(); });
-      body.querySelectorAll('[data-cf]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          codexFilter = btn.getAttribute('data-cf') || 'all';
-          renderBoss();
+      function renderBuildHost() {
+        const host = body.querySelector('#v112BuildHost');
+        if (!host) return;
+        const hObj = getHeroObj();
+        const rSt = (vis && vis.loadRelicState) ? vis.loadRelicState() : { owned: [], equipped: [] };
+        const coinsNow = (vis && vis.getMatchaCoins) ? vis.getMatchaCoins() : 0;
+        const eqIcons = (vis && Array.isArray(vis.RELIC_CATALOG))
+          ? vis.RELIC_CATALOG.filter(r => rSt.equipped.includes(r.id)).map(r => r.icon).join('')
+          : '';
+        const drawerHtml = (relicDrawerOpen && vis && Array.isArray(vis.RELIC_CATALOG))
+          ? '<div class="v111-relic-drawer" id="v111RelicDrawer">' +
+              '<div class="v111-relic-head">' +
+                `<strong>🎒 Kho Cổ Vật Học Thuật (Mang tối đa 2 · Đang có 🪙 ${coinsNow} Xu)</strong>` +
+                '<button type="button" id="v111CloseRelicBtn" class="v111-relic-close">Thu gọn ▴</button>' +
+              '</div>' +
+              '<div class="v111-relic-grid">' +
+                vis.RELIC_CATALOG.map(r => {
+                  const owned = rSt.owned.includes(r.id);
+                  const eq = rSt.equipped.includes(r.id);
+                  const btnLbl = eq ? '✅ Đang mang' : (owned ? 'Trang bị' : `🪙 Mua (${r.cost} Xu)`);
+                  return (
+                    `<div class="v111-relic-card ${eq ? 'is-equipped' : (owned ? 'is-owned' : '')}">` +
+                      `<div class="v111-relic-top"><span class="v111-relic-ico">${r.icon}</span><strong>${escapeHtml(r.name)}</strong></div>` +
+                      `<p class="v111-relic-desc">${escapeHtml(r.desc)}</p>` +
+                      `<button type="button" class="v111-relic-act-btn ${eq ? 'is-eq' : ''}" data-relic-id="${r.id}">${btnLbl}</button>` +
+                    '</div>'
+                  );
+                }).join('') +
+              '</div>' +
+            '</div>'
+          : '';
+        const codexAll = (vis && vis.loadFinisherCodex) ? vis.loadFinisherCodex() : [];
+        const codexFiltered = codexFilter === 'all' ? codexAll : codexAll.filter(c => c && c.rarity === codexFilter);
+        const dailyRec = (isDaily && vis && vis.loadDailyRecord) ? vis.loadDailyRecord() : null;
+        const dailyBestToday = (dailyRec && dailyRec.byDate && dailyRec.byDate[dailyInfo.dateKey]) ? dailyRec.byDate[dailyInfo.dateKey] : null;
+        const dailyBannerHtml = isDaily
+          ? '<div class="v112-daily-banner" id="v112DailyBanner">' +
+              `<span class="v112-daily-code">📅 DAILY SEED: <strong>${escapeHtml(dailyInfo.challengeCode)}</strong></span>` +
+              `<span>Boss hôm nay: <strong>${escapeHtml(dailyInfo.bossName)}</strong></span>` +
+              `<span class="v112-daily-pb">${dailyBestToday ? `🏆 Kỷ lục hôm nay: <strong>${escapeHtml(dailyBestToday.bestRank)} · ${dailyBestToday.bestSec}s</strong>` : '🔥 Chưa phá đảo hôm nay — Cùng lập kỷ lục SSS!'}</span>` +
+            '</div>'
+          : '';
+        const codexDrawerHtml = codexDrawerOpen
+          ? '<div class="v112-codex-drawer" id="v112CodexDrawer">' +
+              '<div class="v111-relic-head">' +
+                `<strong>🃏 Album Thẻ Finisher Foil 3D (${codexAll.length} thẻ đã sưu tầm)</strong>` +
+                '<button type="button" id="v112CloseCodexBtn" class="v111-relic-close">Thu gọn ▴</button>' +
+              '</div>' +
+              '<div class="v112-codex-filters">' +
+                `<button type="button" class="v112-cf-btn${codexFilter === 'all' ? ' is-active' : ''}" data-cf="all">Tất cả (${codexAll.length})</button>` +
+                `<button type="button" class="v112-cf-btn is-mythic${codexFilter === 'mythic' ? ' is-active' : ''}" data-cf="mythic">✦ Mythic (${codexAll.filter(c => c.rarity === 'mythic').length})</button>` +
+                `<button type="button" class="v112-cf-btn is-ssr${codexFilter === 'ssr' ? ' is-active' : ''}" data-cf="ssr">★ SSR (${codexAll.filter(c => c.rarity === 'ssr').length})</button>` +
+                `<button type="button" class="v112-cf-btn is-rare${codexFilter === 'rare' ? ' is-active' : ''}" data-cf="rare">◆ Rare (${codexAll.filter(c => c.rarity === 'rare').length})</button>` +
+              '</div>' +
+              (codexFiltered.length === 0
+                ? '<div class="v112-codex-empty">Chưa có Thẻ Finisher nào ở mục này. Hạ gục Boss để sưu tầm thẻ Foil 3D phát sáng!</div>'
+                : '<div class="v112-codex-grid">' +
+                    codexFiltered.slice(0, 18).map((c, ci) => {
+                      const rLbl = c.rarity === 'mythic' ? '✦ MYTHIC' : (c.rarity === 'ssr' ? '★ SSR' : '◆ RARE');
+                      const speakTerm = cleanCodexSpeakText(c.text);
+                      return (
+                        `<div class="v112-codex-card is-${escapeHtml(c.rarity || 'rare')}" data-codex-idx="${ci}">` +
+                          '<div class="v109-foil-sheen" aria-hidden="true"></div>' +
+                          `<div class="v112-cc-head"><span class="v112-cc-rarity is-${escapeHtml(c.rarity || 'rare')}">${rLbl}</span><span class="v112-cc-boss">${escapeHtml(c.bossName || '')}</span></div>` +
+                          `<div class="v112-cc-txt">${escapeHtml(c.text)}</div>` +
+                          '<div class="v112-codex-tts-row">' +
+                            `<button type="button" class="v112-tts-btn" data-speak-word="${escapeHtml(speakTerm)}" data-speak-acc="en-GB" aria-label="Nghe giọng Anh-Anh" title="Phát âm chuẩn Anh-Anh 0ms">🔊 UK</button>` +
+                            `<button type="button" class="v112-tts-btn" data-speak-word="${escapeHtml(speakTerm)}" data-speak-acc="en-US" aria-label="Nghe giọng Anh-Mỹ" title="Phát âm chuẩn Anh-Mỹ 0ms">🔊 US</button>` +
+                            `<button type="button" class="v112-srs-btn" data-codex-srs="${escapeHtml(c.text)}" data-codex-boss="${escapeHtml(c.bossName || 'Boss')}">📌 SRS</button>` +
+                          '</div>' +
+                        '</div>'
+                      );
+                    }).join('') +
+                  '</div>') +
+            '</div>'
+          : '';
+        host.innerHTML =
+          dailyBannerHtml +
+          '<div class="v111-build-row">' +
+            `<div class="v111-passive-bar" id="v111PassiveBar"><strong>✦ ${escapeHtml(hObj.passiveTitle || 'Nội tại')}:</strong> <span>${escapeHtml(hObj.passiveDesc || '')}</span></div>` +
+            '<div class="v112-build-btns">' +
+              `<button type="button" id="v111RelicToggleBtn" class="v111-relic-pill ${relicDrawerOpen ? 'is-open' : ''}">🎒 Cổ vật ${eqIcons} (${rSt.equipped.length}/2) · 🪙${coinsNow}</button>` +
+              `<button type="button" id="v112CodexToggleBtn" class="v112-codex-pill ${codexDrawerOpen ? 'is-open' : ''}">🃏 Album Foil (${codexAll.length})</button>` +
+            '</div>' +
+          '</div>' +
+          drawerHtml +
+          codexDrawerHtml;
+
+        const relicToggle = host.querySelector('#v111RelicToggleBtn');
+        const closeRelicBtn = host.querySelector('#v111CloseRelicBtn');
+        if (relicToggle) relicToggle.addEventListener('click', () => { relicDrawerOpen = !relicDrawerOpen; if (relicDrawerOpen) codexDrawerOpen = false; renderBuildHost(); });
+        if (closeRelicBtn) closeRelicBtn.addEventListener('click', () => { relicDrawerOpen = false; renderBuildHost(); });
+
+        const codexToggle = host.querySelector('#v112CodexToggleBtn');
+        const closeCodexBtn = host.querySelector('#v112CloseCodexBtn');
+        if (codexToggle) codexToggle.addEventListener('click', () => { codexDrawerOpen = !codexDrawerOpen; if (codexDrawerOpen) relicDrawerOpen = false; renderBuildHost(); });
+        if (closeCodexBtn) closeCodexBtn.addEventListener('click', () => { codexDrawerOpen = false; renderBuildHost(); });
+        host.querySelectorAll('[data-cf]').forEach(btn => {
+          btn.addEventListener('click', () => { codexFilter = btn.getAttribute('data-cf') || 'all'; renderBuildHost(); });
         });
-      });
-      body.querySelectorAll('[data-speak-word]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const w = btn.getAttribute('data-speak-word');
-          const acc = btn.getAttribute('data-speak-acc') || 'en-GB';
-          if (w) speakWordSafely(w, acc);
+        host.querySelectorAll('[data-speak-word]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const w = btn.getAttribute('data-speak-word');
+            const acc = btn.getAttribute('data-speak-acc') || 'en-GB';
+            if (w) speakWordSafely(w, acc);
+          });
         });
-      });
-      body.querySelectorAll('[data-codex-srs]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const txt = btn.getAttribute('data-codex-srs');
-          const bName = btn.getAttribute('data-codex-boss') || 'Boss';
-          if (txt && saveFinisherToSrs(txt, `Thẻ Foil từ ${bName}`)) {
-            btn.textContent = '✅ SRS';
-            btn.disabled = true;
-            if (typeof window.showToast === 'function') window.showToast('Đã lưu thẻ vào Sổ từ vựng SRS!', 'success');
-          }
+        host.querySelectorAll('[data-codex-srs]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const txt = btn.getAttribute('data-codex-srs');
+            const bName = btn.getAttribute('data-codex-boss') || 'Boss';
+            if (txt && saveFinisherToSrs(txt, `Thẻ Foil từ ${bName}`)) {
+              btn.textContent = '✅ SRS';
+              btn.disabled = true;
+              if (typeof window.showToast === 'function') window.showToast('Đã lưu thẻ vào Sổ từ vựng SRS!', 'success');
+            }
+          });
         });
-      });
-      if (detachCodexFoils.length) { detachCodexFoils.forEach(fn => { try { fn(); } catch (_) {} }); detachCodexFoils = []; }
-      if (codexDrawerOpen && vis && typeof vis.attachFoilTilt === 'function') {
-        body.querySelectorAll('.v112-codex-card').forEach(cardEl => {
-          detachCodexFoils.push(vis.attachFoilTilt(cardEl));
+        if (detachCodexFoils.length) { detachCodexFoils.forEach(fn => { try { fn(); } catch (_) {} }); detachCodexFoils = []; }
+        if (codexDrawerOpen && vis && typeof vis.attachFoilTilt === 'function') {
+          host.querySelectorAll('.v112-codex-card').forEach(cardEl => {
+            detachCodexFoils.push(vis.attachFoilTilt(cardEl));
+          });
+        }
+        host.querySelectorAll('[data-relic-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rid = btn.getAttribute('data-relic-id');
+            if (!rid || !vis) return;
+            const st = vis.loadRelicState();
+            const syncRelicSkills = () => {
+              freePurgeAvailable = hasRelic('oxford_lens') && !purgeUsedThisTurn;
+              aegisAvailable = hasRelic('aegis_charm');
+              const pBtn = body.querySelector('#v105SkillPurge');
+              if (pBtn) {
+                pBtn.disabled = ((rage < 50 && !freePurgeAvailable) || purgeUsedThisTurn || item.options.length <= 2);
+                const pCost = pBtn.querySelector('.v105-sk-cost');
+                if (pCost) pCost.textContent = freePurgeAvailable ? '🔍 Miễn phí!' : '50% Nộ';
+              }
+              const spLbl = body.querySelector('#v105SpeedLabel');
+              if (spLbl && !locked) spLbl.textContent = `⚡ SPEED-CRIT ×1.5 DMG (${calcCritSec(diff).toFixed(1)}s)`;
+            };
+            if (st.owned.includes(rid)) {
+              vis.toggleEquipRelic(rid);
+              syncRelicSkills();
+              renderBuildHost();
+            } else {
+              const res = vis.buyRelic(rid);
+              if (res.ok) {
+                syncRelicSkills();
+                if (typeof window.showToast === 'function') window.showToast('Đã mở khóa & trang bị Cổ vật mới!', 'success');
+                renderBuildHost();
+              } else if (typeof window.showToast === 'function') {
+                window.showToast(`Cần ${res.need || 0} Matcha Coins (hiện có ${res.have || 0} Xu). Thắng Boss để kiếm thêm nhé!`, 'warning');
+              }
+            }
+          });
         });
       }
-      body.querySelectorAll('[data-relic-id]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const rid = btn.getAttribute('data-relic-id');
-          if (!rid || !vis) return;
-          const st = vis.loadRelicState();
-          if (st.owned.includes(rid)) {
-            vis.toggleEquipRelic(rid);
-            freePurgeAvailable = hasRelic('oxford_lens');
-            aegisAvailable = hasRelic('aegis_charm');
-            renderBoss();
-          } else {
-            const res = vis.buyRelic(rid);
-            if (res.ok) {
-              freePurgeAvailable = hasRelic('oxford_lens');
-              aegisAvailable = hasRelic('aegis_charm');
-              if (typeof window.showToast === 'function') window.showToast('Đã mở khóa & trang bị Cổ vật mới!', 'success');
-              renderBoss();
-            } else if (typeof window.showToast === 'function') {
-              window.showToast(`Cần ${res.need || 0} Matcha Coins (hiện có ${res.have || 0} Xu). Thắng Boss để kiếm thêm nhé!`, 'warning');
-            }
-          }
-        });
-      });
+      renderBuildHost();
 
       // Active Skill 1: Ultimate Slash (100% Rage)
       const ultBtn = body.querySelector('#v105SkillUlt');
@@ -1822,7 +1845,7 @@
           const elapsed = (Date.now() - turnStartMs) / 1000;
           const optIdx = Number(btn.getAttribute('data-opt-idx'));
           const ok = item.options[optIdx] === item.correctOption;
-          const wasPhase2 = Math.round((bossHp / maxHp) * 100) <= 40;
+          const wasPhase2 = Math.round((bossHp / maxHp) * 100) <= getP2Cut(skill);
 
           if (ok) {
             combo++;
@@ -1898,7 +1921,7 @@
             // Update Boss SVG to stagger/defeated immediately
             const fig = body.querySelector('#v104BossFigure');
             if (fig && vis) {
-              const hitState = bossHp <= 0 ? 'defeated' : ((usedUlt || speedCrit) ? 'stagger' : (newPct <= 40 ? 'enraged' : 'idle'));
+              const hitState = bossHp <= 0 ? 'defeated' : ((usedUlt || speedCrit) ? 'stagger' : (newPct <= getP2Cut(skill) ? 'enraged' : 'idle'));
               fig.innerHTML = vis.getBossArtHtml ? vis.getBossArtHtml(skill, newPct, hitState) : (vis.getBossSvg ? vis.getBossSvg(skill, newPct, hitState) : fig.innerHTML);
             }
             const hpTxt = body.querySelector('.v104-hp-txt');

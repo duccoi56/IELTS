@@ -1283,7 +1283,7 @@ try {
   if (!api98) throw new Error('IeltsPolishV98 not exposed');
 
   const parsed = api98.parseBuildVersion(swSrc25);
-  if (parsed && parsed.startsWith('v112.0')) {
+  if (parsed && parsed.startsWith('v112.1')) {
     pass(`PWA Update Checker parses live sw.js BUILD_VERSION accurately (${parsed})`);
   } else {
     fail(`parseBuildVersion mismatch: ${parsed}`);
@@ -1978,7 +1978,8 @@ try {
     visSrc112.includes('s.speedRank') &&
     cssSrc112.includes('.v112-codex-card.is-mythic');
 
-  if (V112.version === '112.0' && codexOk && dailyDeterministic && rankAndPbOk && uiHooksOk) {
+  const exP2Art = V112.getBossArtHtml('examiner', 60, 'idle'); const exP2Ok = exP2Art.includes('boss_examiner_p2.webp'); const inPlaceOk = arcSrc112.includes('v112BuildHost') && arcSrc112.includes('◆ RARE FOIL');
+  if (V112.version === '112.1' && codexOk && dailyDeterministic && rankAndPbOk && uiHooksOk && exP2Ok && inPlaceOk) {
     pass('Suite 37 v112.0: Finisher Foil 3D Codex Album + Deterministic Daily Boss Seed + Speed Rank SSS & Story Card Medallion verified');
   } else {
     fail(`v112.0 verification incomplete (ver=${V112.version}, codex=${codexOk}, daily=${dailyDeterministic}, rank=${rankAndPbOk}, ui=${uiHooksOk})`);
