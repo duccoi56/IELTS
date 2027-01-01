@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v90.40-20270101-931f7e';
+const BUILD_VERSION = 'v96.0-20270101-eccaab';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -13,6 +13,8 @@ const CORE_ASSETS = [
   './assets/modules/tts-piper-worker.js',
   './assets/modules/stt-whisper-worker.js',
   './assets/modules/studio-ux-v94.js',
+  './assets/modules/genz-engagement-v95.js',
+  './assets/modules/genz-roleplay-focus-v96.js',
   './assets/mobile-iphone.css',
   './assets/iphone-pedagogical-v85.css',
   './assets/skill-data.js',

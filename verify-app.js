@@ -988,6 +988,187 @@ try {
   fail(`Suite 21 Cambridge Loader verification error: ${e.message}`);
 }
 
+
+console.log('\n22. Checking v95.0 Gen Z Engagement Pack (Combo 1+2+3)...');
+try {
+  const idxSrc22 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const swSrc22 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const cssSrc22 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const v95Path = path.join(ROOT, 'assets/modules/genz-engagement-v95.js');
+  const v95Src = fs.readFileSync(v95Path, 'utf8');
+
+  if (
+    idxSrc22.includes('./assets/modules/genz-engagement-v95.js') &&
+    swSrc22.includes("'./assets/modules/genz-engagement-v95.js'") &&
+    cssSrc22.includes('data-theme-pack="matcha"') &&
+    cssSrc22.includes('data-theme-pack="paper"') &&
+    cssSrc22.includes('data-theme-pack="neon"')
+  ) {
+    pass('genz-engagement-v95.js wired in index.html, sw.js CORE_ASSETS & 3 unlockable CSS theme packs');
+  } else {
+    fail('genz-engagement-v95.js wiring or theme pack CSS missing');
+  }
+
+  // End-to-end VM test of Combo 1+2+3 logic
+  const sdWin = {};
+  const sdCtx = vm.createContext({ window: sdWin, globalThis: sdWin });
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/skill-data.js'), 'utf8'), sdCtx);
+  const packData = sdWin.__SKILL_DATA__ || sdWin.SKILL_DATA || {};
+
+  const store = {};
+  const mockWin = {
+    PARAPHRASE_BANK: packData.PARAPHRASE_BANK || [
+      { cat: 'Trend', q: 'increase sharply', p: 'surge markedly / soar', vi: 'Tăng mạnh' },
+      { cat: 'Trend', q: 'decrease rapidly', p: 'plummet / plunge', vi: 'Giảm nhanh' },
+      { cat: 'Trend', q: 'stay the same', p: 'remain stagnant', vi: 'Giữ nguyên' },
+      { cat: 'Share', q: 'the majority of', p: 'the lion’s share', vi: 'Phần lớn' }
+    ],
+    VOCAB_COLLOCATION_MATCHER: packData.VOCAB_COLLOCATION_MATCHER || {
+      starter: {
+        pairs: [
+          { left: 'make', right: 'a decision', wrongTrap: 'do a decision', explain: 'make a decision' },
+          { left: 'heavy', right: 'traffic', wrongTrap: 'strong traffic', explain: 'heavy traffic' },
+          { left: 'pay', right: 'attention to', wrongTrap: 'give attention for', explain: 'pay attention to' }
+        ]
+      }
+    },
+    appState: {
+      xp: 250,
+      dailyXp: { date: '2027-01-01', xp: 20 },
+      streak: { count: 5, lastStudyDate: '2026-12-30', best: 5 },
+      streakFreeze: { count: 1, usedDates: [] },
+      currentBands: { L: 6.0, R: 6.5, W: 5.5, S: 6.0 },
+      targetBands: { L: 7.5, R: 7.5, W: 7.0, S: 7.0 },
+      vocabMastery: { v1: true, v2: true }
+    },
+    saveState: () => {},
+    updateHeaderAndKPIs: () => {},
+    showToast: () => {}
+  };
+  const v95Ctx = vm.createContext({
+    window: mockWin,
+    globalThis: mockWin,
+    localStorage: {
+      getItem: k => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v); }
+    },
+    console
+  });
+  vm.runInNewContext(v95Src, v95Ctx);
+  const api = mockWin.IeltsGenZEngagementV95;
+  if (!api) throw new Error('IeltsGenZEngagementV95 not exposed');
+
+  const deck = api.buildDailySprintDeck();
+  const sprintOk = Array.isArray(deck) && deck.length === 5 &&
+    deck.filter(d => d.type === 'swipe').length === 3 &&
+    deck.filter(d => d.type === 'choice').length === 2 &&
+    deck.every(d => d.prompt && d.explain && (d.type !== 'choice' || d.options.includes(d.correctOption)));
+  if (sprintOk) pass('Daily Sprint 3-min deck builds 5 valid cards (3 Swipe + 2 Paraphrase) with verified answers');
+  else fail('Daily Sprint 3-min deck schema check failed');
+
+  let srOk = true;
+  for (let i = 0; i < 10; i++) {
+    const q = api.buildSpeedrunQuestion('');
+    if (!q || !Array.isArray(q.options) || q.options.length < 2 || !q.options.includes(q.correctOption)) srOk = false;
+  }
+  if (srOk) pass('Speedrun 60s generator passes 10-round option & answer alignment check');
+  else fail('Speedrun 60s generator produced invalid question');
+
+  const fr = api.applyStreakFreezeIfNeeded(mockWin.appState, '2027-01-01');
+  const buy1 = api.buyStreakFreeze(mockWin.appState);
+  if (fr.protected && fr.protectedDate === '2026-12-31' && mockWin.appState.streak.lastStudyDate === '2026-12-31' && buy1.ok && buy1.count === 1 && mockWin.appState.xp === 150) {
+    pass('Streak Freeze auto-protects 1 missed day & XP shop purchase (100 XP) works accurately');
+  } else {
+    fail('Streak Freeze protection or XP shop logic failed');
+  }
+
+  const matchaUnlockedByStreak = api.isThemeUnlocked('matcha', mockWin.appState);
+  const paperLockedBefore = !api.isThemeUnlocked('paper', mockWin.appState);
+  const paperBuy = api.unlockThemeWithXp('paper', mockWin.appState);
+  const paperUnlockedAfter = api.isThemeUnlocked('paper', mockWin.appState);
+  const ics = api.buildDailyReminderIcs('21:30');
+  const icsOk = ics.includes('BEGIN:VCALENDAR') && ics.includes('RRULE:FREQ=DAILY') && ics.includes('T213000');
+  if (matchaUnlockedByStreak && paperLockedBefore && paperBuy.ok && paperUnlockedAfter && icsOk) {
+    pass('Theme Packs (Streak/XP unlock) & Daily Reminder .ics generator verified end-to-end');
+  } else {
+    fail('Theme Packs unlock or .ics generator failed');
+  }
+} catch (e) {
+  fail(`Suite 22 Gen Z Engagement Pack verification error: ${e.message}`);
+}
+
+
+console.log('\n23. Checking v96.0 Roleplay AI, Focus Room, Study Buddy & Boss Fight...');
+try {
+  const idxSrc23 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const swSrc23 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const v95Src23 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-engagement-v95.js'), 'utf8');
+  const v96Src23 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-roleplay-focus-v96.js'), 'utf8');
+
+  if (
+    idxSrc23.includes('./assets/modules/genz-roleplay-focus-v96.js') &&
+    swSrc23.includes("'./assets/modules/genz-roleplay-focus-v96.js'")
+  ) {
+    pass('genz-roleplay-focus-v96.js wired in index.html & sw.js CORE_ASSETS');
+  } else {
+    fail('genz-roleplay-focus-v96.js missing from index.html or sw.js');
+  }
+
+  const st23 = {
+    xp: 120,
+    streak: { count: 3, lastStudyDate: '2027-01-01', best: 3 },
+    errorLog: [
+      { id: 'err1', skill: 'Grammar', prompt: 'He ___ to school yesterday.', userAns: 'go', correctAns: 'went', explain: 'Past simple', resolved: false }
+    ],
+    vocabSrs: {}
+  };
+  const win23 = { appState: st23, saveState: () => {}, updateHeaderAndKPIs: () => {}, showToast: () => {} };
+  const ctx23 = vm.createContext({
+    window: win23,
+    globalThis: win23,
+    localStorage: { getItem: () => null, setItem: () => {} },
+    console
+  });
+  vm.runInNewContext(v95Src23, ctx23);
+  vm.runInNewContext(v96Src23, ctx23);
+
+  const v95Api = win23.IeltsGenZEngagementV95;
+  const v96Api = win23.IeltsGenZRoleplayV96;
+  if (!v95Api || !v96Api) throw new Error('Missing v95 or v96 global API');
+
+  const bossDeck = v95Api.buildBossFightDeck(st23);
+  if (Array.isArray(bossDeck) && bossDeck.length === 5 && bossDeck[0].errorId === 'err1' && bossDeck.every(q => q.options.includes(q.correctOption))) {
+    pass('Boss Fight Sổ lỗi sai pulls unresolved user errors + pads to 5 valid encounters');
+  } else {
+    fail('Boss Fight deck generation failed');
+  }
+
+  const topicsOk = v96Api.GENZ_SPEAKING_TOPICS.length === 5 &&
+    v96Api.AI_PERSONAS.length === 3 &&
+    v96Api.GENZ_SPEAKING_TOPICS.every(t => t.before55 && t.after75 && Array.isArray(t.upgrades) && t.upgrades.length === 3);
+  const srsRes = v96Api.savePhraseToSrs('blur the boundary between', 'làm mờ ranh giới giữa', 'Remote Work', st23);
+  const promptOut = v96Api.buildRoleplayPrompt('hr', 'gz-ai-career', 'I use AI tools daily.');
+  if (topicsOk && srsRes.ok && st23.vocabSrs[srsRes.id] && promptOut.includes('HR interviewer')) {
+    pass('AI Speaking Roleplay (3 Personas, 5 Gen Z topics, Before→After & 1-tap SRS save) verified');
+  } else {
+    fail('AI Speaking Roleplay schema or SRS integration failed');
+  }
+
+  const selfRes = v96Api.linkStudyBuddy(st23.v96Buddy ? st23.v96Buddy.myCode : 'IM-XXXX', 'Me', st23);
+  const shortRes = v96Api.linkStudyBuddy('AB', 'Short', st23);
+  const linkRes = v96Api.linkStudyBuddy('IM-9X4Z', 'Minh Anh', st23);
+  const chk1 = v96Api.checkinStudyBuddy(st23);
+  const chk2 = v96Api.checkinStudyBuddy(st23);
+  const mmssOk = v96Api.formatMmSs(1505) === '25:05' && v96Api.formatMmSs(0) === '00:00';
+  if (!shortRes.ok && linkRes.ok && chk1.ok && !chk1.already && chk2.ok && chk2.already && mmssOk) {
+    pass('Study Buddy 1-1 linking/deduped check-in & Focus Room timer formatting verified');
+  } else {
+    fail('Study Buddy or Focus Room logic check failed');
+  }
+} catch (e) {
+  fail(`Suite 23 v96 verification error: ${e.message}`);
+}
+
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
 if (failed > 0) {
   console.error('\nFailed checks:');
