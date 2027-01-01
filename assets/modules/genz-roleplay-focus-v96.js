@@ -919,7 +919,16 @@
         const circ = 2 * Math.PI * 58;
         const offset = (circ * (1 - Math.max(0, Math.min(1, focusState.remainingSec / total)))).toFixed(1);
 
+        const deskApi = window.IeltsDreamDeskV104;
+        const deskBackdropHtml = (deskApi && typeof deskApi.renderMiniBackdropSvg === 'function' && deskApi.loadState && deskApi.loadState().focusBackdrop !== false)
+          ? '<div class="v104-focus-desk-wrap">' +
+              deskApi.renderMiniBackdropSvg() +
+              '<button type="button" id="v104FocusEditDeskBtn" class="v104-focus-desk-edit">🪴 Đổi góc bàn</button>' +
+            '</div>'
+          : '';
+
         stage.innerHTML =
+          deskBackdropHtml +
           '<div class="v96-focus-clock-box">' +
             '<div class="v97-ring-wrap">' +
               `<svg class="v97-ring-svg" viewBox="0 0 132 132" width="144" height="144">` +
@@ -972,6 +981,10 @@
           });
         });
 
+        const editDeskBtn = stage.querySelector('#v104FocusEditDeskBtn');
+        if (editDeskBtn && window.IeltsDreamDeskV104 && window.IeltsDreamDeskV104.openDreamDeskModal) {
+          editDeskBtn.addEventListener('click', () => window.IeltsDreamDeskV104.openDreamDeskModal());
+        }
         stage.querySelector('#v96FocusStartBtn').addEventListener('click', () => { toggleFocusTimer(); render(); });
         stage.querySelector('#v96FocusResetBtn').addEventListener('click', () => {
           if (focusState.running) toggleFocusTimer();
@@ -1143,9 +1156,27 @@
         b.addEventListener('click', fn);
         return b;
       };
-      pills.appendChild(mkBtn('v96OpenRoleplayBtn', '🎭 Roleplay', 'AI Speaking Roleplay · 26 Chủ đề Chặng 0 → Part 3', () => openRoleplayModal()));
-      pills.appendChild(mkBtn('v96OpenFocusBtn', '🎧 Focus', 'Focus Room Lo-fi Mixer & SVG Pomodoro', openFocusRoomModal));
-      pills.appendChild(mkBtn('v96OpenBuddyBtn', '🤝 Buddy', 'Study Buddy 1-1 giữ chuỗi', openBuddyModal));
+      const deskAnchor = document.getElementById('v104OpenDreamDeskBtn');
+      const roleplayBtn = mkBtn('v96OpenRoleplayBtn', '🎭 Roleplay', 'AI Speaking Roleplay · 26 Chủ đề Chặng 0 → Part 3', () => openRoleplayModal());
+      const focusBtn = mkBtn('v96OpenFocusBtn', '🎧 Focus', 'Focus Room Lo-fi Mixer & SVG Pomodoro', openFocusRoomModal);
+      if (deskAnchor && deskAnchor.parentNode === pills) {
+        pills.insertBefore(roleplayBtn, deskAnchor);
+        pills.insertBefore(focusBtn, deskAnchor);
+      } else {
+        pills.appendChild(roleplayBtn);
+        pills.appendChild(focusBtn);
+      }
+      const moreDrawer = document.getElementById('v104MoreDrawer');
+      const buddyBtn = mkBtn('v96OpenBuddyBtn', '🤝 Buddy', 'Study Buddy 1-1 giữ chuỗi', () => {
+        if (moreDrawer) moreDrawer.classList.add('hidden');
+        openBuddyModal();
+      });
+      if (moreDrawer) {
+        buddyBtn.className = 'v104-more-item';
+        moreDrawer.appendChild(buddyBtn);
+      } else {
+        pills.appendChild(buddyBtn);
+      }
     }
 
     const spkRow = document.getElementById('speakingActionRowV799');

@@ -1283,7 +1283,7 @@ try {
   if (!api98) throw new Error('IeltsPolishV98 not exposed');
 
   const parsed = api98.parseBuildVersion(swSrc25);
-  if (parsed && parsed.startsWith('v103.0')) {
+  if (parsed && parsed.startsWith('v104.0')) {
     pass(`PWA Update Checker parses live sw.js BUILD_VERSION accurately (${parsed})`);
   } else {
     fail(`parseBuildVersion mismatch: ${parsed}`);
@@ -1461,7 +1461,7 @@ try {
 
 
 
-console.log('\n28. Checking v103.0 Đợt 3 Speaking Depth (26 Topics + Part 3 Challenges), 7 Theme Packs & 5 Focus Soundscapes...');
+console.log('\n28. Checking v104.0 Đợt 3 Speaking Depth (26 Topics + Part 3 Challenges), 7 Theme Packs & 5 Focus Soundscapes...');
 try {
   const idxSrc28 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const swSrc28 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
@@ -1475,7 +1475,7 @@ try {
   ) {
     pass('content-speaking-v102.js & 3 high-band Theme Packs (Oxford, Nordic, Aurora) wired cleanly');
   } else {
-    fail('v103.0 Speaking pack or Theme Pack CSS wiring missing');
+    fail('v104.0 Speaking pack or Theme Pack CSS wiring missing');
   }
 
   const sb28 = { window: {}, globalThis: {}, console, localStorage: { getItem: () => null, setItem: () => {} } };
@@ -1506,6 +1506,73 @@ try {
   }
 } catch (e) {
   fail(`Suite 28 v102 verification error: ${e.message}`);
+}
+
+
+// ==================== 29. v104.0 DECLUTTERED HUB, VISUAL BOSS ARENA & DREAM DESK STUDIO ====================
+console.log('\n29. Checking v104.0 Decluttered Hub, Boss Arena Visuals & Dream Desk Studio...');
+try {
+  const bossVisPath = path.join(ROOT, 'assets/modules/genz-boss-visuals-v104.js');
+  const dreamDeskPath = path.join(ROOT, 'assets/modules/genz-dream-desk-v104.js');
+  if (fs.existsSync(bossVisPath) && fs.existsSync(dreamDeskPath)) {
+    pass('genz-boss-visuals-v104.js & genz-dream-desk-v104.js tồn tại');
+  } else {
+    fail('Missing v104.0 module files');
+  }
+
+  const memStore = {};
+  const sb29 = {
+    window: {}, globalThis: {}, console,
+    localStorage: {
+      getItem: k => (k in memStore ? memStore[k] : null),
+      setItem: (k, v) => { memStore[k] = String(v); }
+    }
+  };
+  sb29.window = sb29; sb29.globalThis = sb29;
+  const ctx29 = vm.createContext(sb29);
+  vm.runInNewContext(fs.readFileSync(bossVisPath, 'utf8'), ctx29);
+  vm.runInNewContext(fs.readFileSync(dreamDeskPath, 'utf8'), ctx29);
+
+  const BV = sb29.IeltsBossVisualsV104;
+  const DD = sb29.IeltsDreamDeskV104;
+  const bossOk = BV && ['grammar', 'vocab', 'reading', 'errors'].every(k => {
+    const svg = BV.getBossSvg(k, 35);
+    const arena = BV.renderArenaHtml({ bossKey: k, hp: 35, shields: 2, combo: 3, taunt: 'Test' });
+    return typeof svg === 'string' && svg.includes('<svg') && svg.includes('v104-boss-svg') && arena.includes('PHASE 2');
+  });
+  if (bossOk) pass('All 4 animated SVG Bosses (grammar/vocab/reading/errors) + Phase 2 Enraged arena render cleanly');
+  else fail('Boss SVG rendering failed');
+
+  const rec = BV && BV.saveBadgeWin('grammar', 3, 5);
+  if (rec && rec.wins >= 1 && rec.tier === 'crown' && BV.getTierLabel(rec.tier).includes('Band 8')) pass('Boss Badge victory persistence & tier labels verified');
+  else fail('Boss Badge victory persistence failed');
+
+  if (
+    DD && Array.isArray(DD.STUDIO_THEMES) && DD.STUDIO_THEMES.length === 4 &&
+    Array.isArray(DD.DESK_ITEMS) && DD.DESK_ITEMS.length === 10 &&
+    Array.isArray(DD.CHALLENGES) && DD.CHALLENGES.length >= 30
+  ) {
+    pass('Dream Desk & Matcha Studio verified (4 aesthetic themes, 10 SVG items, 30+ IELTS micro-challenges)');
+  } else {
+    fail('Dream Desk Studio data mismatch');
+  }
+
+  const deskSvg = DD.renderDeskSvg(DD.loadState(), false);
+  const miniSvg = DD.renderMiniBackdropSvg();
+  if (deskSvg.includes('<svg') && miniSvg.includes('<svg')) {
+    pass('Dream Desk main SVG & Focus Room backdrop SVG verified');
+  } else {
+    fail('Dream Desk SVG or Focus backdrop SVG invalid');
+  }
+
+  const hubSrc = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-engagement-v95.js'), 'utf8');
+  if (hubSrc.includes('v104ToggleStageBtn') && hubSrc.includes('v104HubMoreBtn') && hubSrc.includes('v104OpenDreamDeskBtn')) {
+    pass('Decluttered 2-tier Hub v104.0 hooks verified (Stage pill, Studio button & More drawer)');
+  } else {
+    fail('Decluttered Hub v104.0 hooks missing');
+  }
+} catch (e) {
+  fail(`Suite 29 v104 verification error: ${e.message}`);
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

@@ -1849,8 +1849,13 @@
     const bandSpan = Math.max(0.5, (milestone.maxBand || 9) - (milestone.minBand || 0));
     const bandPct = Math.max(8, Math.min(100, Math.round(((curBand - (milestone.minBand || 0)) / bandSpan) * 100)));
 
+    const effStage = getEffectiveGameStage(state);
+    const stageShortLbl = getStageDisplayLabel(effStage).split(' ')[0] + ' ' + (getStageDisplayLabel(effStage).split(' ')[1] || '');
+    const collocLive = collectCollocationPairs(effStage).filter(c => c.wrong).length;
+    const paraLive = collectParaphrasePairs(effStage).length;
+
     sec.innerHTML =
-      '<div class="v95-hub-top">' +
+      '<div class="v95-hub-top v104-hub-compact-top">' +
         '<div class="v95-hub-title-wrap">' +
           `<span class="v95-hub-milestone">${milestone.badge} ${escapeHtml(milestone.title)}</span>` +
           `<span class="v95-hub-next">→ ${escapeHtml(milestone.nextLabel)}</span>` +
@@ -1858,24 +1863,31 @@
             `<span class="v99-band-chip">Band ${Number(curBand || 0).toFixed(1)}</span>` +
             `<div class="v99-band-track"><div class="v99-band-fill" style="width:${bandPct}%"></div></div>` +
             `<span class="v99-band-pct">${bandPct}%</span>` +
+            `<button type="button" id="v104ToggleStageBtn" class="v104-stage-toggle-pill" aria-expanded="false" title="Đổi chặng độ khó mini-game">🎯 ${escapeHtml(stageShortLbl.trim())} · ${collocLive}/${paraLive} ▾</button>` +
           '</div>' +
         '</div>' +
-        '<div class="v95-hub-pills">' +
-          `<button type="button" id="v95OpenBossBtn" class="v95-pill-btn" title="Diệt Boss Sổ lỗi sai">👾 Boss${openErrCount > 0 ? ' (' + openErrCount + ')' : ''}</button>` +
-          `<button type="button" id="v95OpenFreezeBtn" class="v95-pill-btn" title="Bùa giữ chuỗi & Nhắc học">❄️ x${freezeCount}</button>` +
-          `<button type="button" id="v95OpenStoryBtn" class="v95-pill-btn" title="Xuất ảnh Story 9:16">📸 Story</button>` +
+        '<div class="v95-hub-pills v104-hub-pills-clean">' +
+          '<button type="button" id="v104OpenDreamDeskBtn" class="v95-pill-btn v104-pill-studio" title="Dream Desk & Matcha Studio">🪴 Studio</button>' +
           `<button type="button" id="v95OpenThemeBtn" class="v95-pill-btn" title="Đổi bộ giao diện">${pack.emoji} Theme</button>` +
+          '<div class="v104-more-wrap">' +
+            '<button type="button" id="v104HubMoreBtn" class="v95-pill-btn" aria-expanded="false" title="Thêm tiện ích (Boss, Story, Freeze, Buddy)">✨ Thêm ▾</button>' +
+            '<div id="v104MoreDrawer" class="v104-more-drawer hidden">' +
+              `<button type="button" id="v95OpenBossBtn" class="v104-more-item" title="Diệt Boss Sổ lỗi sai">👾 Boss Lỗi${openErrCount > 0 ? ' (' + openErrCount + ')' : ''}</button>` +
+              `<button type="button" id="v95OpenFreezeBtn" class="v104-more-item" title="Bùa giữ chuỗi & Nhắc học">❄️ Freeze x${freezeCount}</button>` +
+              '<button type="button" id="v95OpenStoryBtn" class="v104-more-item" title="Xuất ảnh Story 9:16">📸 Story 9:16</button>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="v100-stage-bar" role="group" aria-label="Chọn chặng độ khó mini game">' +
+      '<div id="v104StageDrawer" class="v100-stage-bar v104-stage-collapsed" role="group" aria-label="Chọn chặng độ khó mini game">' +
         '<span class="v100-stage-label">🎯 Độ khó:</span>' +
         GAME_STAGE_META.map(sm => {
           const pref = (state && state.v95Stats && state.v95Stats.gameStage) || 'auto';
           const isAct = pref === sm.id;
-          const autoHint = sm.id === 'auto' ? ` (${getStageDisplayLabel(getRecommendedStage(state)).split(' ')[0]} ${getStageDisplayLabel(getRecommendedStage(state)).split(' ')[1] || ''})` : '';
+          const autoHint = sm.id === 'auto' ? ` (${stageShortLbl.trim()})` : '';
           return `<button type="button" class="v100-stage-chip${isAct ? ' is-active' : ''}" data-v100-stage="${sm.id}">${sm.short}${autoHint}</button>`;
         }).join('') +
-        `<span class="v100-pool-meta">${collectCollocationPairs(getEffectiveGameStage(state)).filter(c => c.wrong).length} Colloc · ${collectParaphrasePairs(getEffectiveGameStage(state)).length} Para</span>` +
+        `<span class="v100-pool-meta">${collocLive} Colloc · ${paraLive} Para</span>` +
       '</div>' +
       '<div class="v95-hub-actions">' +
         '<button type="button" id="v95StartSprintBtn" class="v95-action-card is-primary">' +
@@ -1890,10 +1902,42 @@
 
     sec.querySelector('#v95StartSprintBtn').addEventListener('click', openDailySprintModal);
     sec.querySelector('#v95StartSpeedBtn').addEventListener('click', () => openSpeedrunModal('mixed'));
-    sec.querySelector('#v95OpenBossBtn').addEventListener('click', openBossFightModal);
-    sec.querySelector('#v95OpenFreezeBtn').addEventListener('click', openStreakFreezeModal);
-    sec.querySelector('#v95OpenStoryBtn').addEventListener('click', openShareStoryModal);
+    const closeMore = () => { const md = sec.querySelector('#v104MoreDrawer'); const mb = sec.querySelector('#v104HubMoreBtn'); if (md) md.classList.add('hidden'); if (mb) mb.setAttribute('aria-expanded', 'false'); };
+    sec.querySelector('#v95OpenBossBtn').addEventListener('click', () => { closeMore(); openBossFightModal(); });
+    sec.querySelector('#v95OpenFreezeBtn').addEventListener('click', () => { closeMore(); openStreakFreezeModal(); });
+    sec.querySelector('#v95OpenStoryBtn').addEventListener('click', () => { closeMore(); openShareStoryModal(); });
     sec.querySelector('#v95OpenThemeBtn').addEventListener('click', openThemePickerModal);
+    const ddBtn = sec.querySelector('#v104OpenDreamDeskBtn');
+    if (ddBtn) {
+      ddBtn.addEventListener('click', () => {
+        if (window.IeltsDreamDeskV104 && window.IeltsDreamDeskV104.openDreamDeskModal) {
+          window.IeltsDreamDeskV104.openDreamDeskModal();
+        }
+      });
+    }
+    const stageToggle = sec.querySelector('#v104ToggleStageBtn');
+    const stageDrawer = sec.querySelector('#v104StageDrawer');
+    if (stageToggle && stageDrawer) {
+      stageToggle.addEventListener('click', () => {
+        const open = stageDrawer.classList.toggle('is-open');
+        stageToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+    const moreBtn = sec.querySelector('#v104HubMoreBtn');
+    const moreDrawer = sec.querySelector('#v104MoreDrawer');
+    if (moreBtn && moreDrawer) {
+      moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isHidden = moreDrawer.classList.toggle('hidden');
+        moreBtn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+      });
+      document.addEventListener('click', (e) => {
+        if (!moreDrawer.classList.contains('hidden') && !moreDrawer.contains(e.target) && e.target !== moreBtn) {
+          moreDrawer.classList.add('hidden');
+          moreBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
     sec.querySelectorAll('[data-v100-stage]').forEach(btn => {
       btn.addEventListener('click', () => setGameStagePreference(btn.getAttribute('data-v100-stage')));
     });

@@ -582,30 +582,56 @@
     renderRound();
   }
 
-  // ==================== 4. SKILL-SPECIFIC BOSS ARENA MODAL ====================
+  // ==================== 4. SKILL-SPECIFIC BOSS ARENA MODAL (v104.0 VISUAL EDITION) ====================
   function openSkillBossModal(initialSkill) {
     if (typeof document === 'undefined') return;
     let skill = initialSkill || 'grammar';
     let deck = buildSkillBossDeck(skill);
-    let idx = 0, bossHp = 100, locked = false;
+    let idx = 0, bossHp = 100, playerShields = 3, combo = 0, maxCombo = 0, locked = false;
+    let lastTaunt = '';
     const { body, close } = createModalShell('v101SkillBossModal', '⚔️ Đấu trường Boss 4 Kỹ năng');
 
-    const bossMeta = {
-      grammar: { name: 'Boss Ngữ pháp (Proofreading)', emoji: '📘', color: '#4f46e5' },
-      vocab: { name: 'Boss Từ vựng (Academic Fill)', emoji: '📗', color: '#059669' },
-      reading: { name: 'Boss Reading (Trap Master)', emoji: '📕', color: '#dc2626' }
-    };
+    function getVis() { return window.IeltsBossVisualsV104 || null; }
 
     function renderBoss() {
-      if (idx >= deck.length || bossHp <= 0) {
-        const won = bossHp <= 40;
-        const xp = won ? 35 : 15;
-        awardArcadeXp(xp, `${bossMeta[skill].name} (${100 - bossHp}% sát thương)`);
+      const vis = getVis();
+      const prof = vis && vis.getProfile ? vis.getProfile(skill) : { name: 'Boss IELTS', taunts: [''] };
+      const totalDefeated = bossHp <= 0;
+      const outOfShields = playerShields <= 0;
+      const outOfCards = idx >= deck.length;
+
+      if (totalDefeated || outOfShields || outOfCards) {
+        const won = !outOfShields && bossHp <= 40;
+        const damageDealt = 100 - bossHp;
+        const xp = won ? (bossHp <= 0 ? 45 : 35) : 15;
+        let winsCount = 0;
+        let tierLbl = '';
+        if (won && vis && typeof vis.saveBadgeWin === 'function') {
+          const rec = vis.saveBadgeWin(skill, playerShields, maxCombo);
+          winsCount = rec && rec.wins ? rec.wins : 1;
+          tierLbl = vis.getTierLabel && rec ? vis.getTierLabel(rec.tier) : '';
+        }
+        awardArcadeXp(xp, `${prof.name} (${damageDealt}% sát thương)`);
+        const badges = vis && vis.loadBadges ? vis.loadBadges() : {};
+        const badgeStrip = vis && vis.BOSS_PROFILES
+          ? '<div class="v104-badge-strip">' +
+              Object.keys(vis.BOSS_PROFILES).map(k => {
+                const b = badges[k] || { wins: 0, tier: 'none' };
+                const w = Number(b.wins) || 0;
+                const p = vis.BOSS_PROFILES[k];
+                const t = vis.getTierLabel ? vis.getTierLabel(b.tier) : '';
+                return `<span class="v104-badge-chip ${w > 0 ? '' : 'is-locked'}">${escapeHtml(p.name)}: ${w > 0 ? escapeHtml(t) + ' (' + w + ')' : 'Chưa mở'}</span>`;
+              }).join('') +
+            '</div>'
+          : '';
+
         body.innerHTML =
-          '<div class="v101-finish-box">' +
-            `<div class="v101-finish-emoji">${won ? '🏆' : '⚔️'}</div>` +
-            `<h3>${won ? 'Hạ gục Boss thành công!' : 'Boss vẫn còn trụ được!'}</h3>` +
-            `<p>Sát thương gây ra: <strong>${100 - bossHp} HP</strong> · Thưởng <strong>+${xp} XP</strong>.</p>` +
+          '<div class="v101-finish-box v104-boss-finish">' +
+            `<div class="v101-finish-emoji">${won ? '🏆' : (outOfShields ? '🛡️' : '⚔️')}</div>` +
+            `<h3>${won ? 'Hạ gục Boss thành công!' : (outOfShields ? 'Hết Khiên bảo vệ rồi!' : 'Boss vẫn còn trụ được!')}</h3>` +
+            `<p>Sát thương gây ra: <strong>${damageDealt} HP</strong> · Max Combo: <strong>🔥 x${maxCombo}</strong> · Thưởng <strong>+${xp} XP</strong>.</p>` +
+            (tierLbl ? `<div class="v104-badge-earned">Huy hiệu hiện tại: <strong>${escapeHtml(tierLbl)}</strong> (Thắng ${winsCount} lần)</div>` : '') +
+            (badgeStrip ? `<div class="v104-badge-strip-wrap">${badgeStrip}</div>` : '') +
             '<div class="v101-finish-actions">' +
               '<button type="button" id="v101SbAgain" class="v95-btn-primary">⚔️ Đánh lại Boss này</button>' +
               '<button type="button" id="v101SbDone" class="v95-btn-ghost">Đóng</button>' +
@@ -618,18 +644,19 @@
 
       locked = false;
       const item = deck[idx];
-      const bm = bossMeta[skill];
+      const tauntText = lastTaunt || (prof.taunts && prof.taunts[idx % prof.taunts.length]) || '';
+      const arenaHtml = vis && typeof vis.renderArenaHtml === 'function'
+        ? vis.renderArenaHtml({ bossKey: skill, hp: bossHp, shields: playerShields, combo, taunt: tauntText })
+        : `<div class="v101-boss-bar-wrap"><div class="v101-boss-head"><span>${escapeHtml(prof.name)}</span><strong>HP ${bossHp}/100</strong></div></div>`;
+
       body.innerHTML =
         '<div class="v101-cat-pills">' +
-          `<button type="button" class="v100-stage-chip${skill === 'grammar' ? ' is-active' : ''}" data-sb="grammar">📘 Ngữ pháp</button>` +
-          `<button type="button" class="v100-stage-chip${skill === 'vocab' ? ' is-active' : ''}" data-sb="vocab">📗 Từ vựng</button>` +
-          `<button type="button" class="v100-stage-chip${skill === 'reading' ? ' is-active' : ''}" data-sb="reading">📕 Reading</button>` +
-          '<button type="button" class="v100-stage-chip" data-sb="errorlog">👾 Sổ lỗi sai</button>' +
+          `<button type="button" class="v100-stage-chip${skill === 'grammar' ? ' is-active' : ''}" data-sb="grammar">🗿 Ngữ pháp</button>` +
+          `<button type="button" class="v100-stage-chip${skill === 'vocab' ? ' is-active' : ''}" data-sb="vocab">🦊 Từ vựng</button>` +
+          `<button type="button" class="v100-stage-chip${skill === 'reading' ? ' is-active' : ''}" data-sb="reading">🦉 Reading</button>` +
+          '<button type="button" class="v100-stage-chip" data-sb="errorlog">👻 Sổ lỗi sai</button>' +
         '</div>' +
-        '<div class="v101-boss-bar-wrap">' +
-          `<div class="v101-boss-head"><span>${bm.emoji} ${bm.name}</span><strong>HP ${bossHp}/100</strong></div>` +
-          `<div class="v101-timer-bar"><div class="v101-boss-hp-fill" style="width:${bossHp}%;background:${bm.color}"></div></div>` +
-        '</div>' +
+        arenaHtml +
         `<div class="v101-q-prompt" style="white-space:pre-line">${escapeHtml(item.prompt)}</div>` +
         '<div class="v101-opt-list">' +
           item.options.map((opt, i) => `<button type="button" class="v101-opt-btn" data-opt-idx="${i}">${escapeHtml(opt)}</button>`).join('') +
@@ -648,7 +675,7 @@
           }
           skill = next;
           deck = buildSkillBossDeck(skill);
-          idx = 0; bossHp = 100;
+          idx = 0; bossHp = 100; playerShields = 3; combo = 0; maxCombo = 0; lastTaunt = '';
           renderBoss();
         });
       });
@@ -659,15 +686,34 @@
           locked = true;
           const optIdx = Number(btn.getAttribute('data-opt-idx'));
           const ok = item.options[optIdx] === item.correctOption;
-          if (ok) bossHp = Math.max(0, bossHp - 20);
+
+          if (ok) {
+            combo++;
+            if (combo > maxCombo) maxCombo = combo;
+            const isCrit = combo >= 3;
+            const dmg = isCrit ? 30 : 20;
+            bossHp = Math.max(0, bossHp - dmg);
+            lastTaunt = isCrit ? 'Critical hit! My IELTS armor is cracking!' : 'Ugh! Solid Band 8 accuracy!';
+            const hpFill = body.querySelector('.v104-hp-fill');
+            const hpTxt = body.querySelector('.v104-hp-txt');
+            if (hpFill) hpFill.style.width = `${bossHp}%`;
+            if (hpTxt) hpTxt.textContent = `HP ${bossHp}/100`;
+            if (vis && vis.triggerCombatFx) vis.triggerCombatFx(body, true, isCrit ? `⚡ CRIT -${dmg} HP!` : `💥 -${dmg} HP`);
+          } else {
+            combo = 0;
+            playerShields = Math.max(0, playerShields - 1);
+            lastTaunt = 'Ha! Caught you with a classic Band 6 trap!';
+            if (vis && vis.triggerCombatFx) vis.triggerCombatFx(body, false, '🛡️ -1 Khiên!');
+          }
+
           body.querySelectorAll('.v101-opt-btn').forEach((b, i) => {
             if (item.options[i] === item.correctOption) b.classList.add('is-correct');
             else if (i === optIdx) b.classList.add('is-wrong');
           });
           const fb = body.querySelector('#v101SbFeedback');
-          fb.innerHTML = (ok ? '💥 -20 HP Boss! ' : '🛡️ Boss đỡ được đòn! ') + escapeHtml(item.explain);
+          fb.innerHTML = (ok ? (combo >= 3 ? '⚡ ĐÒN CHÍ MẠNG! ' : '💥 Trúng điểm yếu Boss! ') : '🛡️ Boss phản đòn (-1 Khiên)! ') + escapeHtml(item.explain);
           fb.className = 'v101-feedback ' + (ok ? 'is-ok' : 'is-err');
-          setTimeout(() => { idx++; renderBoss(); }, 1100);
+          setTimeout(() => { idx++; renderBoss(); }, 1150);
         });
       });
     }
