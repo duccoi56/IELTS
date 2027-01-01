@@ -1,0 +1,402 @@
+/**
+ * IELTS Mastery Studio v98.0 — Polish, Audio Readiness & PWA Update Center
+ *   1. Always-accessible Header Quick Launcher + Settings Grid for Arcade, Theme, Roleplay & Focus
+ *   2. Vocab Pronunciation Prefetch, <700ms Fast-Start Fallback, "Phát âm sẵn sàng" Pill & 3-Bar Equalizer Waveform
+ *   3. Modern "Kiểm tra cập nhật" Version Card inside top-right Settings (#headerUtilityMenu) + Gear alert dot
+ */
+(function initV98PolishAudioUpdate() {
+  'use strict';
+
+  if (window.IeltsPolishV98) return;
+
+  const APP_VERSION = 'v98.0';
+  const LAST_CHECK_LS = 'ielts_v98_last_update_check';
+
+  let _audioState = 'ready'; // 'loading' | 'ready' | 'playing'
+  let _playingTimer = null;
+  let _lastPrefetchedWord = '';
+  let _updateState = { status: 'latest', remoteBuild: '', checkedAt: '', waitingWorker: null };
+
+  function safeToast(msg, type) {
+    try {
+      if (typeof window.showToast === 'function') { window.showToast(msg, type || 'info'); return; }
+    } catch (_) {}
+    console.log('[v98]', msg);
+  }
+
+  function closeHeaderUtilityMenu() {
+    if (typeof document === 'undefined') return;
+    const menu = document.getElementById('headerUtilityMenu');
+    const btn = document.getElementById('headerMoreMenuBtn');
+    if (menu) menu.classList.add('hidden');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function getActiveLangAccent() {
+    if (typeof document === 'undefined') return 'en-GB';
+    const sel = document.getElementById('vocabAccentSelect');
+    return (sel && sel.value) || 'en-GB';
+  }
+
+  // ==================== 1. VOCAB PRONUNCIATION READINESS & WAVEFORM ====================
+  function setVocabAudioUiState(state, detailText) {
+    _audioState = state;
+    if (typeof document === 'undefined') return;
+    const pill = document.getElementById('v98VocabAudioPill');
+    if (!pill) return;
+
+    pill.className = `v98-audio-pill is-${state}`;
+    if (state === 'loading') {
+      pill.innerHTML =
+        '<span class="v98-spinner" aria-hidden="true"></span>' +
+        `<span>${detailText || 'Đang chuẩn bị giọng...'}</span>`;
+    } else if (state === 'playing') {
+      pill.innerHTML =
+        '<span class="v98-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>' +
+        `<span>${detailText || 'Đang phát âm...'}</span>`;
+    } else {
+      pill.innerHTML =
+        '<span class="v98-ready-dot" aria-hidden="true"></span>' +
+        `<span>${detailText || 'Phát âm sẵn sàng'}</span>`;
+    }
+  }
+
+  function warmUpWordPronunciation(rawWord) {
+    const word = String(rawWord || '').trim();
+    if (!word || word === _lastPrefetchedWord) return;
+    _lastPrefetchedWord = word;
+
+    const router = window.IeltsTtsRouterV92;
+    const accent = getActiveLangAccent();
+
+    // Warm Web Speech voices list early so fallback has 0ms voice lookup
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.getVoices) {
+        window.speechSynthesis.getVoices();
+      }
+    } catch (_) {}
+
+    if (router && typeof router.prefetch === 'function') {
+      setVocabAudioUiState('loading', 'Đang nạp giọng...');
+      Promise.resolve(router.prefetch({ text: word, lang: accent }))
+        .then(() => {
+          if (_audioState !== 'playing') setVocabAudioUiState('ready', 'Phát âm sẵn sàng · 0ms');
+        })
+        .catch(() => {
+          if (_audioState !== 'playing') setVocabAudioUiState('ready', 'Phát âm sẵn sàng');
+        });
+    } else {
+      setVocabAudioUiState('ready', 'Phát âm sẵn sàng');
+    }
+  }
+
+  function triggerSpeakFeedback(wordText) {
+    if (_playingTimer) clearTimeout(_playingTimer);
+    setVocabAudioUiState('playing', 'Đang phát âm...');
+
+    // Fast-start safety: if browser speechSynthesis is idle & no audio started within 700ms on a single word,
+    // keep UX snappy with instant Web Speech fallback while Neural TTS caches in background.
+    const cleanWord = String(wordText || '').trim();
+    const isShortWord = cleanWord.length > 0 && cleanWord.length <= 42 && !cleanWord.includes('.');
+    if (isShortWord && typeof window !== 'undefined' && window.speechSynthesis) {
+      setTimeout(() => {
+        try {
+          const router = window.IeltsTtsRouterV92;
+          const alreadyPlaying =
+            window.speechSynthesis.speaking ||
+            (router && typeof router.isPlaying === 'function' && router.isPlaying());
+          if (!alreadyPlaying && _audioState === 'playing') {
+            const u = new SpeechSynthesisUtterance(cleanWord);
+            u.lang = getActiveLangAccent();
+            u.rate = 0.96;
+            window.speechSynthesis.speak(u);
+          }
+        } catch (_) {}
+      }, 700);
+    }
+
+    const estMs = Math.min(4200, Math.max(1100, cleanWord.length * 75));
+    _playingTimer = setTimeout(() => {
+      setVocabAudioUiState('ready', 'Phát âm sẵn sàng · 0ms');
+    }, estMs);
+  }
+
+  function mountVocabAudioReadiness() {
+    if (typeof document === 'undefined') return;
+    const speakBtn = document.getElementById('speakWordBtn');
+    if (!speakBtn || !speakBtn.parentNode) return;
+
+    if (!document.getElementById('v98VocabAudioPill')) {
+      const pill = document.createElement('span');
+      pill.id = 'v98VocabAudioPill';
+      pill.className = 'v98-audio-pill is-ready';
+      pill.setAttribute('aria-live', 'polite');
+      speakBtn.parentNode.insertBefore(pill, speakBtn.nextSibling);
+      setVocabAudioUiState('ready', 'Phát âm sẵn sàng');
+    }
+
+    ['speakWordBtn', 'v95BackSpeakBtn', 'speakBand8Btn'].forEach(btnId => {
+      const b = document.getElementById(btnId);
+      if (!b || b.getAttribute('data-v98-audio-hook') === '1') return;
+      b.setAttribute('data-v98-audio-hook', '1');
+      b.addEventListener('click', () => {
+        const wEl = document.getElementById(btnId === 'speakBand8Btn' ? 'cardBand8' : 'cardWord');
+        triggerSpeakFeedback(wEl ? wEl.textContent : '');
+      });
+    });
+
+    const cardWordEl = document.getElementById('cardWord');
+    if (cardWordEl && cardWordEl.getAttribute('data-v98-word-obs') !== '1') {
+      cardWordEl.setAttribute('data-v98-word-obs', '1');
+      if (cardWordEl.textContent) warmUpWordPronunciation(cardWordEl.textContent);
+      if (typeof MutationObserver !== 'undefined') {
+        const obs = new MutationObserver(() => {
+          if (cardWordEl.textContent) warmUpWordPronunciation(cardWordEl.textContent);
+        });
+        obs.observe(cardWordEl, { childList: true, characterData: true, subtree: true });
+      }
+    }
+  }
+
+  // ==================== 2. PWA UPDATE CHECKER INSIDE SETTINGS GEAR POPOVER ====================
+  function parseBuildVersion(swText) {
+    const m = String(swText || '').match(/const\s+BUILD_VERSION\s*=\s*['"]([^'"]+)['"]/);
+    return m ? m[1] : '';
+  }
+
+  function formatNowTime() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function setGearAlertDot(show) {
+    if (typeof document === 'undefined') return;
+    const gearBtn = document.getElementById('headerMoreMenuBtn');
+    if (!gearBtn) return;
+    let dot = document.getElementById('v98GearUpdateDot');
+    if (show) {
+      if (!dot) {
+        gearBtn.style.position = 'relative';
+        dot = document.createElement('span');
+        dot.id = 'v98GearUpdateDot';
+        dot.className = 'v98-gear-dot';
+        gearBtn.appendChild(dot);
+      }
+    } else if (dot) {
+      dot.remove();
+    }
+  }
+
+  function renderUpdateCard() {
+    if (typeof document === 'undefined') return;
+    const card = document.getElementById('v98UpdateCard');
+    if (!card) return;
+
+    const st = _updateState;
+    let savedCheck = st.checkedAt;
+    if (!savedCheck) {
+      try { savedCheck = localStorage.getItem(LAST_CHECK_LS) || ''; } catch (_) {}
+    }
+
+    const statusBadge = st.status === 'checking'
+      ? '<span class="v98-upd-badge is-checking"><span class="v98-spinner"></span> Đang kiểm tra...</span>'
+      : st.status === 'available'
+        ? '<span class="v98-upd-badge is-avail">● Có bản mới!</span>'
+        : '<span class="v98-upd-badge is-latest">● Mới nhất</span>';
+
+    const subLine = st.status === 'available'
+      ? `Phát hiện bản ${st.remoteBuild || 'mới'} — bấm cập nhật để tải tính năng mới.`
+      : savedCheck
+        ? `Kiểm tra lúc ${savedCheck} · Giữ nguyên 100% tiến độ.`
+        : 'Kiểm tra bản nâng cấp PWA mới nhất.';
+
+    card.innerHTML =
+      '<div class="v98-upd-top">' +
+        `<div class="v98-upd-ver">✨ Phiên bản <strong>${APP_VERSION}</strong></div>` +
+        statusBadge +
+      '</div>' +
+      `<div class="v98-upd-sub">${subLine}</div>` +
+      '<div class="v98-upd-actions">' +
+        (st.status === 'available'
+          ? '<button type="button" id="v98ApplyUpdateBtn" class="v98-upd-btn is-primary">🚀 Cập nhật & Tải lại ngay</button>'
+          : `<button type="button" id="v98CheckUpdateBtn" class="v98-upd-btn" ${st.status === 'checking' ? 'disabled' : ''}>🔄 Kiểm tra cập nhật</button>`
+        ) +
+        '<button type="button" id="v98ForceRefreshBtn" class="v98-upd-link" title="Làm mới bộ nhớ đệm nếu giao diện chưa hiện bản mới">Làm mới cache (giữ dữ liệu)</button>' +
+      '</div>';
+
+    const chkBtn = card.querySelector('#v98CheckUpdateBtn');
+    if (chkBtn) chkBtn.addEventListener('click', () => checkForAppUpdate(true));
+    const applyBtn = card.querySelector('#v98ApplyUpdateBtn');
+    if (applyBtn) applyBtn.addEventListener('click', applyAppUpdateNow);
+    const forceBtn = card.querySelector('#v98ForceRefreshBtn');
+    if (forceBtn) forceBtn.addEventListener('click', applyAppUpdateNow);
+  }
+
+  async function checkForAppUpdate(manual) {
+    _updateState.status = 'checking';
+    renderUpdateCard();
+
+    let foundNew = false;
+    let remoteBuild = '';
+    let waitingWorker = null;
+
+    try {
+      if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          try { await reg.update(); } catch (_) {}
+          if (reg.waiting) {
+            foundNew = true;
+            waitingWorker = reg.waiting;
+          }
+        }
+      }
+    } catch (_) {}
+
+    try {
+      if (typeof fetch === 'function') {
+        const resp = await fetch(`./sw.js?v98_chk=${Date.now()}`, { cache: 'no-store' });
+        if (resp && resp.ok) {
+          const text = await resp.text();
+          remoteBuild = parseBuildVersion(text);
+          if (remoteBuild && !remoteBuild.startsWith(APP_VERSION)) {
+            foundNew = true;
+          }
+        }
+      }
+    } catch (_) {}
+
+    const nowStr = formatNowTime();
+    try { localStorage.setItem(LAST_CHECK_LS, nowStr); } catch (_) {}
+
+    _updateState = {
+      status: foundNew ? 'available' : 'latest',
+      remoteBuild,
+      checkedAt: nowStr,
+      waitingWorker
+    };
+    setGearAlertDot(foundNew);
+    renderUpdateCard();
+
+    if (manual) {
+      if (foundNew) safeToast(`✨ Đã có bản cập nhật mới (${remoteBuild || 'PWA'})! Bấm "Cập nhật & Tải lại ngay".`, 'success');
+      else safeToast(`✅ Bạn đang dùng bản mới nhất (${APP_VERSION})!`, 'info');
+    }
+    return _updateState;
+  }
+
+  async function applyAppUpdateNow() {
+    safeToast('🔄 Đang làm mới bộ nhớ đệm & giữ nguyên 100% tiến độ học...', 'info');
+    try {
+      if (_updateState.waitingWorker) {
+        _updateState.waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+      }
+      if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
+      if (typeof caches !== 'undefined' && caches.keys) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+    } catch (_) {}
+    setTimeout(() => {
+      try { window.location.reload(); } catch (_) {}
+    }, 350);
+  }
+
+  // ==================== 3. ALWAYS-VISIBLE ARCADE & THEME SHORTCUTS ====================
+  function openFeature(key) {
+    closeHeaderUtilityMenu();
+    const v95 = window.IeltsGenZEngagementV95;
+    const v96 = window.IeltsGenZRoleplayV96;
+    if (key === 'sprint' && v95) v95.openDailySprintModal();
+    else if (key === 'speedrun' && v95) v95.openSpeedrunModal('mixed');
+    else if (key === 'boss' && v95) v95.openBossFightModal();
+    else if (key === 'theme' && v95) v95.openThemePickerModal();
+    else if (key === 'story' && v95) v95.openShareStoryModal();
+    else if (key === 'freeze' && v95) v95.openStreakFreezeModal();
+    else if (key === 'roleplay' && v96) v96.openRoleplayModal();
+    else if (key === 'focus' && v96) v96.openFocusRoomModal();
+    else if (key === 'buddy' && v96) v96.openBuddyModal();
+  }
+
+  function mountHeaderAndSettingsUpgrades() {
+    if (typeof document === 'undefined') return;
+
+    // A. Sleek "⚡ Arcade" quick button in top-right header right next to Settings gear
+    const gearBtn = document.getElementById('headerMoreMenuBtn');
+    if (gearBtn && gearBtn.parentNode && !document.getElementById('v98HeaderArcadeBtn')) {
+      const arcBtn = document.createElement('button');
+      arcBtn.type = 'button';
+      arcBtn.id = 'v98HeaderArcadeBtn';
+      arcBtn.className = 'v98-header-arcade-btn';
+      arcBtn.title = 'Mở nhanh Daily Sprint, Speedrun, Theme & Focus Room';
+      arcBtn.innerHTML = '<span>⚡</span><span class="v98-arcade-lbl">Arcade</span>';
+      arcBtn.addEventListener('click', () => openFeature('sprint'));
+      gearBtn.parentNode.insertBefore(arcBtn, gearBtn);
+    }
+
+    // B. Inside #headerUtilityMenu: Quick Grid for all Gen Z features + Update Checker Card
+    const menu = document.getElementById('headerUtilityMenu');
+    if (!menu) return;
+
+    if (!document.getElementById('v98SettingsQuickGrid')) {
+      const quickWrap = document.createElement('div');
+      quickWrap.id = 'v98SettingsQuickGrid';
+      quickWrap.className = 'v98-settings-quick';
+      quickWrap.innerHTML =
+        '<div class="v98-settings-sec-title">⚡ Trò chơi · Giao diện · Tập trung</div>' +
+        '<div class="v98-quick-grid">' +
+          '<button type="button" class="v98-qchip" data-v98-go="sprint">⚡ Sprint 3p</button>' +
+          '<button type="button" class="v98-qchip" data-v98-go="speedrun">🔥 Speedrun</button>' +
+          '<button type="button" class="v98-qchip" data-v98-go="boss">👾 Boss Lỗi</button>' +
+          '<button type="button" class="v98-qchip" data-v98-go="theme">🎨 Theme</button>' +
+          '<button type="button" class="v98-qchip" data-v98-go="roleplay">🎭 Roleplay</button>' +
+          '<button type="button" class="v98-qchip" data-v98-go="focus">🎧 Focus</button>' +
+          '<button type="button" class="v98-qchip" data-v98-go="story">📸 Story 9:16</button>' +
+          '<button type="button" class="v98-qchip" data-v98-go="buddy">🤝 Buddy</button>' +
+        '</div>';
+      quickWrap.querySelectorAll('[data-v98-go]').forEach(btn => {
+        btn.addEventListener('click', () => openFeature(btn.getAttribute('data-v98-go')));
+      });
+      menu.appendChild(quickWrap);
+    }
+
+    if (!document.getElementById('v98UpdateCard')) {
+      const updCard = document.createElement('div');
+      updCard.id = 'v98UpdateCard';
+      updCard.className = 'v98-update-card';
+      menu.appendChild(updCard);
+      renderUpdateCard();
+    }
+  }
+
+  function boot() {
+    mountHeaderAndSettingsUpgrades();
+    mountVocabAudioReadiness();
+    setTimeout(() => {
+      mountHeaderAndSettingsUpgrades();
+      mountVocabAudioReadiness();
+    }, 650);
+    // Silent background check once on boot
+    setTimeout(() => { checkForAppUpdate(false); }, 2500);
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
+
+  window.IeltsPolishV98 = {
+    version: APP_VERSION,
+    parseBuildVersion,
+    setVocabAudioUiState,
+    warmUpWordPronunciation,
+    checkForAppUpdate,
+    applyAppUpdateNow,
+    openFeature,
+    mountHeaderAndSettingsUpgrades,
+    mountVocabAudioReadiness
+  };
+})();

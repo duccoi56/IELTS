@@ -1710,6 +1710,9 @@
       sec = document.createElement('section');
       sec.id = 'v95GenZHub';
       sec.className = 'v95-hub-card';
+    }
+    // Always relocate to the very top of #v79TodayStack once roadmap-today-v82 mounts it
+    if (sec.parentNode !== stack || stack.firstChild !== sec) {
       if (stack.firstChild) stack.insertBefore(sec, stack.firstChild);
       else stack.appendChild(sec);
     }
@@ -1787,7 +1790,24 @@
     renderHubCard();
     applyGenZMicrocopy();
     setTimeout(renderHubCard, 450);
+    setTimeout(renderHubCard, 1500);
     setTimeout(applyGenZMicrocopy, 800);
+    if (typeof MutationObserver !== 'undefined') {
+      const dashEl = document.getElementById('tab-dashboard');
+      if (dashEl) {
+        let _relocating = false;
+        const hubObs = new MutationObserver(() => {
+          if (_relocating) return;
+          const stEl = document.getElementById('v79TodayStack');
+          const hubEl = document.getElementById('v95GenZHub');
+          if (stEl && (!hubEl || hubEl.parentNode !== stEl || stEl.firstChild !== hubEl)) {
+            _relocating = true;
+            try { renderHubCard(); } finally { _relocating = false; }
+          }
+        });
+        hubObs.observe(dashEl, { childList: true, subtree: false });
+      }
+    }
   }
 
   if (typeof document !== 'undefined') {

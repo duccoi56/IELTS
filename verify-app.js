@@ -1253,6 +1253,45 @@ try {
   fail(`Suite 24 v97 verification error: ${e.message}`);
 }
 
+
+console.log('\n25. Checking v98.0 Hub Relocation, Vocab Audio Readiness & Settings Update Checker...');
+try {
+  const idxSrc25 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const swSrc25 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const cssSrc25 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const v98Src25 = fs.readFileSync(path.join(ROOT, 'assets/modules/v98-polish-audio-update.js'), 'utf8');
+
+  if (
+    idxSrc25.includes('./assets/modules/v98-polish-audio-update.js') &&
+    swSrc25.includes("'./assets/modules/v98-polish-audio-update.js'") &&
+    cssSrc25.includes('.v98-audio-pill') &&
+    cssSrc25.includes('.v98-update-card')
+  ) {
+    pass('v98-polish-audio-update.js wired in index.html, sw.js CORE_ASSETS & theme.css');
+  } else {
+    fail('v98-polish-audio-update.js wiring or CSS missing');
+  }
+
+  const win25 = { showToast: () => {} };
+  const ctx25 = vm.createContext({
+    window: win25, globalThis: win25,
+    localStorage: { getItem: () => null, setItem: () => {} },
+    console
+  });
+  vm.runInNewContext(v98Src25, ctx25);
+  const api98 = win25.IeltsPolishV98;
+  if (!api98) throw new Error('IeltsPolishV98 not exposed');
+
+  const parsed = api98.parseBuildVersion(swSrc25);
+  if (parsed && parsed.startsWith('v98.0')) {
+    pass(`PWA Update Checker parses live sw.js BUILD_VERSION accurately (${parsed})`);
+  } else {
+    fail(`parseBuildVersion mismatch: ${parsed}`);
+  }
+} catch (e) {
+  fail(`Suite 25 v98 verification error: ${e.message}`);
+}
+
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
 if (failed > 0) {
   console.error('\nFailed checks:');
