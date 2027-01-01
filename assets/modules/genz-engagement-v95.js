@@ -1,12 +1,13 @@
 /**
- * IELTS Mastery Studio v95.0 — Gen Z Engagement Pack (Combo 1 + 2 + 3)
+ * IELTS Mastery Studio v97.0 — Gen Z Engagement Pack (Gói A + B + C)
  * Target: Learners aged 20–25 (university students, fresh grads, early-career professionals)
  *
- * Modules included:
- *   1. Daily Sprint 3 phút (Swipe Collocation Đúng/Sai + Paraphrase nhanh) & Speedrun 60 giây (Combo x2/x3/x5 + SFX/Haptic)
- *   2. Streak Freeze (auto-protect 1 missed day + XP shop) & Share Story 9:16 (HTML5 Canvas PNG + Web Share API)
- *   3. Gen Z Microcopy Polish (VN-only, non-destructive) + 4 Unlockable Theme Packs (Studio, Matcha, Warm Paper, Midnight Neon)
- *   4. One-tap Daily Study Reminder (.ics calendar export for iOS/Android/Google Calendar)
+ * Upgraded in v97.0:
+ *   - Daily Sprint Smart Deck (prioritizes due SRS & Error Log + Swipe live stamps + fly-out + Confetti)
+ *   - Speedrun 60s Mode Filter (Mixed / Paraphrase / Collocation) + Dynamic Pentatonic Combo SFX + 10s countdown tick
+ *   - Boss Fight Sổ lỗi sai with 3-state Animated SVG Boss, screen-shake & floating -20 HP damage
+ *   - Share Story 9:16 v2 with 3 Editorial Layouts (Minimal / Cyber Neon / Academic Polaroid), 4-skill Radar & 7-day Flame Strip
+ *   - Streak Freeze (auto-protect + XP shop), 4 Unlockable Theme Packs, Microcopy Polish & .ics Reminder
  */
 (function initGenZEngagementV95() {
   'use strict';
@@ -17,6 +18,15 @@
   const SOUND_LS_KEY = 'ielts_v95_sfx_enabled';
   const FREEZE_COST_XP = 100;
   const FREEZE_MAX = 3;
+
+  // Pentatonic scale (C5 -> E6) for escalating Speedrun combo SFX
+  const COMBO_FREQS = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+
+  const STORY_LAYOUTS = [
+    { id: 'minimal', name: 'Editorial', emoji: '✨' },
+    { id: 'neon', name: 'Cyber Neon', emoji: '⚡' },
+    { id: 'polaroid', name: 'Polaroid', emoji: '📜' }
+  ];
 
   const THEME_PACKS = [
     {
@@ -86,8 +96,7 @@
 
   // ==================== SAFE HELPERS ====================
   function getState() {
-    if (!window.appState || typeof window.appState !== 'object') return null;
-    return window.appState;
+    return (window.appState && typeof window.appState === 'object') ? window.appState : null;
   }
 
   function getLocalDateStr(d) {
@@ -106,9 +115,8 @@
 
   function safeSave() {
     try {
-      if (typeof window.saveState === 'function') {
-        window.saveState();
-      } else {
+      if (typeof window.saveState === 'function') window.saveState();
+      else {
         const st = getState();
         if (st) localStorage.setItem('ielts_mastery_state_v2', JSON.stringify(st));
       }
@@ -129,7 +137,7 @@
         return;
       }
     } catch (_) {}
-    console.log('[v95]', msg);
+    console.log('[v97]', msg);
   }
 
   function escapeHtml(str) {
@@ -152,30 +160,24 @@
     return a;
   }
 
-  // ==================== SOUND & HAPTIC FEEDBACK ====================
+  // ==================== DYNAMIC PITCH SFX & CONFETTI ====================
   let _audioCtx = null;
 
   function isSfxEnabled() {
-    try {
-      return localStorage.getItem(SOUND_LS_KEY) !== '0';
-    } catch (_) {
-      return true;
-    }
+    try { return localStorage.getItem(SOUND_LS_KEY) !== '0'; } catch (_) { return true; }
   }
 
   function setSfxEnabled(on) {
-    try {
-      localStorage.setItem(SOUND_LS_KEY, on ? '1' : '0');
-    } catch (_) {}
+    try { localStorage.setItem(SOUND_LS_KEY, on ? '1' : '0'); } catch (_) {}
   }
 
-  function playSfx(kind) {
+  function playSfx(kind, comboStep) {
     if (!isSfxEnabled()) return;
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        if (kind === 'correct') navigator.vibrate(15);
-        else if (kind === 'combo') navigator.vibrate([15, 25, 20]);
-        else if (kind === 'wrong') navigator.vibrate(35);
+        if (kind === 'correct') navigator.vibrate(14);
+        else if (kind === 'combo') navigator.vibrate([15, 22, 18]);
+        else if (kind === 'wrong') navigator.vibrate(36);
       }
     } catch (_) {}
     try {
@@ -189,31 +191,31 @@
       osc.connect(gain);
       gain.connect(_audioCtx.destination);
 
-      if (kind === 'correct') {
+      if (kind === 'correct' || kind === 'combo') {
+        const idx = Math.min(COMBO_FREQS.length - 1, Math.max(0, (Number(comboStep) || 1) - 1));
+        const baseFreq = COMBO_FREQS[idx];
+        osc.type = kind === 'combo' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.25, now + 0.11);
+        gain.gain.setValueAtTime(0.085, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      } else if (kind === 'tick') {
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.09);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.frequency.setValueAtTime(880, now);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
         osc.start(now);
-        osc.stop(now + 0.15);
-      } else if (kind === 'combo') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(587.33, now);
-        osc.frequency.setValueAtTime(880, now + 0.06);
-        osc.frequency.setValueAtTime(1174.66, now + 0.12);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        osc.start(now);
-        osc.stop(now + 0.23);
+        osc.stop(now + 0.05);
       } else if (kind === 'wrong') {
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(150, now + 0.12);
+        osc.frequency.exponentialRampToValueAtTime(145, now + 0.13);
         gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
         osc.start(now);
-        osc.stop(now + 0.15);
+        osc.stop(now + 0.16);
       } else if (kind === 'win') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(523.25, now);
@@ -221,10 +223,57 @@
         osc.frequency.setValueAtTime(783.99, now + 0.16);
         osc.frequency.setValueAtTime(1046.5, now + 0.24);
         gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
         osc.start(now);
-        osc.stop(now + 0.43);
+        osc.stop(now + 0.46);
       }
+    } catch (_) {}
+  }
+
+  function launchConfetti(container) {
+    if (typeof document === 'undefined' || !container) return;
+    try {
+      const cvs = document.createElement('canvas');
+      cvs.className = 'v97-confetti-canvas';
+      cvs.width = 460;
+      cvs.height = 260;
+      container.style.position = 'relative';
+      container.appendChild(cvs);
+      const ctx = cvs.getContext && cvs.getContext('2d');
+      if (!ctx) return;
+      const colors = ['#4f46e5', '#22c55e', '#f59e0b', '#ec4899', '#06b6d4'];
+      const parts = Array.from({ length: 42 }, () => ({
+        x: cvs.width / 2 + (Math.random() - 0.5) * 90,
+        y: 90,
+        vx: (Math.random() - 0.5) * 8,
+        vy: -Math.random() * 6 - 2,
+        s: Math.random() * 6 + 4,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        r: Math.random() * Math.PI
+      }));
+      let frame = 0;
+      function step() {
+        frame++;
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        parts.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.24;
+          p.r += 0.14;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.r);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+          ctx.restore();
+        });
+        if (frame < 55 && cvs.parentNode) {
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(step);
+        } else if (cvs.parentNode) {
+          cvs.remove();
+        }
+      }
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(step);
     } catch (_) {}
   }
 
@@ -251,6 +300,7 @@
         speedrunBestScore: 0,
         speedrunBestCombo: 0,
         speedrunPlays: 0,
+        bossDefeated: 0,
         unlockedThemes: ['studio']
       };
     }
@@ -331,12 +381,8 @@
   function buyStreakFreeze(st) {
     const state = ensureGenZState(st);
     if (!state) return { ok: false, reason: 'no_state' };
-    if (state.streakFreeze.count >= FREEZE_MAX) {
-      return { ok: false, reason: 'max_reached' };
-    }
-    if ((Number(state.xp) || 0) < FREEZE_COST_XP) {
-      return { ok: false, reason: 'not_enough_xp' };
-    }
+    if (state.streakFreeze.count >= FREEZE_MAX) return { ok: false, reason: 'max_reached' };
+    if ((Number(state.xp) || 0) < FREEZE_COST_XP) return { ok: false, reason: 'not_enough_xp' };
     state.xp -= FREEZE_COST_XP;
     state.streakFreeze.count += 1;
     safeSave();
@@ -345,7 +391,7 @@
     return { ok: true, count: state.streakFreeze.count, xpLeft: state.xp };
   }
 
-  // ==================== DATA POOL BUILDERS ====================
+  // ==================== SMART DATA POOLS ====================
   function collectCollocationPairs() {
     const out = [];
     const matcher = window.VOCAB_COLLOCATION_MATCHER;
@@ -404,17 +450,44 @@
     return out;
   }
 
-  function buildDailySprintDeck() {
+  /**
+   * Smart Daily Sprint Deck (v97.0):
+   * Prioritizes unresolved Error Log / saved SRS phrases first, then fills with Collocation Swipe & Paraphrase cards (5 total).
+   */
+  function buildDailySprintDeck(st) {
+    const state = ensureGenZState(st);
     const collocs = shuffle(collectCollocationPairs().filter(c => c.wrong));
     const paras = shuffle(collectParaphrasePairs());
     const deck = [];
 
-    // 3 Swipe cards (Collocation True/False)
-    for (let i = 0; i < Math.min(3, collocs.length); i++) {
+    // 1. Prioritize up to 1 unresolved error from Error Log as a Swipe/Choice smart card
+    const openErrs = (state && Array.isArray(state.errorLog))
+      ? state.errorLog.filter(e => e && !e.resolved && e.prompt && e.correctAns && e.userAns && e.userAns !== e.correctAns)
+      : [];
+
+    let swipeTarget = 3;
+    if (openErrs.length > 0) {
+      const err = openErrs[0];
+      const showCorrect = Math.random() >= 0.5;
+      deck.push({
+        type: 'swipe',
+        smartSource: 'errorLog',
+        tag: '🎯 Ôn lỗi cũ của bạn',
+        prompt: showCorrect ? String(err.correctAns) : String(err.userAns),
+        isCorrect: showCorrect,
+        answerText: String(err.correctAns),
+        explain: err.explain || `Trong ngữ cảnh "${err.prompt}", đáp án đúng là "${err.correctAns}".`
+      });
+      swipeTarget = 2;
+    }
+
+    // 2. Collocation Swipe cards
+    for (let i = 0; i < Math.min(swipeTarget, collocs.length); i++) {
       const c = collocs[i];
       const showCorrect = Math.random() >= 0.45;
       deck.push({
         type: 'swipe',
+        smartSource: 'collocation',
         tag: 'Collocation Swipe',
         prompt: showCorrect ? c.correct : c.wrong,
         isCorrect: showCorrect,
@@ -423,41 +496,59 @@
       });
     }
 
-    // 2 Paraphrase quick-pick cards
-    for (let i = 0; i < Math.min(2, paras.length); i++) {
-      const target = paras[i];
-      const distractors = shuffle(paras.filter(x => x.p !== target.p)).slice(0, 3).map(x => x.p);
-      const options = shuffle([target.p, ...distractors]);
+    // 3. Prioritize up to 1 saved SRS Gen Z phrase if available, then Paraphrase cards (2 choice total)
+    const savedSrs = (state && Array.isArray(state.v96SavedPhrases)) ? state.v96SavedPhrases : [];
+    let choiceTarget = 2;
+    if (savedSrs.length > 0 && paras.length >= 3) {
+      const pick = savedSrs[Math.floor(Math.random() * savedSrs.length)];
+      const distractors = shuffle(paras.map(x => x.p).filter(p => p !== pick.phrase)).slice(0, 3);
       deck.push({
         type: 'choice',
+        smartSource: 'vocabSrs',
+        tag: '🧠 Ôn cụm SRS đã lưu',
+        prompt: pick.meaning || 'Chọn cụm Band 7.5+ bạn đã lưu vào SRS',
+        vi: `Chủ đề: ${pick.topic || 'Speaking Roleplay'}`,
+        correctOption: pick.phrase,
+        options: shuffle([pick.phrase, ...distractors]),
+        explain: `"${pick.phrase}" = ${pick.meaning}`
+      });
+      choiceTarget = 1;
+    }
+
+    for (let i = 0; i < Math.min(choiceTarget, paras.length); i++) {
+      const target = paras[i];
+      const distractors = shuffle(paras.filter(x => x.p !== target.p)).slice(0, 3).map(x => x.p);
+      deck.push({
+        type: 'choice',
+        smartSource: 'paraphrase',
         tag: `Paraphrase · ${target.cat}`,
         prompt: target.q,
         vi: target.vi,
         correctOption: target.p,
-        options,
+        options: shuffle([target.p, ...distractors]),
         explain: `"${target.q}" ≈ ${target.fullP} (${target.vi})`
       });
     }
     return deck;
   }
 
-  function buildSpeedrunQuestion(lastPrompt) {
+  function buildSpeedrunQuestion(lastPrompt, modeFilter) {
+    const mode = modeFilter || 'mixed'; // 'mixed' | 'paraphrase' | 'collocation'
     const collocs = collectCollocationPairs().filter(c => c.wrong);
     const paras = collectParaphrasePairs();
-    const useColloc = collocs.length > 0 && Math.random() < 0.45;
+    const useColloc = mode === 'collocation' || (mode === 'mixed' && collocs.length > 0 && Math.random() < 0.45);
 
-    if (useColloc) {
+    if (useColloc && collocs.length > 0) {
       let item = collocs[Math.floor(Math.random() * collocs.length)];
       if (collocs.length > 1 && item.correct === lastPrompt) {
         item = collocs[(collocs.indexOf(item) + 1) % collocs.length];
       }
-      const options = shuffle([item.correct, item.wrong]);
       return {
         kind: 'colloc',
         tag: 'Bắt lỗi Collocation',
         prompt: 'Chọn cụm chuẩn IELTS:',
         highlight: '',
-        options,
+        options: shuffle([item.correct, item.wrong]),
         correctOption: item.correct,
         explain: item.explain
       };
@@ -468,13 +559,12 @@
       item = paras[(paras.indexOf(item) + 1) % paras.length];
     }
     const distractors = shuffle(paras.filter(x => x.p !== item.p)).slice(0, 2).map(x => x.p);
-    const options = shuffle([item.p, ...distractors]);
     return {
       kind: 'para',
-      tag: 'Paraphrase Blitz',
+      tag: `Paraphrase · ${item.cat}`,
       prompt: item.q,
       highlight: item.vi,
-      options,
+      options: shuffle([item.p, ...distractors]),
       correctOption: item.p,
       explain: `${item.q} → ${item.fullP}`
     };
@@ -534,13 +624,20 @@
   }
 
   // ==================== MILESTONE & METRICS ====================
-  function getCurrentOverallBand(st) {
-    const state = st || getState();
-    if (!state) return 5.0;
+  function getSkillBands(st) {
+    const state = st || getState() || {};
     const b = state.currentBands || state.bands || {};
-    const vals = ['L', 'R', 'W', 'S'].map(k => Number(b[k])).filter(v => !Number.isNaN(v) && v > 0);
-    if (!vals.length) return 5.0;
-    const avg = vals.reduce((a, c) => a + c, 0) / vals.length;
+    return {
+      L: Number(b.L) || 5.0,
+      R: Number(b.R) || 5.0,
+      W: Number(b.W) || 5.0,
+      S: Number(b.S) || 5.0
+    };
+  }
+
+  function getCurrentOverallBand(st) {
+    const b = getSkillBands(st);
+    const avg = (b.L + b.R + b.W + b.S) / 4;
     return Math.round(avg * 2) / 2;
   }
 
@@ -613,12 +710,13 @@
     }
   }
 
-  // ==================== SHARE STORY 9:16 CANVAS ====================
-  function renderStoryCanvas(canvas) {
+  // ==================== SHARE STORY 9:16 v2 (3 LAYOUTS + RADAR + 7-DAY FLAMES) ====================
+  function renderStoryCanvas(canvas, layoutId) {
     if (!canvas || typeof canvas.getContext !== 'function') return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const layout = layoutId || 'minimal';
     const W = 1080;
     const H = 1920;
     canvas.width = W;
@@ -632,30 +730,11 @@
     const today = getLocalDateStr();
     const todayXp = (state.dailyXp && state.dailyXp.date === today) ? (Number(state.dailyXp.xp) || 0) : 0;
     const vocabMastered = state.vocabMastery ? Object.values(state.vocabMastery).filter(Boolean).length : 0;
+    const bands = getSkillBands(state);
     const curBand = getCurrentOverallBand(state);
     const targetBand = getTargetOverallBand(state);
     const milestone = getLifeMilestone(curBand);
     const bestSpeedrun = (state.v95Stats && state.v95Stats.speedrunBestScore) || 0;
-
-    // Background gradient
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, pack.storyGrad[0]);
-    bg.addColorStop(0.55, pack.storyGrad[1]);
-    bg.addColorStop(1, pack.storyGrad[2]);
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    // Decorative ambient glows
-    ctx.save();
-    ctx.globalAlpha = 0.22;
-    ctx.fillStyle = pack.storyAccent;
-    ctx.beginPath();
-    ctx.arc(W * 0.85, H * 0.16, 320, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(W * 0.15, H * 0.82, 280, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
 
     function roundRect(x, y, w, h, r) {
       ctx.beginPath();
@@ -667,89 +746,226 @@
       ctx.closePath();
     }
 
-    // Top pill header
-    ctx.fillStyle = 'rgba(255,255,255,0.14)';
-    roundRect(80, 120, W - 160, 86, 43);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 32px Inter, system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`IELTS MASTERY STUDIO  •  ${today}`, W / 2, 174);
+    const isPolaroid = layout === 'polaroid';
+    const isNeon = layout === 'neon';
 
-    // Hero Streak Block
-    ctx.fillStyle = 'rgba(255,255,255,0.12)';
-    roundRect(80, 270, W - 160, 440, 48);
+    // Background by layout
+    if (isPolaroid) {
+      ctx.fillStyle = '#f6f1e7';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#ffffff';
+      roundRect(56, 72, W - 112, H - 180, 44);
+      ctx.fill();
+      ctx.strokeStyle = '#e2d7c5';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    } else if (isNeon) {
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#070917');
+      bg.addColorStop(0.5, '#121036');
+      bg.addColorStop(1, '#050814');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, pack.storyGrad[0]);
+      bg.addColorStop(0.55, pack.storyGrad[1]);
+      bg.addColorStop(1, pack.storyGrad[2]);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Subtle editorial dot grid
+    ctx.save();
+    ctx.globalAlpha = isPolaroid ? 0.08 : 0.1;
+    ctx.fillStyle = isPolaroid ? '#78716c' : (isNeon ? '#22d3ee' : '#ffffff');
+    for (let gx = 90; gx < W - 60; gx += 72) {
+      for (let gy = 110; gy < H - 90; gy += 72) {
+        ctx.beginPath();
+        ctx.arc(gx, gy, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    const fgMain = isPolaroid ? '#1c1917' : '#ffffff';
+    const fgSub = isPolaroid ? '#57534e' : 'rgba(255,255,255,0.78)';
+    const accent = isPolaroid ? '#c2410c' : (isNeon ? '#22d3ee' : pack.storyAccent);
+    const cardBg = isPolaroid ? '#faf6ef' : (isNeon ? 'rgba(34,211,238,0.08)' : 'rgba(15,23,42,0.32)');
+    const cardStroke = isPolaroid ? '#e5d9c6' : (isNeon ? 'rgba(34,211,238,0.45)' : 'rgba(255,255,255,0.2)');
+
+    // Header pill
+    ctx.fillStyle = cardBg;
+    roundRect(92, 118, W - 184, 82, 41);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = cardStroke;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = fgMain;
+    ctx.font = '700 30px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`IELTS MASTERY STUDIO  •  ${today}`, W / 2, 170);
+
+    // Streak + 7-day flame row
+    ctx.fillStyle = cardBg;
+    roundRect(92, 240, W - 184, 420, 44);
+    ctx.fill();
+    ctx.strokeStyle = cardStroke;
     ctx.stroke();
 
-    ctx.fillStyle = pack.storyAccent;
-    ctx.font = '700 36px Inter, system-ui, sans-serif';
-    ctx.fillText('STUDY STREAK HIỆN TẠI', W / 2, 360);
+    ctx.fillStyle = accent;
+    ctx.font = '700 32px Inter, system-ui, sans-serif';
+    ctx.fillText('STUDY STREAK HIỆN TẠI', W / 2, 312);
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 176px Inter, system-ui, sans-serif';
-    ctx.fillText(`🔥 ${streak}`, W / 2, 540);
+    ctx.fillStyle = fgMain;
+    ctx.font = '800 156px Inter, system-ui, sans-serif';
+    ctx.fillText(`🔥 ${streak}`, W / 2, 466);
 
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.font = '600 40px Inter, system-ui, sans-serif';
-    ctx.fillText(streak > 0 ? 'ngày liên tiếp không bỏ cuộc' : 'Bắt đầu chuỗi ngày 1 ngay hôm nay!', W / 2, 640);
-
-    // 2x2 Metrics Grid
-    const cards = [
-      { label: 'BAND MỤC TIÊU', value: `${curBand.toFixed(1)} → ${targetBand.toFixed(1)}`, sub: 'Lộ trình cá nhân' },
-      { label: 'XP HÔM NAY', value: `+${todayXp} XP`, sub: `Tổng ${totalXp.toLocaleString('vi-VN')} XP` },
-      { label: 'TỪ VỰNG ĐÃ THUỘC', value: `${vocabMastered}`, sub: 'Core & Academic SRS' },
-      { label: 'SPEEDRUN 60s', value: bestSpeedrun > 0 ? `${bestSpeedrun} đ` : 'Sẵn sàng', sub: 'Kỷ lục tốc độ' }
-    ];
-    const cardW = (W - 160 - 36) / 2;
-    const cardH = 260;
-    cards.forEach((c, idx) => {
-      const col = idx % 2;
-      const row = Math.floor(idx / 2);
-      const x = 80 + col * (cardW + 36);
-      const y = 760 + row * (cardH + 36);
-      ctx.fillStyle = 'rgba(15,23,42,0.34)';
-      roundRect(x, y, cardW, cardH, 36);
+    // 7-day Mon-Sun flame dots
+    const daysVi = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    const litCount = Math.min(7, Math.max(0, streak));
+    const startX = W / 2 - 3 * 112;
+    daysVi.forEach((lbl, di) => {
+      const cx = startX + di * 112;
+      const cy = 570;
+      const lit = di >= (7 - litCount);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+      ctx.fillStyle = lit ? accent : (isPolaroid ? '#e7e5e4' : 'rgba(255,255,255,0.14)');
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = pack.storyAccent;
-      ctx.font = '700 26px Inter, system-ui, sans-serif';
-      ctx.fillText(c.label, x + 36, y + 66);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 62px Inter, system-ui, sans-serif';
-      ctx.fillText(c.value, x + 36, y + 154);
-
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      ctx.font = '500 28px Inter, system-ui, sans-serif';
-      ctx.fillText(c.sub, x + 36, y + 216);
+      ctx.fillStyle = lit ? (isPolaroid ? '#ffffff' : '#090d1f') : fgSub;
+      ctx.font = '800 24px Inter, system-ui, sans-serif';
+      ctx.fillText(lbl, cx, cy + 9);
     });
 
-    // Milestone Banner
-    ctx.fillStyle = 'rgba(255,255,255,0.15)';
-    roundRect(80, 1360, W - 160, 210, 40);
+    // Middle Row: Mini 4-Skill Radar Chart (Left) + Band & XP Stack (Right)
+    const radarCardX = 92, radarCardY = 700, radarCardW = 436, radarCardH = 440;
+    ctx.fillStyle = cardBg;
+    roundRect(radarCardX, radarCardY, radarCardW, radarCardH, 36);
     ctx.fill();
-    ctx.textAlign = 'center';
-    ctx.fillStyle = pack.storyAccent;
-    ctx.font = '700 28px Inter, system-ui, sans-serif';
-    ctx.fillText('CỘT MỐC HIỆN TẠI', W / 2, 1430);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '800 46px Inter, system-ui, sans-serif';
-    ctx.fillText(`${milestone.badge}  ${milestone.title}`, W / 2, 1510);
+    ctx.strokeStyle = cardStroke;
+    ctx.stroke();
 
-    // Footer tagline
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.font = '600 34px Inter, system-ui, sans-serif';
-    ctx.fillText('Mỗi ngày 3 phút · Tích lũy lên Band thật', W / 2, 1720);
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.fillStyle = accent;
+    ctx.font = '700 26px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('RADAR 4 KỸ NĂNG', radarCardX + radarCardW / 2, radarCardY + 52);
+
+    const rcx = radarCardX + radarCardW / 2;
+    const rcy = radarCardY + 245;
+    const maxR = 128;
+    const axes = [
+      { k: 'L', v: bands.L, ang: -Math.PI / 2 },
+      { k: 'R', v: bands.R, ang: 0 },
+      { k: 'W', v: bands.W, ang: Math.PI / 2 },
+      { k: 'S', v: bands.S, ang: Math.PI }
+    ];
+
+    // Radar guide diamonds
+    [0.33, 0.66, 1].forEach(ratio => {
+      ctx.beginPath();
+      axes.forEach((a, i) => {
+        const px = rcx + Math.cos(a.ang) * maxR * ratio;
+        const py = rcy + Math.sin(a.ang) * maxR * ratio;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.strokeStyle = isPolaroid ? 'rgba(28,25,23,0.14)' : 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+
+    // Radar data polygon
+    ctx.beginPath();
+    axes.forEach((a, i) => {
+      const ratio = Math.min(1, Math.max(0.2, a.v / 9));
+      const px = rcx + Math.cos(a.ang) * maxR * ratio;
+      const py = rcy + Math.sin(a.ang) * maxR * ratio;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    ctx.fillStyle = isPolaroid ? 'rgba(194,65,12,0.25)' : 'rgba(34,211,238,0.28)';
+    ctx.fill();
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Radar labels
+    ctx.fillStyle = fgMain;
+    ctx.font = '800 26px Inter, system-ui, sans-serif';
+    axes.forEach(a => {
+      const lx = rcx + Math.cos(a.ang) * (maxR + 38);
+      const ly = rcy + Math.sin(a.ang) * (maxR + 34) + 8;
+      ctx.fillText(`${a.k} ${a.v.toFixed(1)}`, lx, ly);
+    });
+
+    // Right metric cards (Band Target & Today XP)
+    const rightX = 556, rightW = 432;
+    [
+      { y: 700, label: 'LỘ TRÌNH BAND', value: `${curBand.toFixed(1)} → ${targetBand.toFixed(1)}`, sub: `${vocabMastered} từ vựng đã thuộc` },
+      { y: 936, label: 'NĂNG LƯỢNG HÔM NAY', value: `+${todayXp} XP`, sub: `Tổng ${totalXp.toLocaleString('vi-VN')} XP · Best ${bestSpeedrun}đ` }
+    ].forEach(c => {
+      ctx.fillStyle = cardBg;
+      roundRect(rightX, c.y, rightW, 204, 34);
+      ctx.fill();
+      ctx.strokeStyle = cardStroke;
+      ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = accent;
+      ctx.font = '700 24px Inter, system-ui, sans-serif';
+      ctx.fillText(c.label, rightX + 32, c.y + 52);
+      ctx.fillStyle = fgMain;
+      ctx.font = '800 58px Inter, system-ui, sans-serif';
+      ctx.fillText(c.value, rightX + 32, c.y + 126);
+      ctx.fillStyle = fgSub;
+      ctx.font = '600 26px Inter, system-ui, sans-serif';
+      ctx.fillText(c.sub, rightX + 32, c.y + 174);
+    });
+
+    // Milestone banner
+    ctx.fillStyle = cardBg;
+    roundRect(92, 1185, W - 184, 215, 38);
+    ctx.fill();
+    ctx.strokeStyle = cardStroke;
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = accent;
+    ctx.font = '700 28px Inter, system-ui, sans-serif';
+    ctx.fillText('CỘT MỐC HIỆN TẠI', W / 2, 1254);
+    ctx.fillStyle = fgMain;
+    ctx.font = '800 46px Inter, system-ui, sans-serif';
+    ctx.fillText(`${milestone.badge}  ${milestone.title}`, W / 2, 1336);
+
+    // Footer editorial tagline
+    ctx.fillStyle = fgMain;
+    ctx.font = '700 34px Inter, system-ui, sans-serif';
+    ctx.fillText('Mỗi ngày 3 phút · Tích lũy lên Band thật', W / 2, 1545);
+    ctx.fillStyle = fgSub;
     ctx.font = '500 28px Inter, system-ui, sans-serif';
-    ctx.fillText(`#IELTSMasteryStudio  •  Theme: ${pack.name}`, W / 2, 1790);
+    ctx.fillText(`#IELTSMasteryStudio  •  ${pack.name}`, W / 2, 1605);
+  }
+
+  // ==================== ANIMATED SVG BOSS RENDERER ====================
+  function renderBossSvg(hp) {
+    const mood = hp <= 0 ? 'ko' : (hp <= 50 ? 'panic' : 'smug');
+    const bodyFill = mood === 'ko' ? '#64748b' : (mood === 'panic' ? '#f97316' : '#ef4444');
+    const eyes = mood === 'ko'
+      ? '<path d="M36 42 L48 54 M48 42 L36 54 M72 42 L84 54 M84 42 L72 54" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>'
+      : mood === 'panic'
+        ? '<circle cx="42" cy="48" r="9" fill="#ffffff"/><circle cx="42" cy="48" r="4" fill="#0f172a"/><circle cx="78" cy="48" r="9" fill="#ffffff"/><circle cx="78" cy="48" r="4" fill="#0f172a"/><path d="M96 34 C102 44 96 52 92 46 Z" fill="#38bdf8"/>'
+        : '<path d="M32 42 L52 48 L36 54 Z" fill="#fef08a"/><path d="M88 42 L68 48 L84 54 Z" fill="#fef08a"/>';
+    const mouth = mood === 'ko'
+      ? '<path d="M44 76 Q60 68 76 76" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>'
+      : mood === 'panic'
+        ? '<ellipse cx="60" cy="76" rx="12" ry="9" fill="#0f172a"/>'
+        : '<path d="M38 72 Q60 88 82 72" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    return (
+      `<svg class="v97-boss-svg is-${mood}" viewBox="0 0 120 110" width="84" height="78" aria-hidden="true">` +
+        '<path d="M26 26 L38 8 L46 24 Z M94 26 L82 8 L74 24 Z" fill="#1e293b"/>' +
+        `<rect x="18" y="20" width="84" height="76" rx="26" fill="${bodyFill}"/>` +
+        eyes + mouth +
+      '</svg>'
+    );
   }
 
   // ==================== MODAL INFRASTRUCTURE ====================
@@ -766,6 +982,7 @@
   }
 
   function openModal(title, bodyHtml, onMount, onCleanup) {
+    if (typeof document === 'undefined') return;
     closeModal();
     const overlay = document.createElement('div');
     overlay.id = 'v95ModalOverlay';
@@ -786,9 +1003,7 @@
 
     document.body.appendChild(overlay);
 
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') closeModal();
-    };
+    const onKeyDown = (e) => { if (e.key === 'Escape') closeModal(); };
     document.addEventListener('keydown', onKeyDown);
 
     _activeModalCleanup = () => {
@@ -796,9 +1011,7 @@
       if (typeof onCleanup === 'function') onCleanup();
     };
 
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) closeModal();
-    });
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
     const closeBtn = overlay.querySelector('#v95ModalCloseBtn');
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
     const sfxBtn = overlay.querySelector('#v95SfxToggleBtn');
@@ -807,23 +1020,21 @@
         const next = !isSfxEnabled();
         setSfxEnabled(next);
         sfxBtn.textContent = next ? '🔊' : '🔇';
-        if (next) playSfx('correct');
+        if (next) playSfx('correct', 2);
       });
     }
 
-    if (typeof onMount === 'function') {
-      onMount(overlay.querySelector('#v95ModalBody'));
-    }
+    if (typeof onMount === 'function') onMount(overlay.querySelector('#v95ModalBody'));
   }
 
-  // ==================== MODAL 1: DAILY SPRINT 3 PHÚT ====================
+  // ==================== MODAL 1: DAILY SPRINT 3 PHÚT (SMART DECK + STAMPS + CONFETTI) ====================
   function openDailySprintModal() {
     const deck = buildDailySprintDeck();
     let idx = 0;
     let correctCount = 0;
     let answered = false;
 
-    openModal('⚡ Daily Sprint · 3 phút giữ Streak', '<div id="v95SprintStage"></div>', (body) => {
+    openModal('⚡ Daily Sprint · Smart Deck 3 phút', '<div id="v95SprintStage"></div>', (body) => {
       const stage = body.querySelector('#v95SprintStage');
 
       const onKey = (e) => {
@@ -856,12 +1067,8 @@
         answered = true;
         const card = deck[idx];
         const ok = userSaysCorrect === card.isCorrect;
-        if (ok) {
-          correctCount++;
-          playSfx('correct');
-        } else {
-          playSfx('wrong');
-        }
+        if (ok) { correctCount++; playSfx('correct', correctCount); }
+        else playSfx('wrong');
         showFeedback(ok, card.explain, card.answerText);
       }
 
@@ -870,12 +1077,8 @@
         answered = true;
         const card = deck[idx];
         const ok = chosen === card.correctOption;
-        if (ok) {
-          correctCount++;
-          playSfx('correct');
-        } else {
-          playSfx('wrong');
-        }
+        if (ok) { correctCount++; playSfx('correct', correctCount); }
+        else playSfx('wrong');
         showFeedback(ok, card.explain, card.correctOption);
       }
 
@@ -886,7 +1089,7 @@
         fb.innerHTML =
           `<div class="v95-feedback-head">${ok ? '✅ Chuẩn xác!' : `❌ Chưa đúng · Đáp án chuẩn: <strong>${escapeHtml(answerText)}</strong>`}</div>` +
           `<div class="v95-feedback-body">${escapeHtml(explain)}</div>` +
-          `<button type="button" id="v95SprintNextBtn" class="v95-btn-primary v95-mt-3">${idx + 1 < deck.length ? 'Câu tiếp theo →' : 'Hoàn thành & Nhận XP 🎉'}</button>`;
+          `<button type="button" id="v95SprintNextBtn" class="v95-btn-primary v95-mt-3">${idx + 1 < deck.length ? 'Câu tiếp theo (Enter) →' : 'Hoàn thành & Nhận XP 🎉'}</button>`;
         fb.querySelector('#v95SprintNextBtn').addEventListener('click', () => {
           idx++;
           answered = false;
@@ -910,7 +1113,7 @@
         stage.innerHTML =
           '<div class="v95-summary">' +
             '<div class="v95-summary-emoji">🎉</div>' +
-            `<h4 class="v95-summary-title">Xong Daily Sprint hôm nay!</h4>` +
+            '<h4 class="v95-summary-title">Xong Daily Sprint hôm nay!</h4>' +
             `<p class="v95-summary-sub">Bạn đúng <strong>${correctCount}/${deck.length}</strong> câu · Nhận <strong>+${xpEarned} XP</strong> và đã bảo toàn Streak 🔥</p>` +
             '<div class="v95-summary-actions">' +
               '<button type="button" id="v95SprintShareBtn" class="v95-btn-primary">📸 Chia sẻ Story 9:16</button>' +
@@ -918,6 +1121,7 @@
               '<button type="button" id="v95SprintDoneBtn" class="v95-btn-ghost">Về Dashboard</button>' +
             '</div>' +
           '</div>';
+        launchConfetti(stage);
         stage.querySelector('#v95SprintShareBtn').addEventListener('click', openShareStoryModal);
         stage.querySelector('#v95SprintSpeedBtn').addEventListener('click', openSpeedrunModal);
         stage.querySelector('#v95SprintDoneBtn').addEventListener('click', closeModal);
@@ -925,14 +1129,16 @@
 
       function renderCard() {
         const card = deck[idx];
-        const pct = Math.round(((idx) / deck.length) * 100);
+        const pct = Math.round((idx / deck.length) * 100);
         let content = '';
         if (card.type === 'swipe') {
           content =
             '<div id="v95SwipeBox" class="v95-swipe-card">' +
+              '<span id="v97StampYes" class="v97-swipe-stamp is-yes">✅ CHUẨN</span>' +
+              '<span id="v97StampNo" class="v97-swipe-stamp is-no">❌ BẪY SAI</span>' +
               `<span class="v95-chip">${escapeHtml(card.tag)}</span>` +
               `<div class="v95-swipe-phrase">"${escapeHtml(card.prompt)}"</div>` +
-              '<p class="v95-swipe-hint">Vuốt trái (Bẫy sai) · Vuốt phải (Chuẩn IELTS) hoặc bấm nút bên dưới</p>' +
+              '<p class="v95-swipe-hint">Vuốt trái (Bẫy sai) · Vuốt phải (Chuẩn IELTS) hoặc dùng phím ← / →</p>' +
             '</div>' +
             '<div class="v95-swipe-actions">' +
               '<button type="button" id="v95SwipeNo" class="v95-btn-danger">← ❌ Bẫy sai</button>' +
@@ -942,7 +1148,7 @@
           content =
             '<div class="v95-choice-card">' +
               `<span class="v95-chip">${escapeHtml(card.tag)}</span>` +
-              `<div class="v95-choice-prompt">Tìm Paraphrase Band 7.5+ cho: <strong>"${escapeHtml(card.prompt)}"</strong></div>` +
+              `<div class="v95-choice-prompt">Chọn cụm tương đương: <strong>"${escapeHtml(card.prompt)}"</strong></div>` +
               (card.vi ? `<div class="v95-choice-vi">${escapeHtml(card.vi)}</div>` : '') +
               '<div class="v95-choice-grid">' +
                 card.options.map((opt, oi) =>
@@ -965,8 +1171,9 @@
           stage.querySelector('#v95SwipeNo').addEventListener('click', () => submitSwipe(false));
           stage.querySelector('#v95SwipeYes').addEventListener('click', () => submitSwipe(true));
 
-          // Touch / pointer swipe support
           const box = stage.querySelector('#v95SwipeBox');
+          const stampYes = stage.querySelector('#v97StampYes');
+          const stampNo = stage.querySelector('#v97StampNo');
           let startX = 0, startY = 0;
           box.addEventListener('touchstart', (e) => {
             if (e.touches && e.touches[0]) {
@@ -980,15 +1187,19 @@
             const dx = e.touches[0].clientX - startX;
             const dy = e.touches[0].clientY - startY;
             if (Math.abs(dx) > Math.abs(dy)) {
-              const clamped = Math.max(-110, Math.min(110, dx));
-              box.style.transform = `translateX(${clamped}px) rotate(${(clamped / 16).toFixed(1)}deg)`;
-              box.style.borderColor = clamped > 25 ? '#16a34a' : (clamped < -25 ? '#dc2626' : '');
+              const clamped = Math.max(-120, Math.min(120, dx));
+              box.style.transform = `translateX(${clamped}px) rotate(${(clamped / 15).toFixed(1)}deg)`;
+              box.style.borderColor = clamped > 22 ? '#16a34a' : (clamped < -22 ? '#dc2626' : '');
+              if (stampYes) stampYes.style.opacity = clamped > 18 ? String(Math.min(1, clamped / 85)) : '0';
+              if (stampNo) stampNo.style.opacity = clamped < -18 ? String(Math.min(1, Math.abs(clamped) / 85)) : '0';
             }
           }, { passive: true });
           box.addEventListener('touchend', (e) => {
             box.style.transition = 'transform .18s ease, border-color .18s ease';
             box.style.transform = '';
             box.style.borderColor = '';
+            if (stampYes) stampYes.style.opacity = '0';
+            if (stampNo) stampNo.style.opacity = '0';
             if (!e.changedTouches || !e.changedTouches[0]) return;
             const dx = e.changedTouches[0].clientX - startX;
             const dy = e.changedTouches[0].clientY - startY;
@@ -1005,8 +1216,9 @@
     });
   }
 
-  // ==================== MODAL 2: SPEEDRUN 60 GIÂY ====================
-  function openSpeedrunModal() {
+  // ==================== MODAL 2: SPEEDRUN 60s (MODE FILTER + PENTATONIC SFX + 10s TICK) ====================
+  function openSpeedrunModal(initialMode) {
+    let modeFilter = initialMode || 'mixed';
     let timeLeft = 60;
     let score = 0;
     let combo = 0;
@@ -1024,7 +1236,7 @@
       return 1;
     }
 
-    openModal('🔥 Speedrun 60 giây · Paraphrase & Collocation', '<div id="v95SpeedStage"></div>', (body) => {
+    openModal('🔥 Speedrun 60 giây · Combo Ngũ Cung', '<div id="v95SpeedStage"></div>', (body) => {
       const stage = body.querySelector('#v95SpeedStage');
       const onSpeedKey = (e) => {
         if (finished) return;
@@ -1042,10 +1254,7 @@
       };
 
       function stopTimer() {
-        if (timerId) {
-          clearInterval(timerId);
-          timerId = null;
-        }
+        if (timerId) { clearInterval(timerId); timerId = null; }
       }
 
       function finishRun() {
@@ -1074,17 +1283,27 @@
               '<button type="button" id="v95SpeedShareBtn" class="v95-btn-secondary">📸 Khoe lên Story 9:16</button>' +
             '</div>' +
           '</div>';
-        stage.querySelector('#v95SpeedReplayBtn').addEventListener('click', openSpeedrunModal);
+        if (isNewRecord || score >= 100) launchConfetti(stage);
+        stage.querySelector('#v95SpeedReplayBtn').addEventListener('click', () => openSpeedrunModal(modeFilter));
         stage.querySelector('#v95SpeedShareBtn').addEventListener('click', openShareStoryModal);
       }
 
       function renderQuestion() {
         if (finished) return;
-        const q = buildSpeedrunQuestion(lastPrompt);
+        const q = buildSpeedrunQuestion(lastPrompt, modeFilter);
         lastPrompt = q.prompt;
         const mult = getMultiplier(combo);
 
         stage.innerHTML =
+          '<div class="v97-mode-filter-row">' +
+            [
+              { id: 'mixed', label: '🔥 Hỗn hợp' },
+              { id: 'paraphrase', label: '🔁 Paraphrase' },
+              { id: 'collocation', label: '🧩 Collocation' }
+            ].map(m =>
+              `<button type="button" class="v95-pill-btn ${modeFilter === m.id ? 'v96-pill-active' : ''}" data-srmode="${m.id}">${m.label}</button>`
+            ).join('') +
+          '</div>' +
           '<div class="v95-speed-hud">' +
             `<div class="v95-hud-pill ${timeLeft <= 10 ? 'is-urgent' : ''}">⏱ <span id="v95SpeedClock">${timeLeft}</span>s</div>` +
             `<div class="v95-hud-pill">⭐ <strong>${score}</strong> đ</div>` +
@@ -1102,6 +1321,13 @@
           '</div>' +
           '<div id="v95SpeedFlash" class="v95-speed-flash"></div>';
 
+        stage.querySelectorAll('[data-srmode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            modeFilter = btn.getAttribute('data-srmode');
+            renderQuestion();
+          });
+        });
+
         let locked = false;
         stage.querySelectorAll('.v95-choice-btn').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -1113,9 +1339,8 @@
               correct++;
               combo++;
               if (combo > bestCombo) bestCombo = combo;
-              const pts = 10 * getMultiplier(combo);
-              score += pts;
-              playSfx(combo >= 3 ? 'combo' : 'correct');
+              score += 10 * getMultiplier(combo);
+              playSfx(combo >= 3 ? 'combo' : 'correct', combo);
               renderQuestion();
             } else {
               combo = 0;
@@ -1136,6 +1361,7 @@
           clk.textContent = String(Math.max(0, timeLeft));
           if (timeLeft <= 10 && clk.parentElement) clk.parentElement.classList.add('is-urgent');
         }
+        if (timeLeft > 0 && timeLeft <= 10) playSfx('tick');
         if (timeLeft <= 0) finishRun();
       }, 1000);
 
@@ -1145,8 +1371,7 @@
     });
   }
 
-
-  // ==================== BOSS FIGHT SỔ LỖI SAI ====================
+  // ==================== BOSS FIGHT SỔ LỖI SAI v2 (SVG BOSS + SHAKE + FLOATING DMG) ====================
   function buildBossFightDeck(st) {
     const state = ensureGenZState(st);
     const errors = (state && Array.isArray(state.errorLog))
@@ -1217,7 +1442,7 @@
 
         stage.innerHTML =
           '<div class="v95-summary">' +
-            `<div class="v95-summary-emoji">${won ? '🏆' : '⚔️'}</div>` +
+            `<div class="v97-boss-avatar-wrap">${renderBossSvg(won ? 0 : bossHp)}</div>` +
             `<h4 class="v95-summary-title">${won ? 'ĐÃ HẠ GỤC BOSS LỖI SAI!' : 'Boss vẫn còn ' + bossHp + '% HP'}</h4>` +
             `<p class="v95-summary-sub">Trúng <strong>${hits}/${deck.length}</strong> đòn${resolvedIds.length ? ` · Đã xóa sạch <strong>${resolvedIds.length}</strong> lỗi trong Sổ lỗi` : ''} · Nhận <strong>+${xpGain} XP</strong></p>` +
             '<div class="v95-summary-actions">' +
@@ -1225,17 +1450,23 @@
               '<button type="button" id="v95BossShareBtn" class="v95-btn-secondary">📸 Chia sẻ Story 9:16</button>' +
             '</div>' +
           '</div>';
+        if (won) launchConfetti(stage);
         stage.querySelector('#v95BossRetryBtn').addEventListener('click', openBossFightModal);
         stage.querySelector('#v95BossShareBtn').addEventListener('click', openShareStoryModal);
       }
 
-      function renderTurn() {
+      function renderTurn(hitDmg) {
         const q = deck[idx];
         if (!q) { renderFinish(); return; }
         stage.innerHTML =
-          '<div class="v95-boss-bar-wrap">' +
-            '<div class="v95-progress-row"><span>👾 BOSS LỖI SAI</span><span>HP: ' + Math.max(0, bossHp) + '%</span></div>' +
-            `<div class="v95-progress-track"><div class="v95-boss-hp-fill" style="width:${Math.max(0, bossHp)}%"></div></div>` +
+          `<div class="v95-boss-bar-wrap ${hitDmg ? 'v97-shake' : ''}">` +
+            '<div class="v97-boss-arena">' +
+              `<div class="v97-boss-avatar-wrap">${renderBossSvg(bossHp)}${hitDmg ? `<span class="v97-dmg-pop">-${hitDmg} HP!</span>` : ''}</div>` +
+              '<div class="v97-boss-hp-col">' +
+                `<div class="v95-progress-row"><span>👾 BOSS LỖI SAI</span><span>HP: ${Math.max(0, bossHp)}%</span></div>` +
+                `<div class="v95-progress-track"><div class="v95-boss-hp-fill" style="width:${Math.max(0, bossHp)}%"></div></div>` +
+              '</div>' +
+            '</div>' +
           '</div>' +
           '<div class="v95-choice-card">' +
             `<span class="v95-chip">${escapeHtml(q.tag)} · Đòn ${idx + 1}/${deck.length}</span>` +
@@ -1259,7 +1490,7 @@
               hits++;
               bossHp = Math.max(0, bossHp - dmgPerHit);
               if (q.errorId) resolvedIds.push(q.errorId);
-              playSfx('combo');
+              playSfx('combo', hits + 1);
             } else {
               playSfx('wrong');
             }
@@ -1268,16 +1499,16 @@
             fb.innerHTML =
               `<div class="v95-feedback-head">${ok ? `💥 Trúng chí mạng! Boss mất ${dmgPerHit}% HP` : `🛡️ Boss né được! Đáp án chuẩn: <strong>${escapeHtml(q.correctOption)}</strong>`}</div>` +
               `<div class="v95-feedback-body">${escapeHtml(q.explain)}</div>` +
-              `<button type="button" id="v95BossNextBtn" class="v95-btn-primary v95-mt-3">${idx + 1 < deck.length ? 'Đòn tiếp theo →' : 'Xem kết quả 🏆'}</button>`;
+              `<button type="button" id="v95BossNextBtn" class="v95-btn-primary v95-mt-3">${idx + 1 < deck.length && bossHp > 0 ? 'Đòn tiếp theo →' : 'Xem kết quả 🏆'}</button>`;
             fb.querySelector('#v95BossNextBtn').addEventListener('click', () => {
               idx++;
               if (idx >= deck.length || bossHp <= 0) renderFinish();
-              else renderTurn();
+              else renderTurn(ok ? dmgPerHit : 0);
             });
           });
         });
       }
-      renderTurn();
+      renderTurn(0);
     });
   }
 
@@ -1286,7 +1517,6 @@
     function renderBody(body) {
       const state = ensureGenZState();
       const freezeCount = state ? state.streakFreeze.count : 1;
-    const openErrCount = (state && Array.isArray(state.errorLog)) ? state.errorLog.filter(e => e && !e.resolved).length : 0;
       const usedDates = state ? state.streakFreeze.usedDates : [];
       const xp = state ? (Number(state.xp) || 0) : 0;
       const canBuy = freezeCount < FREEZE_MAX && xp >= FREEZE_COST_XP;
@@ -1295,7 +1525,7 @@
         '<div class="v95-freeze-box">' +
           '<div class="v95-freeze-hero">' +
             `<div class="v95-freeze-count">❄️ x${freezeCount}</div>` +
-            `<div class="v95-freeze-sub">Tối đa ${FREEZE_MAX} Bùa giữ chuỗi cùng lúc · Tự động kích hoạt nếu bạn bận quên học 1 ngày</div>` +
+            `<div class="v95-freeze-sub">Tối đa ${FREEZE_MAX} Bùa giữ chuỗi · Tự động kích hoạt nếu bạn bận quên học 1 ngày</div>` +
           '</div>' +
           '<div class="v95-freeze-shop">' +
             `<div><strong>Đổi thêm +1 Bùa giữ chuỗi</strong><div class="v95-muted">Hiện có ${xp} XP · Giá ${FREEZE_COST_XP} XP</div></div>` +
@@ -1318,7 +1548,7 @@
         buyBtn.addEventListener('click', () => {
           const res = buyStreakFreeze();
           if (res.ok) {
-            playSfx('combo');
+            playSfx('combo', 4);
             safeToast(`❄️ Đã đổi thành công +1 Bùa giữ chuỗi (Hiện có ${res.count}/${FREEZE_MAX})!`, 'success');
             renderBody(body);
           } else if (res.reason === 'not_enough_xp') {
@@ -1336,10 +1566,16 @@
     openModal('❄️ Bùa giữ chuỗi & Nhắc học', '', renderBody);
   }
 
-  // ==================== MODAL 4: SHARE STORY 9:16 ====================
+  // ==================== MODAL 4: SHARE STORY 9:16 v2 (3 LAYOUT SWITCHER) ====================
   function openShareStoryModal() {
-    openModal('📸 Thẻ Study Recap · Chuẩn Story 9:16',
+    let activeLayout = 'minimal';
+    openModal('📸 Thẻ Study Recap · 3 Layout Story 9:16',
       '<div class="v95-story-wrap">' +
+        '<div class="v97-mode-filter-row" id="v97StoryLayoutRow">' +
+          STORY_LAYOUTS.map(l =>
+            `<button type="button" class="v95-pill-btn ${l.id === activeLayout ? 'v96-pill-active' : ''}" data-slayout="${l.id}">${l.emoji} ${l.name}</button>`
+          ).join('') +
+        '</div>' +
         '<canvas id="v95StoryCanvas" class="v95-story-preview"></canvas>' +
         '<div class="v95-story-actions">' +
           '<button type="button" id="v95StoryDownloadBtn" class="v95-btn-primary">⬇️ Tải ảnh PNG (1080×1920)</button>' +
@@ -1348,14 +1584,23 @@
       '</div>',
       (body) => {
         const canvas = body.querySelector('#v95StoryCanvas');
-        renderStoryCanvas(canvas);
+        renderStoryCanvas(canvas, activeLayout);
+
+        body.querySelectorAll('[data-slayout]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeLayout = btn.getAttribute('data-slayout') || 'minimal';
+            body.querySelectorAll('[data-slayout]').forEach(b => b.classList.remove('v96-pill-active'));
+            btn.classList.add('v96-pill-active');
+            renderStoryCanvas(canvas, activeLayout);
+          });
+        });
 
         body.querySelector('#v95StoryDownloadBtn').addEventListener('click', () => {
           try {
             const url = canvas.toDataURL('image/png');
             const a = document.createElement('a');
             a.href = url;
-            a.download = `ielts-story-${getLocalDateStr()}.png`;
+            a.download = `ielts-story-${activeLayout}-${getLocalDateStr()}.png`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -1427,7 +1672,7 @@
         btn.addEventListener('click', () => {
           const id = btn.getAttribute('data-apply-theme');
           applyThemePack(id);
-          playSfx('correct');
+          playSfx('correct', 3);
           safeToast('🎨 Đã đổi bộ giao diện mới!', 'success');
           renderBody(body);
           renderHubCard();
@@ -1493,18 +1738,18 @@
         '</div>' +
       '</div>' +
       '<div class="v95-hub-actions">' +
-        `<button type="button" id="v95StartSprintBtn" class="v95-action-card is-primary">` +
+        '<button type="button" id="v95StartSprintBtn" class="v95-action-card is-primary">' +
           `<div class="v95-action-head"><span>⚡ Daily Sprint 3 phút</span><span class="v95-action-tag">${sprintDone ? '✅ Đã xong' : '+30 XP'}</span></div>` +
-          '<div class="v95-action-desc">5 thẻ nhanh: Vuốt Collocation + Paraphrase giữ Streak</div>' +
+          '<div class="v95-action-desc">Smart Deck: Ưu tiên lỗi cũ, SRS & Collocation Swipe</div>' +
         '</button>' +
         '<button type="button" id="v95StartSpeedBtn" class="v95-action-card is-accent">' +
           `<div class="v95-action-head"><span>🔥 Speedrun 60 giây</span><span class="v95-action-tag">${bestSpeed > 0 ? `Best: ${bestSpeed}đ` : 'Combo x5'}</span></div>` +
-          '<div class="v95-action-desc">Đua tốc độ Paraphrase & Bắt lỗi Collocation</div>' +
+          '<div class="v95-action-desc">Chọn chế độ · Combo ngũ cung & đua kỷ lục</div>' +
         '</button>' +
       '</div>';
 
     sec.querySelector('#v95StartSprintBtn').addEventListener('click', openDailySprintModal);
-    sec.querySelector('#v95StartSpeedBtn').addEventListener('click', openSpeedrunModal);
+    sec.querySelector('#v95StartSpeedBtn').addEventListener('click', () => openSpeedrunModal('mixed'));
     sec.querySelector('#v95OpenBossBtn').addEventListener('click', openBossFightModal);
     sec.querySelector('#v95OpenFreezeBtn').addEventListener('click', openStreakFreezeModal);
     sec.querySelector('#v95OpenStoryBtn').addEventListener('click', openShareStoryModal);
@@ -1514,7 +1759,6 @@
   // ==================== NON-DESTRUCTIVE MICROCOPY POLISH ====================
   function applyGenZMicrocopy() {
     if (typeof document === 'undefined') return;
-    // Respect English academic mode if active
     const lang = (document.documentElement && document.documentElement.lang) || 'vi';
     if (lang.toLowerCase().startsWith('en')) return;
     const headings = document.querySelectorAll('h2, h3, h4');
@@ -1542,27 +1786,27 @@
     }
     renderHubCard();
     applyGenZMicrocopy();
-    // Re-ensure hub after roadmap-today-v82 finishes rendering #v79TodayStack
     setTimeout(renderHubCard, 450);
     setTimeout(applyGenZMicrocopy, 800);
   }
 
   if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', boot);
-    } else {
-      boot();
-    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
   }
 
   window.IeltsGenZEngagementV95 = {
-    version: '95.0',
+    version: '97.0',
     THEME_PACKS,
+    STORY_LAYOUTS,
     LIFE_MILESTONES,
     applyStreakFreezeIfNeeded,
     buyStreakFreeze,
     buildDailySprintDeck,
     buildSpeedrunQuestion,
+    buildBossFightDeck,
+    renderBossSvg,
+    renderStoryCanvas,
     isThemeUnlocked,
     unlockThemeWithXp,
     applyThemePack,
@@ -1570,11 +1814,10 @@
     renderHubCard,
     openDailySprintModal,
     openSpeedrunModal,
+    openBossFightModal,
     openStreakFreezeModal,
     openShareStoryModal,
     openThemePickerModal,
-    buildBossFightDeck,
-    openBossFightModal,
     openModal,
     closeModal,
     touchStreakAndAwardXp

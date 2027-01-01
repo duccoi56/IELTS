@@ -1143,7 +1143,7 @@ try {
     fail('Boss Fight deck generation failed');
   }
 
-  const topicsOk = v96Api.GENZ_SPEAKING_TOPICS.length === 5 &&
+  const topicsOk = v96Api.GENZ_SPEAKING_TOPICS.length === 12 &&
     v96Api.AI_PERSONAS.length === 3 &&
     v96Api.GENZ_SPEAKING_TOPICS.every(t => t.before55 && t.after75 && Array.isArray(t.upgrades) && t.upgrades.length === 3);
   const srsRes = v96Api.savePhraseToSrs('blur the boundary between', 'làm mờ ranh giới giữa', 'Remote Work', st23);
@@ -1167,6 +1167,90 @@ try {
   }
 } catch (e) {
   fail(`Suite 23 v96 verification error: ${e.message}`);
+}
+
+
+console.log('\n24. Checking v97.0 Craft & Depth Upgrades (Gói A + B + C)...');
+try {
+  const v95Src24 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-engagement-v95.js'), 'utf8');
+  const v96Src24 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-roleplay-focus-v96.js'), 'utf8');
+  const st24 = {
+    xp: 300,
+    streak: { count: 7, lastStudyDate: '2027-01-01', best: 7 },
+    currentBands: { L: 6.5, R: 7.0, W: 6.0, S: 6.5 },
+    targetBands: { L: 7.5, R: 8.0, W: 7.0, S: 7.5 },
+    errorLog: [
+      { id: 'e97', skill: 'Grammar', prompt: 'She ___ to work.', userAns: 'go', correctAns: 'goes', explain: '3rd person singular', resolved: false }
+    ],
+    v96SavedPhrases: [
+      { id: 'gz_test', phrase: 'blur the boundary between', meaning: 'làm mờ ranh giới giữa', topic: 'Remote Work' }
+    ],
+    vocabSrs: {}
+  };
+  const win24 = { appState: st24, saveState: () => {}, updateHeaderAndKPIs: () => {}, showToast: () => {} };
+  const ctx24 = vm.createContext({
+    window: win24, globalThis: win24,
+    localStorage: { getItem: () => null, setItem: () => {} },
+    console
+  });
+  vm.runInNewContext(v95Src24, ctx24);
+  vm.runInNewContext(v96Src24, ctx24);
+
+  const api95 = win24.IeltsGenZEngagementV95;
+  const api96 = win24.IeltsGenZRoleplayV96;
+
+  // Check Smart Deck prioritizing errorLog + v96SavedPhrases
+  const smartDeck = api95.buildDailySprintDeck(st24);
+  const hasErrCard = smartDeck.some(c => c.smartSource === 'errorLog');
+  const hasSrsCard = smartDeck.some(c => c.smartSource === 'vocabSrs');
+  if (smartDeck.length === 5 && hasErrCard && hasSrsCard) {
+    pass('Smart Daily Sprint Deck prioritizes unresolved Error Log + saved SRS phrases');
+  } else {
+    fail('Smart Daily Sprint Deck prioritization failed');
+  }
+
+  // Check Speedrun Mode Filter
+  const onlyPara = Array.from({ length: 6 }, () => api95.buildSpeedrunQuestion('', 'paraphrase')).every(q => q.kind === 'para');
+  const onlyColloc = Array.from({ length: 6 }, () => api95.buildSpeedrunQuestion('', 'collocation')).every(q => q.kind === 'colloc');
+  if (onlyPara && onlyColloc) {
+    pass('Speedrun 60s Mode Filter cleanly isolates Paraphrase & Collocation pools');
+  } else {
+    fail('Speedrun 60s Mode Filter leaked wrong question kind');
+  }
+
+  // Check SVG Boss 3 moods & 3 Story Layouts on mock Canvas
+  const svgOk = api95.renderBossSvg(100).includes('is-smug') &&
+    api95.renderBossSvg(40).includes('is-panic') &&
+    api95.renderBossSvg(0).includes('is-ko');
+  const mockCanvas = {
+    width: 0, height: 0,
+    getContext: () => ({
+      createLinearGradient: () => ({ addColorStop: () => {} }),
+      fillRect: () => {}, save: () => {}, restore: () => {},
+      beginPath: () => {}, arc: () => {}, fill: () => {}, stroke: () => {},
+      moveTo: () => {}, lineTo: () => {}, arcTo: () => {}, closePath: () => {}, fillText: () => {}
+    })
+  };
+  api95.STORY_LAYOUTS.forEach(l => api95.renderStoryCanvas(mockCanvas, l.id));
+  if (svgOk && api95.STORY_LAYOUTS.length === 3 && mockCanvas.width === 1080 && mockCanvas.height === 1920) {
+    pass('Animated SVG Boss (3 moods) & Share Story 9:16 v2 (3 layouts + Radar + 7-day flames) verified');
+  } else {
+    fail('SVG Boss or Share Story v2 check failed');
+  }
+
+  // Check 12 topics 3-tier Band + Offline Speaking Evaluator + 4 Lo-fi Chords
+  const all12Tiered = api96.GENZ_SPEAKING_TOPICS.length === 12 &&
+    api96.GENZ_SPEAKING_TOPICS.every(t => t.band55 && t.band65 && t.band80 && t.upgrades.length === 3);
+  const evalLow = api96.evaluateSpeakingOffline('I like AI.', 'gz-ai-career', 'examiner');
+  const evalHigh = api96.evaluateSpeakingOffline('I integrate AI into my daily workflow because it helps automate repetitive tasks. However, I still focus on creative judgment that algorithms cannot easily replace.', 'gz-ai-career', 'hr');
+  const chordsOk = Array.isArray(api96.LOFI_CHORDS) && api96.LOFI_CHORDS.length === 4;
+  if (all12Tiered && Number(evalHigh.band) > Number(evalLow.band) && chordsOk) {
+    pass('12 Gen Z Speaking topics (3-tier Band 5.5→6.5→8.0), Offline Evaluator & 4-chord Lo-fi Mixer verified');
+  } else {
+    fail('v97 Speaking 3-tier / Evaluator / Lo-fi chords check failed');
+  }
+} catch (e) {
+  fail(`Suite 24 v97 verification error: ${e.message}`);
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

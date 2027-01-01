@@ -1,6 +1,6 @@
 /**
- * IELTS Mastery Studio v96.0 — Roleplay AI Gen Z, Focus Room (Offline Ambient) & Study Buddy 1-1
- * Complements genz-engagement-v95.js for learners aged 20–25.
+ * IELTS Mastery Studio v97.0 — Roleplay AI (12 Topics · 3-Tier Band · Shadowing · Direct AI/Offline Grading),
+ * Multi-Layer Offline Lo-fi Focus Mixer (SVG Progress Ring + Chord Progression + Zen Chime) & Study Buddy 1-1
  */
 (function initGenZRoleplayFocusV96() {
   'use strict';
@@ -13,21 +13,21 @@
       emoji: '🎯',
       name: 'Giám khảo IELTS',
       desc: 'Chấm sát 4 tiêu chí, chỉ rõ lỗi lặp từ & ngữ pháp',
-      promptTone: 'Act as a strict but fair IELTS Speaking Examiner. Score Fluency, Lexical Resource, Grammar, and Pronunciation (0.5 bands) and rewrite 2 weak sentences into Band 7.5+.'
+      promptTone: 'Act as a strict but fair IELTS Speaking Examiner. Return JSON {"band":"6.5","strengths":["..."],"upgrades":["..."],"tip":"..."} evaluating Fluency, Lexical Resource, Grammar, and Pronunciation.'
     },
     {
       id: 'chill',
       emoji: '☕',
       name: 'Bạn bản xứ Chill',
       desc: 'Gợi ý cách diễn đạt tự nhiên, idiomatic, giảm căng thẳng',
-      promptTone: 'Act as a friendly native English peer having a coffee chat. Keep the tone encouraging, suggest 3 natural idiomatic upgrades, and avoid overly stiff textbook phrasing.'
+      promptTone: 'Act as a friendly native English peer having a coffee chat. Return JSON {"band":"6.5","strengths":["..."],"upgrades":["..."],"tip":"..."} with natural idiomatic upgrades.'
     },
     {
       id: 'hr',
       emoji: '💼',
       name: 'HR Phỏng vấn Quốc tế',
       desc: 'Gắn IELTS Speaking trực tiếp với phỏng vấn xin việc & CV',
-      promptTone: 'Act as an international tech/corporate HR interviewer evaluating a 22-year-old candidate. Give concise feedback on clarity, confidence, STAR structure, and professional vocabulary.'
+      promptTone: 'Act as an international corporate HR interviewer evaluating a 22-year-old candidate. Return JSON {"band":"6.5","strengths":["..."],"upgrades":["..."],"tip":"..."} focusing on clarity, confidence, and STAR structure.'
     }
   ];
 
@@ -35,12 +35,13 @@
     {
       id: 'gz-ai-career',
       title: 'AI & Sự nghiệp tương lai',
-      badge: '🤖 Tech & Work',
+      badge: '🤖 Tech',
       part1: 'Do you use AI tools in your daily study or work? How have they changed your routine?',
       part2: 'Describe a digital skill or AI tool you learned recently that boosted your productivity.',
       part3: 'Will automation create more high-value jobs or widen the gap for fresh graduates?',
-      before55: 'I use AI every day because it is very fast and helps me do my homework and work easier. Sometimes I worry it will take my job in the future.',
-      after75: 'I integrate AI tools into my daily workflow to automate repetitive tasks like summarizing research. Rather than fearing displacement, I focus on cultivating judgment and creative problem-solving that algorithms cannot replicate.',
+      band55: 'I use AI every day because it is very fast and helps me do my homework and work easier. Sometimes I worry it will take my job in the future.',
+      band65: 'I rely on AI tools daily to speed up research and organize my notes. Although automation makes me slightly nervous about entry-level roles, I think learning how to use it well is a big advantage.',
+      band80: 'I integrate AI tools into my daily workflow to automate repetitive tasks like summarizing research. Rather than fearing displacement, I focus on cultivating judgment and creative problem-solving that algorithms cannot replicate.',
       upgrades: [
         { phrase: 'integrate ... into my daily workflow', meaning: 'tích hợp ... vào quy trình làm việc hằng ngày' },
         { phrase: 'automate repetitive tasks', meaning: 'tự động hóa các tác vụ lặp đi lặp lại' },
@@ -50,12 +51,13 @@
     {
       id: 'gz-remote-burnout',
       title: 'Remote Work & Burnout',
-      badge: '💻 Lifestyle',
+      badge: '💻 Work',
       part1: 'Do you prefer working from a café, an office, or your bedroom? Why?',
       part2: 'Describe a time when you felt overwhelmed by deadlines and how you recovered.',
       part3: 'Should companies legally enforce the "right to disconnect" after working hours?',
-      before55: 'Working from home is good because I do not have to sit in traffic. However, I sometimes feel very tired because I work at night too.',
-      after75: 'Remote work eliminates my daily commute and gives me autonomy over my schedule. That said, it can blur the boundary between personal and professional life, which easily leads to burnout without strict routines.',
+      band55: 'Working from home is good because I do not have to sit in traffic. However, I sometimes feel very tired because I work at night too.',
+      band65: 'Remote work saves me a lot of commuting time and lets me manage my day more flexibly. On the other hand, it is easy to overwork at night when your desk is right next to your bed.',
+      band80: 'Remote work eliminates my daily commute and gives me autonomy over my schedule. That said, it can blur the boundary between personal and professional life, which easily leads to burnout without strict routines.',
       upgrades: [
         { phrase: 'blur the boundary between', meaning: 'làm mờ ranh giới giữa' },
         { phrase: 'give me autonomy over my schedule', meaning: 'cho tôi quyền tự chủ với lịch trình' },
@@ -69,8 +71,9 @@
       part1: 'How do you usually track your monthly spending? Do you use any budgeting apps?',
       part2: 'Describe a smart financial decision or side hustle you started in your twenties.',
       part3: 'Why do many young adults struggle to save money despite earning more than previous generations?',
-      before55: 'I try to save money every month, but coffee and online shopping are very tempting so I often spend too much.',
-      after75: 'I follow a simple budgeting rule to set aside an emergency fund as soon as I get paid. Still, impulse buying triggered by flash sales remains my biggest financial pitfall.',
+      band55: 'I try to save money every month, but coffee and online shopping are very tempting so I often spend too much.',
+      band65: 'I track my expenses with a simple app and try to put aside a fixed amount each month. Still, flash sales on shopping apps often tempt me into buying things I do not really need.',
+      band80: 'I follow a simple budgeting rule to set aside an emergency fund as soon as I get paid. Still, impulse buying triggered by flash sales remains my biggest financial pitfall.',
       upgrades: [
         { phrase: 'set aside an emergency fund', meaning: 'trích lập quỹ dự phòng khẩn cấp' },
         { phrase: 'impulse buying', meaning: 'mua sắm bốc đồng theo cảm xúc' },
@@ -80,12 +83,13 @@
     {
       id: 'gz-solo-travel',
       title: 'Cà phê & Du lịch tự túc',
-      badge: '✈️ Experience',
+      badge: '✈️ Travel',
       part1: 'Why do young people in your city love spending hours studying or working in cafés?',
       part2: 'Describe a spontaneous trip or solo getaway that refreshed your mindset.',
       part3: 'Does social media make travel more about taking photos than experiencing local culture?',
-      before55: 'I like going to cafés with nice views to work because it is not boring like staying at home. Traveling alone is also fun.',
-      after75: 'Working from specialty cafés offers a subtle background buzz that keeps me focused without feeling isolated. Similarly, solo travel pushes me out of my comfort zone and builds genuine self-reliance.',
+      band55: 'I like going to cafés with nice views to work because it is not boring like staying at home. Traveling alone is also fun.',
+      band65: 'Studying in a cozy café keeps me motivated because everyone around me is also focused. Likewise, traveling solo gives me complete freedom to explore at my own pace.',
+      band80: 'Working from specialty cafés offers a subtle background buzz that keeps me focused without feeling isolated. Similarly, solo travel pushes me out of my comfort zone and builds genuine self-reliance.',
       upgrades: [
         { phrase: 'a subtle background buzz', meaning: 'tiếng ồn nền nhẹ tạo cảm giác tập trung' },
         { phrase: 'push me out of my comfort zone', meaning: 'đẩy tôi ra khỏi vùng an toàn' },
@@ -95,35 +99,146 @@
     {
       id: 'gz-social-detox',
       title: 'Mạng xã hội & Digital Detox',
-      badge: '📱 Wellbeing',
+      badge: '📱 Detox',
       part1: 'Which social media platform takes up most of your screen time, and why?',
       part2: 'Describe a time you took a break from social media and what changed.',
       part3: 'How can universities and employers help young adults combat constant comparison online?',
-      before55: 'I scroll short videos for two hours before sleeping and I feel bad because other people look more successful than me.',
-      after75: 'Doomscrolling short-form videos late at night used to wreck my sleep quality and fuel unnecessary FOMO. Setting strict app timers helped me reclaim my attention span and mental clarity.',
+      band55: 'I scroll short videos for two hours before sleeping and I feel bad because other people look more successful than me.',
+      band65: 'Short-form video apps easily eat up two hours before bed and make me compare myself to others. Once I set daily screen-time limits, I slept better and felt less anxious.',
+      band80: 'Doomscrolling short-form videos late at night used to wreck my sleep quality and fuel unnecessary FOMO. Setting strict app timers helped me reclaim my attention span and mental clarity.',
       upgrades: [
         { phrase: 'fuel unnecessary FOMO', meaning: 'làm tăng nỗi sợ bỏ lỡ không cần thiết' },
         { phrase: 'reclaim my attention span', meaning: 'lấy lại khả năng tập trung sâu' },
         { phrase: 'mental clarity', meaning: 'sự minh mẫn về tinh thần' }
       ]
+    },
+    {
+      id: 'gz-job-hopping',
+      title: 'Nhảy việc & Quiet Quitting',
+      badge: '🚀 Career',
+      part1: 'What matters more to you in a first job: a high salary or a supportive mentor?',
+      part2: 'Describe a career goal you have set for the next three years.',
+      part3: 'Why are young workers more willing to change jobs frequently than their parents were?',
+      band55: 'I think young people change jobs because they want higher pay and do not like toxic bosses. A good mentor is also important.',
+      band65: 'In my early twenties, I prioritize learning from a strong mentor over an immediate high salary. Many peers switch jobs every couple of years simply because promotions inside one company are too slow.',
+      band80: 'Early in my career, steep learning curves and mentorship outweigh short-term pay bumps. Younger professionals switch roles more readily because they value purposeful growth over outdated notions of blind loyalty.',
+      upgrades: [
+        { phrase: 'steep learning curves', meaning: 'tốc độ học hỏi và trưởng thành nhanh' },
+        { phrase: 'outweigh short-term pay bumps', meaning: 'quan trọng hơn mức tăng lương ngắn hạn' },
+        { phrase: 'blind loyalty', meaning: 'sự trung thành mù quáng' }
+      ]
+    },
+    {
+      id: 'gz-eco-living',
+      title: 'Sống xanh & Tiêu dùng bền vững',
+      badge: '🌿 Eco',
+      part1: 'What small eco-friendly habits do you practice in your daily life?',
+      part2: 'Describe a sustainable brand or green initiative that impressed you.',
+      part3: 'Should consumers or large corporations bear greater responsibility for reducing plastic waste?',
+      band55: 'I bring my own bottle and cloth bag when I buy coffee or go shopping so I use less plastic every day.',
+      band65: 'I carry a reusable tumbler for coffee and choose second-hand clothes occasionally to cut down on waste. However, sustainable products are still a bit pricey for students.',
+      band80: 'I try to minimize single-use plastics by carrying a reusable tumbler and opting for thrifted fashion. Still, meaningful environmental impact requires corporate accountability rather than shifting the entire burden onto individual consumers.',
+      upgrades: [
+        { phrase: 'minimize single-use plastics', meaning: 'giảm thiểu nhựa dùng một lần' },
+        { phrase: 'corporate accountability', meaning: 'trách nhiệm giải trình của doanh nghiệp' },
+        { phrase: 'shift the burden onto', meaning: 'đẩy gánh nặng sang cho' }
+      ]
+    },
+    {
+      id: 'gz-renting-city',
+      title: 'Thuê nhà & Tự lập ở thành phố',
+      badge: '🏙️ Living',
+      part1: 'Do you live with your family or rent a place with roommates? What is the best part?',
+      part2: 'Describe the ideal apartment or living space you would like to have in the future.',
+      part3: 'How does rising urban rent affect young adults’ decisions about marriage and career?',
+      band55: 'Renting a room in the city is expensive, so I share with a friend. Living alone teaches me how to cook and pay bills.',
+      band65: 'Splitting rent with a roommate makes city life much more affordable while still giving me independence. Managing utility bills and groceries myself has definitely made me more mature.',
+      band80: 'Sharing a flat with roommates offsets skyrocketing urban rent while still offering personal autonomy. Navigating household budgets and daily chores has been a practical crash course in adulthood.',
+      upgrades: [
+        { phrase: 'offset skyrocketing urban rent', meaning: 'giảm bớt áp lực tiền thuê nhà đô thị tăng vọt' },
+        { phrase: 'personal autonomy', meaning: 'sự tự chủ cá nhân' },
+        { phrase: 'a practical crash course in', meaning: 'khóa học cấp tốc thực tế về' }
+      ]
+    },
+    {
+      id: 'gz-online-moocs',
+      title: 'Học Online vs Đại học truyền thống',
+      badge: '🎓 Study',
+      part1: 'Have you ever completed an online course outside university? What motivated you?',
+      part2: 'Describe a skill you taught yourself using YouTube or online platforms.',
+      part3: 'Will formal university degrees lose their value as micro-credentials become more popular?',
+      band55: 'Online courses are cheap and flexible, so I can watch videos at night. University is still useful because companies ask for a degree.',
+      band65: 'Self-paced online courses let me pick up practical skills like Excel or coding much faster than university lectures. Even so, a formal degree still opens doors during initial resume screening.',
+      band80: 'Online platforms democratize access to cutting-edge skills that university syllabi are often slow to update. Yet traditional degrees retain value for structured critical thinking and peer networking.',
+      upgrades: [
+        { phrase: 'democratize access to', meaning: 'phổ cập cơ hội tiếp cận tới' },
+        { phrase: 'cutting-edge skills', meaning: 'kỹ năng tiên tiến, cập nhật nhất' },
+        { phrase: 'peer networking', meaning: 'xây dựng mạng lưới quan hệ đồng trang lứa' }
+      ]
+    },
+    {
+      id: 'gz-podcasts',
+      title: 'Podcast & Tối ưu thời gian',
+      badge: '🎙️ Audio',
+      part1: 'Do you listen to podcasts or audiobooks while commuting or doing chores?',
+      part2: 'Describe a podcast episode or creator that gave you a fresh perspective.',
+      part3: 'Is constant multitasking with audio content helpful, or do people need quiet boredom?',
+      band55: 'I listen to English podcasts on the bus every morning. It helps my listening skill and makes the trip less boring.',
+      band65: 'Listening to podcasts during my commute turns dead time into productive learning without straining my eyes. Still, I sometimes turn everything off just to let my mind rest.',
+      band80: 'Podcasts transform mundane commutes into effortless micro-learning sessions without adding to my screen fatigue. That said, scheduling deliberate moments of silence is vital for deep reflection.',
+      upgrades: [
+        { phrase: 'transform mundane commutes into', meaning: 'biến những chuyến đi hằng ngày nhàm chán thành' },
+        { phrase: 'screen fatigue', meaning: 'sự mệt mỏi vì nhìn màn hình quá lâu' },
+        { phrase: 'deliberate moments of silence', meaning: 'những khoảng lặng có chủ đích' }
+      ]
+    },
+    {
+      id: 'gz-fitness-run',
+      title: 'Gym, Chạy bộ & Sức khỏe',
+      badge: '🏃 Health',
+      part1: 'How do you stay active when you have a packed study or work schedule?',
+      part2: 'Describe a fitness habit or sport you picked up recently and how it affected your mood.',
+      part3: 'Why have running clubs and gym communities become so popular among young adults?',
+      band55: 'I go jogging three times a week in the park because sitting at a computer all day makes my back hurt and makes me stressed.',
+      band65: 'Running in the evening helps me shake off stress after staring at a laptop all day. Joining a local running group also keeps me consistent because it feels social rather than a chore.',
+      band80: 'Regular evening runs act as a reliable mental reset after hours of sedentary screen work. Community running clubs thrive among young adults because they blend physical wellbeing with low-pressure socializing.',
+      upgrades: [
+        { phrase: 'a reliable mental reset', meaning: 'cách tái tạo tinh thần hiệu quả' },
+        { phrase: 'sedentary screen work', meaning: 'công việc ngồi nhiều trước màn hình' },
+        { phrase: 'low-pressure socializing', meaning: 'giao lưu xã hội thoải mái, không áp lực' }
+      ]
+    },
+    {
+      id: 'gz-networking',
+      title: 'Kỹ năng mềm & Networking',
+      badge: '🤝 Soft Skills',
+      part1: 'Do you find it easy or stressful to start conversations with strangers at events?',
+      part2: 'Describe a person you met through work or university who inspired you.',
+      part3: 'Are genuine professional relationships harder to build in a digital-first workplace?',
+      band55: 'I am a bit shy when meeting new people, so I prefer talking one-on-one. Good communication helps a lot in getting jobs.',
+      band65: 'Large networking events used to intimidate me, so I now focus on asking curious questions in smaller groups. Building genuine rapport is far more effective than just handing out contacts.',
+      band80: 'Rather than treating networking as transactional small talk, I approach it with genuine curiosity about others’ work. Authentic rapport built over time opens far more doors than superficial LinkedIn connections.',
+      upgrades: [
+        { phrase: 'transactional small talk', meaning: 'chuyện xã giao mang tính vụ lợi' },
+        { phrase: 'build authentic rapport', meaning: 'xây dựng sự kết nối chân thành' },
+        { phrase: 'superficial connections', meaning: 'các mối quan hệ hời hợt trên bề mặt' }
+      ]
     }
   ];
 
-  // ==================== SAFE HELPERS ====================
-  function getV95() {
-    return window.IeltsGenZEngagementV95 || null;
-  }
+  // Backward-compatible aliases (before55/after75) so existing tests & integrations keep working seamlessly
+  GENZ_SPEAKING_TOPICS.forEach(t => {
+    t.before55 = t.band55;
+    t.after75 = t.band80;
+  });
 
-  function getState() {
-    return (window.appState && typeof window.appState === 'object') ? window.appState : null;
-  }
+  // ==================== SAFE HELPERS ====================
+  function getV95() { return window.IeltsGenZEngagementV95 || null; }
+  function getState() { return (window.appState && typeof window.appState === 'object') ? window.appState : null; }
 
   function getLocalDateStr(d) {
     const dt = d ? new Date(d) : new Date();
-    const y = dt.getFullYear();
-    const m = String(dt.getMonth() + 1).padStart(2, '0');
-    const day = String(dt.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
   }
 
   function safeSave() {
@@ -138,12 +253,9 @@
 
   function safeToast(msg, type) {
     try {
-      if (typeof window.showToast === 'function') {
-        window.showToast(msg, type || 'info');
-        return;
-      }
+      if (typeof window.showToast === 'function') { window.showToast(msg, type || 'info'); return; }
     } catch (_) {}
-    console.log('[v96]', msg);
+    console.log('[v97]', msg);
   }
 
   function escapeHtml(str) {
@@ -157,12 +269,10 @@
 
   function openV96Modal(title, html, onMount, onCleanup) {
     const v95 = getV95();
-    if (v95 && typeof v95.openModal === 'function') {
-      v95.openModal(title, html, onMount, onCleanup);
-    }
+    if (v95 && typeof v95.openModal === 'function') v95.openModal(title, html, onMount, onCleanup);
   }
 
-  // ==================== 1. SAVE UPGRADE PHRASE TO SRS ====================
+  // ==================== 1. ROLEPLAY AI, OFFLINE EVALUATOR & SHADOWING ====================
   function savePhraseToSrs(phrase, meaning, topicTitle, st) {
     const state = st || getState();
     if (!state || !phrase) return { ok: false };
@@ -202,18 +312,63 @@
     ].join('\n');
   }
 
-  function speakText(text) {
+  function evaluateSpeakingOffline(answerText, topicId, personaId) {
+    const clean = String(answerText || '').trim();
+    const words = clean.split(/\s+/).filter(Boolean);
+    const wordCount = words.length;
+    const uniqueWords = new Set(words.map(w => w.toLowerCase().replace(/[^a-z']/g, '')).filter(Boolean));
+    const ttr = wordCount > 0 ? uniqueWords.size / wordCount : 0;
+    const markers = ['however', 'although', 'that said', 'rather than', 'still', 'because', 'moreover', 'similarly', 'whereas', 'for instance', 'in fact'];
+    const lower = clean.toLowerCase();
+    const markerHits = markers.filter(m => lower.includes(m));
+    const topic = GENZ_SPEAKING_TOPICS.find(t => t.id === topicId) || GENZ_SPEAKING_TOPICS[0];
+    const upgradeHits = topic.upgrades.filter(u => {
+      const kw = u.phrase.toLowerCase().replace('...', '').trim().split(' ').slice(0, 2).join(' ');
+      return kw && lower.includes(kw);
+    });
+
+    let score = 5.0;
+    if (wordCount >= 18) score += 0.5;
+    if (wordCount >= 32) score += 0.5;
+    if (ttr >= 0.72 && wordCount >= 15) score += 0.5;
+    if (markerHits.length >= 1) score += 0.5;
+    if (upgradeHits.length >= 1) score += 0.5;
+    score = Math.min(8.0, Math.round(score * 2) / 2);
+
+    const persona = AI_PERSONAS.find(p => p.id === personaId) || AI_PERSONAS[0];
+    const strengths = [];
+    if (wordCount >= 22) strengths.push(`Độ dài tốt (${wordCount} từ), đủ triển khai ý + lý do.`);
+    if (markerHits.length) strengths.push(`Có từ nối mạch lạc (${markerHits.slice(0, 3).join(', ')}).`);
+    if (upgradeHits.length) strengths.push(`Đã áp dụng cụm ăn điểm: "${upgradeHits[0].phrase}".`);
+    if (!strengths.length) strengths.push('Câu trả lời đi thẳng vào trọng tâm câu hỏi.');
+
+    const upgrades = [];
+    if (wordCount < 20) upgrades.push('Mở rộng thêm 1 câu giải thích nguyên nhân hoặc ví dụ thực tế của bạn (mục tiêu 25–45 từ).');
+    if (!markerHits.length) upgrades.push('Thêm 1 từ nối tự nhiên như "That said," / "Rather than..." để tăng điểm Coherence.');
+    if (!upgradeHits.length && topic.upgrades[0]) upgrades.push(`Thử chèn cụm "${topic.upgrades[0].phrase}" (${topic.upgrades[0].meaning}).`);
+
+    return {
+      mode: 'offline',
+      band: score.toFixed(1),
+      wordCount,
+      strengths,
+      upgrades,
+      tip: `${persona.emoji} [${persona.name}]: Hãy đọc to lại bản Band 8.0 bên trên 2 lần ở tốc độ 0.85x rồi thu âm nói nhại để ghi nhớ nhịp điệu!`
+    };
+  }
+
+  function speakText(text, accent, rate) {
     try {
-      if (window.IeltsTtsRouterV92 && typeof window.IeltsTtsRouterV92.speak === 'function') {
-        window.IeltsTtsRouterV92.speak(text);
-        return;
-      }
       if (typeof window !== 'undefined' && window.speechSynthesis) {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'en-GB';
-        u.rate = 0.96;
+        u.lang = accent || 'en-GB';
+        u.rate = Number(rate) || 1.0;
         window.speechSynthesis.speak(u);
+        return;
+      }
+      if (window.IeltsTtsRouterV92 && typeof window.IeltsTtsRouterV92.speak === 'function') {
+        window.IeltsTtsRouterV92.speak(text);
       }
     } catch (_) {}
   }
@@ -221,16 +376,32 @@
   function openRoleplayModal(initialTopicId) {
     let activePersona = 'chill';
     let activeTopicId = initialTopicId || GENZ_SPEAKING_TOPICS[0].id;
+    let activeBandTab = 'band80';
+    let activeAccent = 'en-GB';
+    let activeRate = 1.0;
+    let shadowRecorder = null;
+    let shadowStream = null;
+    let shadowAudioUrl = '';
+    let isShadowRec = false;
 
-    openV96Modal('🎭 AI Speaking Roleplay · Chủ đề 20–25 tuổi', '<div id="v96RoleplayStage"></div>', (body) => {
+    function stopShadowHardware() {
+      try { if (shadowRecorder && shadowRecorder.state !== 'inactive') shadowRecorder.stop(); } catch (_) {}
+      try { if (shadowStream) shadowStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+      shadowRecorder = null;
+      shadowStream = null;
+      isShadowRec = false;
+    }
+
+    openV96Modal('🎭 AI Speaking Roleplay · 12 Chủ đề 20–25t', '<div id="v96RoleplayStage"></div>', (body) => {
       const stage = body.querySelector('#v96RoleplayStage');
 
       function render() {
         const topic = GENZ_SPEAKING_TOPICS.find(t => t.id === activeTopicId) || GENZ_SPEAKING_TOPICS[0];
         const persona = AI_PERSONAS.find(p => p.id === activePersona) || AI_PERSONAS[0];
+        const modelText = topic[activeBandTab] || topic.band80;
 
         stage.innerHTML =
-          '<div class="v96-section-label">1. Chọn tính cách Giám khảo / Partner</div>' +
+          '<div class="v96-section-label">1. Chọn vai Giám khảo / Partner</div>' +
           '<div class="v96-persona-row">' +
             AI_PERSONAS.map(p =>
               `<button type="button" class="v96-persona-btn ${p.id === activePersona ? 'is-active' : ''}" data-persona="${p.id}">` +
@@ -239,7 +410,7 @@
               '</button>'
             ).join('') +
           '</div>' +
-          '<div class="v96-section-label v95-mt-3">2. Chọn chủ đề thực chiến (20–25t)</div>' +
+          '<div class="v96-section-label v95-mt-3">2. Chọn chủ đề (12 chủ đề thực chiến 20–25t)</div>' +
           '<div class="v96-topic-pills">' +
             GENZ_SPEAKING_TOPICS.map(t =>
               `<button type="button" class="v95-pill-btn ${t.id === activeTopicId ? 'v96-pill-active' : ''}" data-topic="${t.id}">${escapeHtml(t.badge)} ${escapeHtml(t.title)}</button>`
@@ -250,16 +421,31 @@
             `<div class="v96-q-sub"><strong>Part 2 Cue:</strong> ${escapeHtml(topic.part2)}</div>` +
             `<div class="v96-q-sub"><strong>Part 3:</strong> ${escapeHtml(topic.part3)}</div>` +
           '</div>' +
-          '<div class="v96-ba-grid">' +
-            '<div class="v96-ba-card is-before">' +
-              '<div class="v96-ba-head">Band 5.5 (Cách nói phổ thông)</div>' +
-              `<p>${escapeHtml(topic.before55)}</p>` +
+          '<div class="v97-band-bar">' +
+            '<div class="v97-band-tabs">' +
+              [
+                { id: 'band55', label: 'Band 5.5' },
+                { id: 'band65', label: 'Band 6.5' },
+                { id: 'band80', label: 'Band 8.0 ⭐' }
+              ].map(b =>
+                `<button type="button" class="v95-pill-btn ${activeBandTab === b.id ? 'v96-pill-active' : ''}" data-btab="${b.id}">${b.label}</button>`
+              ).join('') +
             '</div>' +
-            '<div class="v96-ba-card is-after">' +
-              '<div class="v96-ba-head"><span>Band 7.5+ (Nâng cấp tự nhiên)</span><button type="button" id="v96SpeakAfterBtn" class="v95-pill-btn">🔊 Nghe</button></div>' +
-              `<p>${escapeHtml(topic.after75)}</p>` +
+            '<div class="v97-audio-ctrl">' +
+              '<select id="v97AccentSel" class="v97-mini-select">' +
+                `<option value="en-GB" ${activeAccent === 'en-GB' ? 'selected' : ''}>🇬🇧 UK</option>` +
+                `<option value="en-US" ${activeAccent === 'en-US' ? 'selected' : ''}>🇺🇸 US</option>` +
+                `<option value="en-AU" ${activeAccent === 'en-AU' ? 'selected' : ''}>🇦🇺 AU</option>` +
+              '</select>' +
+              `<button type="button" id="v97RateBtn" class="v95-pill-btn">${activeRate === 0.85 ? '🐢 0.85x' : '⚡ 1.0x'}</button>` +
+              '<button type="button" id="v96SpeakAfterBtn" class="v95-pill-btn">🔊 Nghe</button>' +
+              `<button type="button" id="v97ShadowRecBtn" class="v95-pill-btn ${isShadowRec ? 'v97-rec-live' : ''}">${isShadowRec ? '⏹ Dừng thu' : '🎙 Shadowing'}</button>` +
             '</div>' +
           '</div>' +
+          `<div class="v96-ba-card ${activeBandTab === 'band55' ? 'is-before' : 'is-after'}">` +
+            `<p>${escapeHtml(modelText)}</p>` +
+          '</div>' +
+          (shadowAudioUrl ? `<div class="v97-shadow-player"><span class="v96-tiny">Bản thu Shadowing của bạn:</span><audio controls src="${shadowAudioUrl}" style="height:30px;width:100%"></audio></div>` : '') +
           '<div class="v96-section-label v95-mt-3">Cụm từ ăn điểm · Lưu 1 chạm vào SRS</div>' +
           '<div class="v96-upgrades-list">' +
             topic.upgrades.map((u, i) =>
@@ -269,27 +455,64 @@
               '</div>'
             ).join('') +
           '</div>' +
-          '<div class="v96-section-label v95-mt-3">Tự viết câu trả lời nhanh & Chấm theo vai ' + persona.emoji + ' ' + escapeHtml(persona.name) + '</div>' +
-          '<textarea id="v96UserAnswer" rows="2" class="v96-textarea" placeholder="Gõ 2–3 câu trả lời tiếng Anh của bạn tại đây..."></textarea>' +
+          `<div class="v96-section-label v95-mt-3">Luyện trả lời & Chấm theo vai ${persona.emoji} ${escapeHtml(persona.name)}</div>` +
+          '<textarea id="v96UserAnswer" rows="2" class="v96-textarea" placeholder="Gõ 2–4 câu trả lời tiếng Anh của bạn tại đây..."></textarea>' +
           '<div class="v96-roleplay-actions">' +
-            '<button type="button" id="v96CopyPromptBtn" class="v95-btn-primary v95-btn-sm">📋 Copy Prompt chấm AI</button>' +
-            '<button type="button" id="v96FinishRoleplayBtn" class="v95-btn-secondary v95-btn-sm">✅ Hoàn thành lượt luyện (+15 XP)</button>' +
-          '</div>';
+            '<button type="button" id="v97GradeNowBtn" class="v95-btn-primary v95-btn-sm">🤖 Chấm bài ngay</button>' +
+            '<button type="button" id="v96CopyPromptBtn" class="v95-btn-secondary v95-btn-sm">📋 Copy Prompt</button>' +
+            '<button type="button" id="v96FinishRoleplayBtn" class="v95-btn-secondary v95-btn-sm">✅ Xong lượt (+15 XP)</button>' +
+          '</div>' +
+          '<div id="v97GradeResult"></div>';
 
         stage.querySelectorAll('[data-persona]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            activePersona = btn.getAttribute('data-persona');
-            render();
-          });
+          btn.addEventListener('click', () => { activePersona = btn.getAttribute('data-persona'); render(); });
         });
         stage.querySelectorAll('[data-topic]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            activeTopicId = btn.getAttribute('data-topic');
-            render();
-          });
+          btn.addEventListener('click', () => { activeTopicId = btn.getAttribute('data-topic'); render(); });
         });
+        stage.querySelectorAll('[data-btab]').forEach(btn => {
+          btn.addEventListener('click', () => { activeBandTab = btn.getAttribute('data-btab'); render(); });
+        });
+        const accSel = stage.querySelector('#v97AccentSel');
+        if (accSel) accSel.addEventListener('change', () => { activeAccent = accSel.value; });
+        const rateBtn = stage.querySelector('#v97RateBtn');
+        if (rateBtn) rateBtn.addEventListener('click', () => { activeRate = activeRate === 1.0 ? 0.85 : 1.0; render(); });
         const spkBtn = stage.querySelector('#v96SpeakAfterBtn');
-        if (spkBtn) spkBtn.addEventListener('click', () => speakText(topic.after75));
+        if (spkBtn) spkBtn.addEventListener('click', () => speakText(modelText, activeAccent, activeRate));
+
+        const shadowBtn = stage.querySelector('#v97ShadowRecBtn');
+        if (shadowBtn) {
+          shadowBtn.addEventListener('click', async () => {
+            if (isShadowRec) {
+              stopShadowHardware();
+              render();
+              return;
+            }
+            try {
+              if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+                safeToast('Trình duyệt không hỗ trợ ghi âm trực tiếp.', 'warning');
+                return;
+              }
+              shadowStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              const chunks = [];
+              shadowRecorder = new MediaRecorder(shadowStream);
+              shadowRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+              shadowRecorder.onstop = () => {
+                if (chunks.length) {
+                  if (shadowAudioUrl) { try { URL.revokeObjectURL(shadowAudioUrl); } catch (_) {} }
+                  shadowAudioUrl = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' }));
+                }
+                stopShadowHardware();
+                render();
+              };
+              shadowRecorder.start();
+              isShadowRec = true;
+              render();
+            } catch (_) {
+              safeToast('Không thể truy cập micro — hãy cấp quyền micro cho trình duyệt.', 'warning');
+            }
+          });
+        }
 
         stage.querySelectorAll('[data-save-u]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -299,13 +522,44 @@
             if (res.ok) {
               btn.textContent = '✅ Đã lưu SRS';
               btn.disabled = true;
-              safeToast(`Đã lưu "${u.phrase}" vào hàng đợi ôn tập SRS!`, 'success');
+              safeToast(`Đã lưu "${u.phrase}" vào hàng đợi SRS!`, 'success');
             }
           });
         });
 
+        stage.querySelector('#v97GradeNowBtn').addEventListener('click', async () => {
+          const ans = (stage.querySelector('#v96UserAnswer').value || '').trim();
+          const resBox = stage.querySelector('#v97GradeResult');
+          if (!ans) {
+            safeToast('Hãy nhập ít nhất 1–2 câu tiếng Anh trước khi chấm nhé!', 'warning');
+            return;
+          }
+          resBox.innerHTML = '<div class="v95-feedback">⏳ Đang phân tích câu trả lời theo vai ' + escapeHtml(persona.name) + '...</div>';
+
+          let evalData = null;
+          if (typeof window.callConfiguredAIJson === 'function') {
+            try {
+              const out = await window.callConfiguredAIJson(buildRoleplayPrompt(activePersona, activeTopicId, ans));
+              if (out && out.parsed && out.parsed.band) {
+                evalData = { ...out.parsed, mode: 'ai' };
+              }
+            } catch (_) {}
+          }
+          if (!evalData) {
+            evalData = evaluateSpeakingOffline(ans, activeTopicId, activePersona);
+          }
+
+          resBox.innerHTML =
+            '<div class="v95-feedback is-ok">' +
+              `<div class="v95-feedback-head">${evalData.mode === 'ai' ? '✨ Chấm AI trực tiếp' : '⚡ Phân tích nhanh Offline'} · Ước lượng Band <strong>${escapeHtml(evalData.band)}</strong></div>` +
+              `<div class="v95-feedback-body"><strong>Điểm mạnh:</strong> ${(evalData.strengths || []).map(escapeHtml).join(' • ')}</div>` +
+              `<div class="v95-feedback-body v95-mt-3"><strong>Gợi ý nâng Band:</strong> ${(evalData.upgrades || []).map(escapeHtml).join(' • ')}</div>` +
+              `<div class="v96-tiny v95-mt-3">${escapeHtml(evalData.tip || '')}</div>` +
+            '</div>';
+        });
+
         stage.querySelector('#v96CopyPromptBtn').addEventListener('click', () => {
-          const ans = (stage.querySelector('#v96UserAnswer').value || '').trim() || topic.before55;
+          const ans = (stage.querySelector('#v96UserAnswer').value || '').trim() || topic.band55;
           const promptText = buildRoleplayPrompt(activePersona, activeTopicId, ans);
           try {
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -314,7 +568,7 @@
               return;
             }
           } catch (_) {}
-          safeToast('Đã tạo Prompt chấm bài (hãy dán vào trợ lý AI của bạn).', 'info');
+          safeToast('Đã tạo Prompt chấm bài.', 'info');
         });
 
         stage.querySelector('#v96FinishRoleplayBtn').addEventListener('click', () => {
@@ -326,60 +580,95 @@
       }
 
       render();
+    }, () => {
+      stopShadowHardware();
+      if (shadowAudioUrl) { try { URL.revokeObjectURL(shadowAudioUrl); } catch (_) {} }
     });
   }
 
-  // ==================== 2. FOCUS ROOM (POMODORO + 100% OFFLINE AMBIENT AUDIO) ====================
+  // ==================== 2. FOCUS ROOM v2 (MULTI-LAYER AMBIENT MIXER + CHORD PROGRESSION + SVG RING) ====================
+  const LOFI_CHORDS = [
+    [174.61, 220.0, 261.63, 329.63], // Fmaj7
+    [164.81, 196.0, 246.94, 293.66], // Em7
+    [146.83, 174.61, 220.0, 261.63], // Dm7
+    [130.81, 164.81, 196.0, 246.94]  // Cmaj7
+  ];
+
   const focusState = {
     modeMins: 25,
     remainingSec: 25 * 60,
     running: false,
     timerId: null,
-    soundKind: 'off', // 'off' | 'rain' | 'brown' | 'lofi'
-    volume: 0.25,
     audioCtx: null,
-    gainNode: null,
-    activeNodes: []
+    layers: {
+      rain:  { vol: 0, gain: null, nodes: [] },
+      brown: { vol: 0, gain: null, nodes: [] },
+      lofi:  { vol: 0, gain: null, nodes: [], chordTimer: null, chordIdx: 0 }
+    }
   };
 
-  function stopAmbientAudio() {
-    focusState.activeNodes.forEach(n => {
+  function getAudioCtx() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!focusState.audioCtx) focusState.audioCtx = new Ctx();
+    if (focusState.audioCtx.state === 'suspended') focusState.audioCtx.resume().catch(() => {});
+    return focusState.audioCtx;
+  }
+
+  function stopLayer(key) {
+    const layer = focusState.layers[key];
+    if (!layer) return;
+    if (layer.chordTimer) { clearInterval(layer.chordTimer); layer.chordTimer = null; }
+    layer.nodes.forEach(n => {
       try { if (typeof n.stop === 'function') n.stop(); } catch (_) {}
       try { if (typeof n.disconnect === 'function') n.disconnect(); } catch (_) {}
     });
-    focusState.activeNodes = [];
-    focusState.soundKind = 'off';
+    layer.nodes = [];
+    layer.gain = null;
   }
 
-  function startAmbientAudio(kind) {
-    stopAmbientAudio();
-    if (kind === 'off') return;
+  function stopAllAmbient() {
+    ['rain', 'brown', 'lofi'].forEach(k => {
+      focusState.layers[k].vol = 0;
+      stopLayer(k);
+    });
+  }
+
+  function setLayerVolume(key, volFloat) {
+    const layer = focusState.layers[key];
+    if (!layer) return;
+    const v = Math.max(0, Math.min(1, Number(volFloat) || 0));
+    layer.vol = v;
+    if (v <= 0.01) {
+      stopLayer(key);
+      updateFocusFloatingBadge();
+      return;
+    }
+    if (layer.gain) {
+      layer.gain.gain.value = v * 0.45;
+      updateFocusFloatingBadge();
+      return;
+    }
     try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!focusState.audioCtx) focusState.audioCtx = new Ctx();
-      const ctx = focusState.audioCtx;
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const masterGain = ctx.createGain();
+      masterGain.gain.value = v * 0.45;
+      masterGain.connect(ctx.destination);
+      layer.gain = masterGain;
 
-      const gain = ctx.createGain();
-      gain.gain.value = focusState.volume;
-      gain.connect(ctx.destination);
-      focusState.gainNode = gain;
-      focusState.soundKind = kind;
-
-      if (kind === 'rain' || kind === 'brown') {
+      if (key === 'rain' || key === 'brown') {
         const bufSize = ctx.sampleRate * 2;
         const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
         const data = buf.getChannelData(0);
         let lastOut = 0;
         for (let i = 0; i < bufSize; i++) {
           const white = Math.random() * 2 - 1;
-          if (kind === 'brown') {
+          if (key === 'brown') {
             data[i] = (lastOut + 0.02 * white) / 1.02;
             lastOut = data[i];
-            data[i] *= 3.2;
+            data[i] *= 3.0;
           } else {
-            // Soft pink-ish rain texture
             data[i] = (lastOut * 0.86) + (white * 0.14);
             lastOut = data[i];
           }
@@ -387,48 +676,96 @@
         const src = ctx.createBufferSource();
         src.buffer = buf;
         src.loop = true;
-
         const filter = ctx.createBiquadFilter();
-        filter.type = kind === 'rain' ? 'bandpass' : 'lowpass';
-        filter.frequency.value = kind === 'rain' ? 950 : 320;
+        filter.type = key === 'rain' ? 'bandpass' : 'lowpass';
+        filter.frequency.value = key === 'rain' ? 950 : 300;
         src.connect(filter);
-        filter.connect(gain);
+        filter.connect(masterGain);
         src.start();
-        focusState.activeNodes.push(src, filter, gain);
-      } else if (kind === 'lofi') {
-        // Warm Fmaj7 ambient pad chord (F3, A3, C4, E4)
-        const freqs = [174.61, 220.0, 261.63, 329.63];
+        layer.nodes.push(src, filter, masterGain);
+      } else if (key === 'lofi') {
         const filter = ctx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.value = 520;
-        filter.connect(gain);
-        freqs.forEach(f => {
+        filter.frequency.value = 540;
+        filter.connect(masterGain);
+
+        const oscs = LOFI_CHORDS[0].map(freq => {
           const osc = ctx.createOscillator();
           osc.type = 'triangle';
-          osc.frequency.value = f;
-          const subGain = ctx.createGain();
-          subGain.gain.value = 0.18;
-          osc.connect(subGain);
-          subGain.connect(filter);
+          osc.frequency.value = freq;
+          const sg = ctx.createGain();
+          sg.gain.value = 0.18;
+          osc.connect(sg);
+          sg.connect(filter);
           osc.start();
-          focusState.activeNodes.push(osc, subGain);
+          layer.nodes.push(osc, sg);
+          return osc;
         });
-        focusState.activeNodes.push(filter, gain);
+
+        // Subtle vinyl crackle layer
+        const cBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+        const cData = cBuf.getChannelData(0);
+        for (let i = 0; i < cData.length; i++) {
+          cData[i] = Math.random() < 0.0008 ? (Math.random() * 2 - 1) * 0.55 : 0;
+        }
+        const crackle = ctx.createBufferSource();
+        crackle.buffer = cBuf;
+        crackle.loop = true;
+        const cGain = ctx.createGain();
+        cGain.gain.value = 0.18;
+        crackle.connect(cGain);
+        cGain.connect(masterGain);
+        crackle.start();
+        layer.nodes.push(crackle, cGain, filter, masterGain);
+
+        // Auto chord progression every 6 seconds
+        layer.chordIdx = 0;
+        layer.chordTimer = setInterval(() => {
+          layer.chordIdx = (layer.chordIdx + 1) % LOFI_CHORDS.length;
+          const nextChord = LOFI_CHORDS[layer.chordIdx];
+          const now = ctx.currentTime;
+          oscs.forEach((osc, i) => {
+            try { osc.frequency.exponentialRampToValueAtTime(nextChord[i], now + 0.6); } catch (_) {}
+          });
+        }, 6000);
       }
     } catch (_) {}
+    updateFocusFloatingBadge();
+  }
+
+  function playZenChime() {
+    try {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [528, 792].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(i === 0 ? 0.12 : 0.05, now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 2.2);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 2.3);
+      });
+    } catch (_) {}
+  }
+
+  function hasAnyAmbientOn() {
+    return ['rain', 'brown', 'lofi'].some(k => focusState.layers[k].vol > 0.01);
   }
 
   function formatMmSs(sec) {
     const s = Math.max(0, Math.floor(sec));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   }
 
   function updateFocusFloatingBadge() {
     if (typeof document === 'undefined') return;
     let pill = document.getElementById('v96FocusFloatPill');
-    if (!focusState.running && focusState.soundKind === 'off') {
+    if (!focusState.running && !hasAnyAmbientOn()) {
       if (pill) pill.remove();
       return;
     }
@@ -440,23 +777,26 @@
       pill.addEventListener('click', openFocusRoomModal);
       document.body.appendChild(pill);
     }
-    const snd = focusState.soundKind !== 'off' ? ' 🎧' : '';
-    pill.textContent = `⏱ ${formatMmSs(focusState.remainingSec)}${snd}`;
+    pill.textContent = `⏱ ${formatMmSs(focusState.remainingSec)}${hasAnyAmbientOn() ? ' 🎧' : ''}`;
   }
 
   function syncOpenClockDisplay() {
     if (typeof document === 'undefined') return;
     const clk = document.getElementById('v96ClockDisplay');
     if (clk) clk.textContent = formatMmSs(focusState.remainingSec);
+    const ring = document.getElementById('v97FocusRingArc');
+    if (ring) {
+      const total = Math.max(1, focusState.modeMins * 60);
+      const circ = 2 * Math.PI * 58;
+      const pct = Math.max(0, Math.min(1, focusState.remainingSec / total));
+      ring.style.strokeDashoffset = String((circ * (1 - pct)).toFixed(1));
+    }
   }
 
   function toggleFocusTimer() {
     if (focusState.running) {
       focusState.running = false;
-      if (focusState.timerId) {
-        clearInterval(focusState.timerId);
-        focusState.timerId = null;
-      }
+      if (focusState.timerId) { clearInterval(focusState.timerId); focusState.timerId = null; }
       updateFocusFloatingBadge();
       syncOpenClockDisplay();
       return;
@@ -471,7 +811,8 @@
         focusState.running = false;
         clearInterval(focusState.timerId);
         focusState.timerId = null;
-        stopAmbientAudio();
+        stopAllAmbient();
+        playZenChime();
         updateFocusFloatingBadge();
         syncOpenClockDisplay();
         const v95 = getV95();
@@ -485,13 +826,23 @@
   }
 
   function openFocusRoomModal() {
-    openV96Modal('🎧 Focus Room · Pomodoro & Âm thanh Tập trung', '<div id="v96FocusStage"></div>', (body) => {
+    openV96Modal('🎧 Focus Room · Lo-fi Mixer & SVG Pomodoro', '<div id="v96FocusStage"></div>', (body) => {
       const stage = body.querySelector('#v96FocusStage');
 
       function render() {
+        const total = Math.max(1, focusState.modeMins * 60);
+        const circ = 2 * Math.PI * 58;
+        const offset = (circ * (1 - Math.max(0, Math.min(1, focusState.remainingSec / total)))).toFixed(1);
+
         stage.innerHTML =
           '<div class="v96-focus-clock-box">' +
-            `<div class="v96-focus-time" id="v96ClockDisplay">${formatMmSs(focusState.remainingSec)}</div>` +
+            '<div class="v97-ring-wrap">' +
+              `<svg class="v97-ring-svg" viewBox="0 0 132 132" width="144" height="144">` +
+                '<circle class="v97-ring-bg" cx="66" cy="66" r="58" />' +
+                `<circle id="v97FocusRingArc" class="v97-ring-arc" cx="66" cy="66" r="58" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset}" />` +
+              '</svg>' +
+              `<div class="v97-ring-time" id="v96ClockDisplay">${formatMmSs(focusState.remainingSec)}</div>` +
+            '</div>' +
             '<div class="v96-focus-modes">' +
               [15, 25, 45].map(m =>
                 `<button type="button" class="v95-pill-btn ${focusState.modeMins === m ? 'v96-pill-active' : ''}" data-fmode="${m}">${m} phút</button>`
@@ -502,22 +853,27 @@
               '<button type="button" id="v96FocusResetBtn" class="v95-btn-secondary">↺ Đặt lại</button>' +
             '</div>' +
           '</div>' +
-          '<div class="v96-section-label v95-mt-3">Âm thanh nền 100% Offline (Không tốn data)</div>' +
-          '<div class="v96-sound-grid">' +
+          '<div class="v96-section-label v95-mt-3">Mixer Âm thanh 3 Lớp · 100% Offline (Kéo để phối cùng lúc)</div>' +
+          '<div class="v97-mixer-list">' +
             [
-              { id: 'off', label: '🔇 Tắt tiếng' },
-              { id: 'rain', label: '🌧 Tiếng mưa nhẹ' },
-              { id: 'brown', label: '🌊 Brown Noise' },
-              { id: 'lofi', label: '🎹 Lo-fi Pad' }
-            ].map(s =>
-              `<button type="button" class="v95-pill-btn ${focusState.soundKind === s.id ? 'v96-pill-active' : ''}" data-fsound="${s.id}">${s.label}</button>`
-            ).join('') +
+              { key: 'rain', label: '🌧 Tiếng mưa nhẹ' },
+              { key: 'brown', label: '🌊 Brown Noise tập trung' },
+              { key: 'lofi', label: '🎹 Lo-fi Hòa âm + Đĩa than' }
+            ].map(row => {
+              const pct = Math.round((focusState.layers[row.key].vol || 0) * 100);
+              return (
+                '<div class="v97-mixer-row">' +
+                  `<span class="v97-mixer-label">${row.label}</span>` +
+                  `<input type="range" class="v97-mixer-slider" data-mix="${row.key}" min="0" max="100" step="5" value="${pct}" />` +
+                  `<span class="v97-mixer-val" data-mixval="${row.key}">${pct}%</span>` +
+                '</div>'
+              );
+            }).join('') +
           '</div>' +
-          '<div class="v96-vol-row">' +
-            '<span class="v96-tiny">Âm lượng:</span>' +
-            `<input type="range" id="v96VolSlider" min="0.05" max="0.6" step="0.05" value="${focusState.volume}" />` +
-          '</div>' +
-          '<p class="v95-muted v95-mt-3">💡 Mẹo: Bạn có thể đóng cửa sổ này để chuyển sang làm Reading/Writing — đồng hồ và nhạc vẫn chạy nền, xong phiên tự động cộng <strong>+25 XP</strong>.</p>';
+          '<div class="v96-roleplay-actions v95-mt-3">' +
+            '<button type="button" id="v97PresetCafeBtn" class="v95-btn-secondary v95-btn-sm">☕ Preset Quán Cà Phê Mưa</button>' +
+            '<button type="button" id="v97MuteAllBtn" class="v95-btn-ghost v95-btn-sm">🔇 Tắt hết nhạc</button>' +
+          '</div>';
 
         stage.querySelectorAll('[data-fmode]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -528,51 +884,47 @@
           });
         });
 
-        stage.querySelector('#v96FocusStartBtn').addEventListener('click', () => {
-          toggleFocusTimer();
-          render();
-        });
-
+        stage.querySelector('#v96FocusStartBtn').addEventListener('click', () => { toggleFocusTimer(); render(); });
         stage.querySelector('#v96FocusResetBtn').addEventListener('click', () => {
           if (focusState.running) toggleFocusTimer();
           focusState.remainingSec = focusState.modeMins * 60;
           render();
         });
 
-        stage.querySelectorAll('[data-fsound]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            startAmbientAudio(btn.getAttribute('data-fsound'));
-            updateFocusFloatingBadge();
-            render();
+        stage.querySelectorAll('[data-mix]').forEach(slider => {
+          slider.addEventListener('input', () => {
+            const k = slider.getAttribute('data-mix');
+            const pct = parseInt(slider.value, 10) || 0;
+            setLayerVolume(k, pct / 100);
+            const valEl = stage.querySelector(`[data-mixval="${k}"]`);
+            if (valEl) valEl.textContent = `${pct}%`;
           });
         });
 
-        const slider = stage.querySelector('#v96VolSlider');
-        if (slider) {
-          slider.addEventListener('input', () => {
-            focusState.volume = parseFloat(slider.value) || 0.25;
-            if (focusState.gainNode) focusState.gainNode.gain.value = focusState.volume;
-          });
-        }
+        stage.querySelector('#v97PresetCafeBtn').addEventListener('click', () => {
+          setLayerVolume('rain', 0.55);
+          setLayerVolume('lofi', 0.45);
+          setLayerVolume('brown', 0.15);
+          render();
+        });
+        stage.querySelector('#v97MuteAllBtn').addEventListener('click', () => {
+          stopAllAmbient();
+          updateFocusFloatingBadge();
+          render();
+        });
       }
 
       render();
     });
   }
 
-  // ==================== 3. STUDY BUDDY 1-1 (CẶP ĐÔI GIỮ CHUỖI) ====================
+  // ==================== 3. STUDY BUDDY 1-1 ====================
   function ensureBuddyState(st) {
     const state = st || getState();
     if (!state) return null;
     if (!state.v96Buddy || typeof state.v96Buddy !== 'object') {
       const code = 'IM-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-      state.v96Buddy = {
-        myCode: code,
-        partnerCode: '',
-        partnerName: '',
-        duoStreak: 0,
-        lastCheckinDate: ''
-      };
+      state.v96Buddy = { myCode: code, partnerCode: '', partnerName: '', duoStreak: 0, lastCheckinDate: '' };
     }
     return state.v96Buddy;
   }
@@ -634,9 +986,7 @@
 
         stage.querySelector('#v96CopyBuddyCodeBtn').addEventListener('click', () => {
           const msg = `Học IELTS cùng mình trên IELTS Mastery Studio nhé! Nhập mã Study Buddy của mình: ${buddy.myCode} để giữ chuỗi mỗi ngày 🔥`;
-          try {
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg);
-          } catch (_) {}
+          try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg); } catch (_) {}
           safeToast('📋 Đã copy lời mời Study Buddy — dán gửi qua Zalo/Messenger/IG!', 'success');
         });
 
@@ -646,14 +996,9 @@
             const pName = stage.querySelector('#v96PartnerNameInput').value;
             const pCode = stage.querySelector('#v96PartnerCodeInput').value;
             const res = linkStudyBuddy(pCode, pName);
-            if (res.ok) {
-              safeToast(`🤝 Đã ghép đôi giữ chuỗi cùng ${res.buddy.partnerName}!`, 'success');
-              render();
-            } else if (res.reason === 'self_code') {
-              safeToast('Không thể nhập mã của chính bạn — hãy nhập mã của bạn học nhé!', 'warning');
-            } else {
-              safeToast('Mã mời cần ít nhất 4 ký tự (VD: IM-7K2P).', 'warning');
-            }
+            if (res.ok) { safeToast(`🤝 Đã ghép đôi giữ chuỗi cùng ${res.buddy.partnerName}!`, 'success'); render(); }
+            else if (res.reason === 'self_code') safeToast('Không thể nhập mã của chính bạn — hãy nhập mã của bạn học nhé!', 'warning');
+            else safeToast('Mã mời cần ít nhất 4 ký tự (VD: IM-7K2P).', 'warning');
           });
         }
 
@@ -674,12 +1019,7 @@
         const unlinkBtn = stage.querySelector('#v96BuddyUnlinkBtn');
         if (unlinkBtn) {
           unlinkBtn.addEventListener('click', () => {
-            if (buddy) {
-              buddy.partnerCode = '';
-              buddy.partnerName = '';
-              safeSave();
-              render();
-            }
+            if (buddy) { buddy.partnerCode = ''; buddy.partnerName = ''; safeSave(); render(); }
           });
         }
       }
@@ -692,7 +1032,6 @@
   function mountIntoHubAndSpeaking() {
     if (typeof document === 'undefined') return;
 
-    // 1. Add 3 compact buttons to #v95GenZHub pills row
     const pills = document.querySelector('#v95GenZHub .v95-hub-pills');
     if (pills && !document.getElementById('v96OpenFocusBtn')) {
       const mkBtn = (id, label, title, fn) => {
@@ -705,12 +1044,11 @@
         b.addEventListener('click', fn);
         return b;
       };
-      pills.appendChild(mkBtn('v96OpenRoleplayBtn', '🎭 Roleplay', 'AI Speaking Roleplay & Chủ đề 20–25t', () => openRoleplayModal()));
-      pills.appendChild(mkBtn('v96OpenFocusBtn', '🎧 Focus', 'Focus Room Pomodoro & Âm thanh nền offline', openFocusRoomModal));
+      pills.appendChild(mkBtn('v96OpenRoleplayBtn', '🎭 Roleplay', 'AI Speaking Roleplay · 12 Chủ đề 20–25t', () => openRoleplayModal()));
+      pills.appendChild(mkBtn('v96OpenFocusBtn', '🎧 Focus', 'Focus Room Lo-fi Mixer & SVG Pomodoro', openFocusRoomModal));
       pills.appendChild(mkBtn('v96OpenBuddyBtn', '🤝 Buddy', 'Study Buddy 1-1 giữ chuỗi', openBuddyModal));
     }
 
-    // 2. Mount compact Gen Z Roleplay Banner inside #tab-speaking
     const spkRow = document.getElementById('speakingActionRowV799');
     if (spkRow && spkRow.parentNode && !document.getElementById('v96SpeakingBanner')) {
       const banner = document.createElement('div');
@@ -718,8 +1056,8 @@
       banner.className = 'v96-spk-banner';
       banner.innerHTML =
         '<div>' +
-          '<div class="v96-spk-title">🎭 AI Speaking Roleplay · 5 Chủ đề thực chiến 20–25 tuổi</div>' +
-          '<div class="v96-tiny">Chọn vai Giám khảo / Bạn bản xứ / HR · Xem đối chiếu Band 5.5 → 7.5+ & lưu cụm thẳng vào SRS</div>' +
+          '<div class="v96-spk-title">🎭 AI Speaking Roleplay · 12 Chủ đề 20–25t (3 bậc Band 5.5 → 6.5 → 8.0)</div>' +
+          '<div class="v96-tiny">Chấm AI/Offline theo 3 vai · Shadowing UK/US/AU & thu âm đối chiếu · Lưu cụm thẳng vào SRS</div>' +
         '</div>' +
         '<button type="button" id="v96SpkLaunchBtn" class="v95-btn-primary v95-btn-sm">Mở Roleplay →</button>';
       spkRow.parentNode.insertBefore(banner, spkRow.nextSibling);
@@ -730,7 +1068,6 @@
   function boot() {
     mountIntoHubAndSpeaking();
     setTimeout(mountIntoHubAndSpeaking, 600);
-    // Re-attach if v95 hub re-renders
     if (typeof MutationObserver !== 'undefined' && document.getElementById('tab-dashboard')) {
       const obs = new MutationObserver(() => mountIntoHubAndSpeaking());
       obs.observe(document.getElementById('tab-dashboard'), { childList: true, subtree: true });
@@ -743,13 +1080,16 @@
   }
 
   window.IeltsGenZRoleplayV96 = {
-    version: '96.0',
+    version: '97.0',
     AI_PERSONAS,
     GENZ_SPEAKING_TOPICS,
+    LOFI_CHORDS,
     savePhraseToSrs,
     buildRoleplayPrompt,
+    evaluateSpeakingOffline,
     linkStudyBuddy,
     checkinStudyBuddy,
+    setLayerVolume,
     formatMmSs,
     openRoleplayModal,
     openFocusRoomModal,

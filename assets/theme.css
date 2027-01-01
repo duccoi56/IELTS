@@ -7778,3 +7778,168 @@ body.dark-mode .v96-pill-active { color: #090d1f !important; }
   margin-top: 0.65rem;
 }
 .v96-spk-title { font-weight: 800; font-size: 0.88rem; }
+
+
+/* ==================== v97.0 CRAFT & DEPTH POLISH (GÓI A + B + C) ==================== */
+.v97-confetti-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+.v95-swipe-card { position: relative; overflow: hidden; }
+.v97-swipe-stamp {
+  position: absolute;
+  top: 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 900;
+  padding: 0.22rem 0.55rem;
+  border-radius: 0.45rem;
+  border: 2px solid currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .1s ease;
+}
+.v97-swipe-stamp.is-yes { left: 0.8rem; color: #16a34a; transform: rotate(-10deg); }
+.v97-swipe-stamp.is-no { right: 0.8rem; color: #dc2626; transform: rotate(10deg); }
+
+.v97-mode-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+/* Boss SVG & Shake */
+.v97-boss-arena {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.v97-boss-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.v97-boss-hp-col { flex: 1; }
+@keyframes v97Shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.v97-shake { animation: v97Shake 0.32s ease; }
+@keyframes v97FloatDmg {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-28px) scale(1.15); }
+}
+.v97-dmg-pop {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: #ef4444;
+  background: var(--ui-surface);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.4rem;
+  box-shadow: var(--ui-shadow-sm);
+  animation: v97FloatDmg 0.85s ease forwards;
+  pointer-events: none;
+}
+
+/* Roleplay 3-Tier Band & Shadowing */
+.v97-band-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  margin-bottom: 0.5rem;
+}
+.v97-band-tabs, .v97-audio-ctrl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+.v97-mini-select {
+  border-radius: 999px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface-2);
+  color: var(--ui-text);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.25rem 0.5rem;
+}
+.v97-rec-live {
+  border-color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #dc2626 !important;
+}
+.v97-shadow-player {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+/* Focus Room SVG Progress Ring & 3-Layer Mixer */
+.v97-ring-wrap {
+  position: relative;
+  width: 144px;
+  height: 144px;
+  margin: 0 auto 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.v97-ring-svg { transform: rotate(-90deg); }
+.v97-ring-bg {
+  fill: none;
+  stroke: var(--ui-border);
+  stroke-width: 8;
+}
+.v97-ring-arc {
+  fill: none;
+  stroke: var(--ui-accent);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.35s linear;
+}
+.v97-ring-time {
+  position: absolute;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.v97-mixer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.v97-mixer-row {
+  display: grid;
+  grid-template-columns: 1fr 110px 38px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.v97-mixer-slider { width: 100%; accent-color: var(--ui-accent); }
+.v97-mixer-val { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--ui-text-secondary); }
