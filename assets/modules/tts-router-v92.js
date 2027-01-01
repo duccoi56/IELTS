@@ -29,6 +29,9 @@
   const MAX_CACHE_BYTES = 40 * 1024 * 1024; // 40 MB LRU cap (iOS Safari safe)
   const MAX_CACHE_ITEMS = 600;
   const EDGE_TIMEOUT_MS = 7500;
+  const DICT_FAST_FAIL_MS = 1200;
+  const SHORT_EDGE_TIMEOUT_MS = 1800;
+  const dictMissSet = new Set();
   const PIPER_WORKER_TIMEOUT_MS = 30000;
   const CHUNK_TARGET_LEN = 480;
   const CB_FAIL_THRESHOLD = 2;
@@ -715,23 +718,108 @@
     });
   }
 
+  // ==================== 5B. v106.0 SMART HYBRID VOCAB TTS (DICTIONARY MP3 + LOCAL-FIRST) ====================
+  function isShortVocabWord(text) {
+    const clean = String(text || '').trim().replace(/\s+/g, ' ');
+    if (!clean || clean.length > 38) return false;
+    if (/[.?!;:,]/.test(clean)) return false;
+    const words = clean.split(' ');
+    return words.length >= 1 && words.length <= 3 && /^[a-zA-Z' -]+$/.test(clean);
+  }
+
+  function pickLocalFirstVoice(lang, voicesList) {
+    const normLang = String(lang || 'en-GB').replace('_', '-').toLowerCase();
+    const voices = Array.isArray(voicesList)
+      ? voicesList
+      : ((typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.getVoices === 'function')
+          ? window.speechSynthesis.getVoices()
+          : []);
+    if (!voices || !voices.length) return null;
+    return (
+      voices.find(v => v && v.localService && v.lang && v.lang.replace('_', '-').toLowerCase().startsWith(normLang)) ||
+      voices.find(v => v && v.lang && v.lang.replace('_', '-').toLowerCase().startsWith(normLang)) ||
+      voices.find(v => v && v.localService && v.lang && v.lang.toLowerCase().startsWith('en')) ||
+      voices.find(v => v && v.lang && v.lang.toLowerCase().startsWith('en')) ||
+      null
+    );
+  }
+
+  async function fetchDictionaryAudioBlob(word, lang, externalSignal) {
+    const clean = String(word || '').trim().toLowerCase();
+    if (!clean || clean.includes(' ') || !/^[a-z'-]{2,32}$/.test(clean)) return null;
+    const acc = normalizeAccent(lang);
+    const missKey = `${acc}:${clean}`;
+    if (dictMissSet.has(missKey)) return null;
+    if (typeof fetch !== 'function') return null;
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => { try { ctrl.abort(); } catch {} }, DICT_FAST_FAIL_MS);
+    const onExtAbort = () => { try { ctrl.abort(); } catch {} };
+    if (externalSignal) {
+      if (externalSignal.aborted) { clearTimeout(timer); return null; }
+      externalSignal.addEventListener('abort', onExtAbort, { once: true });
+    }
+    try {
+      const apiUrl = `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(clean)}`;
+      const resp = await fetch(apiUrl, { signal: ctrl.signal });
+      if (!resp.ok) { dictMissSet.add(missKey); return null; }
+      const entries = await resp.json();
+      const urls = [];
+      (Array.isArray(entries) ? entries : []).forEach(ent => {
+        (ent && Array.isArray(ent.phonetics) ? ent.phonetics : []).forEach(p => {
+          const u = p && typeof p.audio === 'string' ? p.audio.trim() : '';
+          if (u && /^https?:\/\//i.test(u)) urls.push(u);
+        });
+      });
+      if (!urls.length) { dictMissSet.add(missKey); return null; }
+
+      const isUs = acc === 'en-US';
+      const picked =
+        urls.find(u => isUs ? /[-_/]us\.mp3/i.test(u) : /[-_/]uk\.mp3/i.test(u)) ||
+        urls.find(u => isUs ? /\bus\b/i.test(u) : /\buk\b|\bgb\b/i.test(u)) ||
+        urls[0];
+      if (!picked) { dictMissSet.add(missKey); return null; }
+
+      const audioResp = await fetch(picked, { signal: ctrl.signal });
+      if (!audioResp.ok) { dictMissSet.add(missKey); return null; }
+      const blob = await audioResp.blob();
+      if (!blob || blob.size < 256) { dictMissSet.add(missKey); return null; }
+      return { blob, voice: isUs ? 'dict-en-US' : 'dict-en-GB', engine: 'dict-native' };
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+      if (externalSignal) externalSignal.removeEventListener('abort', onExtAbort);
+    }
+  }
+
   // ==================== 6. SYNTHESIS RESOLUTION & SILENT PRE-FETCH ====================
   async function resolveChunkAudio(chunkText, lang, rate, pitch, signal) {
     const accent = normalizeAccent(lang);
     const gender = resolveGender(pitch);
     const cacheKey = buildCacheKey(chunkText, accent, gender, rate);
+    const shortWord = isShortVocabWord(chunkText);
 
-    // TIER 1: IndexedDB Cache
+    // TIER 1: IndexedDB Cache (0ms)
     try {
       const cached = await idbGet(cacheKey);
       if (cached && cached.blob) {
         return {
           blob: cached.blob,
           engine: `cache (${cached.engine || 'edge-tts'})`,
-          applyPlaybackRate: cached.engine === 'piper',
+          applyPlaybackRate: cached.engine === 'piper' || cached.engine === 'dict-native',
         };
       }
     } catch {}
+
+    // TIER 1.5 (v106.0 Fast Lane): Native Human UK/US Dictionary MP3 (<= 1.2s fast-fail)
+    if (shortWord && cfg.mode === 'auto') {
+      const dictRes = await fetchDictionaryAudioBlob(chunkText, lang, signal);
+      if (dictRes && dictRes.blob) {
+        idbPut(cacheKey, dictRes.blob, { engine: 'dict-native', voice: dictRes.voice, text: chunkText, mime: 'audio/mpeg' }).catch(() => {});
+        return { blob: dictRes.blob, engine: 'dict-native', applyPlaybackRate: true };
+      }
+    }
 
     // TIER 2: Edge-TTS Proxy (skipped in 0ms when Circuit Breaker is open)
     if (cfg.mode === 'auto' && cfg.proxyUrl && !isEdgeCircuitOpen()) {
@@ -744,8 +832,15 @@
       }
     }
 
-    // TIER 3: Piper TTS WASM (Dedicated Web Worker -> Main-Thread Fallback)
-    if (cfg.piperEnabled && (cfg.mode === 'auto' || cfg.mode === 'piper')) {
+    // TIER 3: Piper TTS WASM
+    // For short vocab words in 'auto' mode, ONLY run Piper if that accent voice is ALREADY warm in RAM
+    // (prevents 10-30s cold 63MB ONNX download when toggling UK/US); otherwise fall straight to 0ms Local-First Web Speech!
+    const targetPiperVoice = resolvePiperVoice(lang, pitch);
+    const allowPiper = cfg.piperEnabled && (
+      cfg.mode === 'piper' ||
+      (cfg.mode === 'auto' && (!shortWord || piperReadyVoices.has(targetPiperVoice)))
+    );
+    if (allowPiper) {
       try {
         const res = await synthesizePiperBlob(chunkText, lang, pitch);
         idbPut(cacheKey, res.blob, { engine: 'piper', voice: res.voice, text: chunkText, mime: 'audio/wav' }).catch(() => {});
@@ -774,6 +869,15 @@
       const existing = await idbGet(cacheKey);
       if (existing && existing.blob) return true;
 
+      const shortWord = isShortVocabWord(text);
+      if (shortWord && cfg.mode === 'auto') {
+        const dictRes = await fetchDictionaryAudioBlob(text, lang, null);
+        if (dictRes && dictRes.blob) {
+          await idbPut(cacheKey, dictRes.blob, { engine: 'dict-native', voice: dictRes.voice, text, mime: 'audio/mpeg' });
+          return true;
+        }
+      }
+
       if (cfg.mode === 'auto' && cfg.proxyUrl && !isEdgeCircuitOpen()) {
         try {
           const res = await fetchEdgeTtsBlob(text, lang, rate, pitch, null);
@@ -782,7 +886,12 @@
         } catch {}
       }
 
-      if (cfg.piperEnabled && (cfg.mode === 'piper' || (cfg.mode === 'auto' && (!cfg.proxyUrl || isEdgeCircuitOpen())))) {
+      const targetPiperVoice = resolvePiperVoice(lang, pitch);
+      const allowPiperPrefetch = cfg.piperEnabled && (
+        cfg.mode === 'piper' ||
+        (cfg.mode === 'auto' && (!cfg.proxyUrl || isEdgeCircuitOpen()) && (!shortWord || piperReadyVoices.has(targetPiperVoice)))
+      );
+      if (allowPiperPrefetch) {
         try {
           const res = await synthesizePiperBlob(text, lang, pitch);
           await idbPut(cacheKey, res.blob, { engine: 'piper', voice: res.voice, text, mime: 'audio/wav' });
@@ -940,6 +1049,7 @@
         badge.textContent = '⏸ Edge tạm nghỉ → Piper';
       } else {
         const labelMap = {
+          'dict-native': '🎙️ Từ điển Bản xứ (UK/US)',
           'edge-tts': '⚡ Edge-TTS Proxy',
           'piper': '🧠 Piper Offline',
           'system': '🔊 Hệ thống',
@@ -1073,6 +1183,10 @@
     getCacheStats,
     clearCache,
     preloadPiperVoice,
+    isShortVocabWord,
+    pickLocalFirstVoice,
+    fetchDictionaryAudioBlob,
+    DICT_FAST_FAIL_MS,
     resolveEdgeVoice,
     resolvePiperVoice,
     rateToEdgePct,

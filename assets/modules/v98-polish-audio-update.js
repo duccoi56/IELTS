@@ -10,7 +10,7 @@
 
   if (window.IeltsPolishV98) return;
 
-  const APP_VERSION = 'v105.0';
+  const APP_VERSION = 'v110.0';
   const LAST_CHECK_LS = 'ielts_v98_last_update_check';
 
   let _audioState = 'ready'; // 'loading' | 'ready' | 'playing'
@@ -84,10 +84,33 @@
     } catch (_) {}
 
     if (router && typeof router.prefetch === 'function') {
-      setVocabAudioUiState('loading', 'Đang nạp giọng...');
+      setVocabAudioUiState('loading', 'Đang nạp giọng UK/US...');
+      const altAccent = accent === 'en-US' ? 'en-GB' : 'en-US';
       Promise.resolve(router.prefetch({ text: word, lang: accent }))
         .then(() => {
           if (_audioState !== 'playing') setVocabAudioUiState('ready', 'Phát âm sẵn sàng · 0ms');
+          // Silently warm alternate accent (UK <-> US) + next 3 vocab cards in background
+          const scheduleIdle = typeof window.requestIdleCallback === 'function'
+            ? (fn) => window.requestIdleCallback(fn, { timeout: 1200 })
+            : (fn) => setTimeout(fn, 350);
+          scheduleIdle(() => {
+            router.prefetch({ text: word, lang: altAccent }).catch(() => {});
+            try {
+              const q = window.vocabSessionQueue;
+              const pos = Number(window.vocabQueuePos);
+              const data = window.VOCAB_DATA;
+              if (Array.isArray(q) && Array.isArray(data) && Number.isFinite(pos)) {
+                for (let step = 1; step <= 3; step++) {
+                  const nid = q[pos + step];
+                  const nItem = nid ? data.find(v => v && v.id === nid) : null;
+                  if (nItem && nItem.word) {
+                    router.prefetch({ text: nItem.word, lang: accent }).catch(() => {});
+                    router.prefetch({ text: nItem.word, lang: altAccent }).catch(() => {});
+                  }
+                }
+              }
+            } catch (_) {}
+          });
         })
         .catch(() => {
           if (_audioState !== 'playing') setVocabAudioUiState('ready', 'Phát âm sẵn sàng');

@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v105.0-20270101-6e56e1';
+const BUILD_VERSION = 'v110.0-20270101-93d7f1';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -17,6 +17,27 @@ const CORE_ASSETS = [
   './assets/modules/content-speaking-v102.js',
   './assets/modules/genz-roleplay-focus-v96.js',
   './assets/modules/genz-boss-visuals-v104.js',
+  './assets/boss-art/arena_errors.webp',
+  './assets/boss-art/skill_ultimate.webp',
+  './assets/boss-art/skill_purge.webp',
+  './assets/boss-art/skill_freeze.webp',
+  './assets/boss-art/avatar_mage.webp',
+  './assets/boss-art/avatar_blade.webp',
+  './assets/boss-art/avatar_ranger.webp',
+  './assets/boss-art/avatar_champion.webp',
+  './assets/boss-art/chest_closed.webp',
+  './assets/boss-art/chest_open.webp',
+  './assets/boss-art/arena_grammar.webp',
+  './assets/boss-art/arena_reading.webp',
+  './assets/boss-art/arena_vocab.webp',
+  './assets/boss-art/boss_errors_p1.webp',
+  './assets/boss-art/boss_errors_p2.webp',
+  './assets/boss-art/boss_grammar_p1.webp',
+  './assets/boss-art/boss_grammar_p2.webp',
+  './assets/boss-art/boss_reading_p1.webp',
+  './assets/boss-art/boss_reading_p2.webp',
+  './assets/boss-art/boss_vocab_p1.webp',
+  './assets/boss-art/boss_vocab_p2.webp',
   './assets/modules/genz-dream-desk-v104.js',
   './assets/modules/genz-skill-arcade-v101.js',
   './assets/modules/v98-polish-audio-update.js',

@@ -719,6 +719,10 @@
       const vis = getVis();
       return (vis && vis.BossSfx) ? vis.BossSfx : null;
     }
+    function getBgm() {
+      const vis = getVis();
+      return (vis && vis.BossBgm) ? vis.BossBgm : null;
+    }
 
     let diff = getDiff();
     let maxHp = diff.bossHp;
@@ -737,6 +741,8 @@
     let lastTaunt = '';
     let bossState = 'idle';
     let phase2Triggered = false;
+    let entranceShownForKey = "";
+    let cancelSplash = null;
     let totalAnswers = 0, totalCrits = 0, totalDmgDealt = 0;
     let runStartMs = Date.now();
     let lastFinisher = '';
@@ -748,13 +754,16 @@
     let illusionTimerId = null;
     let timeoutPunished = false;
     let canvasFx = null;
+    let detachParallax = null;
     let activeTrapIdx = -1;
 
-    // Loot chest state on victory
+    // Stage 3 (v109.0): Hero Avatar + Loot Chest + 3D Foil Finisher Card
+    let heroId = (getVis() && getVis().loadHeroAvatar) ? getVis().loadHeroAvatar().id : 'mage';
+    let detachFoil = null;
     let chestOpened = false;
     let finisherSaved = false;
 
-    const { wrap, body, close } = createModalShell('v101SkillBossModal', '⚔️ Đấu trường Boss RPG · v105.0');
+    const { wrap, body, close } = createModalShell('v101SkillBossModal', '⚔️ Đấu trường Boss High-Art · v110.0');
 
     function stopTimers() {
       if (turnTimerId) { clearInterval(turnTimerId); turnTimerId = null; }
@@ -765,8 +774,11 @@
         try { canvasFx.destroy(); } catch (_) {}
       }
       canvasFx = null;
+      if (typeof detachParallax === 'function') { try { detachParallax(); } catch (_) {} detachParallax = null; }
+      if (typeof cancelSplash === 'function') { try { cancelSplash(); } catch (_) {} cancelSplash = null; }
+      if (typeof detachFoil === 'function') { try { detachFoil(); } catch (_) {} detachFoil = null; }
     }
-    wrap._cleanup = () => { stopTimers(); destroyFx(); };
+    wrap._cleanup = () => { stopTimers(); destroyFx(); const bgm = getBgm(); if (bgm) bgm.stop(); };
 
     function awardMatchaCoins(amount) {
       if (!amount || amount <= 0) return 0;
@@ -836,6 +848,7 @@
       lastTaunt = '';
       bossState = 'idle';
       phase2Triggered = false;
+      entranceShownForKey = "";
       totalAnswers = 0; totalCrits = 0; totalDmgDealt = 0;
       runStartMs = Date.now();
       lastFinisher = '';
@@ -854,6 +867,7 @@
       deck = buildSkillBossDeck(skill, Math.max(7, Math.ceil(maxHp / 18) + 2));
       idx = 0; turnNum = 0;
       phase2Triggered = false;
+      entranceShownForKey = "";
       bossState = 'idle';
       ultimateArmed = false;
       purgeUsedThisTurn = false;
@@ -875,6 +889,11 @@
       if (cv && vis && typeof vis.createCanvasFx === 'function') {
         canvasFx = vis.createCanvasFx(cv, prof.accent2 || '#f59e0b');
       }
+      const arenaEl = body.querySelector('#v104BossArenaStage');
+      if (arenaEl && vis && typeof vis.attachParallax === 'function') {
+        detachParallax = vis.attachParallax(arenaEl);
+      }
+      if (vis && typeof vis.preloadBossArtSmart === 'function') vis.preloadBossArtSmart(skill); else if (vis && typeof vis.preloadBossArt === 'function') vis.preloadBossArt(skill);
     }
 
     function startSpeedCritTimer() {
@@ -909,7 +928,7 @@
             bossState = 'charge';
             const vis = getVis();
             const fig = body.querySelector('#v104BossFigure');
-            if (fig && vis && vis.getBossSvg) fig.innerHTML = vis.getBossSvg(skill, Math.round((bossHp / maxHp) * 100), 'charge');
+            if (fig && vis) fig.innerHTML = vis.getBossArtHtml ? vis.getBossArtHtml(skill, Math.round((bossHp / maxHp) * 100), 'charge') : (vis.getBossSvg ? vis.getBossSvg(skill, Math.round((bossHp / maxHp) * 100), 'charge') : fig.innerHTML);
           }
         } else if (!timeoutPunished) {
           timeoutPunished = true;
@@ -946,6 +965,7 @@
 
     function renderVictoryOrDefeat(won, outOfShields) {
       stopTimers();
+      const bgmEnd = getBgm(); if (bgmEnd) bgmEnd.stop();
       const vis = getVis();
       const sfx = getSfx();
       const prof = vis && vis.getProfile ? vis.getProfile(skill) : { name: 'Boss IELTS' };
@@ -1008,24 +1028,41 @@
         return;
       }
 
+      const chestArt = (vis && vis.CHEST_ART) ? vis.CHEST_ART : { closed: './assets/boss-art/chest_closed.webp', open: './assets/boss-art/chest_open.webp' };
+      const curHero = (vis && vis.getHeroAvatar) ? vis.getHeroAvatar(heroId) : { name: 'Học giả IELTS', img: './assets/boss-art/avatar_mage.webp' };
       const chestHtml = !chestOpened
-        ? '<div class="v105-chest-stage">' +
-            '<button type="button" id="v105OpenChestBtn" class="v105-chest-btn">' +
-              '<span class="v105-chest-icon">🎁</span>' +
-              '<strong>Nhấn để mở Rương Chiến Lợi Phẩm!</strong>' +
-              `<small>Chứa XP, Matcha Coins 🪙${gotFreeze ? ', Mảnh Đóng Băng ❄️' : ''} & Thẻ Finisher SRS</small>` +
+        ? '<div class="v105-chest-stage v109-chest-stage">' +
+            '<button type="button" id="v105OpenChestBtn" class="v105-chest-btn v109-chest-btn">' +
+              '<div class="v109-chest-visual-wrap">' +
+                '<span class="v109-chest-aura" aria-hidden="true"></span>' +
+                `<img class="v109-chest-img is-closed" src="${chestArt.closed}" alt="Rương kho báu khóa vàng" decoding="async" />` +
+              '</div>' +
+              '<strong>✨ Nhấn để mở Rương Chiến Lợi Phẩm!</strong>' +
+              `<small>Chứa XP, Matcha Coins 🪙${gotFreeze ? ', Mảnh Đóng Băng ❄️' : ''} & Thẻ Finisher Foil 3D</small>` +
             '</button>' +
           '</div>'
-        : '<div class="v105-loot-revealed">' +
+        : '<div class="v105-loot-revealed v109-loot-revealed">' +
+            '<div class="v109-chest-opened-hero">' +
+              '<span class="v109-chest-burst-glow" aria-hidden="true"></span>' +
+              `<img class="v109-chest-img is-open" src="${chestArt.open}" alt="Rương kho báu mở tung" decoding="async" />` +
+            '</div>' +
             '<div class="v105-loot-grid">' +
               `<div class="v105-loot-item"><span>⭐</span><strong>+${xpReward} XP</strong><small>Kinh nghiệm</small></div>` +
               `<div class="v105-loot-item is-coins"><span>🪙</span><strong>+${coinReward} Xu</strong><small>Matcha Coins</small></div>` +
               `<div class="v105-loot-item"><span>${gotFreeze ? '❄️' : '⚡'}</span><strong>${gotFreeze ? '+1 Freeze' : critRate + '%'}</strong><small>${gotFreeze ? 'Mảnh Streak' : 'Speed-Crit'}</small></div>` +
             '</div>' +
             (lastFinisher
-              ? '<div class="v105-finisher-card">' +
-                  '<div class="v105-finisher-head"><span>🗡️ THẺ FINISHER (ĐÒN KẾT LIỄU)</span></div>' +
-                  `<div class="v105-finisher-txt">${escapeHtml(lastFinisher)}</div>` +
+              ? '<div class="v105-finisher-card v109-foil-card" id="v109FoilCard">' +
+                  '<div class="v109-foil-sheen" aria-hidden="true"></div>' +
+                  '<div class="v105-finisher-head v109-foil-head">' +
+                    '<span>🗡️ THẺ FINISHER · ĐÒN KẾT LIỄU</span>' +
+                    '<span class="v109-foil-rarity">★ SSR FOIL</span>' +
+                  '</div>' +
+                  `<div class="v105-finisher-txt v109-foil-txt">${escapeHtml(lastFinisher)}</div>` +
+                  '<div class="v109-foil-meta">' +
+                    `<img class="v109-foil-hero-mini" src="${curHero.img}" alt="" />` +
+                    `<span>${escapeHtml(curHero.name)} · ${escapeHtml(prof.name)}</span>` +
+                  '</div>' +
                   `<button type="button" id="v105SaveFinisherBtn" class="v105-finisher-save-btn" ${finisherSaved ? 'disabled' : ''}>${finisherSaved ? '✅ Đã lưu vào Sổ từ vựng SRS!' : '📌 Lưu 1-chạm vào Sổ SRS'}</button>` +
                 '</div>'
               : '') +
@@ -1067,12 +1104,19 @@
           if (typeof window.showToast === 'function') window.showToast('Đã lưu Thẻ Finisher vào Sổ từ vựng SRS!', 'success');
         });
       }
+      if (typeof detachFoil === 'function') { try { detachFoil(); } catch (_) {} detachFoil = null; }
+      const foilCardEl = body.querySelector('#v109FoilCard');
+      if (foilCardEl && vis && typeof vis.attachFoilTilt === 'function') {
+        detachFoil = vis.attachFoilTilt(foilCardEl);
+      }
       const storyBtn = body.querySelector('#v105ExportStoryBtn');
       if (storyBtn) {
         storyBtn.addEventListener('click', () => {
           if (vis && typeof vis.exportBossSlayerCard === 'function') {
             vis.exportBossSlayerCard({
               isRush,
+              bossKey: skill,
+              heroId,
               subtitle: isRush ? 'Hạ gục trọn bộ 4 Boss IELTS' : `${prof.name} · ${prof.arenaName}`,
               diffLabel: `${diff.emoji} ${diff.label}`,
               maxCombo,
@@ -1147,6 +1191,7 @@
       const arenaHtml = vis && typeof vis.renderArenaHtml === 'function'
         ? vis.renderArenaHtml({
             bossKey: skill,
+            heroId,
             hp: bossHp,
             maxHp,
             shields: playerShields,
@@ -1180,19 +1225,47 @@
               `<button type="button" class="v105-diff-btn${diffId === 'hard' ? ' is-active' : ''}" data-diff="hard">🔥 Thử Thách</button>` +
               `<button type="button" class="v105-diff-btn is-nightmare${diffId === 'nightmare' ? ' is-active' : ''}" data-diff="nightmare">💀 Ác Mộng 8.0+</button>` +
             '</div>' +
-            `<button type="button" id="v105SfxToggle" class="v105-sfx-btn" title="Bật/Tắt âm thanh chiến đấu">${muted ? '🔇 Tắt SFX' : '🔊 SFX'}</button>` +
+            '<div class="v110-audio-group">' +
+              `<button type="button" id="v105SfxToggle" class="v105-sfx-btn" title="Bật/Tắt hiệu ứng SFX">${muted ? '🔇 SFX' : '🔊 SFX'}</button>` +
+              (function () {
+                const bgm = getBgm();
+                const bMuted = bgm && bgm.isMuted ? bgm.isMuted() : false;
+                const bVol = bgm && bgm.getVolume ? Math.round(bgm.getVolume() * 100) : 45;
+                const p2Now = hpPct <= 40;
+                return (
+                  `<div class="v110-bgm-ctrl ${bMuted ? 'is-muted' : 'is-playing'} ${p2Now ? 'is-phase2' : ''}" id="v110BgmCtrl">` +
+                    `<button type="button" id="v110BgmToggle" class="v110-bgm-btn" title="Bật/Tắt nhạc nền chiến đấu 2 tầng">` +
+                      `<span class="v110-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>` +
+                      `<span class="v110-bgm-lbl">${bMuted ? '🔇 BGM' : (p2Now ? '🔥 P2 BGM' : '🎵 BGM')}</span>` +
+                    '</button>' +
+                    `<input type="range" id="v110BgmVol" class="v110-bgm-slider" min="0" max="100" value="${bMuted ? 0 : bVol}" aria-label="Âm lượng nhạc nền Boss" title="Âm lượng nhạc nền (${bMuted ? 0 : bVol}%)" />` +
+                  '</div>'
+                );
+              })() +
+            '</div>' +
           '</div>' +
+          (vis && Array.isArray(vis.HERO_AVATARS)
+            ? '<div class="v109-avatar-strip" role="radiogroup" aria-label="Chọn Học giả chiến đấu">' +
+                '<span class="v109-avatar-label">🎭 Học giả:</span>' +
+                vis.HERO_AVATARS.map(h =>
+                  `<button type="button" class="v109-avatar-chip${heroId === h.id ? ' is-active' : ''}" data-hero-id="${h.id}" title="${escapeHtml(h.name)} (${escapeHtml(h.role)})">` +
+                    `<img src="${h.img}" alt="${escapeHtml(h.short)}" />` +
+                    `<span>${escapeHtml(h.short)}</span>` +
+                  '</button>'
+                ).join('') +
+              '</div>'
+            : '') +
         '</div>' +
         arenaHtml +
         '<div class="v105-skills-bar">' +
           `<button type="button" id="v105SkillUlt" class="v105-skill-btn is-ult ${ultimateArmed ? 'is-armed' : ''}" ${(rage < 100 || ultimateArmed) ? 'disabled' : ''}>` +
-            '<span class="v105-sk-ico">⚡</span><span class="v105-sk-name">Tất Sát ×2.5</span><span class="v105-sk-cost">100% Nộ</span>' +
+            '<img class="v108-skill-ico" src="./assets/boss-art/skill_ultimate.webp" alt="" /><span class="v105-sk-name">Tất Sát ×2.5</span><span class="v105-sk-cost">100% Nộ</span>' +
           '</button>' +
           `<button type="button" id="v105SkillPurge" class="v105-skill-btn is-purge" ${(rage < 50 || purgeUsedThisTurn || item.options.length <= 2) ? 'disabled' : ''}>` +
-            '<span class="v105-sk-ico">🛡️</span><span class="v105-sk-name">Tẩy Nhiễu 50/50</span><span class="v105-sk-cost">50% Nộ</span>' +
+            '<img class="v108-skill-ico" src="./assets/boss-art/skill_purge.webp" alt="" /><span class="v105-sk-name">Tẩy Nhiễu 50/50</span><span class="v105-sk-cost">50% Nộ</span>' +
           '</button>' +
           `<button type="button" id="v105SkillFreeze" class="v105-skill-btn is-freeze" ${(rage < 40 || Date.now() < frozenUntil) ? 'disabled' : ''}>` +
-            '<span class="v105-sk-ico">⏳</span><span class="v105-sk-name">Ngưng Đọng + Gợi ý</span><span class="v105-sk-cost">40% Nộ</span>' +
+            '<img class="v108-skill-ico" src="./assets/boss-art/skill_freeze.webp" alt="" /><span class="v105-sk-name">Ngưng Đọng</span><span class="v105-sk-cost">40% Nộ</span>' +
           '</button>' +
         '</div>' +
         '<div id="v105SpeedBar" class="v105-speed-bar is-crit">' +
@@ -1210,7 +1283,22 @@
         '<div id="v101SbFeedback" class="v101-feedback"></div>';
 
       mountCanvas();
-      startSpeedCritTimer();
+      const splashKey = `${skill}_${diffId}_${isRush ? rushStep : 's'}`;
+      const arenaStageEl = body.querySelector('#v104BossArenaStage');
+      if (entranceShownForKey !== splashKey && arenaStageEl && vis && typeof vis.showBossEntranceSplash === 'function') {
+        entranceShownForKey = splashKey;
+        if (sfx) sfx.phase2Horn();
+        cancelSplash = vis.showBossEntranceSplash(arenaStageEl, skill, {
+          isRush,
+          rushStep: rushStep + 1,
+          diffLabel: diff.label
+        }, () => {
+          cancelSplash = null;
+          if (!locked) startSpeedCritTimer();
+        });
+      } else {
+        startSpeedCritTimer();
+      }
 
       // Switch Boss / Rush
       body.querySelectorAll('[data-sb]').forEach(btn => {
@@ -1229,14 +1317,80 @@
         });
       });
 
+      // Start or sync 2-tier Battle BGM
+      const bgm = getBgm();
+      if (bgm) {
+        if (!bgm.isMuted()) bgm.start(skill, hpPct <= 40 ? 2 : 1);
+        else bgm.setPhase(hpPct <= 40 ? 2 : 1);
+      }
+
       // SFX toggle
       const sfxBtn = body.querySelector('#v105SfxToggle');
       if (sfxBtn && sfx) {
         sfxBtn.addEventListener('click', () => {
           const m = sfx.toggleMute();
-          sfxBtn.textContent = m ? '🔇 Tắt SFX' : '🔊 SFX';
+          sfxBtn.textContent = m ? '🔇 SFX' : '🔊 SFX';
         });
       }
+
+      // v110.0 BGM Toggle & Volume Slider
+      const bgmCtrl = body.querySelector('#v110BgmCtrl');
+      const bgmBtn = body.querySelector('#v110BgmToggle');
+      const bgmVol = body.querySelector('#v110BgmVol');
+      const syncBgmUi = () => {
+        if (!bgm || !bgmCtrl) return;
+        const m = bgm.isMuted();
+        const vPct = Math.round(bgm.getVolume() * 100);
+        const p2Now = Math.round((bossHp / maxHp) * 100) <= 40;
+        bgmCtrl.classList.toggle('is-muted', m);
+        bgmCtrl.classList.toggle('is-playing', !m);
+        bgmCtrl.classList.toggle('is-phase2', p2Now);
+        const lbl = bgmCtrl.querySelector('.v110-bgm-lbl');
+        if (lbl) lbl.textContent = m ? '🔇 BGM' : (p2Now ? '🔥 P2 BGM' : '🎵 BGM');
+        if (bgmVol) {
+          bgmVol.value = String(m ? 0 : vPct);
+          bgmVol.title = `Âm lượng nhạc nền (${m ? 0 : vPct}%)`;
+        }
+      };
+      if (bgmBtn && bgm) {
+        bgmBtn.addEventListener('click', () => {
+          const m = bgm.toggleMute();
+          if (!m) bgm.start(skill, Math.round((bossHp / maxHp) * 100) <= 40 ? 2 : 1);
+          syncBgmUi();
+        });
+      }
+      if (bgmVol && bgm) {
+        bgmVol.addEventListener('input', () => {
+          const pct = Number(bgmVol.value) || 0;
+          if (pct <= 0) {
+            bgm.setMuted(true);
+          } else {
+            bgm.setVolume(pct / 100);
+            bgm.start(skill, Math.round((bossHp / maxHp) * 100) <= 40 ? 2 : 1);
+          }
+          syncBgmUi();
+        });
+      }
+
+      // v109.0 Hero Avatar Switcher (instant live update on arena badge)
+      body.querySelectorAll('[data-hero-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextHeroId = btn.getAttribute('data-hero-id');
+          if (!nextHeroId || nextHeroId === heroId) return;
+          const saved = (vis && vis.saveHeroAvatar) ? vis.saveHeroAvatar(nextHeroId) : { id: nextHeroId, short: nextHeroId, name: nextHeroId, img: '', accent: '#10b981' };
+          heroId = saved.id;
+          body.querySelectorAll('[data-hero-id]').forEach(b => b.classList.toggle('is-active', b.getAttribute('data-hero-id') === heroId));
+          const badge = body.querySelector('#v109HeroBadge');
+          if (badge) {
+            badge.style.setProperty('--hero-accent', saved.accent || '#10b981');
+            badge.title = `${saved.name} (${saved.role || ''})`;
+            const img = badge.querySelector('.v109-hero-avatar-img');
+            const nm = badge.querySelector('.v109-hero-name');
+            if (img && saved.img) { img.src = saved.img; img.alt = saved.name; }
+            if (nm) nm.textContent = saved.short || saved.name;
+          }
+        });
+      });
 
       // Active Skill 1: Ultimate Slash (100% Rage)
       const ultBtn = body.querySelector('#v105SkillUlt');
@@ -1357,13 +1511,18 @@
             if (skill === 'reading' && activeTrapIdx >= 0) rageGain += 15;
             rage = Math.min(100, rage + rageGain);
 
-            // FX & SFX
+            // FX & SFX + v108.0 Ultimate Cut-in & 80ms Hit-Stop
+            const prevPct = Math.round(((bossHp + dmg) / maxHp) * 100);
             const newPct = Math.round((bossHp / maxHp) * 100);
+            const arenaElHit = body.querySelector('#v104BossArenaStage');
+            if (usedUlt && arenaElHit && vis && typeof vis.playUltimateCutIn === 'function') {
+              vis.playUltimateCutIn(arenaElHit, skill);
+            }
             if (bossHp <= 0) {
               if (canvasFx) canvasFx.playDefeatDissolve();
               if (sfx) sfx.ultimate();
             } else if (usedUlt) {
-              if (canvasFx) canvasFx.playSlash(true);
+              setTimeout(() => { if (canvasFx) canvasFx.playSlash(true); }, 80);
               if (sfx) sfx.ultimate();
             } else if (speedCrit || combo >= 3) {
               if (canvasFx) { canvasFx.playSlash(false); canvasFx.playCritBurst(); }
@@ -1377,17 +1536,25 @@
             if (!wasPhase2 && newPct <= 40 && bossHp > 0 && !phase2Triggered) {
               phase2Triggered = true;
               if (sfx) sfx.phase2Horn();
+              if (bgm) { bgm.setPhase(2); syncBgmUi(); }
+              if (canvasFx) canvasFx.playCritBurst();
+              const ar = body.querySelector('#v104BossArenaStage');
+              if (ar) { ar.classList.add('is-phase2', 'is-p2-flash'); setTimeout(() => ar.classList.remove('is-p2-flash'), 700); }
             }
 
             // Update Boss SVG to stagger/defeated immediately
             const fig = body.querySelector('#v104BossFigure');
-            if (fig && vis && vis.getBossSvg) {
+            if (fig && vis) {
               const hitState = bossHp <= 0 ? 'defeated' : ((usedUlt || speedCrit) ? 'stagger' : (newPct <= 40 ? 'enraged' : 'idle'));
-              fig.innerHTML = vis.getBossSvg(skill, newPct, hitState);
+              fig.innerHTML = vis.getBossArtHtml ? vis.getBossArtHtml(skill, newPct, hitState) : (vis.getBossSvg ? vis.getBossSvg(skill, newPct, hitState) : fig.innerHTML);
             }
-            const hpFill = body.querySelector('.v104-hp-fill');
             const hpTxt = body.querySelector('.v104-hp-txt');
-            if (hpFill) hpFill.style.width = `${newPct}%`;
+            if (vis && typeof vis.animateHpDamage === 'function') {
+              vis.animateHpDamage(body, prevPct, newPct);
+            } else {
+              const hpFill = body.querySelector('.v104-hp-fill');
+              if (hpFill) hpFill.style.width = `${newPct}%`;
+            }
             if (hpTxt) hpTxt.textContent = `HP ${bossHp}/${maxHp}`;
 
             const popLabel = usedUlt

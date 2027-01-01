@@ -57,6 +57,7 @@
     grammar: {
       key: 'grammar',
       name: 'Golem Lỗi Sai',
+      titleEn: 'THE GRAMMAR COLOSSUS · BAND 8.0 GATEKEEPER',
       subtitle: 'Grammar Proofreading Boss',
       arenaName: 'Thánh địa Đá Cổ',
       mechanicName: 'Giáp Đá',
@@ -76,6 +77,7 @@
     vocab: {
       key: 'vocab',
       name: 'Ảo ảnh Collocation',
+      titleEn: 'NINE-TAILED LEXICAL PHANTOM · C1 ILLUSIONIST',
       subtitle: 'Academic Vocab Boss',
       arenaName: 'Rừng Sương Đom Đóm',
       mechanicName: 'Huyễn Ảnh',
@@ -94,6 +96,7 @@
     reading: {
       key: 'reading',
       name: 'Cú Bẫy Distractor',
+      titleEn: 'ARCHMAGE OF DISTRACTORS · TIMEKEEPER',
       subtitle: 'Reading Trap Boss',
       arenaName: 'Thư viện Đồng Hồ Cát',
       mechanicName: 'Bẫy Chữ Độc',
@@ -112,6 +115,7 @@
     errors: {
       key: 'errors',
       name: 'Bóng ma Sổ lỗi',
+      titleEn: 'PHANTOM OF BROKEN MIRRORS · ERROR REVENANT',
       subtitle: 'Error Log Revenge Boss',
       arenaName: 'Hành lang Gương Vỡ',
       mechanicName: 'Hút Máu Ký Ức',
@@ -285,6 +289,206 @@
         [329.63, 293.66, 246.94, 196.0].forEach((f, i) => tone(f, 0.28, 'sawtooth', 0.1, i * 0.11));
       }
     };
+  })();
+
+  // ==================== 1B. DYNAMIC 2-TIER BATTLE BGM ENGINE (v110.0, 0 KB OFFLINE) ====================
+  const BGM_MUTE_KEY = 'ielts_boss_bgm_muted_v110';
+  const BGM_VOL_KEY = 'ielts_boss_bgm_vol_v110';
+
+  const BossBgm = (function () {
+    let ctx = null;
+    let masterGain = null;
+    let timerId = null;
+    let running = false;
+    let currentBoss = 'grammar';
+    let currentPhase = 1; // 1 = normal (~112 BPM), 2 = enraged (~138 BPM)
+    let step = 0;
+
+    // 4 distinct Boss motifs (bass Hz + lead arpeggio Hz)
+    const MOTIFS = {
+      grammar: {
+        bass: [146.83, 146.83, 130.81, 110.0, 146.83, 164.81, 174.61, 130.81],
+        lead: [293.66, 349.23, 440.0, 523.25, 440.0, 392.0, 349.23, 329.63],
+        wave: 'sawtooth'
+      },
+      vocab: {
+        bass: [164.81, 164.81, 196.0, 146.83, 164.81, 220.0, 196.0, 146.83],
+        lead: [329.63, 392.0, 493.88, 587.33, 659.25, 587.33, 493.88, 392.0],
+        wave: 'triangle'
+      },
+      reading: {
+        bass: [110.0, 110.0, 130.81, 146.83, 110.0, 164.81, 146.83, 123.47],
+        lead: [440.0, 523.25, 659.25, 523.25, 493.88, 587.33, 659.25, 440.0],
+        wave: 'triangle'
+      },
+      errors: {
+        bass: [130.81, 130.81, 138.59, 116.54, 130.81, 155.56, 138.59, 116.54],
+        lead: [261.63, 311.13, 392.0, 415.30, 392.0, 311.13, 277.18, 261.63],
+        wave: 'sawtooth'
+      }
+    };
+
+    function isMuted() {
+      try { return localStorage.getItem(BGM_MUTE_KEY) === '1'; } catch (_) { return false; }
+    }
+    function getVolume() {
+      try {
+        const raw = localStorage.getItem(BGM_VOL_KEY);
+        if (raw !== null) {
+          const v = Number(raw);
+          if (Number.isFinite(v)) return Math.max(0, Math.min(1, v));
+        }
+      } catch (_) {}
+      return 0.45;
+    }
+    function _applyGain() {
+      if (!ctx || !masterGain) return;
+      const target = isMuted() ? 0.0001 : Math.max(0.0001, getVolume() * 0.24);
+      try {
+        masterGain.gain.setTargetAtTime(target, ctx.currentTime, 0.06);
+      } catch (_) {}
+    }
+    function setMuted(v) {
+      try { localStorage.setItem(BGM_MUTE_KEY, v ? '1' : '0'); } catch (_) {}
+      _applyGain();
+      return !!v;
+    }
+    function toggleMute() {
+      const next = setMuted(!isMuted());
+      if (!next && !running) start(currentBoss, currentPhase);
+      return next;
+    }
+    function setVolume(vol) {
+      const clamped = Math.max(0, Math.min(1, Number(vol)));
+      try { localStorage.setItem(BGM_VOL_KEY, String(clamped)); } catch (_) {}
+      if (clamped > 0 && isMuted()) {
+        try { localStorage.setItem(BGM_MUTE_KEY, '0'); } catch (_) {}
+      }
+      _applyGain();
+      return clamped;
+    }
+    function _ensureCtx() {
+      if (typeof window === 'undefined') return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) {
+        try {
+          ctx = new AC();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = 0.0001;
+          masterGain.connect(ctx.destination);
+        } catch (_) { return null; }
+      }
+      if (ctx.state === 'suspended') {
+        try { ctx.resume(); } catch (_) {}
+      }
+      _applyGain();
+      return ctx;
+    }
+
+    function _playNote(freq, dur, wave, gainAmt, filterHz) {
+      if (!ctx || !masterGain || isMuted()) return;
+      try {
+        const t0 = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const filt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = wave || 'triangle';
+        osc.frequency.setValueAtTime(freq, t0);
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(filterHz || 1400, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(gainAmt, t0 + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(masterGain);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.03);
+      } catch (_) {}
+    }
+
+    function _playTick(isStrong) {
+      if (!ctx || !masterGain || isMuted()) return;
+      try {
+        const t0 = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isStrong ? 140 : 95, t0);
+        osc.frequency.exponentialRampToValueAtTime(38, t0 + 0.07);
+        g.gain.setValueAtTime(isStrong ? 0.34 : 0.16, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.08);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(t0);
+        osc.stop(t0 + 0.09);
+      } catch (_) {}
+    }
+
+    function _tick() {
+      if (!running) return;
+      if (isMuted()) { step++; return; }
+      const c = _ensureCtx();
+      if (!c) return;
+      const m = MOTIFS[currentBoss] || MOTIFS.grammar;
+      const p2 = currentPhase >= 2;
+      const idx = step % 8;
+      const filtHz = p2 ? 2600 : 1250;
+
+      // Sub-bass pulse on every 2 steps (Phase 1) or every step (Phase 2)
+      if (p2 || idx % 2 === 0) {
+        _playNote(m.bass[idx], p2 ? 0.18 : 0.32, 'sawtooth', p2 ? 0.24 : 0.18, p2 ? 780 : 480);
+      }
+      // Lead arpeggio melody
+      const leadFreq = m.lead[idx] * (p2 && idx % 4 === 3 ? 2 : 1);
+      _playNote(leadFreq, p2 ? 0.16 : 0.24, m.wave, p2 ? 0.20 : 0.14, filtHz);
+
+      // Rhythmic battle drum pulse
+      if (idx % 2 === 0) _playTick(idx % 4 === 0);
+      else if (p2) _playTick(false);
+
+      step++;
+    }
+
+    function _reschedule() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      if (!running) return;
+      const intervalMs = currentPhase >= 2 ? 215 : 268; // ~139 BPM vs ~112 BPM
+      timerId = setInterval(_tick, intervalMs);
+    }
+
+    function start(bossKey, phase) {
+      currentBoss = MOTIFS[bossKey] ? bossKey : 'grammar';
+      currentPhase = Number(phase) >= 2 ? 2 : 1;
+      running = true;
+      _ensureCtx();
+      _reschedule();
+      return { running, bossKey: currentBoss, phase: currentPhase };
+    }
+
+    function setPhase(phase) {
+      const nextP = Number(phase) >= 2 ? 2 : 1;
+      if (nextP !== currentPhase) {
+        currentPhase = nextP;
+        if (running) _reschedule();
+      }
+      return currentPhase;
+    }
+
+    function stop() {
+      running = false;
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      if (ctx && masterGain) {
+        try { masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05); } catch (_) {}
+      }
+    }
+
+    function getState() {
+      return { running, bossKey: currentBoss, phase: currentPhase, muted: isMuted(), volume: getVolume() };
+    }
+
+    return { start, stop, setPhase, isMuted, setMuted, toggleMute, getVolume, setVolume, getState };
   })();
 
   // ==================== 2. 4 ANIMATED ARENA BACKDROPS ====================
@@ -724,7 +928,290 @@
     };
   }
 
-  // ==================== 5. ARENA HTML RENDERER (v104 + v105) ====================
+  const BOSS_ART_ASSETS = {
+    grammar: {
+      arena: './assets/boss-art/arena_grammar.webp',
+      p1: './assets/boss-art/boss_grammar_p1.webp',
+      p2: './assets/boss-art/boss_grammar_p2.webp'
+    },
+    vocab: {
+      arena: './assets/boss-art/arena_vocab.webp',
+      p1: './assets/boss-art/boss_vocab_p1.webp',
+      p2: './assets/boss-art/boss_vocab_p2.webp'
+    },
+    reading: {
+      arena: './assets/boss-art/arena_reading.webp',
+      p1: './assets/boss-art/boss_reading_p1.webp',
+      p2: './assets/boss-art/boss_reading_p2.webp'
+    },
+    errors: {
+      arena: './assets/boss-art/arena_errors.webp',
+      p1: './assets/boss-art/boss_errors_p1.webp',
+      p2: './assets/boss-art/boss_errors_p2.webp'
+    }
+  };
+
+  function getBossArtPaths(bossKey) {
+    return BOSS_ART_ASSETS[bossKey] || BOSS_ART_ASSETS.grammar;
+  }
+
+  function preloadBossArt(bossKey) {
+    if (typeof Image === 'undefined') return;
+    const keys = bossKey ? [bossKey] : Object.keys(BOSS_ART_ASSETS);
+    const urls = [];
+    keys.forEach(k => {
+      const a = getBossArtPaths(k);
+      urls.push(a.arena, a.p1, a.p2);
+    });
+    HERO_AVATARS.forEach(h => urls.push(h.img));
+    urls.push(CHEST_ART.closed, CHEST_ART.open);
+    urls.forEach(u => {
+      try {
+        if (!_imgCache[u]) {
+          const img = new Image();
+          img.src = u;
+          _imgCache[u] = img;
+        }
+      } catch (_) {}
+    });
+  }
+
+  function preloadBossArtSmart(activeBossKey) {
+    // Tier 1 (Immediate): active boss + skill icons + avatars + chests
+    preloadBossArt(activeBossKey || 'grammar');
+    Object.values(SKILL_ICONS).forEach(u => {
+      try { if (typeof Image !== 'undefined' && !_imgCache[u]) { const i = new Image(); i.src = u; _imgCache[u] = i; } } catch (_) {}
+    });
+    // Tier 2 (Idle background): remaining bosses so switching has 0ms flicker
+    const others = Object.keys(BOSS_ART_ASSETS).filter(k => k !== (activeBossKey || 'grammar'));
+    const loadRest = () => others.forEach(k => preloadBossArt(k));
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(loadRest, { timeout: 1500 });
+    } else if (typeof setTimeout === 'function') {
+      setTimeout(loadRest, 350);
+    }
+  }
+
+  function getPreloadStats() {
+    const allUrls = [];
+    Object.keys(BOSS_ART_ASSETS).forEach(k => {
+      const a = BOSS_ART_ASSETS[k];
+      allUrls.push(a.arena, a.p1, a.p2);
+    });
+    Object.values(SKILL_ICONS).forEach(u => allUrls.push(u));
+    HERO_AVATARS.forEach(h => allUrls.push(h.img));
+    allUrls.push(CHEST_ART.closed, CHEST_ART.open);
+    const loaded = allUrls.filter(u => _imgCache[u] && (_imgCache[u].complete || _imgCache[u].src)).length;
+    return { loaded, total: allUrls.length };
+  }
+
+  function getBossArtHtml(bossKey, hpPct, state) {
+    const numHp = Number(hpPct != null ? hpPct : 100);
+    const p2 = state === 'enraged' || (numHp <= 40 && numHp > 0);
+    const effState = state || (numHp <= 0 ? 'defeated' : (p2 ? 'enraged' : 'idle'));
+    const prof = getProfile(bossKey);
+    const art = getBossArtPaths(bossKey);
+    const imgSrc = p2 ? art.p2 : art.p1;
+    const staggerOverlay = effState === 'stagger'
+      ? '<div class="v107-stagger-orbit" aria-hidden="true"><span>★</span><span>★</span><span>★</span></div>'
+      : '';
+    const chargeOverlay = effState === 'charge'
+      ? '<div class="v107-charge-aura" aria-hidden="true"></div>'
+      : '';
+    return (
+      `<div class="v107-boss-art-wrap is-state-${effState} ${p2 ? 'is-phase2' : ''}">` +
+        chargeOverlay +
+        `<img class="v107-boss-art-img" src="${imgSrc}" alt="${prof.name}" decoding="async" />` +
+        '<div class="v107-boss-ground-shadow" aria-hidden="true"></div>' +
+        staggerOverlay +
+      '</div>'
+    );
+  }
+
+  function attachParallax(arenaEl) {
+    if (!arenaEl || typeof arenaEl.addEventListener !== 'function') return () => {};
+    const onMove = (e) => {
+      const r = arenaEl.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+      arenaEl.style.setProperty('--px', (nx * 10).toFixed(2) + 'px');
+      arenaEl.style.setProperty('--py', (ny * 6).toFixed(2) + 'px');
+    };
+    const onLeave = () => {
+      arenaEl.style.setProperty('--px', '0px');
+      arenaEl.style.setProperty('--py', '0px');
+    };
+    arenaEl.addEventListener('mousemove', onMove);
+    arenaEl.addEventListener('mouseleave', onLeave);
+    return () => {
+      arenaEl.removeEventListener('mousemove', onMove);
+      arenaEl.removeEventListener('mouseleave', onLeave);
+    };
+  }
+
+  const SKILL_ICONS = {
+    ultimate: './assets/boss-art/skill_ultimate.webp',
+    purge: './assets/boss-art/skill_purge.webp',
+    freeze: './assets/boss-art/skill_freeze.webp'
+  };
+
+  const HERO_AVATAR_STORAGE_KEY = 'ielts_boss_avatar_v109';
+  const HERO_AVATARS = [
+    { id: 'mage', name: 'Pháp sư Từ vựng', short: 'Pháp sư', role: 'Lexical Mage', img: './assets/boss-art/avatar_mage.webp', accent: '#10b981' },
+    { id: 'blade', name: 'Kiếm sĩ Ngữ pháp', short: 'Kiếm sĩ', role: 'Grammar Blade', img: './assets/boss-art/avatar_blade.webp', accent: '#f59e0b' },
+    { id: 'ranger', name: 'Trinh sát Reading', short: 'Trinh sát', role: 'Reading Ranger', img: './assets/boss-art/avatar_ranger.webp', accent: '#6366f1' },
+    { id: 'champion', name: 'Chiến binh Band 8.5', short: 'Chiến binh', role: 'Band 8.5 Champion', img: './assets/boss-art/avatar_champion.webp', accent: '#f43f5e' }
+  ];
+  const CHEST_ART = {
+    closed: './assets/boss-art/chest_closed.webp',
+    open: './assets/boss-art/chest_open.webp'
+  };
+  const _imgCache = {};
+
+  function getHeroAvatar(id) {
+    return HERO_AVATARS.find(h => h.id === id) || HERO_AVATARS[0];
+  }
+  function loadHeroAvatar() {
+    try {
+      const saved = localStorage.getItem(HERO_AVATAR_STORAGE_KEY);
+      if (saved) return getHeroAvatar(saved);
+    } catch (_) {}
+    return HERO_AVATARS[0];
+  }
+  function saveHeroAvatar(id) {
+    const hero = getHeroAvatar(id);
+    try { localStorage.setItem(HERO_AVATAR_STORAGE_KEY, hero.id); } catch (_) {}
+    return hero;
+  }
+
+  function attachFoilTilt(cardEl) {
+    if (!cardEl || typeof cardEl.addEventListener !== 'function') return () => {};
+    const onMove = (e) => {
+      const r = cardEl.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const px = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      const py = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+      const ry = ((px - 0.5) * 16).toFixed(2) + 'deg';
+      const rx = ((0.5 - py) * 14).toFixed(2) + 'deg';
+      cardEl.style.setProperty('--rx', rx);
+      cardEl.style.setProperty('--ry', ry);
+      cardEl.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+      cardEl.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+      cardEl.classList.add('is-tilting');
+    };
+    const onLeave = () => {
+      cardEl.style.setProperty('--rx', '0deg');
+      cardEl.style.setProperty('--ry', '0deg');
+      cardEl.style.setProperty('--gx', '50%');
+      cardEl.style.setProperty('--gy', '50%');
+      cardEl.classList.remove('is-tilting');
+    };
+    cardEl.addEventListener('mousemove', onMove);
+    cardEl.addEventListener('mouseleave', onLeave);
+    return () => {
+      cardEl.removeEventListener('mousemove', onMove);
+      cardEl.removeEventListener('mouseleave', onLeave);
+    };
+  }
+
+  function showBossEntranceSplash(arenaEl, bossKey, opts, onDone) {
+    const done = typeof onDone === 'function' ? onDone : () => {};
+    if (!arenaEl || typeof document === 'undefined') { done(); return () => {}; }
+    const existing = arenaEl.querySelector('.v108-entrance-splash');
+    if (existing) existing.remove();
+
+    const prof = getProfile(bossKey);
+    const art = getBossArtPaths(bossKey);
+    const o = opts || {};
+    const bannerTag = o.isRush
+      ? `👑 BOSS RUSH · TẦNG ${o.rushStep || 1}/4`
+      : `⚔️ ${o.diffLabel || 'THỬ THÁCH'} · ${prof.arenaName.toUpperCase()}`;
+
+    const el = document.createElement('div');
+    el.className = 'v108-entrance-splash';
+    el.innerHTML =
+      '<div class="v108-entrance-slash">' +
+        `<img class="v108-entrance-portrait" src="${art.p1}" alt="${prof.name}" />` +
+        '<div class="v108-entrance-copy">' +
+          `<span class="v108-entrance-kicker">${bannerTag}</span>` +
+          `<strong class="v108-entrance-name">${prof.name}</strong>` +
+          `<small class="v108-entrance-en">${prof.titleEn || prof.subtitle}</small>` +
+        '</div>' +
+        '<span class="v108-entrance-skip">Chạm để bỏ qua ▸</span>' +
+      '</div>';
+
+    arenaEl.appendChild(el);
+    let closed = false;
+    const finish = () => {
+      if (closed) return;
+      closed = true;
+      el.classList.add('is-out');
+      setTimeout(() => { try { el.remove(); } catch (_) {} }, 220);
+      done();
+    };
+    const timer = setTimeout(finish, 1150);
+    el.addEventListener('click', () => { clearTimeout(timer); finish(); });
+    return () => { clearTimeout(timer); try { el.remove(); } catch (_) {} };
+  }
+
+  function playUltimateCutIn(arenaEl, bossKey) {
+    if (!arenaEl || typeof document === 'undefined') return;
+    const prev = arenaEl.querySelector('.v108-ult-cutin');
+    if (prev) prev.remove();
+    const prof = getProfile(bossKey);
+
+    arenaEl.classList.add('is-hitstop', 'is-ult-darken');
+    const cut = document.createElement('div');
+    cut.className = 'v108-ult-cutin';
+    cut.innerHTML =
+      '<div class="v108-ult-ribbon">' +
+        `<img class="v108-ult-ico" src="${SKILL_ICONS.ultimate}" alt="" />` +
+        '<div class="v108-ult-text">' +
+          '<strong>⚡ TẤT SÁT · ULTIMATE SLASH!</strong>' +
+          `<small>XUYÊN GIÁP ×2.5 DMG → ${prof.name.toUpperCase()}</small>` +
+        '</div>' +
+      '</div>';
+    arenaEl.appendChild(cut);
+
+    // 80ms hit-stop freeze then violent shake release
+    setTimeout(() => {
+      arenaEl.classList.remove('is-hitstop');
+      arenaEl.classList.remove('is-shake');
+      void arenaEl.offsetWidth;
+      arenaEl.classList.add('is-shake');
+    }, 85);
+
+    setTimeout(() => {
+      cut.classList.add('is-out');
+      arenaEl.classList.remove('is-ult-darken');
+      setTimeout(() => { try { cut.remove(); } catch (_) {} }, 240);
+    }, 580);
+  }
+
+  function animateHpDamage(container, prevPct, nextPct) {
+    if (!container) return;
+    const fill = container.querySelector('.v104-hp-fill');
+    const trail = container.querySelector('#v108HpTrail');
+    const pPrev = Math.max(0, Math.min(100, Number(prevPct)));
+    const pNext = Math.max(0, Math.min(100, Number(nextPct)));
+    if (fill) fill.style.width = `${pNext}%`;
+    if (trail) {
+      if (pNext < pPrev) {
+        trail.style.transition = 'none';
+        trail.style.width = `${pPrev}%`;
+        void trail.offsetWidth;
+        setTimeout(() => {
+          trail.style.transition = 'width 0.58s cubic-bezier(0.22, 1, 0.36, 1)';
+          trail.style.width = `${pNext}%`;
+        }, 210);
+      } else {
+        trail.style.width = `${pNext}%`;
+      }
+    }
+  }
+
+  // ==================== 5. ARENA HTML RENDERER (v104 + v105 + v107 HIGH-ART) ====================
   function renderArenaHtml(opts) {
     const o = opts || {};
     const bossKey = o.bossKey || 'grammar';
@@ -756,7 +1243,7 @@
 
     return (
       `<div class="v104-boss-arena v105-boss-arena ${p2 ? 'is-phase2' : ''} ${o.frozen ? 'is-frozen' : ''}" id="v104BossArenaStage" style="--boss-accent:${prof.accent};--boss-accent2:${prof.accent2};--boss-glow:${prof.glow}">` +
-        `<div class="v105-backdrop-wrap">${getArenaBackdropSvg(bossKey, p2)}</div>` +
+        `<div class="v105-backdrop-wrap v107-parallax-bg"><img class="v107-arena-img" src="${getBossArtPaths(bossKey).arena}" alt="${prof.arenaName}" decoding="async" /><div class="v107-arena-vignette"></div></div>` +
         '<canvas id="v105ArenaCanvas" class="v105-fx-canvas" aria-hidden="true"></canvas>' +
         '<div class="v105-arena-foreground">' +
           rushBanner +
@@ -769,13 +1256,28 @@
           '</div>' +
           (mechanicChip || ultimateTag ? `<div class="v105-status-row">${mechanicChip}${ultimateTag}</div>` : '') +
           '<div class="v104-boss-stage-center">' +
-            `<div class="v104-boss-figure" id="v104BossFigure">${getBossSvg(bossKey, hpPct, bossState)}</div>` +
+            (function () {
+              const hero = getHeroAvatar(o.heroId || loadHeroAvatar().id);
+              const shieldTone = shields <= 1 ? 'is-low' : (shields >= maxShields ? 'is-full' : 'is-mid');
+              return (
+                `<div class="v109-hero-badge ${shieldTone}" id="v109HeroBadge" style="--hero-accent:${hero.accent}" title="${hero.name} (${hero.role})">` +
+                  '<div class="v109-hero-ring-wrap">' +
+                    '<span class="v109-hero-shield-ring" aria-hidden="true"></span>' +
+                    `<img class="v109-hero-avatar-img" src="${hero.img}" alt="${hero.name}" decoding="async" />` +
+                    `<span class="v109-hero-shield-pip">🛡️${shields}</span>` +
+                  '</div>' +
+                  `<span class="v109-hero-name">${hero.short}</span>` +
+                '</div>'
+              );
+            })() +
+            `<div class="v104-boss-figure v107-boss-figure" id="v104BossFigure">${getBossArtHtml(bossKey, hpPct, bossState)}</div>` +
             '<div class="v104-dmg-layer" id="v104DmgLayer"></div>' +
           '</div>' +
           '<div class="v105-bars-grid">' +
             '<div class="v104-hp-wrap">' +
-              '<div class="v104-hp-bar">' +
-                `<div class="v104-hp-fill" style="width:${hpPct}%"></div>` +
+              '<div class="v104-hp-bar v108-hp-frame">' +
+                `<div id="v108HpTrail" class="v108-hp-trail" style="width:${hpPct}%"></div>` +
+                `<div class="v104-hp-fill v108-hp-fill-shimmer" style="width:${hpPct}%"></div>` +
                 '<span class="v105-p2-marker" title="Mốc Phase 2 (40% HP)"></span>' +
               '</div>' +
               `<span class="v104-hp-txt">HP ${hp}/${maxHp}</span>` +
@@ -805,6 +1307,12 @@
       arena.classList.remove('is-shake');
       void arena.offsetWidth;
       arena.classList.add('is-shake');
+      const heroBadge = container.querySelector('#v109HeroBadge');
+      if (heroBadge) {
+        heroBadge.classList.remove('is-shield-crack');
+        void heroBadge.offsetWidth;
+        heroBadge.classList.add('is-shield-crack');
+      }
     }
     if (layer && dmgText) {
       const pop = document.createElement('span');
@@ -815,10 +1323,24 @@
     }
   }
 
-  // ==================== 6. STORY 9:16 BOSS SLAYER CARD EXPORTER ====================
-  function renderBossSlayerStoryDataUrl(stats) {
+  // ==================== 6. HIGH-ART 9:16 BOSS SLAYER STORY CARD EXPORTER (v109.0) ====================
+  function _loadImageSafe(src) {
+    return new Promise((resolve) => {
+      if (!src || typeof Image === 'undefined') { resolve(null); return; }
+      const cached = _imgCache[src];
+      if (cached && cached.complete && cached.naturalWidth > 0) { resolve(cached); return; }
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => { _imgCache[src] = img; resolve(img); };
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function _drawStoryCard(stats, bossImg, heroImg) {
     if (typeof document === 'undefined') return '';
     const s = stats || {};
+    const hero = getHeroAvatar(s.heroId || loadHeroAvatar().id);
     const c = document.createElement('canvas');
     c.width = 1080;
     c.height = 1920;
@@ -827,41 +1349,73 @@
 
     // Royal obsidian-indigo-gold gradient background
     const bg = ctx.createLinearGradient(0, 0, 1080, 1920);
-    bg.addColorStop(0, '#0f172a');
+    bg.addColorStop(0, '#0b1120');
     bg.addColorStop(0.45, '#1e1b4b');
-    bg.addColorStop(1, '#31102f');
+    bg.addColorStop(1, '#2d102c');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 1080, 1920);
 
-    // Ambient radial glow
-    const rad = ctx.createRadialGradient(540, 520, 40, 540, 520, 520);
-    rad.addColorStop(0, 'rgba(250, 204, 21, 0.28)');
+    // Ambient radial glow behind Boss artwork
+    const rad = ctx.createRadialGradient(540, 480, 40, 540, 480, 480);
+    rad.addColorStop(0, 'rgba(250, 204, 21, 0.34)');
+    rad.addColorStop(0.55, 'rgba(16, 185, 129, 0.14)');
     rad.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = rad;
     ctx.fillRect(0, 0, 1080, 1920);
 
-    // Decorative gold border frame
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+    // Decorative double gold border frame
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.62)';
     ctx.lineWidth = 6;
-    ctx.strokeRect(56, 56, 968, 1808);
+    ctx.strokeRect(48, 48, 984, 1824);
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(64, 64, 952, 1792);
 
     // Top pill
     ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
-    ctx.fillRect(280, 130, 520, 68);
+    ctx.fillRect(250, 108, 580, 64);
     ctx.fillStyle = '#fde047';
-    ctx.font = 'bold 30px system-ui, sans-serif';
+    ctx.font = 'bold 28px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('IELTS MASTERY STUDIO · v105.0', 540, 174);
+    ctx.fillText('IELTS MASTERY STUDIO · v110.0 HIGH-ART', 540, 150);
 
-    // Crown & Title
-    ctx.font = '150px system-ui, sans-serif';
-    ctx.fillText(s.isRush ? '👑' : '🏆', 540, 420);
+    // High-Art Boss P2 portrait (or crown fallback)
+    if (bossImg && bossImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(250, 204, 21, 0.45)';
+      ctx.shadowBlur = 42;
+      ctx.drawImage(bossImg, 320, 200, 440, 440);
+      ctx.restore();
+    } else {
+      ctx.font = '150px system-ui, sans-serif';
+      ctx.fillText(s.isRush ? '👑' : '🏆', 540, 440);
+    }
+
+    // Circular Hero Avatar medallion badge at bottom-right of Boss showcase
+    if (heroImg && heroImg.naturalWidth > 0) {
+      const cx = 770, cy = 560, r = 84;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde047';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(heroImg, cx - r, cy - r, r * 2, r * 2);
+      ctx.restore();
+    }
+
+    // Title & Hero Tag
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 72px system-ui, sans-serif';
-    ctx.fillText(s.isRush ? 'IELTS BOSS SLAYER' : 'BOSS DEFEATED!', 540, 540);
+    ctx.font = '900 68px system-ui, sans-serif';
+    ctx.fillText(s.isRush ? 'IELTS BOSS SLAYER' : 'BOSS DEFEATED!', 540, 725);
     ctx.fillStyle = '#c7d2fe';
-    ctx.font = '600 36px system-ui, sans-serif';
-    ctx.fillText(s.subtitle || 'Đấu trường Boss 4 Kỹ năng', 540, 608);
+    ctx.font = '600 34px system-ui, sans-serif';
+    ctx.fillText(s.subtitle || 'Đấu trường Boss 4 Kỹ năng', 540, 782);
+    ctx.fillStyle = '#6ee7b7';
+    ctx.font = '700 28px system-ui, sans-serif';
+    ctx.fillText(`⚔️ Học giả: ${hero.name}`, 540, 830);
 
     // Stats Cards
     const rows = [
@@ -871,64 +1425,101 @@
       ['Thời gian hạ gục', `${s.clearSec || 0}s ⏱️`],
       ['Chiến lợi phẩm', `+${s.xp || 0} XP · +${s.coins || 0} 🪙`]
     ];
-    let y = 720;
+    let y = 890;
     rows.forEach(([k, v]) => {
       ctx.fillStyle = 'rgba(255,255,255,0.08)';
-      ctx.fillRect(120, y, 840, 128);
-      ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+      ctx.fillRect(110, y, 860, 124);
+      ctx.strokeStyle = 'rgba(250,204,21,0.28)';
       ctx.lineWidth = 2;
-      ctx.strokeRect(120, y, 840, 128);
+      ctx.strokeRect(110, y, 860, 124);
       ctx.textAlign = 'left';
       ctx.fillStyle = '#cbd5e1';
       ctx.font = '600 32px system-ui, sans-serif';
-      ctx.fillText(k, 165, y + 76);
+      ctx.fillText(k, 155, y + 74);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#fde047';
       ctx.font = '800 38px system-ui, sans-serif';
-      ctx.fillText(String(v), 915, y + 78);
-      y += 156;
+      ctx.fillText(String(v), 925, y + 76);
+      y += 150;
     });
 
     // Footer
     ctx.textAlign = 'center';
     ctx.fillStyle = '#94a3b8';
     ctx.font = '600 28px system-ui, sans-serif';
-    ctx.fillText('Chinh phục Band 8.0+ mỗi ngày · #IELTSBossSlayer', 540, 1780);
+    ctx.fillText('Chinh phục Band 8.0+ mỗi ngày · #IELTSBossSlayer', 540, 1790);
     return c.toDataURL('image/png');
   }
 
+  function renderBossSlayerStoryDataUrl(stats) {
+    const s = stats || {};
+    const bossSrc = getBossArtPaths(s.bossKey || 'grammar').p2;
+    const heroSrc = getHeroAvatar(s.heroId || loadHeroAvatar().id).img;
+    const bImg = _imgCache[bossSrc] && _imgCache[bossSrc].complete ? _imgCache[bossSrc] : null;
+    const hImg = _imgCache[heroSrc] && _imgCache[heroSrc].complete ? _imgCache[heroSrc] : null;
+    return _drawStoryCard(s, bImg, hImg);
+  }
+
+  async function renderBossSlayerStoryAsync(stats) {
+    const s = stats || {};
+    const bossSrc = getBossArtPaths(s.bossKey || 'grammar').p2;
+    const heroSrc = getHeroAvatar(s.heroId || loadHeroAvatar().id).img;
+    const [bImg, hImg] = await Promise.all([_loadImageSafe(bossSrc), _loadImageSafe(heroSrc)]);
+    return _drawStoryCard(s, bImg, hImg);
+  }
+
   function exportBossSlayerCard(stats) {
-    const dataUrl = renderBossSlayerStoryDataUrl(stats);
-    if (!dataUrl) return '';
-    try {
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = `ielts-boss-slayer-v105-${Date.now()}.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    } catch (_) {}
-    return dataUrl;
+    renderBossSlayerStoryAsync(stats).then((dataUrl) => {
+      if (!dataUrl) return;
+      try {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `ielts-boss-slayer-v110-${Date.now()}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch (_) {}
+    });
+    return renderBossSlayerStoryDataUrl(stats);
   }
 
   window.IeltsBossVisualsV104 = {
-    version: '105.0',
+    version: '110.0',
     BOSS_PROFILES,
     DIFFICULTIES,
+    HERO_AVATARS,
+    CHEST_ART,
     getProfile,
     getDifficulty,
+    getHeroAvatar,
+    loadHeroAvatar,
+    saveHeroAvatar,
+    attachFoilTilt,
+    BOSS_ART_ASSETS,
+    SKILL_ICONS,
+    showBossEntranceSplash,
+    playUltimateCutIn,
+    animateHpDamage,
+    getBossArtPaths,
+    preloadBossArt,
+    preloadBossArtSmart,
+    getPreloadStats,
+    getBossArtHtml,
+    attachParallax,
     getBossSvg,
     getArenaBackdropSvg,
     renderArenaHtml,
     triggerCombatFx,
     createCanvasFx,
     BossSfx,
+    BossBgm,
     loadBadges,
     saveBadgeWin,
     loadSlayerStats,
     saveBossRushWin,
     getTierLabel,
     renderBossSlayerStoryDataUrl,
+    renderBossSlayerStoryAsync,
     exportBossSlayerCard
   };
 

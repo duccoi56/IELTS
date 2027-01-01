@@ -1283,7 +1283,7 @@ try {
   if (!api98) throw new Error('IeltsPolishV98 not exposed');
 
   const parsed = api98.parseBuildVersion(swSrc25);
-  if (parsed && parsed.startsWith('v105.0')) {
+  if (parsed && parsed.startsWith('v110.0')) {
     pass(`PWA Update Checker parses live sw.js BUILD_VERSION accurately (${parsed})`);
   } else {
     fail(`parseBuildVersion mismatch: ${parsed}`);
@@ -1637,6 +1637,212 @@ try {
   else fail('v105.0 Boss Arena UI wiring incomplete');
 } catch (e) {
   fail(`Suite 30 v105 verification error: ${e.message}`);
+}
+
+
+// ==================== 31. v106.0 SMART HYBRID VOCAB TTS (OPTION 1 — UK/US FAST LANE) ====================
+console.log('\n31. Checking v106.0 Smart Hybrid Vocab TTS (Dictionary MP3 + Local-First UK/US + Dual Prefetch)...');
+try {
+  const ttsSrc31 = fs.readFileSync(path.join(ROOT, 'assets/modules/tts-router-v92.js'), 'utf8');
+  const v98Src31 = fs.readFileSync(path.join(ROOT, 'assets/modules/v98-polish-audio-update.js'), 'utf8');
+  const lrSrc31 = fs.readFileSync(path.join(ROOT, 'assets/legacy-runtime.js'), 'utf8');
+
+  const store31 = {};
+  const sb31 = {
+    window: {}, globalThis: {}, console,
+    localStorage: {
+      getItem: k => (k in store31 ? store31[k] : null),
+      setItem: (k, v) => { store31[k] = String(v); }
+    },
+    setTimeout, clearTimeout, URL: { createObjectURL: () => '', revokeObjectURL: () => {} }
+  };
+  sb31.window = sb31; sb31.globalThis = sb31;
+  const ctx31 = vm.createContext(sb31);
+  vm.runInNewContext(ttsSrc31, ctx31);
+
+  const R = sb31.IeltsTtsRouterV92;
+  const shortOk = R && R.isShortVocabWord('ubiquitous') === true &&
+    R.isShortVocabWord('take decisive measures') === true &&
+    R.isShortVocabWord('Although the policy was costly, it reduced emissions.') === false &&
+    R.DICT_FAST_FAIL_MS === 1200;
+  if (shortOk) pass('v106.0 isShortVocabWord classifier & 1.2s Dictionary fast-fail budget verified');
+  else fail('v106.0 isShortVocabWord or DICT_FAST_FAIL_MS failed');
+
+  const mockVoices = [
+    { name: 'Google UK English Female', lang: 'en-GB', localService: false },
+    { name: 'Daniel (Local UK)', lang: 'en-GB', localService: true },
+    { name: 'Samantha (Local US)', lang: 'en-US', localService: true }
+  ];
+  const pickedGb = R && R.pickLocalFirstVoice('en-GB', mockVoices);
+  const pickedUs = R && R.pickLocalFirstVoice('en-US', mockVoices);
+  if (pickedGb && pickedGb.name === 'Daniel (Local UK)' && pickedUs && pickedUs.name === 'Samantha (Local US)') {
+    pass('v106.0 pickLocalFirstVoice prioritizes localService:true for en-GB (eliminates cloud UK lag)');
+  } else {
+    fail('v106.0 pickLocalFirstVoice failed to prioritize local UK voice');
+  }
+
+  const wired31 =
+    ttsSrc31.includes('api.dictionaryapi.dev') &&
+    ttsSrc31.includes("engine: 'dict-native'") &&
+    v98Src31.includes('altAccent') &&
+    v98Src31.includes('step <= 3') &&
+    lrSrc31.includes('pickLocalFirstVoice');
+  if (wired31) pass('v106.0 Native Dictionary MP3 Fast Lane, dual UK/US next-3-card prefetch & legacy speakText hook verified');
+  else fail('v106.0 Smart Hybrid TTS wiring incomplete');
+} catch (e) {
+  fail(`Suite 31 v106 verification error: ${e.message}`);
+}
+
+
+// ==================== 32. v107.0 HIGH-ART BOSS ARENA (STAGE 1: 12 2K WEBP ASSETS + 3-LAYER PARALLAX) ====================
+console.log('\n32. Checking v107.0 High-Art Boss Arena (8 Boss Sprites P1/P2 + 4 Arena Backdrops + Parallax)...');
+try {
+  const artDir32 = path.join(ROOT, 'assets/boss-art');
+  const expectedArt = [
+    'arena_grammar.webp', 'arena_vocab.webp', 'arena_reading.webp', 'arena_errors.webp',
+    'boss_grammar_p1.webp', 'boss_grammar_p2.webp',
+    'boss_vocab_p1.webp', 'boss_vocab_p2.webp',
+    'boss_reading_p1.webp', 'boss_reading_p2.webp',
+    'boss_errors_p1.webp', 'boss_errors_p2.webp'
+  ];
+  const missingArt = expectedArt.filter(fn => !fs.existsSync(path.join(artDir32, fn)) || fs.statSync(path.join(artDir32, fn)).size < 10000);
+  if (missingArt.length === 0) pass('All 12 High-Art WebP assets (4 Arenas + 4 Boss P1 + 4 Boss P2) exist & non-empty');
+  else fail(`Missing/corrupt High-Art assets: ${missingArt.join(', ')}`);
+
+  const sw32 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const allPrecached = expectedArt.every(fn => sw32.includes(`./assets/boss-art/${fn}`));
+  if (allPrecached) pass('All 12 High-Art Boss WebP assets precached in sw.js CORE_ASSETS');
+  else fail('Some High-Art Boss WebP assets missing from sw.js');
+
+  const bossSrc32 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-boss-visuals-v104.js'), 'utf8');
+  const sb32 = { window: {}, globalThis: {}, console, localStorage: { getItem: () => null, setItem: () => {} } };
+  sb32.window = sb32; sb32.globalThis = sb32;
+  vm.runInNewContext(bossSrc32, vm.createContext(sb32));
+  const V107 = sb32.IeltsBossArenaV105;
+  const artHtmlOk = V107 && ['grammar', 'vocab', 'reading', 'errors'].every(k => {
+    const p1 = V107.getBossArtHtml(k, 80, 'idle');
+    const p2 = V107.getBossArtHtml(k, 30, 'enraged');
+    const ar = V107.renderArenaHtml({ bossKey: k, hp: 30, maxHp: 100, shields: 3, combo: 2 });
+    return p1.includes(`boss_${k}_p1.webp`) && p2.includes(`boss_${k}_p2.webp`) && ar.includes(`arena_${k}.webp`) && ar.includes('v107-parallax-bg');
+  });
+  if (artHtmlOk && typeof V107.attachParallax === 'function' && typeof V107.preloadBossArt === 'function') {
+    pass('v107.0 3-Layer Parallax renderer, P1->P2 artwork swap & preloader verified');
+  } else {
+    fail('v107.0 High-Art renderer check failed');
+  }
+} catch (e) {
+  fail(`Suite 32 v107 verification error: ${e.message}`);
+}
+
+
+// ==================== 33. v108.0 STAGE 2: CINEMATIC ENTRANCE, ULTIMATE CUT-IN, DELAYED HP TRAIL & SKILL ICONS ====================
+console.log('\n33. Checking v108.0 Stage 2 (Boss Entrance Splash, Ultimate Cut-in, Delayed HP Trail & 3 Skill Icons)...');
+try {
+  const artDir33 = path.join(ROOT, 'assets/boss-art');
+  const skillFiles = ['skill_ultimate.webp', 'skill_purge.webp', 'skill_freeze.webp'];
+  const okIcons = skillFiles.every(fn => fs.existsSync(path.join(artDir33, fn)) && fs.statSync(path.join(artDir33, fn)).size > 2000);
+  if (okIcons) pass('All 3 hand-painted RPG skill medallion WebP icons exist & valid');
+  else fail('Missing RPG skill medallion icons');
+
+  const sw33 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  if (skillFiles.every(fn => sw33.includes(`./assets/boss-art/${fn}`))) pass('All 3 skill medallion icons precached in sw.js');
+  else fail('Skill medallion icons missing from sw.js');
+
+  const bossSrc33 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-boss-visuals-v104.js'), 'utf8');
+  const arcSrc33 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-skill-arcade-v101.js'), 'utf8');
+  const cssSrc33 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const wired33 =
+    bossSrc33.includes('showBossEntranceSplash') &&
+    bossSrc33.includes('playUltimateCutIn') &&
+    bossSrc33.includes('animateHpDamage') &&
+    bossSrc33.includes('v108HpTrail') &&
+    arcSrc33.includes('showBossEntranceSplash') &&
+    arcSrc33.includes('playUltimateCutIn') &&
+    arcSrc33.includes('skill_ultimate.webp') &&
+    cssSrc33.includes('.v108-entrance-splash') &&
+    cssSrc33.includes('.v108-ult-cutin') &&
+    cssSrc33.includes('.v108-hp-trail');
+  if (wired33) pass('v108.0 Boss Entrance Splash, Ultimate Cut-in + 80ms Hit-Stop, Delayed White HP Bar & CSS verified');
+  else fail('v108.0 Stage 2 wiring incomplete');
+} catch (e) {
+  fail(`Suite 33 v108 verification error: ${e.message}`);
+}
+
+// ==================== 34. v109.0 STAGE 3: 4 HERO AVATARS, SHIELD RING, 2-STATE HIGH-ART CHEST & 3D FOIL CARD ====================
+console.log('\n34. Checking v109.0 Stage 3 (4 Scholar Hero Avatars, Energy Shield Ring, High-Art Chest & 3D Foil Card)...');
+try {
+  const artDir34 = path.join(ROOT, 'assets/boss-art');
+  const stage3Files = [
+    'avatar_mage.webp', 'avatar_blade.webp', 'avatar_ranger.webp', 'avatar_champion.webp',
+    'chest_closed.webp', 'chest_open.webp'
+  ];
+  const allExist34 = stage3Files.every(fn => fs.existsSync(path.join(artDir34, fn)) && fs.statSync(path.join(artDir34, fn)).size > 5000);
+  if (allExist34) pass('All 6 Stage 3 WebP assets (4 Hero Avatars + 2 Chest states) exist & valid');
+  else fail('Missing Stage 3 WebP assets in assets/boss-art/');
+
+  const sw34 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  if (stage3Files.every(fn => sw34.includes(`./assets/boss-art/${fn}`))) pass('All 6 Stage 3 WebP assets precached in sw.js');
+  else fail('Stage 3 WebP assets missing from sw.js');
+
+  const bossSrc34 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-boss-visuals-v104.js'), 'utf8');
+  const arcSrc34 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-skill-arcade-v101.js'), 'utf8');
+  const cssSrc34 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const store34 = {};
+  const sb34 = { window: {}, globalThis: {}, console, localStorage: { getItem: k => store34[k] || null, setItem: (k, v) => { store34[k] = String(v); } } };
+  sb34.window = sb34; sb34.globalThis = sb34;
+  vm.runInNewContext(bossSrc34, vm.createContext(sb34));
+  const V109 = sb34.IeltsBossArenaV105;
+  const savedHero = V109 && V109.saveHeroAvatar ? V109.saveHeroAvatar('champion') : null;
+  const loadedHero = V109 && V109.loadHeroAvatar ? V109.loadHeroAvatar() : null;
+  const arenaWithHero = V109 && V109.renderArenaHtml ? V109.renderArenaHtml({ bossKey: 'vocab', heroId: 'champion', hp: 80, maxHp: 100, shields: 3 }) : '';
+  const wired34 =
+    V109 && parseFloat(V109.version) >= 109 &&
+    Array.isArray(V109.HERO_AVATARS) && V109.HERO_AVATARS.length === 4 &&
+    V109.CHEST_ART && V109.CHEST_ART.closed.includes('chest_closed.webp') && V109.CHEST_ART.open.includes('chest_open.webp') &&
+    savedHero && loadedHero && loadedHero.id === 'champion' &&
+    arenaWithHero.includes('v109-hero-badge') && arenaWithHero.includes('avatar_champion.webp') &&
+    typeof V109.attachFoilTilt === 'function' && typeof V109.renderBossSlayerStoryAsync === 'function' &&
+    arcSrc34.includes('v109-avatar-strip') && arcSrc34.includes('v109-foil-card') && arcSrc34.includes('v109-chest-img') &&
+    cssSrc34.includes('.v109-hero-shield-ring') && cssSrc34.includes('.v109-foil-card') && cssSrc34.includes('.v109-chest-img');
+  if (wired34) pass('v109.0 Hero Avatar switcher + Energy Shield Ring + 2-State Chest + 3D Foil Finisher Card + Story Exporter verified');
+  else fail('v109.0 Stage 3 wiring incomplete');
+} catch (e) {
+  fail(`Suite 34 v109 verification error: ${e.message}`);
+}
+
+// ==================== 35. v110.0 STAGE 4: DYNAMIC 2-TIER BATTLE BGM, VOLUME/MUTE & SMART PRELOADER ====================
+console.log('\n35. Checking v110.0 Stage 4 (Dynamic 2-Tier Battle BGM, Volume/Mute Controls & Smart Asset Preloader)...');
+try {
+  const bossSrc35 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-boss-visuals-v104.js'), 'utf8');
+  const arcSrc35 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-skill-arcade-v101.js'), 'utf8');
+  const cssSrc35 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const store35 = {};
+  const sb35 = {
+    window: {}, globalThis: {}, console, setInterval, clearInterval, setTimeout,
+    localStorage: { getItem: k => (k in store35 ? store35[k] : null), setItem: (k, v) => { store35[k] = String(v); } }
+  };
+  sb35.window = sb35; sb35.globalThis = sb35;
+  vm.runInNewContext(bossSrc35, vm.createContext(sb35));
+  const V110 = sb35.IeltsBossArenaV105;
+  const bgm = V110 && V110.BossBgm;
+  const volSet = bgm && bgm.setVolume(0.75) === 0.75 && bgm.getVolume() === 0.75;
+  const muteToggled = bgm && bgm.setMuted(true) === true && bgm.isMuted() === true && bgm.setMuted(false) === false;
+  const st1 = bgm && bgm.start('vocab', 1);
+  const p2 = bgm && bgm.setPhase(2);
+  if (bgm) bgm.stop();
+  const preloadStats = V110 && typeof V110.getPreloadStats === 'function' ? V110.getPreloadStats() : null;
+
+  const wired35 =
+    V110 && V110.version === '110.0' &&
+    volSet && muteToggled && st1 && st1.bossKey === 'vocab' && p2 === 2 &&
+    preloadStats && preloadStats.total === 21 &&
+    typeof V110.preloadBossArtSmart === 'function' &&
+    arcSrc35.includes('v110BgmToggle') && arcSrc35.includes('v110BgmVol') && arcSrc35.includes('preloadBossArtSmart') &&
+    cssSrc35.includes('.v110-bgm-ctrl') && cssSrc35.includes('.v110-eq-bars');
+  if (wired35) pass('v110.0 Dynamic 2-Tier Battle BGM (Phase 1->2), Volume/Mute persistence, Smart Preloader (21 assets) & CSS verified');
+  else fail('v110.0 Stage 4 verification incomplete');
+} catch (e) {
+  fail(`Suite 35 v110 verification error: ${e.message}`);
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

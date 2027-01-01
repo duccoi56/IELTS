@@ -10113,3 +10113,820 @@ body.dark-mode .v105-sk-cost,
     min-height: 88px !important;
   }
 }
+
+/* ==========================================================================
+ * v107.0 HIGH-ART BOSS ARENA (2K BACKDROPS + TRANSPARENT SPRITES + 3-LAYER PARALLAX)
+ * ========================================================================== */
+.v105-boss-arena {
+  --px: 0px;
+  --py: 0px;
+}
+.v107-parallax-bg {
+  overflow: hidden;
+}
+.v107-arena-img {
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  object-position: center 58%;
+  position: absolute;
+  top: -4%;
+  left: -4%;
+  transform: translate3d(var(--px), var(--py), 0) scale(1.03);
+  transition: transform 0.22s ease-out, filter 0.45s ease;
+  filter: brightness(0.78) saturate(1.12);
+}
+.v105-boss-arena.is-phase2 .v107-arena-img {
+  filter: brightness(0.68) contrast(1.16) saturate(1.32) hue-rotate(-6deg);
+}
+.v105-boss-arena.is-frozen .v107-arena-img {
+  filter: brightness(0.8) saturate(0.85) hue-rotate(15deg);
+}
+.v105-boss-arena.is-p2-flash::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.85), rgba(239, 68, 68, 0.45), transparent 72%);
+  pointer-events: none;
+  animation: v107FlashOut 0.65s ease-out forwards;
+}
+@keyframes v107FlashOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.v107-arena-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 13, 24, 0.66) 0%,
+    rgba(9, 13, 24, 0.14) 34%,
+    rgba(9, 13, 24, 0.16) 66%,
+    rgba(9, 13, 24, 0.78) 100%
+  );
+  pointer-events: none;
+}
+.v105-boss-arena.is-phase2 .v107-arena-vignette {
+  background: radial-gradient(circle at 50% 48%, rgba(239, 68, 68, 0.08) 25%, rgba(127, 29, 29, 0.56) 100%),
+    linear-gradient(180deg, rgba(15, 7, 14, 0.72) 0%, rgba(15, 7, 14, 0.12) 38%, rgba(15, 7, 14, 0.82) 100%);
+}
+
+/* High-Art Boss Figure (Counter-Parallax Depth + Crisp Drop Shadow) */
+.v105-boss-arena .v104-boss-stage-center {
+  min-height: 158px !important;
+  margin: -4px 0 2px !important;
+}
+.v107-boss-art-wrap {
+  position: relative;
+  width: 176px;
+  height: 158px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate3d(calc(var(--px) * -0.45), calc(var(--py) * -0.45), 0);
+  transition: transform 0.22s ease-out;
+}
+.v107-boss-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 12px var(--boss-glow, rgba(245, 158, 11, 0.4)));
+  animation: v107BossFloat 3.2s ease-in-out infinite;
+  user-select: none;
+  pointer-events: none;
+}
+.v107-boss-art-wrap.is-phase2 .v107-boss-art-img {
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 20px rgba(239, 68, 68, 0.68));
+  animation: v107BossFloat 2.1s ease-in-out infinite;
+}
+.v107-boss-art-wrap.is-state-stagger .v107-boss-art-img {
+  animation: v105Stagger 0.36s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.85)) brightness(1.16);
+}
+.v107-boss-art-wrap.is-state-charge .v107-boss-art-img {
+  animation: v105Charge 0.32s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 22px rgba(249, 115, 22, 0.85)) brightness(1.1);
+}
+.v107-boss-art-wrap.is-state-defeated .v107-boss-art-img {
+  opacity: 0.25;
+  filter: grayscale(0.85) blur(1.5px);
+  transform: translateY(10px) scale(0.92);
+  transition: all 0.55s ease;
+}
+.v107-boss-ground-shadow {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 112px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0) 72%);
+  z-index: 1;
+}
+.v107-stagger-orbit {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  gap: 10px;
+  color: #fde047;
+  font-size: 16px;
+  text-shadow: 0 0 8px rgba(250, 204, 21, 0.95), 0 2px 4px rgba(0, 0, 0, 0.8);
+  animation: v105Stagger 0.45s ease-in-out infinite alternate;
+}
+.v107-charge-aura {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 2.5px dashed rgba(249, 115, 22, 0.85);
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.45);
+  z-index: 1;
+  animation: v105Spin 2.4s linear infinite;
+}
+@keyframes v107BossFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-6px) scale(1.015); }
+}
+@media (max-width: 520px) {
+  .v105-boss-arena .v104-boss-stage-center {
+    min-height: 132px !important;
+  }
+  .v107-boss-art-wrap {
+    width: 146px;
+    height: 132px;
+  }
+}
+
+/* ==========================================================================
+ * v108.0 GIAI ĐOẠN 2: CINEMATIC ENTRANCE SPLASH, ULTIMATE CUT-IN & RPG HUD
+ * ========================================================================== */
+/* Fighting-Game Carved Gold Metal HP Frame + Delayed White Damage Trail */
+.v108-hp-frame {
+  height: 13px !important;
+  border-radius: 999px !important;
+  background: rgba(9, 13, 24, 0.85) !important;
+  border: 1.5px solid rgba(251, 191, 36, 0.58) !important;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7), 0 0 10px rgba(245, 158, 11, 0.22);
+  overflow: hidden;
+  position: relative;
+}
+.v108-hp-trail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, #fef9c3, #ffffff);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+  z-index: 1;
+  border-radius: 999px;
+}
+.v108-hp-fill-shimmer {
+  position: relative;
+  z-index: 2;
+  transition: width 0.2s ease-out !important;
+  overflow: hidden;
+}
+.v108-hp-fill-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: v108Shimmer 2.4s ease-in-out infinite;
+}
+@keyframes v108Shimmer {
+  0% { left: -60%; }
+  100% { left: 130%; }
+}
+
+/* Hand-Painted RPG Skill Medallion Icons */
+.v108-skill-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  object-fit: cover;
+  border: 1.5px solid rgba(251, 191, 36, 0.65);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+  flex-shrink: 0;
+}
+.v105-skill-btn.is-ult:not(:disabled) .v108-skill-ico {
+  border-color: #fde047;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
+}
+.v105-skill-btn.is-purge:not(:disabled) .v108-skill-ico {
+  border-color: #a78bfa;
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.65);
+}
+.v105-skill-btn.is-freeze:not(:disabled) .v108-skill-ico {
+  border-color: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+}
+
+/* Boss Entrance Splash (1.15s Diagonal Cinematic Intro) */
+.v108-entrance-splash {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.72), rgba(2, 6, 23, 0.94));
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  animation: v108FadeIn 0.2s ease-out;
+}
+.v108-entrance-splash.is-out {
+  opacity: 0;
+  transition: opacity 0.22s ease-out;
+  pointer-events: none;
+}
+.v108-entrance-slash {
+  position: relative;
+  width: 106%;
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.95), rgba(180, 83, 9, 0.42), rgba(15, 23, 42, 0.95));
+  border-top: 2px solid #facc15;
+  border-bottom: 2px solid #facc15;
+  box-shadow: 0 0 36px rgba(250, 204, 21, 0.32);
+  transform: skewY(-2.5deg);
+  animation: v108SlashIn 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.v108-entrance-portrait {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  transform: skewY(2.5deg) scale(1.1);
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 14px rgba(250, 204, 21, 0.5));
+  flex-shrink: 0;
+}
+.v108-entrance-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transform: skewY(2.5deg);
+  text-align: left;
+}
+.v108-entrance-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #fde047;
+}
+.v108-entrance-name {
+  font-size: 22px;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+.v108-entrance-en {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #cbd5e1;
+}
+.v108-entrance-skip {
+  position: absolute;
+  right: 26px;
+  bottom: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(254, 240, 138, 0.78);
+  transform: skewY(2.5deg);
+}
+
+/* Ultimate Cut-in Banner + 80ms Hit-Stop Freeze */
+.v105-boss-arena.is-hitstop .v107-boss-art-img,
+.v105-boss-arena.is-hitstop .v107-arena-img {
+  animation-play-state: paused !important;
+  filter: brightness(1.55) contrast(1.25) !important;
+}
+.v105-boss-arena.is-ult-darken .v107-arena-vignette {
+  background: rgba(2, 6, 23, 0.72) !important;
+}
+.v108-ult-cutin {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.v108-ult-cutin.is-out {
+  opacity: 0;
+  transform: scale(1.06);
+  transition: all 0.24s ease-out;
+}
+.v108-ult-ribbon {
+  width: 108%;
+  padding: 11px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: linear-gradient(90deg, rgba(127, 29, 29, 0.94), rgba(217, 119, 6, 0.95), rgba(88, 28, 135, 0.94));
+  border-top: 2.5px solid #fef08a;
+  border-bottom: 2.5px solid #fef08a;
+  box-shadow: 0 0 40px rgba(250, 204, 21, 0.75);
+  transform: skewY(-4deg);
+  animation: v108SlashIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.v108-ult-ico {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  border: 2px solid #fef08a;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.9);
+  transform: skewY(4deg);
+}
+.v108-ult-text {
+  display: flex;
+  flex-direction: column;
+  transform: skewY(4deg);
+  text-align: left;
+}
+.v108-ult-text strong {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #fef08a;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+.v108-ult-text small {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.06em;
+}
+@keyframes v108FadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes v108SlashIn {
+  from { opacity: 0; transform: translateX(-48px) skewY(-3deg) scale(1.06); }
+  to { opacity: 1; transform: translateX(0) skewY(-2.5deg) scale(1); }
+}
+@media (max-width: 520px) {
+  .v108-entrance-portrait { width: 72px; height: 72px; }
+  .v108-entrance-name { font-size: 17px; }
+  .v108-ult-text strong { font-size: 14px; }
+  .v108-skill-ico { width: 26px; height: 26px; }
+}
+
+/* ==================== v109.0 STAGE 3: SCHOLAR HERO AVATARS, 2-STATE HIGH-ART CHEST & 3D FOIL CARD ==================== */
+.v109-avatar-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.v109-avatar-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted, #64748b);
+  margin-right: 2px;
+}
+.v109-avatar-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 3px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(148, 163, 184, 0.32);
+  background: rgba(255, 255, 255, 0.72);
+  color: #1e293b;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+[data-theme="dark"] .v109-avatar-chip,
+.dark .v109-avatar-chip {
+  background: rgba(15, 23, 42, 0.78);
+  color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+.v109-avatar-chip img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(250, 204, 21, 0.45);
+}
+.v109-avatar-chip:hover {
+  transform: translateY(-1px);
+  border-color: #f59e0b;
+}
+.v109-avatar-chip.is-active {
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.96), rgba(253, 230, 138, 0.92));
+  border-color: #f59e0b;
+  color: #78350f;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+}
+[data-theme="dark"] .v109-avatar-chip.is-active,
+.dark .v109-avatar-chip.is-active {
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.9), rgba(180, 83, 9, 0.85));
+  color: #fef08a;
+  border-color: #fde047;
+}
+
+/* In-Arena Hero Portrait + Animated Energy Shield Ring */
+.v104-boss-stage-center {
+  position: relative;
+}
+.v109-hero-badge {
+  position: absolute;
+  left: 10px;
+  bottom: 4px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+.v109-hero-ring-wrap {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.v109-hero-shield-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2.5px solid var(--hero-accent, #10b981);
+  box-shadow: 0 0 14px var(--hero-accent, #10b981), inset 0 0 10px rgba(255, 255, 255, 0.25);
+  background: conic-gradient(from 0deg, transparent 0%, var(--hero-accent, #10b981) 30%, transparent 60%, #fde047 85%, transparent 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  animation: v109ShieldSpin 5.5s linear infinite;
+}
+.v109-hero-badge.is-low .v109-hero-shield-ring {
+  border-color: #ef4444;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.85);
+}
+.v109-hero-avatar-img {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fef08a;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  background: #0f172a;
+}
+.v109-hero-shield-pip {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid #38bdf8;
+  color: #e0f2fe;
+  font-size: 10px;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.v109-hero-name {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #fef3c7;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  white-space: nowrap;
+}
+.v109-hero-badge.is-shield-crack {
+  animation: v109ShieldCrack 0.52s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.v109-hero-badge.is-shield-crack .v109-hero-shield-ring {
+  border-color: #ef4444;
+  box-shadow: 0 0 24px #ef4444;
+}
+@keyframes v109ShieldSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes v109ShieldCrack {
+  0%, 100% { transform: translateX(0) scale(1); filter: none; }
+  20% { transform: translateX(-6px) scale(0.92); filter: drop-shadow(0 0 12px #ef4444) brightness(1.35); }
+  45% { transform: translateX(6px) scale(0.95); filter: drop-shadow(0 0 16px #f43f5e); }
+  70% { transform: translateX(-4px); }
+}
+
+/* High-Art 2-State Victory Loot Chest */
+.v109-chest-stage {
+  margin: 12px auto;
+}
+.v109-chest-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 14px;
+  border-radius: 18px;
+  border: 2px solid rgba(250, 204, 21, 0.58);
+  background: radial-gradient(circle at 50% 35%, rgba(250, 204, 21, 0.2), rgba(15, 23, 42, 0.92) 72%);
+  color: #fefce8;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.35), 0 0 22px rgba(250, 204, 21, 0.25);
+}
+.v109-chest-btn:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.45), 0 0 32px rgba(250, 204, 21, 0.48);
+}
+.v109-chest-btn strong {
+  font-size: 15px;
+  color: #fde047;
+}
+.v109-chest-btn small {
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.v109-chest-visual-wrap,
+.v109-chest-opened-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 154px;
+  height: 146px;
+  margin: 0 auto 4px;
+}
+.v109-chest-aura {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.52) 0%, rgba(16, 185, 129, 0.2) 52%, transparent 72%);
+  animation: v109ChestPulse 2s ease-in-out infinite;
+}
+.v109-chest-burst-glow {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.65) 0%, rgba(16, 185, 129, 0.32) 48%, transparent 74%);
+  animation: v109ChestPulse 2.4s ease-in-out infinite;
+}
+.v109-chest-img {
+  position: relative;
+  z-index: 2;
+  width: 142px;
+  height: 142px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+}
+.v109-chest-img.is-closed {
+  animation: v109ChestWobble 2.2s ease-in-out infinite;
+}
+.v109-chest-img.is-open {
+  width: 156px;
+  height: 156px;
+  animation: v109ChestBurstIn 0.48s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes v109ChestPulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.72; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+@keyframes v109ChestWobble {
+  0%, 72%, 100% { transform: rotate(0deg) scale(1); }
+  78% { transform: rotate(-4deg) scale(1.04); }
+  84% { transform: rotate(4deg) scale(1.05); }
+  90% { transform: rotate(-2.5deg) scale(1.02); }
+}
+@keyframes v109ChestBurstIn {
+  0% { transform: scale(0.65) translateY(12px); opacity: 0; }
+  65% { transform: scale(1.08) translateY(-4px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* 3D Holographic Foil Finisher Card */
+.v109-foil-card {
+  position: relative;
+  overflow: hidden;
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 50%;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.14s ease-out, box-shadow 0.2s ease;
+  transform-style: preserve-3d;
+  border-radius: 16px;
+  border: 2px solid rgba(250, 204, 21, 0.75) !important;
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 42%, #0f172a 100%) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 12px 30px rgba(30, 27, 75, 0.42), inset 0 0 0 1px rgba(254, 240, 138, 0.28);
+  padding: 14px 16px !important;
+  text-align: left;
+}
+.v109-foil-card.is-tilting {
+  box-shadow: 0 18px 38px rgba(79, 70, 229, 0.45), 0 0 24px rgba(250, 204, 21, 0.35);
+}
+.v109-foil-sheen {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--gx) var(--gy),
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(250, 204, 21, 0.24) 18%,
+    rgba(56, 189, 248, 0.22) 36%,
+    rgba(192, 132, 252, 0.2) 54%,
+    transparent 74%);
+  mix-blend-mode: screen;
+  opacity: 0.72;
+  transition: opacity 0.2s ease;
+}
+.v109-foil-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #fde047 !important;
+  margin-bottom: 6px;
+}
+.v109-foil-rarity {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #fde047, #34d399);
+  color: #0f172a;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+.v109-foil-txt {
+  position: relative;
+  z-index: 2;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #ffffff !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  margin-bottom: 8px;
+}
+.v109-foil-meta {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #c7d2fe;
+  margin-bottom: 10px;
+}
+.v109-foil-hero-mini {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #fde047;
+}
+.v109-foil-card .v105-finisher-save-btn {
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 520px) {
+  .v109-hero-badge { left: 4px; bottom: 2px; }
+  .v109-hero-ring-wrap { width: 50px; height: 50px; }
+  .v109-hero-avatar-img { width: 44px; height: 44px; }
+  .v109-hero-name { font-size: 9px; padding: 1px 5px; }
+  .v109-avatar-chip { padding: 2px 7px 2px 2px; font-size: 11px; }
+  .v109-avatar-chip img { width: 20px; height: 20px; }
+  .v109-chest-visual-wrap, .v109-chest-opened-hero { width: 132px; height: 126px; }
+  .v109-chest-img { width: 122px; height: 122px; }
+  .v109-chest-img.is-open { width: 134px; height: 134px; }
+}
+
+/* ==================== v110.0 STAGE 4: DYNAMIC 2-TIER BGM CONTROLS & DARK POLISH ==================== */
+.v110-audio-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.v110-bgm-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 6px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(99, 102, 241, 0.32);
+  background: rgba(238, 242, 255, 0.86);
+  color: #312e81;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+[data-theme="dark"] .v110-bgm-ctrl,
+.dark .v110-bgm-ctrl {
+  background: rgba(30, 27, 75, 0.86);
+  color: #e0e7ff;
+  border-color: rgba(129, 140, 248, 0.38);
+}
+.v110-bgm-ctrl.is-phase2:not(.is-muted) {
+  border-color: #f43f5e;
+  background: linear-gradient(135deg, rgba(255, 228, 230, 0.94), rgba(254, 215, 170, 0.9));
+  color: #9f1239;
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.32);
+}
+[data-theme="dark"] .v110-bgm-ctrl.is-phase2:not(.is-muted),
+.dark .v110-bgm-ctrl.is-phase2:not(.is-muted) {
+  background: linear-gradient(135deg, rgba(136, 19, 55, 0.92), rgba(154, 52, 18, 0.88));
+  color: #fecdd3;
+  border-color: #fb7185;
+}
+.v110-bgm-ctrl.is-muted {
+  opacity: 0.72;
+}
+.v110-bgm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 2px 2px;
+  white-space: nowrap;
+}
+.v110-eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  width: 12px;
+}
+.v110-eq-bars i {
+  display: block;
+  width: 2.5px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.v110-bgm-ctrl.is-playing .v110-eq-bars i:nth-child(1) {
+  animation: v110EqBounce 0.65s ease-in-out infinite;
+}
+.v110-bgm-ctrl.is-playing .v110-eq-bars i:nth-child(2) {
+  animation: v110EqBounce 0.52s ease-in-out 0.14s infinite;
+}
+.v110-bgm-ctrl.is-playing .v110-eq-bars i:nth-child(3) {
+  animation: v110EqBounce 0.72s ease-in-out 0.28s infinite;
+}
+.v110-bgm-ctrl.is-playing.is-phase2 .v110-eq-bars i {
+  animation-duration: 0.34s;
+}
+.v110-bgm-ctrl.is-muted .v110-eq-bars i {
+  height: 3px;
+  opacity: 0.45;
+}
+.v110-bgm-slider {
+  width: 56px;
+  height: 4px;
+  accent-color: #6366f1;
+  cursor: pointer;
+}
+.v110-bgm-ctrl.is-phase2 .v110-bgm-slider {
+  accent-color: #e11d48;
+}
+@keyframes v110EqBounce {
+  0%, 100% { height: 3px; }
+  50% { height: 12px; }
+}
+/* Dark-mode Boss Rush pill contrast polish */
+[data-theme="dark"] .v105-rush-tab,
+.dark .v105-rush-tab {
+  background: linear-gradient(135deg, #78350f, #92400e) !important;
+  color: #fef08a !important;
+  border-color: #f59e0b !important;
+}
+@media (max-width: 520px) {
+  .v110-bgm-slider { width: 46px; }
+  .v110-bgm-btn { font-size: 11px; }
+}
