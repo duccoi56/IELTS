@@ -1726,12 +1726,19 @@
     const curBand = getCurrentOverallBand(state);
     const milestone = getLifeMilestone(curBand);
     const pack = THEME_PACKS.find(t => t.id === getActiveThemePackId()) || THEME_PACKS[0];
+    const bandSpan = Math.max(0.5, (milestone.maxBand || 9) - (milestone.minBand || 0));
+    const bandPct = Math.max(8, Math.min(100, Math.round(((curBand - (milestone.minBand || 0)) / bandSpan) * 100)));
 
     sec.innerHTML =
       '<div class="v95-hub-top">' +
         '<div class="v95-hub-title-wrap">' +
           `<span class="v95-hub-milestone">${milestone.badge} ${escapeHtml(milestone.title)}</span>` +
           `<span class="v95-hub-next">→ ${escapeHtml(milestone.nextLabel)}</span>` +
+          '<div class="v99-band-track-wrap">' +
+            `<span class="v99-band-chip">Band ${Number(curBand || 0).toFixed(1)}</span>` +
+            `<div class="v99-band-track"><div class="v99-band-fill" style="width:${bandPct}%"></div></div>` +
+            `<span class="v99-band-pct">${bandPct}%</span>` +
+          '</div>' +
         '</div>' +
         '<div class="v95-hub-pills">' +
           `<button type="button" id="v95OpenBossBtn" class="v95-pill-btn" title="Diệt Boss Sổ lỗi sai">👾 Boss${openErrCount > 0 ? ' (' + openErrCount + ')' : ''}</button>` +

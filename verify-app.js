@@ -1254,7 +1254,7 @@ try {
 }
 
 
-console.log('\n25. Checking v98.0 Hub Relocation, Vocab Audio Readiness & Settings Update Checker...');
+console.log('\n25. Checking v99.0 Bug-Free Vocab TTS Sync, Visual Craft & Settings Update Checker...');
 try {
   const idxSrc25 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const swSrc25 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
@@ -1283,13 +1283,25 @@ try {
   if (!api98) throw new Error('IeltsPolishV98 not exposed');
 
   const parsed = api98.parseBuildVersion(swSrc25);
-  if (parsed && parsed.startsWith('v98.0')) {
+  if (parsed && parsed.startsWith('v99.0')) {
     pass(`PWA Update Checker parses live sw.js BUILD_VERSION accurately (${parsed})`);
   } else {
     fail(`parseBuildVersion mismatch: ${parsed}`);
   }
+
+  // v99.0 Vocab Pronunciation Anti-Duplicate & Real-Event Sync Audit
+  const ttsSrc25 = fs.readFileSync(path.join(ROOT, 'assets/modules/tts-router-v92.js'), 'utf8');
+  const hasRealTtsSync = ttsSrc25.includes('ielts-tts-state') && ttsSrc25.includes('isPlaying');
+  const listensRealTts = v98Src25.includes("addEventListener('ielts-tts-state'");
+  const noDuplicateSpeak = !v98Src25.includes('speechSynthesis.speak(');
+  const hasV99Visual = cssSrc25.includes('v99-band-track-wrap') && cssSrc25.includes('v99ModalIn');
+  if (hasRealTtsSync && listensRealTts && noDuplicateSpeak && hasV99Visual) {
+    pass('v99.0 Vocab TTS real-event sync (0 duplicate speechSynthesis calls) & flagship CSS verified');
+  } else {
+    fail(`v99.0 TTS/Visual audit failed: sync=${hasRealTtsSync}, listen=${listensRealTts}, noDup=${noDuplicateSpeak}, css=${hasV99Visual}`);
+  }
 } catch (e) {
-  fail(`Suite 25 v98 verification error: ${e.message}`);
+  fail(`Suite 25 v99 verification error: ${e.message}`);
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

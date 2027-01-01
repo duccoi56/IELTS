@@ -1,19 +1,20 @@
 /**
- * IELTS Mastery Studio v98.0 — Polish, Audio Readiness & PWA Update Center
- *   1. Always-accessible Header Quick Launcher + Settings Grid for Arcade, Theme, Roleplay & Focus
- *   2. Vocab Pronunciation Prefetch, <700ms Fast-Start Fallback, "Phát âm sẵn sàng" Pill & 3-Bar Equalizer Waveform
- *   3. Modern "Kiểm tra cập nhật" Version Card inside top-right Settings (#headerUtilityMenu) + Gear alert dot
+ * IELTS Mastery Studio v99.0 — Visual Craft, Bug-Free Audio Readiness & PWA Update Center
+ *   1. Real-time Vocab Pronunciation Sync (listens to ielts-tts-state from tts-router-v92.js — ZERO duplicate speech!)
+ *   2. Smart Flashcard Prefetch + Glowing "Phát âm sẵn sàng" Pill & 3-Bar Equalizer Waveform
+ *   3. Flagship "Kiểm tra cập nhật" Card inside top-right Settings (#headerUtilityMenu) + Gear alert dot
+ *   4. Always-visible Header Quick Arcade Pill + Settings 8-Feature Launch Grid
  */
 (function initV98PolishAudioUpdate() {
   'use strict';
 
   if (window.IeltsPolishV98) return;
 
-  const APP_VERSION = 'v98.0';
+  const APP_VERSION = 'v99.0';
   const LAST_CHECK_LS = 'ielts_v98_last_update_check';
 
   let _audioState = 'ready'; // 'loading' | 'ready' | 'playing'
-  let _playingTimer = null;
+  let _failsafeTimer = null;
   let _lastPrefetchedWord = '';
   let _updateState = { status: 'latest', remoteBuild: '', checkedAt: '', waitingWorker: null };
 
@@ -21,7 +22,7 @@
     try {
       if (typeof window.showToast === 'function') { window.showToast(msg, type || 'info'); return; }
     } catch (_) {}
-    console.log('[v98]', msg);
+    console.log('[v99]', msg);
   }
 
   function closeHeaderUtilityMenu() {
@@ -38,7 +39,14 @@
     return (sel && sel.value) || 'en-GB';
   }
 
-  // ==================== 1. VOCAB PRONUNCIATION READINESS & WAVEFORM ====================
+  // ==================== 1. BUG-FREE VOCAB PRONUNCIATION READINESS ====================
+  function clearFailsafe() {
+    if (_failsafeTimer) {
+      clearTimeout(_failsafeTimer);
+      _failsafeTimer = null;
+    }
+  }
+
   function setVocabAudioUiState(state, detailText) {
     _audioState = state;
     if (typeof document === 'undefined') return;
@@ -49,7 +57,7 @@
     if (state === 'loading') {
       pill.innerHTML =
         '<span class="v98-spinner" aria-hidden="true"></span>' +
-        `<span>${detailText || 'Đang chuẩn bị giọng...'}</span>`;
+        `<span>${detailText || 'Đang chuẩn bị giọng HD...'}</span>`;
     } else if (state === 'playing') {
       pill.innerHTML =
         '<span class="v98-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>' +
@@ -69,7 +77,6 @@
     const router = window.IeltsTtsRouterV92;
     const accent = getActiveLangAccent();
 
-    // Warm Web Speech voices list early so fallback has 0ms voice lookup
     try {
       if (typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.getVoices) {
         window.speechSynthesis.getVoices();
@@ -90,35 +97,21 @@
     }
   }
 
-  function triggerSpeakFeedback(wordText) {
-    if (_playingTimer) clearTimeout(_playingTimer);
-    setVocabAudioUiState('playing', 'Đang phát âm...');
+  function onRealTtsStateEvent(ev) {
+    const detail = (ev && ev.detail) || {};
+    const st = detail.state || 'ready';
+    const engineTag = detail.engine && detail.engine !== 'system' ? 'HD' : '';
+    clearFailsafe();
 
-    // Fast-start safety: if browser speechSynthesis is idle & no audio started within 700ms on a single word,
-    // keep UX snappy with instant Web Speech fallback while Neural TTS caches in background.
-    const cleanWord = String(wordText || '').trim();
-    const isShortWord = cleanWord.length > 0 && cleanWord.length <= 42 && !cleanWord.includes('.');
-    if (isShortWord && typeof window !== 'undefined' && window.speechSynthesis) {
-      setTimeout(() => {
-        try {
-          const router = window.IeltsTtsRouterV92;
-          const alreadyPlaying =
-            window.speechSynthesis.speaking ||
-            (router && typeof router.isPlaying === 'function' && router.isPlaying());
-          if (!alreadyPlaying && _audioState === 'playing') {
-            const u = new SpeechSynthesisUtterance(cleanWord);
-            u.lang = getActiveLangAccent();
-            u.rate = 0.96;
-            window.speechSynthesis.speak(u);
-          }
-        } catch (_) {}
-      }, 700);
-    }
-
-    const estMs = Math.min(4200, Math.max(1100, cleanWord.length * 75));
-    _playingTimer = setTimeout(() => {
+    if (st === 'loading') {
+      setVocabAudioUiState('loading', 'Đang chuẩn bị giọng...');
+      _failsafeTimer = setTimeout(() => setVocabAudioUiState('ready', 'Phát âm sẵn sàng'), 8000);
+    } else if (st === 'playing') {
+      setVocabAudioUiState('playing', engineTag ? `Đang phát (${engineTag})...` : 'Đang phát âm...');
+      _failsafeTimer = setTimeout(() => setVocabAudioUiState('ready', 'Phát âm sẵn sàng · 0ms'), 12000);
+    } else {
       setVocabAudioUiState('ready', 'Phát âm sẵn sàng · 0ms');
-    }, estMs);
+    }
   }
 
   function mountVocabAudioReadiness() {
@@ -135,13 +128,17 @@
       setVocabAudioUiState('ready', 'Phát âm sẵn sàng');
     }
 
+    // Visual-only tactile press feedback (NEVER calls speechSynthesis.speak a second time!)
     ['speakWordBtn', 'v95BackSpeakBtn', 'speakBand8Btn'].forEach(btnId => {
       const b = document.getElementById(btnId);
       if (!b || b.getAttribute('data-v98-audio-hook') === '1') return;
       b.setAttribute('data-v98-audio-hook', '1');
       b.addEventListener('click', () => {
-        const wEl = document.getElementById(btnId === 'speakBand8Btn' ? 'cardBand8' : 'cardWord');
-        triggerSpeakFeedback(wEl ? wEl.textContent : '');
+        if (!window.IeltsTtsRouterV92) {
+          clearFailsafe();
+          setVocabAudioUiState('playing', 'Đang phát âm...');
+          _failsafeTimer = setTimeout(() => setVocabAudioUiState('ready', 'Phát âm sẵn sàng'), 1800);
+        }
       });
     });
 
@@ -156,6 +153,15 @@
         obs.observe(cardWordEl, { childList: true, characterData: true, subtree: true });
       }
     }
+    const accentSel = document.getElementById('vocabAccentSelect');
+    if (accentSel && accentSel.getAttribute('data-v99-accent-obs') !== '1') {
+      accentSel.setAttribute('data-v99-accent-obs', '1');
+      accentSel.addEventListener('change', () => {
+        _lastPrefetchedWord = '';
+        if (cardWordEl && cardWordEl.textContent) warmUpWordPronunciation(cardWordEl.textContent);
+      });
+    }
+
   }
 
   // ==================== 2. PWA UPDATE CHECKER INSIDE SETTINGS GEAR POPOVER ====================
@@ -199,20 +205,23 @@
     }
 
     const statusBadge = st.status === 'checking'
-      ? '<span class="v98-upd-badge is-checking"><span class="v98-spinner"></span> Đang kiểm tra...</span>'
+      ? '<span class="v98-upd-badge is-checking"><span class="v98-spinner"></span> Đang kiểm tra</span>'
       : st.status === 'available'
-        ? '<span class="v98-upd-badge is-avail">● Có bản mới!</span>'
+        ? '<span class="v98-upd-badge is-avail">● Có bản mới</span>'
         : '<span class="v98-upd-badge is-latest">● Mới nhất</span>';
 
     const subLine = st.status === 'available'
-      ? `Phát hiện bản ${st.remoteBuild || 'mới'} — bấm cập nhật để tải tính năng mới.`
+      ? `Phát hiện bản ${st.remoteBuild || 'mới'} — bấm cập nhật để nhận giao diện & tính năng mới.`
       : savedCheck
-        ? `Kiểm tra lúc ${savedCheck} · Giữ nguyên 100% tiến độ.`
-        : 'Kiểm tra bản nâng cấp PWA mới nhất.';
+        ? `Đã kiểm tra lúc ${savedCheck} · Giữ nguyên 100% tiến độ.`
+        : 'Tự động giữ nguyên XP, Streak & SRS khi cập nhật.';
 
     card.innerHTML =
       '<div class="v98-upd-top">' +
-        `<div class="v98-upd-ver">✨ Phiên bản <strong>${APP_VERSION}</strong></div>` +
+        '<div class="v98-upd-ver-wrap">' +
+          '<span class="v99-ver-emblem">✦</span>' +
+          `<div class="v98-upd-ver">IELTS Studio <strong>${APP_VERSION}</strong></div>` +
+        '</div>' +
         statusBadge +
       '</div>' +
       `<div class="v98-upd-sub">${subLine}</div>` +
@@ -221,7 +230,7 @@
           ? '<button type="button" id="v98ApplyUpdateBtn" class="v98-upd-btn is-primary">🚀 Cập nhật & Tải lại ngay</button>'
           : `<button type="button" id="v98CheckUpdateBtn" class="v98-upd-btn" ${st.status === 'checking' ? 'disabled' : ''}>🔄 Kiểm tra cập nhật</button>`
         ) +
-        '<button type="button" id="v98ForceRefreshBtn" class="v98-upd-link" title="Làm mới bộ nhớ đệm nếu giao diện chưa hiện bản mới">Làm mới cache (giữ dữ liệu)</button>' +
+        '<button type="button" id="v98ForceRefreshBtn" class="v98-upd-link" title="Làm mới bộ nhớ đệm nếu giao diện chưa hiện bản mới">Làm mới bộ nhớ đệm (giữ dữ liệu)</button>' +
       '</div>';
 
     const chkBtn = card.querySelector('#v98CheckUpdateBtn');
@@ -255,7 +264,7 @@
 
     try {
       if (typeof fetch === 'function') {
-        const resp = await fetch(`./sw.js?v98_chk=${Date.now()}`, { cache: 'no-store' });
+        const resp = await fetch(`./sw.js?v99_chk=${Date.now()}`, { cache: 'no-store' });
         if (resp && resp.ok) {
           const text = await resp.text();
           remoteBuild = parseBuildVersion(text);
@@ -324,7 +333,6 @@
   function mountHeaderAndSettingsUpgrades() {
     if (typeof document === 'undefined') return;
 
-    // A. Sleek "⚡ Arcade" quick button in top-right header right next to Settings gear
     const gearBtn = document.getElementById('headerMoreMenuBtn');
     if (gearBtn && gearBtn.parentNode && !document.getElementById('v98HeaderArcadeBtn')) {
       const arcBtn = document.createElement('button');
@@ -337,7 +345,6 @@
       gearBtn.parentNode.insertBefore(arcBtn, gearBtn);
     }
 
-    // B. Inside #headerUtilityMenu: Quick Grid for all Gen Z features + Update Checker Card
     const menu = document.getElementById('headerUtilityMenu');
     if (!menu) return;
 
@@ -373,13 +380,15 @@
   }
 
   function boot() {
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('ielts-tts-state', onRealTtsStateEvent);
+    }
     mountHeaderAndSettingsUpgrades();
     mountVocabAudioReadiness();
     setTimeout(() => {
       mountHeaderAndSettingsUpgrades();
       mountVocabAudioReadiness();
     }, 650);
-    // Silent background check once on boot
     setTimeout(() => { checkForAppUpdate(false); }, 2500);
   }
 
@@ -393,6 +402,7 @@
     parseBuildVersion,
     setVocabAudioUiState,
     warmUpWordPronunciation,
+    onRealTtsStateEvent,
     checkForAppUpdate,
     applyAppUpdateNow,
     openFeature,

@@ -97,6 +97,16 @@
   let edgeFailCount = 0;
   let edgeCircuitOpenUntil = 0;
 
+  function emitTtsState(state, detail) {
+    try {
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('ielts-tts-state', {
+          detail: { state, engine: lastUsedEngine || 'system', ...(detail || {}) }
+        }));
+      }
+    } catch (_) {}
+  }
+
   function isEdgeCircuitOpen() {
     return edgeCircuitOpenUntil > Date.now();
   }
@@ -792,6 +802,7 @@
       if (opts && opts.onDone) opts.onDone();
       return true;
     }
+    emitTtsState('loading');
     const lang = (opts && opts.lang) || 'en-GB';
     const rate = (opts && Number.isFinite(Number(opts.rate))) ? Number(opts.rate) : 0.96;
     const pitch = (opts && Number.isFinite(Number(opts.pitch))) ? Number(opts.pitch) : 1.0;
@@ -907,9 +918,9 @@
           rate: utterance.rate || 0.96,
           pitch: utterance.pitch || 1.0,
           cancelPrev: false,
-          onStart: () => { if (typeof utterance.onstart === 'function') utterance.onstart({ target: utterance }); },
-          onDone: () => { if (typeof utterance.onend === 'function') utterance.onend({ target: utterance }); },
-          onError: (e) => { if (typeof utterance.onerror === 'function') utterance.onerror(e); },
+          onStart: () => { emitTtsState('playing'); if (typeof utterance.onstart === 'function') utterance.onstart({ target: utterance }); },
+          onDone: () => { emitTtsState('ready'); if (typeof utterance.onend === 'function') utterance.onend({ target: utterance }); },
+          onError: (e) => { emitTtsState('ready'); if (typeof utterance.onerror === 'function') utterance.onerror(e); },
           systemFallback: () => {
             utterance.__ieltsSystemOnly = true;
             nativeSpeak(utterance);
@@ -1068,6 +1079,7 @@
     buildCacheKey,
     splitIntoTtsChunks,
     getLastEngine: () => lastUsedEngine,
+    isPlaying: () => Boolean(activeAudio && !activeAudio.paused && !activeAudio.ended),
     getCircuitState: () => ({
       open: isEdgeCircuitOpen(),
       failCount: edgeFailCount,

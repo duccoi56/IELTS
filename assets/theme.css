@@ -8178,3 +8178,230 @@ body.dark-mode .v98-upd-btn.is-primary { color: #090d1f; }
   text-underline-offset: 2px;
 }
 .v98-upd-link:hover { color: var(--ui-accent); }
+
+
+/* ==========================================================================
+   IELTS Mastery Studio v99.0 — Flagship Visual Craft, Depth & Micro-Motion
+   ========================================================================== */
+
+/* 1. Layered Mesh-Gradient Hero Hub Card */
+.v95-hub-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.35rem;
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 26%, var(--ui-border));
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--ui-accent) 16%, transparent) 0%, transparent 55%),
+    radial-gradient(circle at 100% 100%, rgba(249, 115, 22, 0.12) 0%, transparent 52%),
+    var(--ui-surface);
+  box-shadow:
+    0 14px 32px -16px color-mix(in srgb, var(--ui-accent) 32%, rgba(15, 23, 42, 0.25)),
+    0 1px 0 rgba(255, 255, 255, 0.65) inset;
+  padding: 1.05rem 1.1rem;
+  transition: box-shadow .25s ease, transform .2s ease;
+}
+body.dark-mode .v95-hub-card {
+  background:
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--ui-accent) 22%, transparent) 0%, transparent 58%),
+    radial-gradient(circle at 100% 100%, rgba(251, 146, 60, 0.14) 0%, transparent 54%),
+    color-mix(in srgb, var(--ui-surface) 92%, #020617);
+  box-shadow:
+    0 18px 38px -18px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.08) inset;
+}
+
+/* Band-to-Milestone Progress Bar */
+.v99-band-track-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.42rem;
+  max-width: 290px;
+}
+.v99-band-chip {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 0.12rem 0.44rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-accent) 16%, var(--ui-surface-2));
+  color: var(--ui-accent);
+  white-space: nowrap;
+}
+.v99-band-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-border) 75%, transparent);
+  overflow: hidden;
+  position: relative;
+}
+.v99-band-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ui-accent), #ec4899, #f59e0b);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ui-accent) 45%, transparent);
+  transition: width .55s cubic-bezier(.22, 1, .36, 1);
+}
+.v99-band-pct {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--ui-text-muted);
+  min-width: 2.1rem;
+  text-align: right;
+}
+
+/* 2. Elevated Tactile Primary Action Cards (Daily Sprint & Speedrun 60s) */
+.v95-action-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.05rem;
+  padding: 0.88rem 0.96rem;
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1), box-shadow .22s ease, border-color .18s ease;
+}
+.v95-action-card:hover {
+  transform: translateY(-2px);
+}
+.v95-action-card:active {
+  transform: translateY(0) scale(0.985);
+}
+.v95-action-card.is-primary {
+  background: linear-gradient(135deg, var(--ui-accent) 0%, color-mix(in srgb, var(--ui-accent) 72%, #7c3aed) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--ui-accent) 75%, transparent);
+}
+.v95-action-card.is-primary .v95-action-desc {
+  color: rgba(255, 255, 255, 0.86);
+}
+.v95-action-card.is-primary .v95-action-tag {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+}
+body.dark-mode .v95-action-card.is-primary {
+  color: #090d1f;
+}
+body.dark-mode .v95-action-card.is-primary .v95-action-desc {
+  color: rgba(9, 13, 31, 0.82);
+}
+body.dark-mode .v95-action-card.is-primary .v95-action-tag {
+  background: rgba(9, 13, 31, 0.16);
+  color: #090d1f;
+  border-color: rgba(9, 13, 31, 0.2);
+}
+
+.v95-action-card.is-accent {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.14) 0%, rgba(236, 72, 153, 0.12) 100%);
+  border: 1px solid rgba(249, 115, 22, 0.32);
+  box-shadow: 0 8px 20px -12px rgba(249, 115, 22, 0.45);
+}
+.v95-action-card.is-accent:hover {
+  border-color: rgba(249, 115, 22, 0.62);
+  box-shadow: 0 12px 26px -12px rgba(249, 115, 22, 0.55);
+}
+
+/* Tactile Hub Pills */
+.v95-pill-btn {
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  transition: transform .15s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.v95-pill-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--ui-accent) 40%, transparent);
+}
+.v95-pill-btn:active {
+  transform: scale(0.96);
+}
+
+/* 3. Glassmorphism Modal Backdrop & Smooth Spring Entrance */
+.v95-modal-backdrop,
+.v96-modal-backdrop {
+  backdrop-filter: blur(10px) saturate(1.15);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  background: rgba(15, 23, 42, 0.52);
+  animation: v99FadeIn .18s ease-out;
+}
+.v95-modal-card,
+.v96-modal-card {
+  border-radius: 1.45rem;
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 22%, var(--ui-border));
+  box-shadow:
+    0 28px 60px -18px rgba(15, 23, 42, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.45) inset;
+  animation: v99ModalIn .26s cubic-bezier(.16, 1, .3, 1);
+}
+body.dark-mode .v95-modal-card,
+body.dark-mode .v96-modal-card {
+  box-shadow:
+    0 32px 68px -18px rgba(0, 0, 0, 0.78),
+    0 1px 0 rgba(255, 255, 255, 0.09) inset;
+}
+@keyframes v99FadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes v99ModalIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 4. Luminous SVG Boss & Focus Progress Ring Aura */
+.v97-boss-svg {
+  filter: drop-shadow(0 10px 18px rgba(239, 68, 68, 0.28));
+  transition: transform .25s ease, filter .25s ease;
+}
+.v97-boss-stage.is-hit .v97-boss-svg {
+  filter: drop-shadow(0 0 22px rgba(249, 115, 22, 0.75));
+}
+.v97-focus-ring-wrap svg {
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--ui-accent) 32%, transparent));
+}
+
+/* 5. Refined Vocab Audio Readiness Pill (Premium Glow & Equalizer) */
+.v98-audio-pill {
+  padding: 0.26rem 0.68rem;
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.14);
+  backdrop-filter: blur(8px);
+}
+.v98-audio-pill.is-playing {
+  box-shadow: 0 0 16px -3px color-mix(in srgb, var(--ui-accent) 55%, transparent);
+}
+.v98-audio-pill.is-ready {
+  box-shadow: 0 0 12px -4px rgba(16, 185, 129, 0.45);
+}
+
+/* 6. Illuminated Top-Right Settings Update Card & Arcade Pill */
+.v98-upd-ver-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+}
+.v99-ver-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  background: linear-gradient(135deg, var(--ui-accent), #ec4899);
+  color: #ffffff;
+  box-shadow: 0 4px 10px -2px color-mix(in srgb, var(--ui-accent) 55%, transparent);
+}
+.v98-update-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 28%, var(--ui-border));
+  box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--ui-accent) 38%, rgba(15, 23, 42, 0.25));
+}
+.v98-header-arcade-btn {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--ui-accent) 16%, var(--ui-surface)), color-mix(in srgb, #ec4899 10%, var(--ui-surface)));
+  box-shadow: 0 4px 14px -6px color-mix(in srgb, var(--ui-accent) 50%, transparent);
+}
+.v98-header-arcade-btn:active {
+  transform: scale(0.96);
+}
