@@ -72,6 +72,42 @@
       preview: ['#7c3aed', '#f5f3ff', '#090d1f'],
       storyGrad: ['#4c1d95', '#7c3aed', '#090d1f'],
       storyAccent: '#67e8f9'
+    },
+    {
+      id: 'oxford',
+      name: 'Oxford Library',
+      emoji: '🏛️',
+      desc: 'Đỏ rượu vang & vàng cổ điển (Band 6.5+)',
+      reqBand: 6.5,
+      reqStreak: 14,
+      reqXp: 200,
+      preview: ['#881337', '#fff1f2', '#4c0519'],
+      storyGrad: ['#4c0519', '#881337', '#1c1917'],
+      storyAccent: '#fbbf24'
+    },
+    {
+      id: 'nordic',
+      name: 'Nordic Minimal',
+      emoji: '❄️',
+      desc: 'Băng thanh lịch, tập trung cao (Band 7.0+)',
+      reqBand: 7.0,
+      reqStreak: 21,
+      reqXp: 280,
+      preview: ['#0284c7', '#f0f9ff', '#0c4a6e'],
+      storyGrad: ['#0c4a6e', '#0369a1', '#0f172a'],
+      storyAccent: '#7dd3fc'
+    },
+    {
+      id: 'aurora',
+      name: 'Aurora Band 8',
+      emoji: '🌌',
+      desc: 'Cực quang ngọc lục bảo (Band 7.5+)',
+      reqBand: 7.5,
+      reqStreak: 30,
+      reqXp: 350,
+      preview: ['#059669', '#ecfdf5', '#1e1b4b'],
+      storyGrad: ['#064e3b', '#0d9488', '#312e81'],
+      storyAccent: '#34d399'
     }
   ];
 
@@ -391,10 +427,72 @@
     return { ok: true, count: state.streakFreeze.count, xpLeft: state.xp };
   }
 
-  // ==================== SMART DATA POOLS ====================
-  function collectCollocationPairs() {
+  // ==================== STAGE-AWARE SMART DATA POOLS (v100.0) ====================
+  const GAME_STAGE_META = [
+    { id: 'auto', short: 'Tự động', full: 'Tự động theo Band' },
+    { id: 'starter', short: 'Chặng 0', full: 'Chặng 0 (<5.5)' },
+    { id: 'bridge', short: 'Chặng 1–2', full: 'Chặng 1–2 (5.5–7.0)' },
+    { id: 'advanced', short: 'Chặng 3', full: 'Chặng 3 (7.0+)' },
+    { id: 'all', short: 'Tất cả', full: 'Tất cả chặng' }
+  ];
+
+  function getRecommendedStage(st) {
+    const band = getCurrentOverallBand(st);
+    if (band < 5.5) return 'starter';
+    if (band < 7.0) return 'bridge';
+    return 'advanced';
+  }
+
+  function getEffectiveGameStage(st, stageOverride) {
+    if (stageOverride && ['starter', 'bridge', 'advanced', 'all'].includes(stageOverride)) {
+      return stageOverride;
+    }
+    const state = ensureGenZState(st);
+    const pref = (state && state.v95Stats && state.v95Stats.gameStage) || 'auto';
+    if (pref === 'starter' || pref === 'bridge' || pref === 'advanced' || pref === 'all') return pref;
+    return getRecommendedStage(state);
+  }
+
+  function setGameStagePreference(stageId) {
+    const valid = ['auto', 'starter', 'bridge', 'advanced', 'all'].includes(stageId) ? stageId : 'auto';
+    const state = ensureGenZState();
+    if (state && state.v95Stats) {
+      state.v95Stats.gameStage = valid;
+      safeSave();
+    }
+    renderHubCard();
+  }
+
+  function getStageDisplayLabel(stageKey) {
+    if (stageKey === 'starter') return 'Chặng 0 (<5.5)';
+    if (stageKey === 'bridge') return 'Chặng 1–2 (5.5–7.0)';
+    if (stageKey === 'advanced') return 'Chặng 3 (7.0+)';
+    return 'Tất cả chặng';
+  }
+
+  let _v103CachedVocabData = null;
+  function getLazyVocabData() {
+    if (_v103CachedVocabData) return _v103CachedVocabData;
+    try {
+      if (window.__INLINE_SKILL_DATA__ && typeof window.__INLINE_SKILL_DATA__.vocab === 'function') {
+        const d = window.__INLINE_SKILL_DATA__.vocab() || {};
+        if (window.IeltsGamesStageBankV100 && typeof window.IeltsGamesStageBankV100.applyToVocabData === 'function') {
+          window.IeltsGamesStageBankV100.applyToVocabData(d);
+        }
+        _v103CachedVocabData = d;
+        return _v103CachedVocabData;
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  function collectCollocationPairs(stageFilter) {
     const out = [];
-    const matcher = window.VOCAB_COLLOCATION_MATCHER;
+    let matcher = window.VOCAB_COLLOCATION_MATCHER || getLazyVocabData().VOCAB_COLLOCATION_MATCHER;
+    if ((!matcher || !Object.keys(matcher).length) && window.IeltsGamesStageBankV100 && window.IeltsGamesStageBankV100.COLLOCATION_V100_EXTRA) {
+      matcher = {};
+      window.IeltsGamesStageBankV100.applyToVocabData({ VOCAB_COLLOCATION_MATCHER: matcher });
+    }
     if (matcher && typeof matcher === 'object') {
       Object.keys(matcher).forEach(stageKey => {
         const group = matcher[stageKey];
@@ -413,17 +511,25 @@
     }
     if (!out.length) {
       out.push(
-        { correct: 'make a decision', wrong: 'do a decision', explain: 'Luôn dùng "make a decision" (đưa ra quyết định).' },
-        { correct: 'heavy traffic', wrong: 'strong traffic', explain: 'Kẹt xe nặng dùng tính từ "heavy traffic".' },
-        { correct: 'pay attention to', wrong: 'give attention for', explain: 'Cụm cố định: "pay attention to".' },
-        { correct: 'raise public awareness', wrong: 'rise public awareness', explain: 'Dùng ngoại động từ "raise" + tân ngữ.' }
+        { correct: 'make a decision', wrong: 'do a decision', explain: 'Luôn dùng "make a decision" (đưa ra quyết định).', stage: 'starter' },
+        { correct: 'heavy traffic', wrong: 'strong traffic', explain: 'Kẹt xe nặng dùng tính từ "heavy traffic".', stage: 'starter' },
+        { correct: 'pay attention to', wrong: 'give attention for', explain: 'Cụm cố định: "pay attention to".', stage: 'starter' },
+        { correct: 'raise public awareness', wrong: 'rise public awareness', explain: 'Dùng ngoại động từ "raise" + tân ngữ.', stage: 'bridge' }
       );
+    }
+    if (stageFilter && stageFilter !== 'all') {
+      const filtered = out.filter(item => item.stage === stageFilter);
+      if (filtered.length >= 4) return filtered;
     }
     return out;
   }
 
-  function collectParaphrasePairs() {
-    const bank = Array.isArray(window.PARAPHRASE_BANK) ? window.PARAPHRASE_BANK : [];
+  function collectParaphrasePairs(stageFilter) {
+    const lazyVocab = getLazyVocabData();
+    const bank = Array.isArray(window.PARAPHRASE_BANK) && window.PARAPHRASE_BANK.length
+      ? window.PARAPHRASE_BANK
+      : (Array.isArray(lazyVocab.PARAPHRASE_BANK) ? lazyVocab.PARAPHRASE_BANK : []);
+    const classify = window.IeltsGamesStageBankV100 && window.IeltsGamesStageBankV100.classifyParaphraseStage;
     const out = [];
     bank.forEach(item => {
       if (item && item.q && item.p) {
@@ -434,18 +540,23 @@
             q: String(item.q).trim(),
             p: primary,
             fullP: String(item.p).trim(),
-            vi: item.vi || ''
+            vi: item.vi || '',
+            stage: item.stage || (classify ? classify(item) : 'bridge')
           });
         }
       }
     });
     if (!out.length) {
       out.push(
-        { cat: 'Xu hướng', q: 'increase sharply', p: 'surge markedly', fullP: 'surge markedly / soar', vi: 'Tăng mạnh đột biến' },
-        { cat: 'Xu hướng', q: 'decrease rapidly', p: 'plummet', fullP: 'plummet / plunge', vi: 'Giảm lao dốc nhanh chóng' },
-        { cat: 'Xu hướng', q: 'stay the same', p: 'remain stagnant', fullP: 'remain stagnant / plateau', vi: 'Giữ nguyên không đổi' },
-        { cat: 'Tỷ lệ', q: 'the majority of', p: 'the lion’s share', fullP: 'the lion’s share / predominantly', vi: 'Phần lớn' }
+        { cat: 'Xu hướng', q: 'increase sharply', p: 'surge markedly', fullP: 'surge markedly / soar', vi: 'Tăng mạnh đột biến', stage: 'starter' },
+        { cat: 'Xu hướng', q: 'decrease rapidly', p: 'plummet', fullP: 'plummet / plunge', vi: 'Giảm lao dốc nhanh chóng', stage: 'starter' },
+        { cat: 'Xu hướng', q: 'stay the same', p: 'remain stagnant', fullP: 'remain stagnant / plateau', vi: 'Giữ nguyên không đổi', stage: 'starter' },
+        { cat: 'Tỷ lệ', q: 'the majority of', p: 'the lion’s share', fullP: 'the lion’s share / predominantly', vi: 'Phần lớn', stage: 'bridge' }
       );
+    }
+    if (stageFilter && stageFilter !== 'all') {
+      const filtered = out.filter(item => item.stage === stageFilter);
+      if (filtered.length >= 4) return filtered;
     }
     return out;
   }
@@ -454,10 +565,11 @@
    * Smart Daily Sprint Deck (v97.0):
    * Prioritizes unresolved Error Log / saved SRS phrases first, then fills with Collocation Swipe & Paraphrase cards (5 total).
    */
-  function buildDailySprintDeck(st) {
+  function buildDailySprintDeck(st, stageOverride) {
     const state = ensureGenZState(st);
-    const collocs = shuffle(collectCollocationPairs().filter(c => c.wrong));
-    const paras = shuffle(collectParaphrasePairs());
+    const activeStage = getEffectiveGameStage(state, stageOverride);
+    const collocs = shuffle(collectCollocationPairs(activeStage).filter(c => c.wrong));
+    const paras = shuffle(collectParaphrasePairs(activeStage));
     const deck = [];
 
     // 1. Prioritize up to 1 unresolved error from Error Log as a Swipe/Choice smart card
@@ -488,7 +600,8 @@
       deck.push({
         type: 'swipe',
         smartSource: 'collocation',
-        tag: 'Collocation Swipe',
+        tag: `Collocation · ${getStageDisplayLabel(c.stage || activeStage)}`,
+        stage: c.stage || activeStage,
         prompt: showCorrect ? c.correct : c.wrong,
         isCorrect: showCorrect,
         answerText: c.correct,
@@ -521,7 +634,8 @@
       deck.push({
         type: 'choice',
         smartSource: 'paraphrase',
-        tag: `Paraphrase · ${target.cat}`,
+        stage: target.stage || activeStage,
+        tag: `Paraphrase · ${getStageDisplayLabel(target.stage || activeStage)} · ${target.cat}`,
         prompt: target.q,
         vi: target.vi,
         correctOption: target.p,
@@ -532,10 +646,11 @@
     return deck;
   }
 
-  function buildSpeedrunQuestion(lastPrompt, modeFilter) {
+  function buildSpeedrunQuestion(lastPrompt, modeFilter, stageOverride) {
     const mode = modeFilter || 'mixed'; // 'mixed' | 'paraphrase' | 'collocation'
-    const collocs = collectCollocationPairs().filter(c => c.wrong);
-    const paras = collectParaphrasePairs();
+    const activeStage = getEffectiveGameStage(null, stageOverride);
+    const collocs = collectCollocationPairs(activeStage).filter(c => c.wrong);
+    const paras = collectParaphrasePairs(activeStage);
     const useColloc = mode === 'collocation' || (mode === 'mixed' && collocs.length > 0 && Math.random() < 0.45);
 
     if (useColloc && collocs.length > 0) {
@@ -545,7 +660,8 @@
       }
       return {
         kind: 'colloc',
-        tag: 'Bắt lỗi Collocation',
+        stage: item.stage || activeStage,
+        tag: `Collocation · ${getStageDisplayLabel(item.stage || activeStage)}`, 
         prompt: 'Chọn cụm chuẩn IELTS:',
         highlight: '',
         options: shuffle([item.correct, item.wrong]),
@@ -561,7 +677,8 @@
     const distractors = shuffle(paras.filter(x => x.p !== item.p)).slice(0, 2).map(x => x.p);
     return {
       kind: 'para',
-      tag: `Paraphrase · ${item.cat}`,
+      stage: item.stage || activeStage,
+      tag: `Paraphrase · ${getStageDisplayLabel(item.stage || activeStage)} · ${item.cat}`,
       prompt: item.q,
       highlight: item.vi,
       options: shuffle([item.p, ...distractors]),
@@ -578,6 +695,7 @@
     const state = ensureGenZState(st);
     if (!state) return false;
     if (state.v95Stats.unlockedThemes.includes(packId)) return true;
+    if (pack.reqBand && getCurrentOverallBand(state) >= pack.reqBand) return true;
     const bestStreak = Math.max(getActiveStreakSafe(state), Number(state.streak && state.streak.best) || 0);
     return bestStreak >= pack.reqStreak;
   }
@@ -1372,8 +1490,9 @@
   }
 
   // ==================== BOSS FIGHT SỔ LỖI SAI v2 (SVG BOSS + SHAKE + FLOATING DMG) ====================
-  function buildBossFightDeck(st) {
+  function buildBossFightDeck(st, stageOverride) {
     const state = ensureGenZState(st);
+    const activeStage = getEffectiveGameStage(state, stageOverride);
     const errors = (state && Array.isArray(state.errorLog))
       ? state.errorLog.filter(e => e && !e.resolved && e.prompt && e.correctAns)
       : [];
@@ -1398,12 +1517,13 @@
     });
 
     if (deck.length < 5) {
-      const traps = shuffle(collectCollocationPairs().filter(c => c.wrong));
+      const traps = shuffle(collectCollocationPairs(activeStage).filter(c => c.wrong));
       for (let i = 0; i < traps.length && deck.length < 5; i++) {
         const t = traps[i];
         deck.push({
           errorId: null,
-          tag: 'Bẫy phổ biến Band 6.0 → 7.5',
+          stage: t.stage || activeStage,
+          tag: `Bẫy ${getStageDisplayLabel(t.stage || activeStage)}`,
           prompt: 'Chọn cụm đúng để gây sát thương lên Boss:',
           correctOption: t.correct,
           options: shuffle([t.correct, t.wrong]),
@@ -1747,6 +1867,16 @@
           `<button type="button" id="v95OpenThemeBtn" class="v95-pill-btn" title="Đổi bộ giao diện">${pack.emoji} Theme</button>` +
         '</div>' +
       '</div>' +
+      '<div class="v100-stage-bar" role="group" aria-label="Chọn chặng độ khó mini game">' +
+        '<span class="v100-stage-label">🎯 Độ khó:</span>' +
+        GAME_STAGE_META.map(sm => {
+          const pref = (state && state.v95Stats && state.v95Stats.gameStage) || 'auto';
+          const isAct = pref === sm.id;
+          const autoHint = sm.id === 'auto' ? ` (${getStageDisplayLabel(getRecommendedStage(state)).split(' ')[0]} ${getStageDisplayLabel(getRecommendedStage(state)).split(' ')[1] || ''})` : '';
+          return `<button type="button" class="v100-stage-chip${isAct ? ' is-active' : ''}" data-v100-stage="${sm.id}">${sm.short}${autoHint}</button>`;
+        }).join('') +
+        `<span class="v100-pool-meta">${collectCollocationPairs(getEffectiveGameStage(state)).filter(c => c.wrong).length} Colloc · ${collectParaphrasePairs(getEffectiveGameStage(state)).length} Para</span>` +
+      '</div>' +
       '<div class="v95-hub-actions">' +
         '<button type="button" id="v95StartSprintBtn" class="v95-action-card is-primary">' +
           `<div class="v95-action-head"><span>⚡ Daily Sprint 3 phút</span><span class="v95-action-tag">${sprintDone ? '✅ Đã xong' : '+30 XP'}</span></div>` +
@@ -1764,6 +1894,9 @@
     sec.querySelector('#v95OpenFreezeBtn').addEventListener('click', openStreakFreezeModal);
     sec.querySelector('#v95OpenStoryBtn').addEventListener('click', openShareStoryModal);
     sec.querySelector('#v95OpenThemeBtn').addEventListener('click', openThemePickerModal);
+    sec.querySelectorAll('[data-v100-stage]').forEach(btn => {
+      btn.addEventListener('click', () => setGameStagePreference(btn.getAttribute('data-v100-stage')));
+    });
   }
 
   // ==================== NON-DESTRUCTIVE MICROCOPY POLISH ====================
@@ -1839,6 +1972,11 @@
     applyThemePack,
     buildDailyReminderIcs,
     renderHubCard,
+    getRecommendedStage,
+    getEffectiveGameStage,
+    setGameStagePreference,
+    collectCollocationPairs,
+    collectParaphrasePairs,
     openDailySprintModal,
     openSpeedrunModal,
     openBossFightModal,

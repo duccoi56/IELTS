@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v99.0-20270101-136d3f';
+const BUILD_VERSION = 'v103.0-20270101-8faec1';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -14,7 +14,9 @@ const CORE_ASSETS = [
   './assets/modules/stt-whisper-worker.js',
   './assets/modules/studio-ux-v94.js',
   './assets/modules/genz-engagement-v95.js',
+  './assets/modules/content-speaking-v102.js',
   './assets/modules/genz-roleplay-focus-v96.js',
+  './assets/modules/genz-skill-arcade-v101.js',
   './assets/modules/v98-polish-audio-update.js',
   './assets/mobile-iphone.css',
   './assets/iphone-pedagogical-v85.css',
@@ -28,6 +30,8 @@ const CORE_ASSETS = [
   './assets/modules/content-enrichment-v91-spk.js',
   './assets/modules/content-enrichment-v91-gram.js',
   './assets/modules/content-enrichment-v91-vocab.js',
+  './assets/modules/content-games-stage-v100.js',
+  './assets/modules/content-games-skills-v101.js',
   './assets/modules/content-enrichment-v91-gs.js',
   './assets/modules/content-enrichment-v90-colloc.js',
   './assets/modules/content-enrichment-v90-spk3.js',

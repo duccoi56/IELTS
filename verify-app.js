@@ -1239,7 +1239,7 @@ try {
   }
 
   // Check 12 topics 3-tier Band + Offline Speaking Evaluator + 4 Lo-fi Chords
-  const all12Tiered = api96.GENZ_SPEAKING_TOPICS.length === 12 &&
+  const all12Tiered = api96.GENZ_SPEAKING_TOPICS.length >= 12 &&
     api96.GENZ_SPEAKING_TOPICS.every(t => t.band55 && t.band65 && t.band80 && t.upgrades.length === 3);
   const evalLow = api96.evaluateSpeakingOffline('I like AI.', 'gz-ai-career', 'examiner');
   const evalHigh = api96.evaluateSpeakingOffline('I integrate AI into my daily workflow because it helps automate repetitive tasks. However, I still focus on creative judgment that algorithms cannot easily replace.', 'gz-ai-career', 'hr');
@@ -1283,7 +1283,7 @@ try {
   if (!api98) throw new Error('IeltsPolishV98 not exposed');
 
   const parsed = api98.parseBuildVersion(swSrc25);
-  if (parsed && parsed.startsWith('v99.0')) {
+  if (parsed && parsed.startsWith('v103.0')) {
     pass(`PWA Update Checker parses live sw.js BUILD_VERSION accurately (${parsed})`);
   } else {
     fail(`parseBuildVersion mismatch: ${parsed}`);
@@ -1302,6 +1302,210 @@ try {
   }
 } catch (e) {
   fail(`Suite 25 v99 verification error: ${e.message}`);
+}
+
+
+
+console.log('\n26. Checking v100.0 Đợt 1 Stage-Aware Content Bank (165 Collocations & 170 Paraphrases)...');
+try {
+  const idxSrc26 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const swSrc26 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const cssSrc26 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  if (
+    idxSrc26.includes('./assets/modules/content-games-stage-v100.js') &&
+    swSrc26.includes("'./assets/modules/content-games-stage-v100.js'") &&
+    cssSrc26.includes('.v100-stage-bar')
+  ) {
+    pass('content-games-stage-v100.js wired in index.html, sw.js CORE_ASSETS & theme.css');
+  } else {
+    fail('content-games-stage-v100.js wiring or CSS missing');
+  }
+
+  const sb26 = { window: {}, globalThis: {}, console, localStorage: { getItem: () => null, setItem: () => {} } };
+  sb26.window = sb26; sb26.globalThis = sb26;
+  const ctx26 = vm.createContext(sb26);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/skill-data.js'), 'utf8'), ctx26);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/content-enrichment-v91-vocab.js'), 'utf8'), ctx26);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/content-games-stage-v100.js'), 'utf8'), ctx26);
+
+  const vd = sb26.__INLINE_SKILL_DATA__.vocab();
+  const matcher = vd.VOCAB_COLLOCATION_MATCHER || {};
+  const cStarter = (matcher.starter && matcher.starter.pairs) || [];
+  const cBridge = (matcher.bridge && matcher.bridge.pairs) || [];
+  const cAdv = (matcher.advanced && matcher.advanced.pairs) || [];
+  const allCollocs = [...cStarter, ...cBridge, ...cAdv];
+  const uniqueCollocs = new Set(allCollocs.map(p => `${p.left} ${p.right}`.toLowerCase().trim()));
+  const badCollocs = allCollocs.filter(p => !p.left || !p.right || !p.wrongTrap || !p.explain);
+
+  if (cStarter.length === 45 && cBridge.length === 60 && cAdv.length === 60 && uniqueCollocs.size === 165 && badCollocs.length === 0) {
+    pass('Collocation Bank expanded to 165 unique pairs (45 starter / 60 bridge / 60 advanced), 100% with wrongTrap & explain');
+  } else {
+    fail(`Collocation Bank mismatch: starter=${cStarter.length}, bridge=${cBridge.length}, adv=${cAdv.length}, unique=${uniqueCollocs.size}, bad=${badCollocs.length}`);
+  }
+
+  const allParas = [...(vd.PARAPHRASE_BANK || []), ...(vd.PARAPHRASE_BANK_V52_EXTRA || [])];
+  const uniqueParas = new Set(allParas.map(x => String(x.q || '').toLowerCase().trim()));
+  const validStages = allParas.every(x => ['starter', 'bridge', 'advanced'].includes(x.stage));
+  if (allParas.length === 170 && uniqueParas.size === 170 && validStages) {
+    pass('Paraphrase Bank expanded to 170 unique pairs, 100% stage-tagged (starter / bridge / advanced)');
+  } else {
+    fail(`Paraphrase Bank mismatch: total=${allParas.length}, unique=${uniqueParas.size}, validStages=${validStages}`);
+  }
+
+  // Test stage-aware filtering in genz-engagement-v95.js
+  sb26.VOCAB_COLLOCATION_MATCHER = matcher;
+  sb26.PARAPHRASE_BANK = allParas;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/genz-engagement-v95.js'), 'utf8'), ctx26);
+  const api95 = sb26.IeltsGenZEngagementV95;
+
+  const s0Deck = api95.buildDailySprintDeck({ xp: 0, streak: 1, errorLog: [] }, 'starter');
+  const s3Deck = api95.buildDailySprintDeck({ xp: 0, streak: 1, errorLog: [] }, 'advanced');
+  const s0Speed = api95.buildSpeedrunQuestion('', 'collocation', 'starter');
+  const s3Speed = api95.buildSpeedrunQuestion('', 'paraphrase', 'advanced');
+  const s2Boss = api95.buildBossFightDeck({ errorLog: [] }, 'bridge');
+
+  const stageIsolationOk =
+    s0Deck.every(c => c.stage === 'starter') &&
+    s3Deck.every(c => c.stage === 'advanced') &&
+    s0Speed.stage === 'starter' &&
+    s3Speed.stage === 'advanced' &&
+    s2Boss.every(c => c.stage === 'bridge');
+
+  if (stageIsolationOk) {
+    pass('Stage-Aware filtering cleanly isolates starter / bridge / advanced across Daily Sprint, Speedrun & Boss Fight');
+  } else {
+    fail('Stage-Aware isolation check failed across mini games');
+  }
+} catch (e) {
+  fail(`Suite 26 v100 verification error: ${e.message}`);
+}
+
+
+
+console.log('\n27. Checking v101.0 Đợt 2 Skill Arcade (40 Minimal Pairs, 60 Reading Traps, 50 C1 Upgrades & 4-Skill Boss)...');
+try {
+  const idxSrc27 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const swSrc27 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const cssSrc27 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  if (
+    idxSrc27.includes('./assets/modules/content-games-skills-v101.js') &&
+    idxSrc27.includes('./assets/modules/genz-skill-arcade-v101.js') &&
+    swSrc27.includes("'./assets/modules/content-games-skills-v101.js'") &&
+    swSrc27.includes("'./assets/modules/genz-skill-arcade-v101.js'") &&
+    cssSrc27.includes('.v101-arcade-row')
+  ) {
+    pass('v101.0 Skill Arcade & data modules wired in index.html, sw.js CORE_ASSETS & theme.css');
+  } else {
+    fail('v101.0 module wiring or CSS missing');
+  }
+
+  const sb27 = { window: {}, globalThis: {}, console, localStorage: { getItem: () => null, setItem: () => {} } };
+  sb27.window = sb27; sb27.globalThis = sb27;
+  const ctx27 = vm.createContext(sb27);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/skill-data.js'), 'utf8'), ctx27);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/content-enrichment-v91-gram.js'), 'utf8'), ctx27);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/content-enrichment-v91-gs.js'), 'utf8'), ctx27);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/content-games-skills-v101.js'), 'utf8'), ctx27);
+
+  const vd27 = sb27.__INLINE_SKILL_DATA__.vocab();
+  const rd27 = sb27.__INLINE_SKILL_DATA__.reading();
+  const gd27 = sb27.__INLINE_SKILL_DATA__.grammar();
+
+  const mp = vd27.MINIMAL_PAIRS || [];
+  const mpUnique = new Set(mp.map(p => `${p[0]}|${p[1]}`.toLowerCase()));
+  if (mp.length === 40 && mpUnique.size === 40) {
+    pass('MINIMAL_PAIRS expanded cleanly to 40 unique pairs (0 duplicates)');
+  } else {
+    fail(`MINIMAL_PAIRS count mismatch: ${mp.length}/${mpUnique.size}`);
+  }
+
+  // Note: legacy-runtime adds 4 reference + 4 contrast (=8 items); skill-data base has 16 + v101 adds 36 = 52 in isolated skill-data (60 with legacy-runtime)
+  const rDrills = rd27.READING_MICRO_DRILLS || {};
+  const rTotal = Object.values(rDrills).reduce((s, g) => s + ((g && Array.isArray(g.items)) ? g.items.length : 0), 0);
+  const gUp = gd27.GRAMMAR_UPGRADE_LAB || [];
+  const gUpUnique = new Set(gUp.map(x => x && x.id));
+  if (rTotal === 52 && gUp.length === 50 && gUpUnique.size === 50) {
+    pass('READING_MICRO_DRILLS (+36 → 60 live with legacy v49) & GRAMMAR_UPGRADE_LAB (50 unique C1 drills) verified');
+  } else {
+    fail(`v101 Reading/Grammar counts mismatch: rTotal=${rTotal}, gUp=${gUp.length}/${gUpUnique.size}`);
+  }
+
+  // Runtime test of all 4 Skill Arcade builders
+  sb27.MINIMAL_PAIRS = mp;
+  sb27.READING_MICRO_DRILLS = rDrills;
+  sb27.GRAMMAR_UPGRADE_LAB = gUp;
+  sb27.GRAMMAR_PROOFREADING_LAB = gd27.GRAMMAR_PROOFREADING_LAB || [];
+  sb27.VOCAB_FILL_DRILLS = vd27.VOCAB_FILL_DRILLS || [];
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/genz-skill-arcade-v101.js'), 'utf8'), ctx27);
+  const arc = sb27.IeltsSkillArcadeV101;
+  const mpDeck = arc.buildMinimalPairsDeck(10);
+  const rtDeck = arc.buildReadingTrapDeck(8, 'all', 'all');
+  const gbDeck = arc.buildGrammarBlitzDeck(8);
+  const bGram = arc.buildSkillBossDeck('grammar');
+  const bVocab = arc.buildSkillBossDeck('vocab');
+  const bRead = arc.buildSkillBossDeck('reading');
+
+  if (
+    mpDeck.length === 10 && mpDeck.every(x => x.target === x.a || x.target === x.b) &&
+    rtDeck.length === 8 && rtDeck.every(x => x.options.includes(x.answer)) &&
+    gbDeck.length === 8 && gbDeck.every(x => x.options.includes(x.correctOption)) &&
+    bGram.length === 5 && bVocab.length === 5 && bRead.length === 5
+  ) {
+    pass('All 4 Skill Arcade game builders (Minimal Pairs, Reading 30s, C1 Blitz, 4-Skill Boss) verified end-to-end');
+  } else {
+    fail('Skill Arcade builder integrity check failed');
+  }
+} catch (e) {
+  fail(`Suite 27 v101 verification error: ${e.message}`);
+}
+
+
+
+console.log('\n28. Checking v103.0 Đợt 3 Speaking Depth (26 Topics + Part 3 Challenges), 7 Theme Packs & 5 Focus Soundscapes...');
+try {
+  const idxSrc28 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const swSrc28 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const cssSrc28 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  if (
+    idxSrc28.includes('./assets/modules/content-speaking-v102.js') &&
+    swSrc28.includes("'./assets/modules/content-speaking-v102.js'") &&
+    cssSrc28.includes('data-theme-pack="oxford"') &&
+    cssSrc28.includes('data-theme-pack="nordic"') &&
+    cssSrc28.includes('data-theme-pack="aurora"')
+  ) {
+    pass('content-speaking-v102.js & 3 high-band Theme Packs (Oxford, Nordic, Aurora) wired cleanly');
+  } else {
+    fail('v103.0 Speaking pack or Theme Pack CSS wiring missing');
+  }
+
+  const sb28 = { window: {}, globalThis: {}, console, localStorage: { getItem: () => null, setItem: () => {} } };
+  sb28.window = sb28; sb28.globalThis = sb28;
+  const ctx28 = vm.createContext(sb28);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/genz-engagement-v95.js'), 'utf8'), ctx28);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/content-speaking-v102.js'), 'utf8'), ctx28);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'assets/modules/genz-roleplay-focus-v96.js'), 'utf8'), ctx28);
+
+  const topics = sb28.IeltsGenZRoleplayV96.GENZ_SPEAKING_TOPICS || [];
+  const uniqueIds = new Set(topics.map(t => t && t.id));
+  const starterTopics = topics.filter(t => t.stage === 'starter');
+  const advTopics = topics.filter(t => t.stage === 'advanced' && t.followUpChallenge && t.counterStrategy);
+  if (topics.length === 26 && uniqueIds.size === 26 && starterTopics.length === 6 && advTopics.length === 8) {
+    pass('Speaking Roleplay expanded to 26 unique topics (6 Starter + 12 Gen Z + 8 Part 3 with follow-up challenges)');
+  } else {
+    fail(`Speaking topics mismatch: total=${topics.length}, unique=${uniqueIds.size}, starter=${starterTopics.length}, adv=${advTopics.length}`);
+  }
+
+  const layerKeys = sb28.IeltsGenZRoleplayV96.getFocusLayerKeys();
+  const themes = sb28.IeltsGenZEngagementV95.THEME_PACKS || [];
+  const has5Layers = ['rain', 'brown', 'lofi', 'library', 'wind'].every(k => layerKeys.includes(k));
+  const has7Themes = themes.length === 7 && ['oxford', 'nordic', 'aurora'].every(id => themes.some(t => t.id === id));
+  if (has5Layers && has7Themes) {
+    pass('Focus Room 5 offline soundscapes (incl. Night Library & Forest Wind) & 7 Theme Packs verified');
+  } else {
+    fail(`Focus/Theme check failed: layers=${layerKeys.join(',')}, themes=${themes.length}`);
+  }
+} catch (e) {
+  fail(`Suite 28 v102 verification error: ${e.message}`);
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

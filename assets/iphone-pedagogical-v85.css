@@ -479,32 +479,35 @@
   }
 
   /* Hero card follows DESIGN-claude.md callout-card-coral */
-  #v79TodayStack > div:first-child {
+  #v79TodayStack > div:first-child:not(#v95GenZHub),
+  #v79TodayStack > #v80NextActionHero {
     background: var(--cl-primary) !important;
     border: none !important;
     border-radius: var(--cl-r-lg) !important;
     color: var(--cl-on-primary) !important;
   }
-  body:not(.dark-mode) main #v79TodayStack > *:first-child h1,
-  body:not(.dark-mode) main #v79TodayStack > *:first-child h2,
-  body:not(.dark-mode) main #v79TodayStack > *:first-child h3,
-  body:not(.dark-mode) main #v79TodayStack > *:first-child p,
-  body:not(.dark-mode) main #v79TodayStack > *:first-child span,
+  body:not(.dark-mode) main #v79TodayStack > *:first-child:not(#v95GenZHub) h1,
+  body:not(.dark-mode) main #v79TodayStack > *:first-child:not(#v95GenZHub) h2,
+  body:not(.dark-mode) main #v79TodayStack > *:first-child:not(#v95GenZHub) h3,
+  body:not(.dark-mode) main #v79TodayStack > *:first-child:not(#v95GenZHub) p,
+  body:not(.dark-mode) main #v79TodayStack > *:first-child:not(#v95GenZHub) span,
   body:not(.dark-mode) main #v79TodayHero h1,
   body:not(.dark-mode) main #v79TodayHero h2,
   body:not(.dark-mode) main #v79TodayHero h3 {
     color: #ffffff !important;
   }
-  body:not(.dark-mode) main #v79TodayStack > *:first-child button,
-  body:not(.dark-mode) main #v79TodayStack > *:first-child button span {
+  body:not(.dark-mode) main #v79TodayStack > *:first-child:not(#v95GenZHub) button,
+  body:not(.dark-mode) main #v79TodayStack > *:first-child:not(#v95GenZHub) button span {
     color: var(--cl-primary) !important;
   }
-  body.dark-mode #v79TodayStack > div:first-child {
+  body.dark-mode #v79TodayStack > div:first-child:not(#v95GenZHub),
+  body.dark-mode #v79TodayStack > #v80NextActionHero {
     background: var(--cl-surface-card) !important;
     border: 1px solid var(--cl-hairline) !important;
     color: var(--cl-ink) !important;
   }
-  #v79TodayStack > div:first-child button {
+  #v79TodayStack > div:first-child:not(#v95GenZHub) button,
+  #v79TodayStack > #v80NextActionHero button {
     background-color: var(--cl-canvas) !important;
     color: var(--cl-ink) !important;
     min-height: 44px !important;
@@ -512,7 +515,8 @@
     font-weight: 500 !important;
     font-size: 14px !important;
   }
-  body.dark-mode #v79TodayStack > div:first-child button {
+  body.dark-mode #v79TodayStack > div:first-child:not(#v95GenZHub) button,
+  body.dark-mode #v79TodayStack > #v80NextActionHero button {
     background-color: var(--cl-primary) !important;
     color: var(--cl-on-primary) !important;
   }

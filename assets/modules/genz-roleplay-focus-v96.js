@@ -375,6 +375,8 @@
 
   function openRoleplayModal(initialTopicId) {
     let activePersona = 'chill';
+    let activeStageFilter = 'all';
+    let showCounterTip = false;
     let activeTopicId = initialTopicId || GENZ_SPEAKING_TOPICS[0].id;
     let activeBandTab = 'band80';
     let activeAccent = 'en-GB';
@@ -392,7 +394,7 @@
       isShadowRec = false;
     }
 
-    openV96Modal('🎭 AI Speaking Roleplay · 12 Chủ đề 20–25t', '<div id="v96RoleplayStage"></div>', (body) => {
+    openV96Modal('🎭 AI Speaking Roleplay · 26 Chủ đề Chặng 0 → Part 3', '<div id="v96RoleplayStage"></div>', (body) => {
       const stage = body.querySelector('#v96RoleplayStage');
 
       function render() {
@@ -410,9 +412,19 @@
               '</button>'
             ).join('') +
           '</div>' +
-          '<div class="v96-section-label v95-mt-3">2. Chọn chủ đề (12 chủ đề thực chiến 20–25t)</div>' +
+          `<div class="v96-section-label v95-mt-3">2. Chọn chủ đề (${GENZ_SPEAKING_TOPICS.length} chủ đề phân tầng Chặng 0 → Part 3)</div>` +
+          '<div class="v101-cat-pills">' +
+            [
+              { id: 'all', label: `Tất cả (${GENZ_SPEAKING_TOPICS.length})` },
+              { id: 'starter', label: '🌱 Chặng 0 (<5.5)' },
+              { id: 'bridge', label: '🔥 Gen Z (5.5–7.0)' },
+              { id: 'advanced', label: '🎯 Phản biện Part 3 (7.5+)' }
+            ].map(sf =>
+              `<button type="button" class="v100-stage-chip ${activeStageFilter === sf.id ? 'is-active' : ''}" data-rp-stage="${sf.id}">${sf.label}</button>`
+            ).join('') +
+          '</div>' +
           '<div class="v96-topic-pills">' +
-            GENZ_SPEAKING_TOPICS.map(t =>
+            GENZ_SPEAKING_TOPICS.filter(t => activeStageFilter === 'all' || (t.stage || 'bridge') === activeStageFilter).map(t =>
               `<button type="button" class="v95-pill-btn ${t.id === activeTopicId ? 'v96-pill-active' : ''}" data-topic="${t.id}">${escapeHtml(t.badge)} ${escapeHtml(t.title)}</button>`
             ).join('') +
           '</div>' +
@@ -420,6 +432,13 @@
             `<div><strong>Part 1:</strong> ${escapeHtml(topic.part1)}</div>` +
             `<div class="v96-q-sub"><strong>Part 2 Cue:</strong> ${escapeHtml(topic.part2)}</div>` +
             `<div class="v96-q-sub"><strong>Part 3:</strong> ${escapeHtml(topic.part3)}</div>` +
+            (topic.followUpChallenge
+              ? '<div class="v102-challenge-box">' +
+                  `<div class="v102-ch-q">⚡ ${escapeHtml(topic.followUpChallenge)}</div>` +
+                  `<button type="button" id="v102ToggleCounterBtn" class="v102-ch-btn">${showCounterTip ? '🙈 Ẩn chiến thuật' : '💡 Xem chiến thuật phản biện Band 8+'}</button>` +
+                  (showCounterTip ? `<div class="v102-ch-tip">${escapeHtml(topic.counterStrategy || '')}</div>` : '') +
+                '</div>'
+              : '') +
           '</div>' +
           '<div class="v97-band-bar">' +
             '<div class="v97-band-tabs">' +
@@ -467,8 +486,21 @@
         stage.querySelectorAll('[data-persona]').forEach(btn => {
           btn.addEventListener('click', () => { activePersona = btn.getAttribute('data-persona'); render(); });
         });
+        stage.querySelectorAll('[data-rp-stage]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeStageFilter = btn.getAttribute('data-rp-stage');
+            const list = GENZ_SPEAKING_TOPICS.filter(t => activeStageFilter === 'all' || (t.stage || 'bridge') === activeStageFilter);
+            if (list.length && !list.some(t => t.id === activeTopicId)) activeTopicId = list[0].id;
+            showCounterTip = false;
+            render();
+          });
+        });
+        const counterBtn = stage.querySelector('#v102ToggleCounterBtn');
+        if (counterBtn) {
+          counterBtn.addEventListener('click', () => { showCounterTip = !showCounterTip; render(); });
+        }
         stage.querySelectorAll('[data-topic]').forEach(btn => {
-          btn.addEventListener('click', () => { activeTopicId = btn.getAttribute('data-topic'); render(); });
+          btn.addEventListener('click', () => { activeTopicId = btn.getAttribute('data-topic'); showCounterTip = false; render(); });
         });
         stage.querySelectorAll('[data-btab]').forEach(btn => {
           btn.addEventListener('click', () => { activeBandTab = btn.getAttribute('data-btab'); render(); });
@@ -587,6 +619,18 @@
   }
 
   // ==================== 2. FOCUS ROOM v2 (MULTI-LAYER AMBIENT MIXER + CHORD PROGRESSION + SVG RING) ====================
+  // v102.0: Tag original 12 Gen Z topics as 'bridge' & merge 6 Starter + 8 Part 3 Debate topics (26 total)
+  GENZ_SPEAKING_TOPICS.forEach(t => { if (t && !t.stage) t.stage = 'bridge'; });
+  if (window.IeltsSpeakingPackV102 && Array.isArray(window.IeltsSpeakingPackV102.EXTRA_TOPICS)) {
+    const seenT = new Set(GENZ_SPEAKING_TOPICS.map(t => t && t.id));
+    window.IeltsSpeakingPackV102.EXTRA_TOPICS.forEach(t => {
+      if (t && !seenT.has(t.id)) {
+        GENZ_SPEAKING_TOPICS.push(Object.assign({}, t));
+        seenT.add(t.id);
+      }
+    });
+  }
+
   const LOFI_CHORDS = [
     [174.61, 220.0, 261.63, 329.63], // Fmaj7
     [164.81, 196.0, 246.94, 293.66], // Em7
@@ -601,9 +645,11 @@
     timerId: null,
     audioCtx: null,
     layers: {
-      rain:  { vol: 0, gain: null, nodes: [] },
-      brown: { vol: 0, gain: null, nodes: [] },
-      lofi:  { vol: 0, gain: null, nodes: [], chordTimer: null, chordIdx: 0 }
+      rain:    { vol: 0, gain: null, nodes: [] },
+      brown:   { vol: 0, gain: null, nodes: [] },
+      lofi:    { vol: 0, gain: null, nodes: [], chordTimer: null, chordIdx: 0 },
+      library: { vol: 0, gain: null, nodes: [] },
+      wind:    { vol: 0, gain: null, nodes: [] }
     }
   };
 
@@ -657,7 +703,46 @@
       masterGain.connect(ctx.destination);
       layer.gain = masterGain;
 
-      if (key === 'rain' || key === 'brown') {
+      if (key === 'library' || key === 'wind') {
+        const bufSize = ctx.sampleRate * 3;
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + w * 0.029;
+          b1 = 0.985 * b1 + w * 0.032;
+          b2 = 0.950 * b2 + w * 0.048;
+          data[i] = (b0 + b1 + b2 + w * 0.015) * (key === 'library' ? 0.45 : 0.75);
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        if (key === 'library') {
+          filter.type = 'lowpass';
+          filter.frequency.value = 420;
+          src.connect(filter);
+          filter.connect(masterGain);
+          src.start();
+          layer.nodes.push(src, filter, masterGain);
+        } else {
+          filter.type = 'bandpass';
+          filter.frequency.value = 520;
+          filter.Q.value = 1.6;
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.frequency.value = 0.14;
+          lfoGain.gain.value = 210;
+          lfo.connect(lfoGain);
+          lfoGain.connect(filter.frequency);
+          src.connect(filter);
+          filter.connect(masterGain);
+          src.start();
+          lfo.start();
+          layer.nodes.push(src, filter, lfo, lfoGain, masterGain);
+        }
+      } else if (key === 'rain' || key === 'brown') {
         const bufSize = ctx.sampleRate * 2;
         const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
         const data = buf.getChannelData(0);
@@ -853,12 +938,14 @@
               '<button type="button" id="v96FocusResetBtn" class="v95-btn-secondary">↺ Đặt lại</button>' +
             '</div>' +
           '</div>' +
-          '<div class="v96-section-label v95-mt-3">Mixer Âm thanh 3 Lớp · 100% Offline (Kéo để phối cùng lúc)</div>' +
+          '<div class="v96-section-label v95-mt-3">Mixer Âm thanh 5 Lớp · 100% Offline (Kéo để phối cùng lúc)</div>' +
           '<div class="v97-mixer-list">' +
             [
               { key: 'rain', label: '🌧 Tiếng mưa nhẹ' },
               { key: 'brown', label: '🌊 Brown Noise tập trung' },
-              { key: 'lofi', label: '🎹 Lo-fi Hòa âm + Đĩa than' }
+              { key: 'lofi', label: '🎹 Lo-fi Hòa âm + Đĩa than' },
+              { key: 'library', label: '🏛️ Thư viện đêm yên tĩnh' },
+              { key: 'wind', label: '🌲 Gió rừng thông thư giãn' }
             ].map(row => {
               const pct = Math.round((focusState.layers[row.key].vol || 0) * 100);
               return (
@@ -871,7 +958,8 @@
             }).join('') +
           '</div>' +
           '<div class="v96-roleplay-actions v95-mt-3">' +
-            '<button type="button" id="v97PresetCafeBtn" class="v95-btn-secondary v95-btn-sm">☕ Preset Quán Cà Phê Mưa</button>' +
+            '<button type="button" id="v97PresetCafeBtn" class="v95-btn-secondary v95-btn-sm">☕ Quán Cà Phê Mưa</button>' +
+            '<button type="button" id="v102PresetLibBtn" class="v95-btn-secondary v95-btn-sm">🏛️ Thư Viện Đêm</button>' +
             '<button type="button" id="v97MuteAllBtn" class="v95-btn-ghost v95-btn-sm">🔇 Tắt hết nhạc</button>' +
           '</div>';
 
@@ -902,11 +990,22 @@
         });
 
         stage.querySelector('#v97PresetCafeBtn').addEventListener('click', () => {
+          stopAllAmbient();
           setLayerVolume('rain', 0.55);
           setLayerVolume('lofi', 0.45);
           setLayerVolume('brown', 0.15);
           render();
         });
+        const libBtn = stage.querySelector('#v102PresetLibBtn');
+        if (libBtn) {
+          libBtn.addEventListener('click', () => {
+            stopAllAmbient();
+            setLayerVolume('library', 0.6);
+            setLayerVolume('wind', 0.35);
+            setLayerVolume('rain', 0.15);
+            render();
+          });
+        }
         stage.querySelector('#v97MuteAllBtn').addEventListener('click', () => {
           stopAllAmbient();
           updateFocusFloatingBadge();
@@ -1044,7 +1143,7 @@
         b.addEventListener('click', fn);
         return b;
       };
-      pills.appendChild(mkBtn('v96OpenRoleplayBtn', '🎭 Roleplay', 'AI Speaking Roleplay · 12 Chủ đề 20–25t', () => openRoleplayModal()));
+      pills.appendChild(mkBtn('v96OpenRoleplayBtn', '🎭 Roleplay', 'AI Speaking Roleplay · 26 Chủ đề Chặng 0 → Part 3', () => openRoleplayModal()));
       pills.appendChild(mkBtn('v96OpenFocusBtn', '🎧 Focus', 'Focus Room Lo-fi Mixer & SVG Pomodoro', openFocusRoomModal));
       pills.appendChild(mkBtn('v96OpenBuddyBtn', '🤝 Buddy', 'Study Buddy 1-1 giữ chuỗi', openBuddyModal));
     }
@@ -1056,7 +1155,7 @@
       banner.className = 'v96-spk-banner';
       banner.innerHTML =
         '<div>' +
-          '<div class="v96-spk-title">🎭 AI Speaking Roleplay · 12 Chủ đề 20–25t (3 bậc Band 5.5 → 6.5 → 8.0)</div>' +
+          '<div class="v96-spk-title">🎭 AI Speaking Roleplay · 26 Chủ đề Chặng 0 → Part 3 (3 bậc Band 5.5 → 6.5 → 8.0)</div>' +
           '<div class="v96-tiny">Chấm AI/Offline theo 3 vai · Shadowing UK/US/AU & thu âm đối chiếu · Lưu cụm thẳng vào SRS</div>' +
         '</div>' +
         '<button type="button" id="v96SpkLaunchBtn" class="v95-btn-primary v95-btn-sm">Mở Roleplay →</button>';
@@ -1090,6 +1189,7 @@
     linkStudyBuddy,
     checkinStudyBuddy,
     setLayerVolume,
+    getFocusLayerKeys: () => Object.keys(focusState.layers),
     formatMmSs,
     openRoleplayModal,
     openFocusRoomModal,
