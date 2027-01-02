@@ -5017,6 +5017,19 @@
   <script src="./assets/modules/i18n-vocab-studio.js"></script>
   <script defer src="./assets/modules/polish-v845.js"></script>
   <script defer src="./assets/modules/iphone-ux-v85.js"></script>
+  <script>
+    window.IELTS_EDGE_TTS_PROXY_URL = 'https://ielts.lolwildriftthail.workers.dev/tts';
+    try {
+      var _ttsRaw = localStorage.getItem('ielts_tts_router_cfg_v92');
+      if (_ttsRaw) {
+        var _ttsObj = JSON.parse(_ttsRaw);
+        if (_ttsObj && !String(_ttsObj.proxyUrl || '').trim()) {
+          _ttsObj.proxyUrl = window.IELTS_EDGE_TTS_PROXY_URL;
+          localStorage.setItem('ielts_tts_router_cfg_v92', JSON.stringify(_ttsObj));
+        }
+      }
+    } catch (_) {}
+  </script>
   <script defer src="./assets/modules/tts-router-v92.js"></script>
   <script defer src="./assets/modules/speaking-recorder-v92.js"></script>
   <script defer src="./assets/modules/studio-ux-v94.js"></script>
