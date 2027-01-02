@@ -14937,3 +14937,453 @@ body.v81-mode-iphone .v123-focus-popover {
   }
 }
 /* ==================== END v123.0 FOCUS AUDIO STUDIO v2 ==================== */
+
+/* ==================== v124.0 MUSIC ENGINE v3 + POMODORO PRO + ZEN MODE ==================== */
+/* Header Popover Mini-Player */
+.v124-mini-player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 9px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fff7ed, #ffedd5);
+  border: 1px solid #fed7aa;
+}
+body.dark-mode .v124-mini-player {
+  background: linear-gradient(135deg, rgba(180, 91, 62, 0.22), rgba(15, 23, 42, 0.92));
+  border-color: rgba(251, 146, 60, 0.32);
+}
+.v124-mp-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.v124-mp-ico { font-size: 18px; flex-shrink: 0; }
+.v124-mp-meta { min-width: 0; }
+.v124-mp-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.dark-mode .v124-mp-title { color: #f8fafc; }
+.v124-mp-genre {
+  font-size: 10px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.dark-mode .v124-mp-genre { color: #cbd5e1; }
+.v124-mp-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.v124-mp-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.85);
+  color: #0f172a;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+body.dark-mode .v124-mp-btn {
+  background: rgba(30, 41, 59, 0.85);
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+.v124-mp-btn:hover { transform: translateY(-1px); border-color: #ea580c; }
+.v124-mp-btn.is-on {
+  background: #ea580c;
+  color: #ffffff;
+  border-color: #ea580c;
+}
+.v124-pop-foot-row {
+  display: flex;
+  gap: 6px;
+}
+.v124-pop-foot-row .v123-pop-full-btn { flex: 1; }
+.v124-pop-zen-btn {
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+body.dark-mode .v124-pop-zen-btn {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: #475569;
+}
+
+/* Focus Room Modal: 8-Track Studio Deck */
+.v124-track-deck {
+  background: rgba(15, 23, 42, 0.52);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 14px;
+  padding: 11px;
+  margin-bottom: 10px;
+}
+.v124-td-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+.v124-td-now {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.v124-td-ico { font-size: 20px; }
+.v124-td-title { font-size: 13px; font-weight: 800; color: #f8fafc; }
+.v124-td-genre { font-size: 11px; color: #94a3b8; }
+.v124-td-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.v124-import-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v124-import-btn:hover { background: rgba(251, 191, 36, 0.28); }
+.v124-track-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.v124-track-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(30, 41, 59, 0.55);
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.v124-track-chip:hover { border-color: rgba(251, 146, 60, 0.55); }
+.v124-track-chip.is-active {
+  background: linear-gradient(135deg, rgba(180, 91, 62, 0.9), rgba(234, 88, 12, 0.85));
+  border-color: #fdba74;
+  color: #ffffff;
+}
+.v124-tc-ico { font-size: 16px; flex-shrink: 0; }
+.v124-tc-text { min-width: 0; display: flex; flex-direction: column; }
+.v124-tc-text strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v124-tc-text small { font-size: 10px; opacity: 0.78; }
+.v124-local-box { margin-top: 8px; }
+.v124-local-empty { font-size: 10.5px; color: #94a3b8; }
+.v124-local-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  margin-top: 4px;
+}
+.v124-local-row.is-active { border-color: #fbbf24; background: rgba(251, 191, 36, 0.15); }
+.v124-local-play {
+  display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;
+  border: 0; background: transparent; color: #f8fafc; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: left;
+}
+.v124-local-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v124-local-del { border: 0; background: transparent; color: #94a3b8; cursor: pointer; font-size: 11px; padding: 2px 5px; }
+.v124-dsp-3col { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.v124-dsp-3col .v123-dsp-lbl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.v124-dsp-3col .v123-dsp-lbl strong {
+  font-size: 11px;
+  color: #fde68a;
+}
+
+
+/* Pomodoro Pro Card inside Focus Room Modal */
+.v124-pomo-card {
+  background: rgba(30, 24, 22, 0.78);
+  border: 1px solid rgba(251, 146, 60, 0.25);
+  border-radius: 16px;
+  padding: 13px;
+  margin-top: 10px;
+  color: #f8fafc;
+}
+.v124-pomo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+.v124-phase-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(234, 88, 12, 0.24);
+  border: 1px solid rgba(251, 146, 60, 0.5);
+  color: #fed7aa;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.v124-pomo-top-acts { display: flex; align-items: center; gap: 8px; }
+.v124-autoflow-chk {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; color: #cbd5e1; cursor: pointer;
+}
+.v124-zen-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.16);
+  color: #fef08a;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v124-zen-btn:hover { background: rgba(251, 191, 36, 0.28); }
+.v124-skill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.v124-skill-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.5);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v124-skill-chip.is-active {
+  background: #ea580c;
+  border-color: #fdba74;
+  color: #ffffff;
+}
+.v124-pomo-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.v124-ring-wrap {
+  position: relative;
+  width: 136px;
+  height: 136px;
+  flex-shrink: 0;
+}
+.v124-ring-svg { transform: rotate(-90deg); }
+.v124-ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 8; }
+.v124-ring-arc {
+  fill: none; stroke: #f97316; stroke-width: 8; stroke-linecap: round;
+  transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;
+}
+.v124-ring-arc.is-break { stroke: #10b981; }
+.v124-ring-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.v124-ring-time { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.5px; color: #ffffff; }
+.v124-ring-sub { font-size: 10.5px; color: #cbd5e1; margin-top: 2px; }
+.v124-pomo-right { flex: 1; min-width: 0; }
+.v124-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 9px;
+}
+.v124-pomo-preset {
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.55);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v124-pomo-preset.is-active { background: #f59e0b; border-color: #fde68a; color: #0f172a; }
+.v124-ctrl-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.v124-btn-primary {
+  padding: 8px 15px;
+  border-radius: 10px;
+  border: 0;
+  background: linear-gradient(135deg, #ea580c, #f97316);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v124-btn-sec {
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.72);
+  color: #f1f5f9;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v124-stats-box {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.v124-stats-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 10.5px; color: #cbd5e1; margin-bottom: 6px;
+}
+.v124-stats-head strong { color: #fde68a; }
+.v124-bars-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  align-items: end;
+}
+.v124-bar-col { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9.5px; color: #94a3b8; }
+.v124-bar-track {
+  width: 100%; height: 28px; border-radius: 4px; background: rgba(148, 163, 184, 0.14);
+  display: flex; align-items: flex-end; overflow: hidden;
+}
+.v124-bar-fill { width: 100%; background: rgba(148, 163, 184, 0.35); border-radius: 4px 4px 0 0; }
+.v124-bar-fill.has-val { background: linear-gradient(180deg, #fbbf24, #ea580c); }
+
+/* 1-Tap Zen Fullscreen Overlay */
+.v124-zen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10090;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 32px;
+  color: #f8fafc;
+  background: radial-gradient(circle at 30% 20%, #2c1e18 0%, #0f172a 55%, #020617 100%);
+}
+.v124-zen-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 2;
+}
+.v124-zen-badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 13px;
+  font-weight: 800;
+}
+.v124-zen-close {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(15, 23, 42, 0.65);
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v124-zen-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  z-index: 2;
+}
+.v124-zen-ring-wrap { position: relative; width: 240px; height: 240px; }
+.v124-zen-ring-svg { transform: rotate(-90deg); }
+.v124-zen-ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 10; }
+.v124-zen-ring-arc {
+  fill: none; stroke: #fb923c; stroke-width: 10; stroke-linecap: round;
+  transition: stroke-dashoffset 0.35s ease;
+}
+.v124-zen-ring-arc.is-break { stroke: #34d399; }
+.v124-zen-time-box {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.v124-zen-time { font-size: 52px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+.v124-zen-sub { font-size: 14px; color: #cbd5e1; margin-top: 4px; }
+.v124-zen-controls { display: flex; gap: 10px; }
+.v124-zen-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  z-index: 2;
+}
+.v124-zen-track { font-size: 13px; font-weight: 700; flex: 1; text-align: center; }
+.v124-zen-mctrl { display: flex; gap: 6px; }
+
+@media (max-width: 640px) {
+  .v124-pomo-main { flex-direction: column; }
+  .v124-track-grid { grid-template-columns: 1fr; }
+  .v124-dsp-3col { grid-template-columns: 1fr !important; }
+}
+/* ==================== END v124.0 MUSIC ENGINE v3 + POMODORO PRO ==================== */

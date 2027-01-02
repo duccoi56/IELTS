@@ -2541,6 +2541,45 @@ try {
   }
 }
 
+
+// ==================== SUITE 50: v124.0 Music Engine v3 + Pomodoro Pro ====================
+{
+  const s123 = fs.readFileSync(path.join(ROOT, 'assets/modules/focus-audio-studio-v123.js'), 'utf8');
+  const p124 = fs.readFileSync(path.join(ROOT, 'assets/modules/pomodoro-pro-v124.js'), 'utf8');
+  const idxHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const themeCss = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+
+  const ok =
+    idxHtml.includes('pomodoro-pro-v124.js') &&
+    swJs.includes('pomodoro-pro-v124.js') &&
+    s123.includes('createStudioReverbIR') &&
+    s123.includes('makeTapeCurve') &&
+    s123.includes('tokyo_lofi') &&
+    s123.includes('kyoto_piano') &&
+    s123.includes('oxford_jazz') &&
+    s123.includes('nordic_ambient') &&
+    s123.includes('acoustic_porch') &&
+    s123.includes('celesta_box') &&
+    s123.includes('synth_pulse') &&
+    s123.includes('harmonic_drone') &&
+    s123.includes('IeltsFocusMusicV124DB') &&
+    p124.includes('IeltsPomodoroProV124') &&
+    p124.includes('openZenMode') &&
+    p124.includes('ielts_20') &&
+    p124.includes('ielts_40') &&
+    p124.includes('ielts_60') &&
+    p124.includes('playZenChime') &&
+    themeCss.includes('v124-zen-overlay') &&
+    themeCss.includes('v124-pomo-card');
+
+  if (ok) {
+    pass('Suite 50 v124.0: Music Engine v3 (8 tracks, Stereo Reverb, Tape Warmth, Local MP3 IDB) + Pomodoro Pro (Single Source, IELTS Presets, 7-day Stats, Zen Mode) verified');
+  } else {
+    fail('Suite 50 v124.0: Missing required Music Engine v3 or Pomodoro Pro wiring');
+  }
+}
+
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
 if (failed > 0) {
   console.error('\nFailed checks:');

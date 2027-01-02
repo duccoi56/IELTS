@@ -1,0 +1,656 @@
+/**
+ * IELTS Mastery Studio v124.0 — Pomodoro Pro (Single Source of Truth)
+ * Syncs Header + Focus Room Modal + document.title + 1-Tap Zen Fullscreen Mode
+ * Auto Work/Break cycles · IELTS Exam Presets (20/40/60) · Skill Tags · 7-Day History · Auto-Flow Music
+ */
+(function initPomodoroProV124() {
+  'use strict';
+
+  if (window.IeltsPomodoroProV124) return;
+
+  const STORAGE_KEY = 'ielts_pomo_pro_v124';
+  const BASE_TITLE = document.title || 'IELTS Mastery Studio';
+
+  const PRESETS = [
+    { id: 'classic_25', label: '25/5 Cổ điển',  short: '25/5',  work: 25, shortBreak: 5,  longBreak: 15, autoCycle: true },
+    { id: 'deep_50',    label: '50/10 Deep',    short: '50/10', work: 50, shortBreak: 10, longBreak: 20, autoCycle: true },
+    { id: 'ielts_20',   label: '20p Reading/T1',short: '20p',   work: 20, shortBreak: 5,  longBreak: 10, autoCycle: false },
+    { id: 'ielts_40',   label: '40p Task 2',    short: '40p',   work: 40, shortBreak: 8,  longBreak: 15, autoCycle: false },
+    { id: 'ielts_60',   label: '60p Full Test', short: '60p',   work: 60, shortBreak: 10, longBreak: 20, autoCycle: false }
+  ];
+
+  const SKILLS = [
+    { id: 'vocab',     icon: '📚', label: 'Từ vựng' },
+    { id: 'reading',   icon: '📖', label: 'Reading' },
+    { id: 'listening', icon: '🎧', label: 'Listening' },
+    { id: 'writing',   icon: '✍️', label: 'Writing' },
+    { id: 'speaking',  icon: '🗣️', label: 'Speaking' },
+    { id: 'mock',      icon: '📝', label: 'Thi thử' }
+  ];
+
+  function todayKey(offsetDays) {
+    const d = new Date();
+    if (offsetDays) d.setDate(d.getDate() + offsetDays);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function loadSaved() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return {};
+  }
+
+  const saved = loadSaved();
+  const initPreset = PRESETS.find(p => p.id === saved.presetId) || PRESETS[0];
+
+  const state = {
+    presetId: initPreset.id,
+    workMins: initPreset.work,
+    shortBreakMins: initPreset.shortBreak,
+    longBreakMins: initPreset.longBreak,
+    autoCycle: saved.autoCycle !== false,
+    autoFlowMusic: saved.autoFlowMusic !== false,
+    skillId: saved.skillId || 'reading',
+    phase: 'work', // 'work' | 'short_break' | 'long_break'
+    cycleCount: 1, // 1..4
+    totalSec: initPreset.work * 60,
+    remainingSec: initPreset.work * 60,
+    running: false,
+    endAt: 0,
+    tickId: null,
+    history: Array.isArray(saved.history) ? saved.history.slice(-120) : [] // [{date, mins, skill, ts}]
+  };
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        presetId: state.presetId,
+        autoCycle: state.autoCycle,
+        autoFlowMusic: state.autoFlowMusic,
+        skillId: state.skillId,
+        history: state.history.slice(-120)
+      }));
+    } catch (_) {}
+  }
+
+  function fmt(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function getSkillObj() {
+    return SKILLS.find(s => s.id === state.skillId) || SKILLS[1];
+  }
+
+  function getPhaseLabel() {
+    if (state.phase === 'short_break') return `☕ Nghỉ ngắn · ${state.shortBreakMins}p`;
+    if (state.phase === 'long_break') return `🌿 Nghỉ dài · ${state.longBreakMins}p`;
+    const sk = getSkillObj();
+    return `${sk.icon} ${sk.label} · Phiên ${state.cycleCount}/4`;
+  }
+
+  // ==================== SOFT TIBETAN BOWL / WOODEN CHIME ====================
+  function playZenChime(isBreakEnd) {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = (window.IeltsPhase1V113 && typeof window.IeltsPhase1V113.getAudioCtx === 'function')
+        ? window.IeltsPhase1V113.getAudioCtx()
+        : new Ctx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+      const now = ctx.currentTime + 0.02;
+      const freqs = isBreakEnd ? [523.25, 659.25, 783.99] : [432, 648, 864];
+      freqs.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + i * 0.14);
+        g.gain.setValueAtTime(0.0005, now + i * 0.14);
+        g.gain.linearRampToValueAtTime(0.11 / (i + 1), now + i * 0.14 + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + i * 0.14 + 2.2);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + i * 0.14);
+        osc.stop(now + i * 0.14 + 2.3);
+      });
+    } catch (_) {}
+  }
+
+  // ==================== CORE TIMER ENGINE (DRIFT-FREE) ====================
+  function start() {
+    if (state.running) return;
+    if (state.remainingSec <= 0) state.remainingSec = state.totalSec;
+    state.running = true;
+    state.endAt = Date.now() + state.remainingSec * 1000;
+
+    if (state.autoFlowMusic && window.IeltsFocusStudioV123) {
+      if (state.phase === 'work' && typeof window.IeltsFocusStudioV123.resumeIfPausedForPomodoro === 'function') {
+        window.IeltsFocusStudioV123.resumeIfPausedForPomodoro();
+      }
+    }
+
+    clearInterval(state.tickId);
+    state.tickId = setInterval(onTick, 250);
+    syncAllDisplays();
+  }
+
+  function pause() {
+    if (!state.running) return;
+    state.remainingSec = Math.max(0, Math.ceil((state.endAt - Date.now()) / 1000));
+    state.running = false;
+    clearInterval(state.tickId);
+    state.tickId = null;
+    syncAllDisplays();
+  }
+
+  function toggle() {
+    if (state.running) pause();
+    else start();
+  }
+
+  function reset() {
+    state.running = false;
+    clearInterval(state.tickId);
+    state.tickId = null;
+    state.phase = 'work';
+    state.totalSec = state.workMins * 60;
+    state.remainingSec = state.totalSec;
+    syncAllDisplays();
+  }
+
+  function extendMinutes(mins) {
+    const addSec = Math.max(1, mins || 5) * 60;
+    state.totalSec += addSec;
+    state.remainingSec += addSec;
+    if (state.running) state.endAt += addSec * 1000;
+    syncAllDisplays();
+    if (typeof window.showToast === 'function') window.showToast(`⏱️ Đã gia hạn thêm +${mins || 5} phút`);
+  }
+
+  function selectPreset(presetId) {
+    const p = PRESETS.find(x => x.id === presetId);
+    if (!p) return;
+    state.presetId = p.id;
+    state.workMins = p.work;
+    state.shortBreakMins = p.shortBreak;
+    state.longBreakMins = p.longBreak;
+    state.phase = 'work';
+    state.running = false;
+    clearInterval(state.tickId);
+    state.tickId = null;
+    state.totalSec = p.work * 60;
+    state.remainingSec = state.totalSec;
+    persist();
+    syncAllDisplays();
+  }
+
+  function setSkill(skillId) {
+    if (!SKILLS.some(s => s.id === skillId)) return;
+    state.skillId = skillId;
+    persist();
+    syncAllDisplays();
+  }
+
+  function skipBreak() {
+    if (state.phase === 'work') return;
+    state.phase = 'work';
+    state.totalSec = state.workMins * 60;
+    state.remainingSec = state.totalSec;
+    state.running = false;
+    clearInterval(state.tickId);
+    state.tickId = null;
+    syncAllDisplays();
+  }
+
+  function completeCurrentPhase() {
+    state.running = false;
+    clearInterval(state.tickId);
+    state.tickId = null;
+
+    if (state.phase === 'work') {
+      const earnedMins = Math.max(1, Math.round(state.totalSec / 60));
+      const sk = getSkillObj();
+      state.history.push({ date: todayKey(0), mins: earnedMins, skill: sk.id, ts: Date.now() });
+      persist();
+
+      // Credit XP & study minutes safely if appState exists
+      try {
+        if (window.appState) {
+          window.appState.xp = (Number(window.appState.xp) || 0) + earnedMins;
+          if (typeof window.saveState === 'function') window.saveState();
+        }
+      } catch (_) {}
+
+      playZenChime(false);
+      if (typeof window.showToast === 'function') {
+        window.showToast(`🎉 Hoàn thành ${earnedMins}p ${sk.label}! +${earnedMins} XP · Hãy nghỉ ngơi nhẹ nhé.`);
+      }
+
+      // Pause focus music on break if Auto-Flow is ON
+      if (state.autoFlowMusic && window.IeltsFocusStudioV123 && typeof window.IeltsFocusStudioV123.pauseIfPlayingForPomodoro === 'function') {
+        window.IeltsFocusStudioV123.pauseIfPlayingForPomodoro();
+      }
+
+      // Transition to break phase
+      if (state.cycleCount >= 4) {
+        state.phase = 'long_break';
+        state.cycleCount = 1;
+        state.totalSec = state.longBreakMins * 60;
+      } else {
+        state.phase = 'short_break';
+        state.cycleCount += 1;
+        state.totalSec = state.shortBreakMins * 60;
+      }
+      state.remainingSec = state.totalSec;
+      syncAllDisplays();
+
+      if (state.autoCycle) {
+        setTimeout(() => start(), 1200);
+      }
+    } else {
+      playZenChime(true);
+      if (typeof window.showToast === 'function') {
+        window.showToast('🔔 Hết giờ nghỉ! Sẵn sàng cho phiên Focus tiếp theo.');
+      }
+      state.phase = 'work';
+      state.totalSec = state.workMins * 60;
+      state.remainingSec = state.totalSec;
+      syncAllDisplays();
+    }
+  }
+
+  function onTick() {
+    if (!state.running) return;
+    const left = Math.ceil((state.endAt - Date.now()) / 1000);
+    if (left <= 0) {
+      state.remainingSec = 0;
+      syncAllDisplays();
+      completeCurrentPhase();
+      return;
+    }
+    if (left !== state.remainingSec) {
+      state.remainingSec = left;
+      syncAllDisplays();
+    }
+  }
+
+  // ==================== 7-DAY STATS HELPER ====================
+  function get7DayStats() {
+    const days = [];
+    let totalWeek = 0;
+    let todayMins = 0;
+    const dayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    for (let i = -6; i <= 0; i++) {
+      const k = todayKey(i);
+      const d = new Date();
+      d.setDate(d.getDate() + i);
+      const mins = state.history.filter(h => h.date === k).reduce((sum, h) => sum + (h.mins || 0), 0);
+      totalWeek += mins;
+      if (i === 0) todayMins = mins;
+      days.push({ key: k, label: i === 0 ? 'Nay' : dayNames[d.getDay()], mins });
+    }
+    const maxMins = Math.max(25, ...days.map(x => x.mins));
+    return { days, totalWeek, todayMins, maxMins };
+  }
+
+  // ==================== HEADER POMODORO SYNC ====================
+  function bindHeaderPomodoro() {
+    const toggleBtn = document.getElementById('pomoToggleBtn');
+    const resetBtn = document.getElementById('pomoResetBtn');
+    if (toggleBtn && !toggleBtn.dataset.v124Bound) {
+      const cloneT = toggleBtn.cloneNode(true);
+      cloneT.dataset.v124Bound = '1';
+      toggleBtn.parentNode.replaceChild(cloneT, toggleBtn);
+      cloneT.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); toggle(); });
+    }
+    if (resetBtn && !resetBtn.dataset.v124Bound) {
+      const cloneR = resetBtn.cloneNode(true);
+      cloneR.dataset.v124Bound = '1';
+      resetBtn.parentNode.replaceChild(cloneR, resetBtn);
+      cloneR.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); reset(); });
+    }
+    syncAllDisplays();
+  }
+
+  // ==================== FOCUS ROOM MODAL POMODORO PRO CARD ====================
+  function upgradeModalPomodoro(modalEl) {
+    if (!modalEl || modalEl.querySelector('#v124PomoProCard')) return;
+    const oldTimerCard = modalEl.querySelector('.v96-focus-clock-box');
+    if (!oldTimerCard) return;
+
+    oldTimerCard.style.display = 'none';
+
+    const card = document.createElement('div');
+    card.id = 'v124PomoProCard';
+    card.className = 'v124-pomo-card';
+    card.innerHTML = `
+      <div class="v124-pomo-top">
+        <span class="v124-phase-pill" id="v124ModalPhasePill">${getPhaseLabel()}</span>
+        <div class="v124-pomo-top-acts">
+          <label class="v124-autoflow-chk" title="Tự bật nhạc khi học, tạm dừng khi nghỉ">
+            <input type="checkbox" id="v124AutoFlowChk" ${state.autoFlowMusic ? 'checked' : ''} />
+            <span>🔗 Auto-Flow Nhạc</span>
+          </label>
+          <button type="button" id="v124OpenZenBtn" class="v124-zen-btn">🌌 Zen Toàn màn hình</button>
+        </div>
+      </div>
+
+      <!-- Skill Tag Selector -->
+      <div class="v124-skill-row">
+        ${SKILLS.map(s => `
+          <button type="button" class="v124-skill-chip ${s.id === state.skillId ? 'is-active' : ''}" data-v124-skill="${s.id}">
+            <span>${s.icon}</span><span>${s.label}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="v124-pomo-main">
+        <div class="v124-ring-wrap">
+          <svg class="v124-ring-svg" viewBox="0 0 132 132" width="136" height="136">
+            <circle class="v124-ring-bg" cx="66" cy="66" r="58" />
+            <circle id="v124ModalRingArc" class="v124-ring-arc" cx="66" cy="66" r="58" stroke-dasharray="364.4" stroke-dashoffset="0" />
+          </svg>
+          <div class="v124-ring-center">
+            <div class="v124-ring-time" id="v124ModalTime">${fmt(state.remainingSec)}</div>
+            <div class="v124-ring-sub" id="v124ModalSub">${state.phase === 'work' ? 'Tập trung' : 'Nghỉ ngơi'}</div>
+          </div>
+        </div>
+
+        <div class="v124-pomo-right">
+          <div class="v124-preset-row">
+            ${PRESETS.map(p => `
+              <button type="button" class="v124-pomo-preset ${p.id === state.presetId ? 'is-active' : ''}" data-v124-pomo-preset="${p.id}">${p.label}</button>
+            `).join('')}
+          </div>
+
+          <div class="v124-ctrl-row">
+            <button type="button" id="v124ModalStartBtn" class="v124-btn-primary">${state.running ? '⏸ Tạm dừng' : '▶ Bắt đầu Focus'}</button>
+            <button type="button" id="v124ModalExtendBtn" class="v124-btn-sec" title="Thêm 5 phút">+5p</button>
+            <button type="button" id="v124ModalResetBtn" class="v124-btn-sec" title="Đặt lại">↺</button>
+            <button type="button" id="v124ModalSkipBtn" class="v124-btn-sec hidden" title="Bỏ qua giờ nghỉ">⏭ Nghỉ</button>
+          </div>
+
+          <!-- 7-Day Focus History Mini Chart -->
+          <div class="v124-stats-box" id="v124StatsBox"></div>
+        </div>
+      </div>
+    `;
+
+    oldTimerCard.parentNode.insertBefore(card, oldTimerCard.nextSibling);
+
+    card.querySelector('#v124AutoFlowChk').addEventListener('change', (e) => {
+      state.autoFlowMusic = Boolean(e.target.checked);
+      persist();
+    });
+    card.querySelector('#v124OpenZenBtn').addEventListener('click', () => openZenMode());
+    card.querySelector('#v124ModalStartBtn').addEventListener('click', () => toggle());
+    card.querySelector('#v124ModalExtendBtn').addEventListener('click', () => extendMinutes(5));
+    card.querySelector('#v124ModalResetBtn').addEventListener('click', () => reset());
+    card.querySelector('#v124ModalSkipBtn').addEventListener('click', () => skipBreak());
+
+    card.querySelectorAll('[data-v124-skill]').forEach(b => {
+      b.addEventListener('click', () => setSkill(b.getAttribute('data-v124-skill')));
+    });
+    card.querySelectorAll('[data-v124-pomo-preset]').forEach(b => {
+      b.addEventListener('click', () => selectPreset(b.getAttribute('data-v124-pomo-preset')));
+    });
+
+    syncAllDisplays();
+  }
+
+  function render7DayChart() {
+    const box = document.getElementById('v124StatsBox');
+    if (!box) return;
+    const st = get7DayStats();
+    box.innerHTML = `
+      <div class="v124-stats-head">
+        <span>📊 Lịch sử 7 ngày</span>
+        <strong>Hôm nay: ${st.todayMins}p · Tuần: ${st.totalWeek}p</strong>
+      </div>
+      <div class="v124-bars-row">
+        ${st.days.map(d => {
+          const pct = Math.max(8, Math.round((d.mins / st.maxMins) * 100));
+          return `
+            <div class="v124-bar-col" title="${d.key}: ${d.mins} phút">
+              <div class="v124-bar-track"><div class="v124-bar-fill ${d.mins > 0 ? 'has-val' : ''}" style="height:${pct}%"></div></div>
+              <span>${d.label}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  // ==================== 1-TAP ZEN FULLSCREEN MODE ====================
+  let zenVizRaf = null;
+
+  function openZenMode() {
+    if (document.getElementById('v124ZenOverlay')) return;
+    const overlay = document.createElement('div');
+    overlay.id = 'v124ZenOverlay';
+    overlay.className = 'v124-zen-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-label', 'Chế độ Zen Tập trung Toàn màn hình');
+
+    const studioState = window.IeltsFocusStudioV123 && window.IeltsFocusStudioV123.getState ? window.IeltsFocusStudioV123.getState() : {};
+    const trackObj = window.IeltsFocusStudioV123 && window.IeltsFocusStudioV123.TRACKS
+      ? (window.IeltsFocusStudioV123.TRACKS.find(t => t.id === studioState.currentTrackId) || window.IeltsFocusStudioV123.TRACKS[0])
+      : { icon: '🌃', title: 'Tokyo Midnight Lo-fi' };
+
+    overlay.innerHTML = `
+      <div class="v124-zen-bg"></div>
+      <div class="v124-zen-top">
+        <span class="v124-zen-badge" id="v124ZenPhasePill">${getPhaseLabel()}</span>
+        <button type="button" id="v124ZenCloseBtn" class="v124-zen-close">✕ Thoát Zen (Esc)</button>
+      </div>
+
+      <div class="v124-zen-center">
+        <div class="v124-zen-ring-wrap">
+          <svg class="v124-zen-ring-svg" viewBox="0 0 220 220" width="240" height="240">
+            <circle class="v124-zen-ring-bg" cx="110" cy="110" r="98" />
+            <circle id="v124ZenRingArc" class="v124-zen-ring-arc" cx="110" cy="110" r="98" stroke-dasharray="615.8" stroke-dashoffset="0" />
+          </svg>
+          <div class="v124-zen-time-box">
+            <div class="v124-zen-time" id="v124ZenTime">${fmt(state.remainingSec)}</div>
+            <div class="v124-zen-sub" id="v124ZenSub">${getSkillObj().icon} ${getSkillObj().label}</div>
+          </div>
+        </div>
+
+        <div class="v124-zen-controls">
+          <button type="button" id="v124ZenStartBtn" class="v124-btn-primary">${state.running ? '⏸ Tạm dừng' : '▶ Bắt đầu Focus'}</button>
+          <button type="button" id="v124ZenExtendBtn" class="v124-btn-sec">+5 phút</button>
+          <button type="button" id="v124ZenResetBtn" class="v124-btn-sec">↺ Đặt lại</button>
+        </div>
+      </div>
+
+      <div class="v124-zen-dock">
+        <canvas id="v124ZenViz" width="160" height="28"></canvas>
+        <div class="v124-zen-track" id="v124ZenTrackTitle">${trackObj.icon} ${trackObj.title}</div>
+        <div class="v124-zen-mctrl">
+          <button type="button" id="v124ZenPrevBtn" class="v124-mp-btn" title="Bài trước">⏮</button>
+          <button type="button" id="v124ZenMusicPlayBtn" class="v124-mp-btn" title="Phát/Dừng nhạc">${studioState.playing ? '⏸' : '▶'}</button>
+          <button type="button" id="v124ZenNextBtn" class="v124-mp-btn" title="Bài tiếp">⏭</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    const closeZen = () => {
+      if (zenVizRaf) { cancelAnimationFrame(zenVizRaf); zenVizRaf = null; }
+      overlay.remove();
+      document.removeEventListener('keydown', onEsc);
+    };
+    const onEsc = (e) => { if (e.key === 'Escape') closeZen(); };
+    document.addEventListener('keydown', onEsc);
+
+    overlay.querySelector('#v124ZenCloseBtn').addEventListener('click', closeZen);
+    overlay.querySelector('#v124ZenStartBtn').addEventListener('click', () => toggle());
+    overlay.querySelector('#v124ZenExtendBtn').addEventListener('click', () => extendMinutes(5));
+    overlay.querySelector('#v124ZenResetBtn').addEventListener('click', () => reset());
+    overlay.querySelector('#v124ZenPrevBtn').addEventListener('click', () => window.IeltsFocusStudioV123 && window.IeltsFocusStudioV123.prevTrack());
+    overlay.querySelector('#v124ZenMusicPlayBtn').addEventListener('click', () => window.IeltsFocusStudioV123 && window.IeltsFocusStudioV123.toggleQuickPlayPause());
+    overlay.querySelector('#v124ZenNextBtn').addEventListener('click', () => window.IeltsFocusStudioV123 && window.IeltsFocusStudioV123.nextTrack(false));
+
+    // Animate Zen mini-visualizer
+    const cv = overlay.querySelector('#v124ZenViz');
+    if (cv && cv.getContext) {
+      const ctx2d = cv.getContext('2d');
+      const draw = () => {
+        if (!document.body.contains(cv)) { zenVizRaf = null; return; }
+        ctx2d.clearRect(0, 0, cv.width, cv.height);
+        const analyser = window.IeltsFocusStudioV123 && window.IeltsFocusStudioV123.getAnalyser ? window.IeltsFocusStudioV123.getAnalyser() : null;
+        const playing = window.IeltsFocusStudioV123 && window.IeltsFocusStudioV123.isPlaying ? window.IeltsFocusStudioV123.isPlaying() : false;
+        let freq = null;
+        if (analyser && playing) {
+          freq = new Uint8Array(analyser.frequencyBinCount);
+          analyser.getByteFrequencyData(freq);
+        }
+        const t = performance.now() * 0.003;
+        const bars = 20;
+        for (let i = 0; i < bars; i++) {
+          const r = (freq && playing)
+            ? Math.max(0.16, Math.min(0.95, (freq[i % freq.length] / 255) * 1.1 + Math.sin(t + i * 0.5) * 0.1))
+            : 0.16 + Math.sin(t + i * 0.4) * 0.06;
+          const bh = Math.max(3, Math.round(cv.height * r));
+          ctx2d.fillStyle = playing ? '#fbbf24' : 'rgba(148,163,184,0.45)';
+          ctx2d.fillRect(i * 8, cv.height - bh, 5, bh);
+        }
+        zenVizRaf = requestAnimationFrame(draw);
+      };
+      zenVizRaf = requestAnimationFrame(draw);
+    }
+
+    syncAllDisplays();
+  }
+
+  function closeZenMode() {
+    const ov = document.getElementById('v124ZenOverlay');
+    if (ov) ov.remove();
+  }
+
+  // ==================== SYNC ALL SURFACES ====================
+  function syncAllDisplays() {
+    const timeStr = fmt(state.remainingSec);
+    const ratio = state.totalSec > 0 ? Math.max(0, Math.min(1, state.remainingSec / state.totalSec)) : 1;
+    const isBreak = state.phase !== 'work';
+
+    // 1. Header Pomodoro Pill
+    const hdrDisp = document.getElementById('pomoDisplay');
+    const hdrToggle = document.getElementById('pomoToggleBtn');
+    if (hdrDisp) hdrDisp.textContent = timeStr;
+    if (hdrToggle) hdrToggle.textContent = state.running ? 'Tạm dừng' : 'Bắt đầu';
+
+    // 2. Document Title
+    if (state.running) {
+      const sk = getSkillObj();
+      document.title = `[${timeStr}] ${isBreak ? '☕ Nghỉ' : sk.icon + ' ' + sk.label} · IELTS Studio`;
+    } else {
+      document.title = BASE_TITLE;
+    }
+
+    // 3. Focus Room Modal Pomodoro Pro Card
+    const mTime = document.getElementById('v124ModalTime');
+    const mSub = document.getElementById('v124ModalSub');
+    const mArc = document.getElementById('v124ModalRingArc');
+    const mPhase = document.getElementById('v124ModalPhasePill');
+    const mStart = document.getElementById('v124ModalStartBtn');
+    const mSkip = document.getElementById('v124ModalSkipBtn');
+    if (mTime) mTime.textContent = timeStr;
+    if (mSub) mSub.textContent = isBreak ? 'Đang nghỉ' : (state.running ? 'Đang tập trung' : 'Sẵn sàng');
+    if (mArc) {
+      const circ = 2 * Math.PI * 58;
+      mArc.setAttribute('stroke-dashoffset', String((circ * (1 - ratio)).toFixed(1)));
+      mArc.classList.toggle('is-break', isBreak);
+    }
+    if (mPhase) mPhase.textContent = getPhaseLabel();
+    if (mStart) mStart.textContent = state.running ? '⏸ Tạm dừng' : '▶ Bắt đầu Focus';
+    if (mSkip) mSkip.classList.toggle('hidden', !isBreak);
+
+    document.querySelectorAll('[data-v124-skill]').forEach(b => {
+      b.classList.toggle('is-active', b.getAttribute('data-v124-skill') === state.skillId);
+    });
+    document.querySelectorAll('[data-v124-pomo-preset]').forEach(b => {
+      b.classList.toggle('is-active', b.getAttribute('data-v124-pomo-preset') === state.presetId);
+    });
+    render7DayChart();
+
+    // 4. Zen Fullscreen Overlay
+    const zTime = document.getElementById('v124ZenTime');
+    const zSub = document.getElementById('v124ZenSub');
+    const zPhase = document.getElementById('v124ZenPhasePill');
+    const zArc = document.getElementById('v124ZenRingArc');
+    const zStart = document.getElementById('v124ZenStartBtn');
+    if (zTime) zTime.textContent = timeStr;
+    if (zSub) zSub.textContent = isBreak ? '☕ Nghỉ ngơi nhẹ' : `${getSkillObj().icon} ${getSkillObj().label}`;
+    if (zPhase) zPhase.textContent = getPhaseLabel();
+    if (zStart) zStart.textContent = state.running ? '⏸ Tạm dừng' : '▶ Bắt đầu Focus';
+    if (zArc) {
+      const circZ = 2 * Math.PI * 98;
+      zArc.setAttribute('stroke-dashoffset', String((circZ * (1 - ratio)).toFixed(1)));
+      zArc.classList.toggle('is-break', isBreak);
+    }
+  }
+
+  function observeModal() {
+    const check = () => {
+      const m = document.getElementById('v96FocusStage') || document.getElementById('focusRoomModalV96');
+      if (m) upgradeModalPomodoro(m);
+    };
+    check();
+    if (typeof MutationObserver !== 'undefined') {
+      const mo = new MutationObserver(() => check());
+      mo.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  function boot() {
+    bindHeaderPomodoro();
+    setTimeout(bindHeaderPomodoro, 500);
+    setTimeout(bindHeaderPomodoro, 1300);
+    observeModal();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+
+  window.IeltsPomodoroProV124 = {
+    version: 'v124.0',
+    PRESETS,
+    SKILLS,
+    start,
+    pause,
+    toggle,
+    reset,
+    extendMinutes,
+    selectPreset,
+    setSkill,
+    skipBreak,
+    openZenMode,
+    closeZenMode,
+    get7DayStats,
+    getState: () => ({
+      presetId: state.presetId,
+      workMins: state.workMins,
+      skillId: state.skillId,
+      phase: state.phase,
+      cycleCount: state.cycleCount,
+      remainingSec: state.remainingSec,
+      running: state.running,
+      autoFlowMusic: state.autoFlowMusic,
+      historyCount: state.history.length
+    })
+  };
+})();
