@@ -15387,3 +15387,292 @@ body.dark-mode .v124-pop-zen-btn {
   .v124-dsp-3col { grid-template-columns: 1fr !important; }
 }
 /* ==================== END v124.0 MUSIC ENGINE v3 + POMODORO PRO ==================== */
+
+/* Translucent Frosted-Glass Floating Pomodoro Dock (Bottom-Right Corner) */
+.v124-float-pomo {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 88;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.56);
+  color: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.24);
+  opacity: 0.44;
+  transition: opacity 0.24s ease, transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+body.dark-mode .v124-float-pomo {
+  background: rgba(15, 23, 42, 0.52);
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.24);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.55);
+}
+.v124-float-pomo.is-running {
+  opacity: 0.62;
+  border-color: rgba(234, 88, 12, 0.42);
+}
+.v124-float-pomo.is-break {
+  border-color: rgba(16, 185, 129, 0.45);
+}
+.v124-float-pomo:hover,
+.v124-float-pomo:focus-within {
+  opacity: 0.98;
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 34px -10px rgba(15, 23, 42, 0.32);
+}
+body.dark-mode .v124-float-pomo:hover,
+body.dark-mode .v124-float-pomo:focus-within {
+  background: rgba(15, 23, 42, 0.9);
+}
+.v124-float-pomo.is-hidden-zen {
+  display: none !important;
+}
+.v124-float-pomo.is-minimized {
+  opacity: 0.34;
+  padding: 4px 8px 4px 6px;
+}
+.v124-float-pomo.is-minimized:hover { opacity: 0.94; }
+.v124-float-pomo.is-minimized .v124-fp-actions { display: none; }
+.v124-fp-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.v124-fp-ring-wrap {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.v124-fp-ring-wrap svg { transform: rotate(-90deg); }
+.v124-fp-ring-bg { fill: none; stroke: rgba(148, 163, 184, 0.28); stroke-width: 2.5; }
+.v124-fp-ring-arc {
+  fill: none; stroke: #ea580c; stroke-width: 2.5; stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s ease;
+}
+.v124-fp-ring-arc.is-break { stroke: #10b981; }
+.v124-fp-ico {
+  position: absolute;
+  font-size: 10px;
+  line-height: 1;
+}
+.v124-fp-time {
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+}
+.v124-fp-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding-left: 5px;
+  border-left: 1px solid rgba(148, 163, 184, 0.26);
+}
+.v124-fp-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(148, 163, 184, 0.16);
+  color: inherit;
+  font-size: 10.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.v124-fp-btn:hover { background: rgba(234, 88, 12, 0.24); }
+.v124-fp-min { font-weight: 800; font-size: 12px; }
+
+@media (max-width: 768px) {
+  .v124-float-pomo {
+    right: 12px;
+    bottom: 72px;
+    padding: 4px 7px 4px 6px;
+  }
+}
+body.v81-mode-iphone .v124-float-pomo {
+  right: 12px;
+  bottom: 72px;
+}
+
+/* Light Mode harmony for Pomodoro Pro Card inside Focus Room */
+body:not(.dark-mode) .v124-pomo-card {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+body:not(.dark-mode) .v124-phase-pill {
+  background: #fff7ed;
+  border-color: #fdba74;
+  color: #c2410c;
+}
+body:not(.dark-mode) .v124-autoflow-chk { color: #475569; }
+body:not(.dark-mode) .v124-zen-btn {
+  background: #fefce8;
+  border-color: #facc15;
+  color: #854d0e;
+}
+body:not(.dark-mode) .v124-skill-chip {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+body:not(.dark-mode) .v124-skill-chip.is-active {
+  background: #ea580c;
+  border-color: #ea580c;
+  color: #ffffff;
+}
+body:not(.dark-mode) .v124-ring-bg { stroke: #e2e8f0; }
+body:not(.dark-mode) .v124-ring-time { color: #0f172a; }
+body:not(.dark-mode) .v124-ring-sub { color: #64748b; }
+body:not(.dark-mode) .v124-pomo-preset {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+body:not(.dark-mode) .v124-pomo-preset.is-active {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #0f172a;
+}
+body:not(.dark-mode) .v124-btn-sec {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+body:not(.dark-mode) .v124-stats-box {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+body:not(.dark-mode) .v124-stats-head { color: #475569; }
+body:not(.dark-mode) .v124-stats-head strong { color: #c2410c; }
+body:not(.dark-mode) .v124-bar-track { background: #f1f5f9; }
+
+/* ==================== v125.0 VISUAL POLISH (CROSSFADE + ADAPTIVE SCRIM + REDUCED MOTION) ==================== */
+/* 1. Smooth Focus Room 2K Scene Crossfade + Dominant Color Backdrop */
+#v114FocusArtStage {
+  background-color: #1b2838;
+  transition: background-color 0.45s ease;
+  overflow: hidden;
+  isolation: isolate;
+}
+#v114FocusArtStage #v114FocusSceneImg {
+  transition: opacity 0.36s ease;
+}
+#v114FocusArtStage .v125-scene-fade-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+  pointer-events: none;
+}
+#v114FocusArtStage .v125-scene-fade-layer.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 2. Adaptive Contrast Scrim for Light & Dark Background Images (WCAG AA) */
+.v125-adaptive-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.54) 0%,
+    rgba(15, 23, 42, 0.06) 44%,
+    rgba(15, 23, 42, 0.66) 100%
+  );
+}
+#v114FocusArtStage .v114-desk-art-badge,
+#v114FocusArtStage .v104-focus-desk-edit {
+  z-index: 4;
+  background: rgba(15, 23, 42, 0.72) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Adaptive Header Cinemagraph Scrim (bright scenes vs dark scenes) */
+header.v122-cinema-active #v122HeaderCinema::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.52) 0%, rgba(15, 23, 42, 0.34) 50%, rgba(15, 23, 42, 0.54) 100%);
+}
+body.dark-mode header.v122-cinema-active #v122HeaderCinema::after {
+  background: linear-gradient(90deg, rgba(2, 6, 23, 0.62) 0%, rgba(2, 6, 23, 0.42) 50%, rgba(2, 6, 23, 0.64) 100%);
+}
+
+/* Adaptive Scrim on Compact 78px Skill Room Headers & World Map Banner */
+.v121-room-hero::before,
+.v122-skill-hero-compact::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(95deg, rgba(15, 23, 42, 0.80) 0%, rgba(15, 23, 42, 0.52) 56%, rgba(15, 23, 42, 0.26) 100%);
+}
+.v121-room-hero > *:not(img),
+.v122-skill-hero-compact > *:not(img) {
+  position: relative;
+  z-index: 2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.48);
+}
+
+/* 3. Automatic Reduced Motion & Battery-Saver Mode (prefers-reduced-motion) */
+body.v125-reduced-motion #v114FocusCanvas,
+body.v125-reduced-motion #v118AtmosphereLayer,
+body.v125-reduced-motion #v118WeatherGlCanvas,
+body.v125-reduced-motion #v118Weather2dCanvas,
+body.v125-reduced-motion .v118-weather-canvas {
+  display: none !important;
+}
+body.v125-reduced-motion #v122HeaderCinema video {
+  opacity: 0.42;
+}
+body.v125-reduced-motion .v123-eq-bars i,
+body.v125-reduced-motion .v124-float-pomo,
+body.v125-reduced-motion .v125-scene-fade-layer {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #v114FocusCanvas,
+  #v118AtmosphereLayer,
+  #v118WeatherGlCanvas,
+  #v118Weather2dCanvas {
+    display: none !important;
+  }
+  .v123-eq-bars i {
+    animation: none !important;
+  }
+}
+/* ==================== END v125.0 VISUAL POLISH ==================== */

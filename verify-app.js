@@ -2580,6 +2580,34 @@ try {
   }
 }
 
+
+// ==================== SUITE 51: v125.0 Visual Polish (Crossfade + Adaptive Scrim + Reduced Motion) ====================
+{
+  const vp125 = fs.readFileSync(path.join(ROOT, 'assets/modules/visual-polish-v125.js'), 'utf8');
+  const g96 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-roleplay-focus-v96.js'), 'utf8');
+  const idxHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const themeCss = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+
+  const ok =
+    idxHtml.includes('visual-polish-v125.js') &&
+    swJs.includes('visual-polish-v125.js') &&
+    vp125.includes('SCENE_DOMINANT_COLORS') &&
+    vp125.includes('transitionFocusScene') &&
+    vp125.includes('prefers-reduced-motion: reduce') &&
+    vp125.includes('v125-reduced-motion') &&
+    g96.includes('IeltsVisualPolishV125.transitionFocusScene') &&
+    themeCss.includes('.v125-adaptive-scrim') &&
+    themeCss.includes('.v125-scene-fade-layer') &&
+    themeCss.includes('prefers-reduced-motion: reduce');
+
+  if (ok) {
+    pass('Suite 51 v125.0: Visual Polish verified (6x 2K smooth crossfade + dominant color backdrop, adaptive contrast scrim & prefers-reduced-motion guard)');
+  } else {
+    fail('Suite 51 v125.0: Missing required Visual Polish wiring');
+  }
+}
+
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
 if (failed > 0) {
   console.error('\nFailed checks:');

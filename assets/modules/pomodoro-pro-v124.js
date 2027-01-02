@@ -302,6 +302,65 @@
     return { days, totalWeek, todayMins, maxMins };
   }
 
+
+  // ==================== FLOATING TRANSLUCENT BOTTOM-CORNER POMODORO DOCK ====================
+  let floatMinimized = false;
+
+  function mountFloatingPomoDock() {
+    if (document.getElementById('v124FloatPomoDock')) return;
+    // Remove legacy v96 floating badge if present so there is never a duplicate
+    const oldV96 = document.getElementById('v96FocusFloatPill');
+    if (oldV96) oldV96.remove();
+
+    const dock = document.createElement('div');
+    dock.id = 'v124FloatPomoDock';
+    dock.className = 'v124-float-pomo';
+    dock.setAttribute('role', 'region');
+    dock.setAttribute('aria-label', 'Pomodoro nổi góc dưới');
+    dock.innerHTML = `
+      <button type="button" id="v124FloatOpenBtn" class="v124-fp-main" title="Mở Focus Room & Pomodoro Pro">
+        <span class="v124-fp-ring-wrap" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24">
+            <circle class="v124-fp-ring-bg" cx="14" cy="14" r="11" />
+            <circle id="v124FloatRingArc" class="v124-fp-ring-arc" cx="14" cy="14" r="11" stroke-dasharray="69.1" stroke-dashoffset="0" />
+          </svg>
+          <span id="v124FloatSkillIco" class="v124-fp-ico">${getSkillObj().icon}</span>
+        </span>
+        <span id="v124FloatTime" class="v124-fp-time">${fmt(state.remainingSec)}</span>
+      </button>
+      <div class="v124-fp-actions">
+        <button type="button" id="v124FloatToggleBtn" class="v124-fp-btn" title="Bắt đầu / Tạm dừng Pomodoro">${state.running ? '⏸' : '▶'}</button>
+        <button type="button" id="v124FloatZenBtn" class="v124-fp-btn" title="Chế độ Zen toàn màn hình">🌌</button>
+        <button type="button" id="v124FloatMinBtn" class="v124-fp-btn v124-fp-min" title="Thu gọn / Mở rộng">−</button>
+      </div>
+    `;
+    document.body.appendChild(dock);
+
+    dock.querySelector('#v124FloatOpenBtn').addEventListener('click', () => {
+      if (floatMinimized) {
+        floatMinimized = false;
+        dock.classList.remove('is-minimized');
+        return;
+      }
+      if (window.IeltsGenZRoleplayV96 && typeof window.IeltsGenZRoleplayV96.openFocusRoomModal === 'function') {
+        window.IeltsGenZRoleplayV96.openFocusRoomModal();
+      }
+    });
+    dock.querySelector('#v124FloatToggleBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggle();
+    });
+    dock.querySelector('#v124FloatZenBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openZenMode();
+    });
+    dock.querySelector('#v124FloatMinBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      floatMinimized = !floatMinimized;
+      dock.classList.toggle('is-minimized', floatMinimized);
+    });
+  }
+
   // ==================== HEADER POMODORO SYNC ====================
   function bindHeaderPomodoro() {
     const toggleBtn = document.getElementById('pomoToggleBtn');
@@ -489,6 +548,7 @@
       if (zenVizRaf) { cancelAnimationFrame(zenVizRaf); zenVizRaf = null; }
       overlay.remove();
       document.removeEventListener('keydown', onEsc);
+      syncAllDisplays();
     };
     const onEsc = (e) => { if (e.key === 'Escape') closeZen(); };
     document.addEventListener('keydown', onEsc);
@@ -536,6 +596,7 @@
   function closeZenMode() {
     const ov = document.getElementById('v124ZenOverlay');
     if (ov) ov.remove();
+    syncAllDisplays();
   }
 
   // ==================== SYNC ALL SURFACES ====================
@@ -548,7 +609,7 @@
     const hdrDisp = document.getElementById('pomoDisplay');
     const hdrToggle = document.getElementById('pomoToggleBtn');
     if (hdrDisp) hdrDisp.textContent = timeStr;
-    if (hdrToggle) hdrToggle.textContent = state.running ? 'Tạm dừng' : 'Bắt đầu';
+    if (hdrToggle) hdrToggle.textContent = state.running ? 'Dừng' : 'Bắt đầu';
 
     // 2. Document Title
     if (state.running) {
@@ -584,6 +645,26 @@
     });
     render7DayChart();
 
+    // 3b. Floating Bottom-Corner Translucent Pomodoro Dock
+    const fDock = document.getElementById('v124FloatPomoDock');
+    if (fDock) {
+      fDock.classList.toggle('is-running', state.running);
+      fDock.classList.toggle('is-break', isBreak);
+      fDock.classList.toggle('is-hidden-zen', !!document.getElementById('v124ZenOverlay') || !!document.getElementById('v96FocusStage'));
+      const fTime = document.getElementById('v124FloatTime');
+      const fToggle = document.getElementById('v124FloatToggleBtn');
+      const fIco = document.getElementById('v124FloatSkillIco');
+      const fArc = document.getElementById('v124FloatRingArc');
+      if (fTime) fTime.textContent = timeStr;
+      if (fToggle) fToggle.textContent = state.running ? '⏸' : '▶';
+      if (fIco) fIco.textContent = isBreak ? '☕' : getSkillObj().icon;
+      if (fArc) {
+        const circF = 2 * Math.PI * 11;
+        fArc.setAttribute('stroke-dashoffset', String((circF * (1 - ratio)).toFixed(1)));
+        fArc.classList.toggle('is-break', isBreak);
+      }
+    }
+
     // 4. Zen Fullscreen Overlay
     const zTime = document.getElementById('v124ZenTime');
     const zSub = document.getElementById('v124ZenSub');
@@ -602,9 +683,15 @@
   }
 
   function observeModal() {
+    let wasOpen = false;
     const check = () => {
       const m = document.getElementById('v96FocusStage') || document.getElementById('focusRoomModalV96');
+      const isOpen = !!m;
       if (m) upgradeModalPomodoro(m);
+      if (isOpen !== wasOpen) {
+        wasOpen = isOpen;
+        syncAllDisplays();
+      }
     };
     check();
     if (typeof MutationObserver !== 'undefined') {
@@ -615,6 +702,7 @@
 
   function boot() {
     bindHeaderPomodoro();
+    mountFloatingPomoDock();
     setTimeout(bindHeaderPomodoro, 500);
     setTimeout(bindHeaderPomodoro, 1300);
     observeModal();

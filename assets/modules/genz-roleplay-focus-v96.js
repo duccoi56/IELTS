@@ -1077,6 +1077,7 @@
       let f = 0;
       const tick = () => {
         if (!focusFxAlive) return;
+        if (document.body && document.body.classList.contains('v125-reduced-motion')) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
         if (typeof canvas.isConnected === 'boolean' && !canvas.isConnected) { stopFocusFx(); return; }
         if ((f++ % 45) === 0) resize();
         const w = canvas.width, h = canvas.height;
@@ -1226,6 +1227,9 @@
         stage.querySelectorAll('[data-fscene]').forEach(btn => {
           btn.addEventListener('click', () => {
             manualScene = btn.getAttribute('data-fscene');
+            if (window.IeltsVisualPolishV125 && typeof window.IeltsVisualPolishV125.transitionFocusScene === 'function') {
+              if (window.IeltsVisualPolishV125.transitionFocusScene(stage, resolveSceneInfo())) return;
+            }
             render();
           });
         });
