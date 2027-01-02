@@ -235,7 +235,7 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       if (!ctx) {
-        try { ctx = new AC(); } catch (_) { return null; }
+        try { ctx = window.__IeltsSharedAudioCtx || (window.__IeltsSharedAudioCtx = new AC()); } catch (_) { return null; }
       }
       if (ctx && ctx.state === 'suspended') {
         try { ctx.resume(); } catch (_) {}
@@ -400,7 +400,7 @@
       if (!AC) return null;
       if (!ctx) {
         try {
-          ctx = new AC();
+          ctx = window.__IeltsSharedAudioCtx || (window.__IeltsSharedAudioCtx = new AC());
           masterGain = ctx.createGain();
           masterGain.gain.value = 0.0001;
           masterGain.connect(ctx.destination);
@@ -805,9 +805,14 @@
       }
     }
 
+    let frameCount = 0;
     function tick() {
       if (!alive) return;
-      resize();
+      if (typeof canvas.isConnected === 'boolean' && !canvas.isConnected) {
+        alive = false;
+        return;
+      }
+      if ((frameCount++ % 30) === 0) resize();
       const w = canvas.width;
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
@@ -980,7 +985,8 @@
     examiner: {
       arena: './assets/boss-art/arena_examiner.webp',
       p1: './assets/boss-art/boss_examiner_p1.webp',
-      p2: './assets/boss-art/boss_examiner_p2.webp'
+      p2: './assets/boss-art/boss_examiner_p2.webp',
+      p3: './assets/boss-art/boss_examiner_p3.webp'
     }
   };
 
@@ -995,8 +1001,10 @@
     keys.forEach(k => {
       const a = getBossArtPaths(k);
       urls.push(a.arena, a.p1, a.p2);
+      if (a.p3) urls.push(a.p3);
     });
-    HERO_AVATARS.forEach(h => urls.push(h.img));
+    HERO_AVATARS.forEach(h => { urls.push(h.img); if (h.cutin) urls.push(h.cutin); });
+    RELIC_CATALOG.forEach(r => { if (r.img) urls.push(r.img); });
     urls.push(CHEST_ART.closed, CHEST_ART.open);
     urls.forEach(u => {
       try {
@@ -1030,22 +1038,25 @@
     Object.keys(BOSS_ART_ASSETS).forEach(k => {
       const a = BOSS_ART_ASSETS[k];
       allUrls.push(a.arena, a.p1, a.p2);
+      if (a.p3) allUrls.push(a.p3);
     });
     Object.values(SKILL_ICONS).forEach(u => allUrls.push(u));
-    HERO_AVATARS.forEach(h => allUrls.push(h.img));
+    HERO_AVATARS.forEach(h => { allUrls.push(h.img); if (h.cutin) allUrls.push(h.cutin); });
+    RELIC_CATALOG.forEach(r => { if (r.img) allUrls.push(r.img); });
     allUrls.push(CHEST_ART.closed, CHEST_ART.open);
-    const loaded = allUrls.filter(u => _imgCache[u] && (_imgCache[u].complete || _imgCache[u].src)).length;
+    const loaded = allUrls.filter(u => _imgCache[u] && _imgCache[u].complete && (_imgCache[u].naturalWidth == null || _imgCache[u].naturalWidth > 0)).length;
     return { loaded, total: allUrls.length };
   }
 
   function getBossArtHtml(bossKey, hpPct, state) {
     const numHp = Number(hpPct != null ? hpPct : 100);
     const p2Cut = bossKey === 'examiner' ? 65 : 40;
-    const p2 = state === 'enraged' || (numHp <= p2Cut && numHp > 0);
+    const p3 = bossKey === 'examiner' && numHp <= 33 && numHp > 0;
+    const p2 = p3 || state === 'enraged' || (numHp <= p2Cut && numHp > 0);
     const effState = state || (numHp <= 0 ? 'defeated' : (p2 ? 'enraged' : 'idle'));
     const prof = getProfile(bossKey);
     const art = getBossArtPaths(bossKey);
-    const imgSrc = p2 ? art.p2 : art.p1;
+    const imgSrc = (p3 && art.p3) ? art.p3 : (p2 ? art.p2 : art.p1);
     const staggerOverlay = effState === 'stagger'
       ? '<div class="v107-stagger-orbit" aria-hidden="true"><span>★</span><span>★</span><span>★</span></div>'
       : '';
@@ -1053,7 +1064,7 @@
       ? '<div class="v107-charge-aura" aria-hidden="true"></div>'
       : '';
     return (
-      `<div class="v107-boss-art-wrap is-state-${effState} ${p2 ? 'is-phase2' : ''}">` +
+      `<div class="v107-boss-art-wrap is-state-${effState} ${p2 ? 'is-phase2' : ''} ${p3 ? 'is-phase3 v115-examiner-p3' : ''}">` +
         chargeOverlay +
         `<img class="v107-boss-art-img" src="${imgSrc}" alt="${prof.name}" decoding="async" />` +
         '<div class="v107-boss-ground-shadow" aria-hidden="true"></div>' +
@@ -1064,23 +1075,34 @@
 
   function attachParallax(arenaEl) {
     if (!arenaEl || typeof arenaEl.addEventListener !== 'function') return () => {};
-    const onMove = (e) => {
+    const applyOffset = (clientX, clientY) => {
       const r = arenaEl.getBoundingClientRect();
       if (!r.width || !r.height) return;
-      const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
-      const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
-      arenaEl.style.setProperty('--px', (nx * 10).toFixed(2) + 'px');
-      arenaEl.style.setProperty('--py', (ny * 6).toFixed(2) + 'px');
+      const nx = Math.max(-0.5, Math.min(0.5, (clientX - r.left) / r.width - 0.5));
+      const ny = Math.max(-0.5, Math.min(0.5, (clientY - r.top) / r.height - 0.5));
+      arenaEl.style.setProperty('--px', (nx * 14).toFixed(1) + 'px');
+      arenaEl.style.setProperty('--py', (ny * 8).toFixed(1) + 'px');
+    };
+    const onPointerMove = (e) => applyOffset(e.clientX, e.clientY);
+    const onTouchMove = (e) => {
+      const t = e.touches && e.touches[0];
+      if (t) applyOffset(t.clientX, t.clientY);
     };
     const onLeave = () => {
       arenaEl.style.setProperty('--px', '0px');
       arenaEl.style.setProperty('--py', '0px');
     };
-    arenaEl.addEventListener('mousemove', onMove);
-    arenaEl.addEventListener('mouseleave', onLeave);
+    arenaEl.addEventListener('pointermove', onPointerMove);
+    arenaEl.addEventListener('pointerleave', onLeave);
+    arenaEl.addEventListener('pointercancel', onLeave);
+    arenaEl.addEventListener('touchmove', onTouchMove, { passive: true });
+    arenaEl.addEventListener('touchend', onLeave, { passive: true });
     return () => {
-      arenaEl.removeEventListener('mousemove', onMove);
-      arenaEl.removeEventListener('mouseleave', onLeave);
+      arenaEl.removeEventListener('pointermove', onPointerMove);
+      arenaEl.removeEventListener('pointerleave', onLeave);
+      arenaEl.removeEventListener('pointercancel', onLeave);
+      arenaEl.removeEventListener('touchmove', onTouchMove);
+      arenaEl.removeEventListener('touchend', onLeave);
     };
   }
 
@@ -1094,28 +1116,28 @@
   const HERO_AVATARS = [
     {
       id: 'mage', name: 'Pháp sư Từ vựng', short: 'Pháp sư', role: 'Lexical Mage',
-      img: './assets/boss-art/avatar_mage.webp', accent: '#10b981',
+      img: './assets/boss-art/avatar_mage.webp', cutin: './assets/boss-art/cutin_mage.webp', accent: '#10b981',
       passiveTitle: 'Tụ Nộ Huyễn Thuật',
       passiveDesc: '+20% tốc độ nạp Nộ · Miễn nhiễm sương mờ Huyễn Ảnh',
       passiveEffects: { rageMult: 1.2, illusionImmune: true }
     },
     {
       id: 'blade', name: 'Kiếm sĩ Ngữ pháp', short: 'Kiếm sĩ', role: 'Grammar Blade',
-      img: './assets/boss-art/avatar_blade.webp', accent: '#f59e0b',
+      img: './assets/boss-art/avatar_blade.webp', cutin: './assets/boss-art/cutin_blade.webp', accent: '#f59e0b',
       passiveTitle: 'Phá Giáp Chuẩn C1',
       passiveDesc: 'Xuyên Giáp Đá từ Combo x1 · +4 sát thương cơ bản',
       passiveEffects: { armorPierceCombo: 1, baseDmgBonus: 4 }
     },
     {
       id: 'ranger', name: 'Trinh sát Reading', short: 'Trinh sát', role: 'Reading Ranger',
-      img: './assets/boss-art/avatar_ranger.webp', accent: '#6366f1',
+      img: './assets/boss-art/avatar_ranger.webp', cutin: './assets/boss-art/cutin_ranger.webp', accent: '#6366f1',
       passiveTitle: 'Nhãn Quan Distractor',
       passiveDesc: '+0.8s cửa sổ Speed-Crit · Né bẫy Distractor +20% Nộ',
       passiveEffects: { critSecBonus: 0.8, trapDodgeRageBonus: 20 }
     },
     {
       id: 'champion', name: 'Chiến binh Band 8.5', short: 'Chiến binh', role: 'Band 8.5 Champion',
-      img: './assets/boss-art/avatar_champion.webp', accent: '#f43f5e',
+      img: './assets/boss-art/avatar_champion.webp', cutin: './assets/boss-art/cutin_champion.webp', accent: '#f43f5e',
       passiveTitle: 'Bất Khuất Band 8.5',
       passiveDesc: '+1 Khiên khởi đầu · Đòn Tất Sát tăng lên ×3.0 DMG',
       passiveEffects: { bonusShields: 1, ultMult: 3.0 }
@@ -1124,13 +1146,26 @@
 
   const RELIC_STORAGE_KEY = 'ielts_boss_relics_v111';
   const RELIC_CATALOG = [
-    { id: 'oxford_lens', icon: '🔍', name: 'Kính Lúp Oxford', cost: 0, desc: 'Miễn phí 1 lần Tẩy Nhiễu 50/50 không tốn Nộ mỗi trận' },
-    { id: 'aegis_charm', icon: '🛡️', name: 'Bùa Chặn Lỗi', cost: 40, desc: 'Hấp thụ hoàn toàn đòn mất Khiên đầu tiên mỗi trận' },
-    { id: 'gold_hourglass', icon: '⏳', name: 'Đồng Hồ Cát Vàng', cost: 55, desc: '+1.2s cửa sổ Speed-Crit ×1.5 DMG' },
-    { id: 'rage_quill', icon: '🪶', name: 'Bút Lông Tụ Nộ', cost: 65, desc: 'Khởi đầu trận với 55% Nộ thay vì 25%' },
-    { id: 'echo_crystal', icon: '🎧', name: 'Pha Lê Thính Giác', cost: 75, desc: '+30% DMG câu Nghe UK/US & +15% Nộ khi nghe đúng' },
-    { id: 'band_crown', icon: '👑', name: 'Vương Miện Band 9', cost: 85, desc: '+25% sát thương khi Combo ≥ 3 & +20% Matcha Coins' }
+    { id: 'oxford_lens', icon: '🔍', img: './assets/boss-art/relic_oxford_lens.webp', name: 'Kính Lúp Oxford', cost: 0, desc: 'Miễn phí 1 lần Tẩy Nhiễu 50/50 không tốn Nộ mỗi trận' },
+    { id: 'aegis_charm', icon: '🛡️', img: './assets/boss-art/relic_aegis_charm.webp', name: 'Bùa Chặn Lỗi', cost: 40, desc: 'Hấp thụ hoàn toàn đòn mất Khiên đầu tiên mỗi trận' },
+    { id: 'gold_hourglass', icon: '⏳', img: './assets/boss-art/relic_gold_hourglass.webp', name: 'Đồng Hồ Cát Vàng', cost: 55, desc: '+1.2s cửa sổ Speed-Crit ×1.5 DMG' },
+    { id: 'rage_quill', icon: '🪶', img: './assets/boss-art/relic_rage_quill.webp', name: 'Bút Lông Tụ Nộ', cost: 65, desc: 'Khởi đầu trận với 55% Nộ thay vì 25%' },
+    { id: 'echo_crystal', icon: '🎧', img: './assets/boss-art/relic_echo_crystal.webp', name: 'Pha Lê Thính Giác', cost: 75, desc: '+30% DMG câu Nghe UK/US & +15% Nộ khi nghe đúng' },
+    { id: 'band_crown', icon: '👑', img: './assets/boss-art/relic_band_crown.webp', name: 'Vương Miện Band 9', cost: 85, desc: '+25% sát thương khi Combo ≥ 3 & +20% Matcha Coins' }
   ];
+
+  const CODEX_FOIL_FRAMES = {
+    rare: { key: 'rare', label: '◆ RARE EMERALD FOIL', crest: '◈', accent: '#38bdf8' },
+    ssr: { key: 'ssr', label: '★ SSR IMPERIAL GOLD', crest: '✦', accent: '#f59e0b' },
+    mythic: { key: 'mythic', label: '✦ MYTHIC PRISM FOIL', crest: '❖', accent: '#ec4899' },
+    examiner: { key: 'examiner', label: '👑 BAND 9.0 CELESTIAL FOIL', crest: '♛', accent: '#a855f7' }
+  };
+
+  function getCodexFrame(card) {
+    if (card && card.bossKey === 'examiner') return CODEX_FOIL_FRAMES.examiner;
+    const r = (card && card.rarity) || 'rare';
+    return CODEX_FOIL_FRAMES[r] || CODEX_FOIL_FRAMES.rare;
+  }
 
   function loadRelicState() {
     const def = { owned: ['oxford_lens'], equipped: ['oxford_lens'] };
@@ -1339,11 +1374,11 @@
 
   function attachFoilTilt(cardEl) {
     if (!cardEl || typeof cardEl.addEventListener !== 'function') return () => {};
-    const onMove = (e) => {
+    const applyTilt = (clientX, clientY) => {
       const r = cardEl.getBoundingClientRect();
       if (!r.width || !r.height) return;
-      const px = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-      const py = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+      const px = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+      const py = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
       const ry = ((px - 0.5) * 16).toFixed(2) + 'deg';
       const rx = ((0.5 - py) * 14).toFixed(2) + 'deg';
       cardEl.style.setProperty('--rx', rx);
@@ -1352,6 +1387,11 @@
       cardEl.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
       cardEl.classList.add('is-tilting');
     };
+    const onPointerMove = (e) => applyTilt(e.clientX, e.clientY);
+    const onTouchMove = (e) => {
+      const t = e.touches && e.touches[0];
+      if (t) applyTilt(t.clientX, t.clientY);
+    };
     const onLeave = () => {
       cardEl.style.setProperty('--rx', '0deg');
       cardEl.style.setProperty('--ry', '0deg');
@@ -1359,11 +1399,17 @@
       cardEl.style.setProperty('--gy', '50%');
       cardEl.classList.remove('is-tilting');
     };
-    cardEl.addEventListener('mousemove', onMove);
-    cardEl.addEventListener('mouseleave', onLeave);
+    cardEl.addEventListener('pointermove', onPointerMove);
+    cardEl.addEventListener('pointerleave', onLeave);
+    cardEl.addEventListener('pointercancel', onLeave);
+    cardEl.addEventListener('touchmove', onTouchMove, { passive: true });
+    cardEl.addEventListener('touchend', onLeave, { passive: true });
     return () => {
-      cardEl.removeEventListener('mousemove', onMove);
-      cardEl.removeEventListener('mouseleave', onLeave);
+      cardEl.removeEventListener('pointermove', onPointerMove);
+      cardEl.removeEventListener('pointerleave', onLeave);
+      cardEl.removeEventListener('pointercancel', onLeave);
+      cardEl.removeEventListener('touchmove', onTouchMove);
+      cardEl.removeEventListener('touchend', onLeave);
     };
   }
 
@@ -1407,27 +1453,34 @@
     return () => { clearTimeout(timer); try { el.remove(); } catch (_) {} };
   }
 
-  function playUltimateCutIn(arenaEl, bossKey) {
+  function playUltimateCutIn(arenaEl, bossKey, heroId) {
     if (!arenaEl || typeof document === 'undefined') return;
     const prev = arenaEl.querySelector('.v108-ult-cutin');
     if (prev) prev.remove();
     const prof = getProfile(bossKey);
+    const hero = getHeroAvatar(heroId || loadHeroAvatar().id);
+    const multTxt = (hero.passiveEffects && hero.passiveEffects.ultMult) ? `×${hero.passiveEffects.ultMult.toFixed(1)}` : '×2.5';
 
     arenaEl.classList.add('is-hitstop', 'is-ult-darken');
     const cut = document.createElement('div');
-    cut.className = 'v108-ult-cutin';
+    cut.className = 'v108-ult-cutin v115-hero-cutin';
+    cut.style.setProperty('--cutin-accent', hero.accent || '#f59e0b');
     cut.innerHTML =
-      '<div class="v108-ult-ribbon">' +
-        `<img class="v108-ult-ico" src="${SKILL_ICONS.ultimate}" alt="" />` +
-        '<div class="v108-ult-text">' +
-          '<strong>⚡ TẤT SÁT · ULTIMATE SLASH!</strong>' +
-          `<small>XUYÊN GIÁP ×2.5 DMG → ${prof.name.toUpperCase()}</small>` +
+      '<div class="v115-cutin-banner">' +
+        (hero.cutin ? `<img class="v115-cutin-art" src="${hero.cutin}" alt="${hero.name}" decoding="async" />` : '') +
+        '<div class="v115-cutin-slash" aria-hidden="true"></div>' +
+        '<div class="v108-ult-ribbon v115-cutin-ribbon">' +
+          `<img class="v108-ult-ico" src="${SKILL_ICONS.ultimate}" alt="" />` +
+          '<div class="v108-ult-text">' +
+            `<strong>⚡ ${hero.name.toUpperCase()} · ${hero.passiveTitle.toUpperCase()}!</strong>` +
+            `<small>TẤT SÁT XUYÊN GIÁP ${multTxt} DMG → ${prof.name.toUpperCase()}</small>` +
+          '</div>' +
         '</div>' +
       '</div>';
     arenaEl.appendChild(cut);
 
-    // 80ms hit-stop freeze then violent shake release
     setTimeout(() => {
+      if (!arenaEl.isConnected) return;
       arenaEl.classList.remove('is-hitstop');
       arenaEl.classList.remove('is-shake');
       void arenaEl.offsetWidth;
@@ -1436,9 +1489,9 @@
 
     setTimeout(() => {
       cut.classList.add('is-out');
-      arenaEl.classList.remove('is-ult-darken');
-      setTimeout(() => { try { cut.remove(); } catch (_) {} }, 240);
-    }, 580);
+      if (arenaEl.isConnected) arenaEl.classList.remove('is-ult-darken');
+      setTimeout(() => { try { cut.remove(); } catch (_) {} }, 260);
+    }, 820);
   }
 
   function animateHpDamage(container, prevPct, nextPct) {
@@ -1631,7 +1684,7 @@
     ctx.fillStyle = '#fde047';
     ctx.font = 'bold 28px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('IELTS MASTERY STUDIO · v112.1 HIGH-ART', 540, 150);
+    ctx.fillText('IELTS MASTERY STUDIO · v113.0 HIGH-ART', 540, 150);
 
     // High-Art Boss P2 portrait (or crown fallback)
     if (bossImg && bossImg.naturalWidth > 0) {
@@ -1760,11 +1813,13 @@
   }
 
   window.IeltsBossVisualsV104 = {
-    version: '112.1',
+    version: '115.0',
     BOSS_PROFILES,
     DIFFICULTIES,
     HERO_AVATARS,
     RELIC_CATALOG,
+    CODEX_FOIL_FRAMES,
+    getCodexFrame,
     loadRelicState,
     saveRelicState,
     buyRelic,

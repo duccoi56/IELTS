@@ -1243,7 +1243,7 @@
     const offline = (typeof navigator !== 'undefined' && navigator.onLine === false);
     const cloud = !offline && isCloudSignedIn();
     const label = offline
-      ? ('Đang offline • Đã lưu trên máy' + (lastSavedTimeStr ? ' (' + lastSavedTimeStr + ')' : ''))
+      ? ('Offline • Đã lưu' + (lastSavedTimeStr ? ' (' + lastSavedTimeStr + ')' : ''))
       : (cloud
           ? ('Đã đồng bộ Cloud' + (lastSavedTimeStr ? ' • ' + lastSavedTimeStr : ''))
           : ('Đã lưu cục bộ' + (lastSavedTimeStr ? ' • ' + lastSavedTimeStr : '')));

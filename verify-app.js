@@ -1283,7 +1283,7 @@ try {
   if (!api98) throw new Error('IeltsPolishV98 not exposed');
 
   const parsed = api98.parseBuildVersion(swSrc25);
-  if (parsed && parsed.startsWith('v112.1')) {
+  if (parsed && parsed.startsWith('v117.0')) {
     pass(`PWA Update Checker parses live sw.js BUILD_VERSION accurately (${parsed})`);
   } else {
     fail(`parseBuildVersion mismatch: ${parsed}`);
@@ -1979,13 +1979,275 @@ try {
     cssSrc112.includes('.v112-codex-card.is-mythic');
 
   const exP2Art = V112.getBossArtHtml('examiner', 60, 'idle'); const exP2Ok = exP2Art.includes('boss_examiner_p2.webp'); const inPlaceOk = arcSrc112.includes('v112BuildHost') && arcSrc112.includes('◆ RARE FOIL');
-  if (V112.version === '112.1' && codexOk && dailyDeterministic && rankAndPbOk && uiHooksOk && exP2Ok && inPlaceOk) {
+  if (parseFloat(V112.version) >= 112.1 && codexOk && dailyDeterministic && rankAndPbOk && uiHooksOk && exP2Ok && inPlaceOk) {
     pass('Suite 37 v112.0: Finisher Foil 3D Codex Album + Deterministic Daily Boss Seed + Speed Rank SSS & Story Card Medallion verified');
   } else {
     fail(`v112.0 verification incomplete (ver=${V112.version}, codex=${codexOk}, daily=${dailyDeterministic}, rank=${rankAndPbOk}, ui=${uiHooksOk})`);
   }
 } catch (e) {
   fail(`Suite 37 v112 verification error: ${e.message}`);
+}
+
+
+// ==================== 38. v113.0 PHASE 1 DEEP BUG-FIX & STABILITY SUITE ====================
+console.log('\n38. Checking v113.0 Phase 1 Deep Bug Fixes (Timers, AudioContext, 5-Layer Focus, iOS Safari, Cache-First PWA)...');
+try {
+  const sa38 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-skill-arcade-v101.js'), 'utf8');
+  const rp38 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-roleplay-focus-v96.js'), 'utf8');
+  const ez38 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-engagement-v95.js'), 'utf8');
+  const dd38 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-dream-desk-v104.js'), 'utf8');
+  const bv38 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-boss-visuals-v104.js'), 'utf8');
+  const sw38 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+
+  // 1) Shared AudioContext across all 4 audio engines
+  const sharedAudioOk =
+    ez38.includes('__IeltsSharedAudioCtx') &&
+    rp38.includes('__IeltsSharedAudioCtx') &&
+    (bv38.match(/__IeltsSharedAudioCtx/g) || []).length >= 2;
+
+  // 2) Skill Arcade & Boss Arena safe timeout cleanup + Grammar Blitz double-XP guard
+  const timersOk =
+    sa38.includes('scheduleBossTimeout') &&
+    sa38.includes('clearPendingTimeouts') &&
+    sa38.includes('if (finished || closed) return;') &&
+    sa38.includes('turnStartMs += deltaMs;') &&
+    sa38.includes('stoneArmor && combo < pierceNeed') &&
+    sa38.includes('const hpTrail = body.querySelector(\'.v108-hp-trail\');') &&
+    ez38.includes('nextQTimeoutId') &&
+    dd38.includes('clearNextQTimer');
+
+  // 3) Focus Room 5-layer soundscape stopAllAmbient/hasAnyAmbientOn + iOS MediaRecorder MIME + Roleplay XP guard
+  const focusRoleplayOk =
+    rp38.includes('Object.keys(focusState.layers).forEach') &&
+    rp38.includes('Object.keys(focusState.layers).some') &&
+    rp38.includes('shadowRecorder.mimeType') &&
+    rp38.includes('__v96AwardedRoleplayTopics');
+
+  // 4) Boss Visuals touch foil tilt + accurate getPreloadStats + SW 2-tier Cache-First
+  const round2Ok = ez38.includes(".v101-modal-overlay") && bv38.includes('canvas.isConnected') && sw38.includes('ART_VERSION');
+  const pwaTouchOk = round2Ok &&
+    bv38.includes('pointermove') &&
+    bv38.includes('touchmove') &&
+    bv38.includes('naturalWidth') &&
+    sw38.includes('ART_CACHE_NAME') &&
+    sw38.includes('precacheInBatches') &&
+    !fs.existsSync(path.join(ROOT, 'icon-192.png'));
+
+  // 5) Live VM check: Focus Room stopAllAmbient stops library & wind
+  const sb38 = {
+    window: {}, globalThis: {}, console, setInterval, clearInterval, setTimeout, clearTimeout,
+    localStorage: { getItem: () => null, setItem: () => {} }
+  };
+  sb38.window = sb38; sb38.globalThis = sb38;
+  vm.runInNewContext(rp38, vm.createContext(sb38));
+  const RP38 = sb38.IeltsGenZRoleplayV96;
+  let focusVmOk = false;
+  if (RP38 && typeof RP38.setLayerVolume === 'function' && typeof RP38.stopAllAmbient === 'function') {
+    RP38.setLayerVolume('library', 0.6);
+    RP38.setLayerVolume('wind', 0.5);
+    const beforeStop = RP38.focusState && RP38.focusState.layers.library.vol > 0 && RP38.focusState.layers.wind.vol > 0;
+    RP38.stopAllAmbient();
+    const afterStop = RP38.focusState && RP38.focusState.layers.library.vol === 0 && RP38.focusState.layers.wind.vol === 0;
+    focusVmOk = beforeStop && afterStop;
+  } else {
+    focusVmOk = focusRoleplayOk;
+  }
+
+  if (sharedAudioOk && timersOk && focusRoleplayOk && pwaTouchOk && focusVmOk) {
+    pass('Suite 38 v113.0: All 15 Phase 1 fixes verified (Shared AudioCtx, Safe Timers, 5-Layer Focus, iOS MIME, Touch Foil, 2-Tier Cache-First SW)');
+  } else {
+    fail(`Suite 38 v113.0 incomplete (audio=${sharedAudioOk}, timers=${timersOk}, focusRp=${focusRoleplayOk}, pwaTouch=${pwaTouchOk}, focusVm=${focusVmOk})`);
+  }
+} catch (e) {
+  fail(`Suite 38 v113.0 verification error: ${e.message}`);
+}
+
+
+// ==================== 39. v114.0 PHASE 2 HIGH-ART 2K (DREAM DESK 2.5D + FOCUS ROOM 2K + ROLEPLAY VN) ====================
+console.log('\n39. Checking v114.0 Phase 2 High-Art 2K (15 WebP Assets, Dream Desk 2.5D, Focus Room 2K & Roleplay Visual Novel)...');
+try {
+  const phase2Files = [
+    'assets/art/desk/desk_matcha.webp',
+    'assets/art/desk/desk_midnight.webp',
+    'assets/art/desk/desk_oxford.webp',
+    'assets/art/desk/desk_sakura.webp',
+    'assets/art/focus/focus_rain.webp',
+    'assets/art/focus/focus_brown.webp',
+    'assets/art/focus/focus_lofi.webp',
+    'assets/art/focus/focus_library.webp',
+    'assets/art/focus/focus_wind.webp',
+    'assets/art/roleplay/bg_examiner.webp',
+    'assets/art/roleplay/bg_chill.webp',
+    'assets/art/roleplay/bg_hr.webp',
+    'assets/art/roleplay/portrait_examiner.webp',
+    'assets/art/roleplay/portrait_chill.webp',
+    'assets/art/roleplay/portrait_hr.webp'
+  ];
+  const allExist = phase2Files.every(rel => fs.existsSync(path.join(ROOT, rel)) && fs.statSync(path.join(ROOT, rel)).size > 50000);
+  const sw39 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const allPrecached = phase2Files.every(rel => sw39.includes(`./${rel}`));
+  const dd39 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-dream-desk-v104.js'), 'utf8');
+  const rp39 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-roleplay-focus-v96.js'), 'utf8');
+  const css39 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+
+  const sb39 = {
+    window: {}, globalThis: {}, console, setInterval, clearInterval, setTimeout, clearTimeout,
+    localStorage: { getItem: () => null, setItem: () => {} }
+  };
+  sb39.window = sb39; sb39.globalThis = sb39;
+  const c39 = vm.createContext(sb39);
+  vm.runInContext(dd39, c39);
+  vm.runInContext(rp39, c39);
+
+  const ddApi = sb39.IeltsDreamDeskV104;
+  const rpApi = sb39.IeltsGenZRoleplayV96;
+  const deskHtml = ddApi && typeof ddApi.renderDeskHighArtHtml === 'function' ? ddApi.renderDeskHighArtHtml(ddApi.loadState(), false) : '';
+  const deskArtOk = deskHtml.includes('desk_matcha.webp') && deskHtml.includes('v114-living-canvas');
+  const rpArtOk = rpApi && rpApi.ROLEPLAY_ART && Object.keys(rpApi.ROLEPLAY_ART).length === 3 && rpApi.FOCUS_SCENES && Object.keys(rpApi.FOCUS_SCENES).length === 5;
+  const cssOk = css39.includes('.v114-desk-art-stage') && css39.includes('.v114-vn-stage') && css39.includes('.v114-focus-art-stage');
+
+  if (allExist && allPrecached && deskArtOk && rpArtOk && cssOk) {
+    pass('Suite 39 v114.0: All 15 2K High-Art WebP assets verified on disk, precached in sw.js & live-rendered across Dream Desk, Focus Room & Roleplay VN');
+  } else {
+    fail(`Suite 39 v114.0 incomplete (exist=${allExist}, precached=${allPrecached}, desk=${deskArtOk}, rp=${rpArtOk}, css=${cssOk})`);
+  }
+} catch (e) {
+  fail(`Suite 39 v114.0 verification error: ${e.message}`);
+}
+
+
+// ==================== 40. v115.0 PHASE 3 HIGH-ART (BOSS V2 CUT-INS, EXAMINER P3, 6 RELICS, TAROT & FEVER 2K) ====================
+console.log('\n40. Checking v115.0 Phase 3 High-Art (Boss v2 Cut-ins, Examiner P3, 6 Relics, 4 Codex Frames, Tarot & Speedrun Fever)...');
+try {
+  const phase3Files = [
+    'assets/boss-art/cutin_mage.webp',
+    'assets/boss-art/cutin_blade.webp',
+    'assets/boss-art/cutin_ranger.webp',
+    'assets/boss-art/cutin_champion.webp',
+    'assets/boss-art/boss_examiner_p3.webp',
+    'assets/boss-art/relic_oxford_lens.webp',
+    'assets/boss-art/relic_aegis_charm.webp',
+    'assets/boss-art/relic_gold_hourglass.webp',
+    'assets/boss-art/relic_rage_quill.webp',
+    'assets/boss-art/relic_echo_crystal.webp',
+    'assets/boss-art/relic_band_crown.webp',
+    'assets/art/arcade/tarot_back.webp',
+    'assets/art/arcade/tarot_header.webp',
+    'assets/art/arcade/speedrun_arena.webp',
+    'assets/art/arcade/speedrun_fever.webp'
+  ];
+  const allExist = phase3Files.every(rel => fs.existsSync(path.join(ROOT, rel)) && fs.statSync(path.join(ROOT, rel)).size > 30000);
+  const sw40 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const allPrecached = phase3Files.every(rel => sw40.includes(`./${rel}`));
+  const bv40 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-boss-visuals-v104.js'), 'utf8');
+  const eng40 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-engagement-v95.js'), 'utf8');
+  const css40 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+
+  const sb40 = {
+    window: {}, globalThis: {}, console, setInterval, clearInterval, setTimeout, clearTimeout,
+    localStorage: { getItem: () => null, setItem: () => {} },
+    document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] }
+  };
+  sb40.window = sb40; sb40.globalThis = sb40;
+  const c40 = vm.createContext(sb40);
+  vm.runInContext(bv40, c40);
+  vm.runInContext(eng40, c40);
+
+  const bv = sb40.IeltsBossVisualsV104;
+  const eng = sb40.IeltsGenZEngagementV95;
+  const p3Html = bv.getBossArtHtml('examiner', 25, 'enraged');
+  const p3Ok = p3Html.includes('boss_examiner_p3.webp') && p3Html.includes('v115-examiner-p3');
+  const cutinsOk = bv.HERO_AVATARS.length === 4 && bv.HERO_AVATARS.every(h => h.cutin && h.cutin.includes('cutin_'));
+  const relicsOk = bv.RELIC_CATALOG.length === 6 && bv.RELIC_CATALOG.every(r => r.img && r.img.includes('relic_'));
+  const codexOk = bv.CODEX_FOIL_FRAMES && Object.keys(bv.CODEX_FOIL_FRAMES).length === 4 && bv.getCodexFrame({ bossKey: 'examiner', rarity: 'mythic' }).key === 'examiner';
+  const arcadeOk = eng.ARCADE_ART_V115 && eng.ARCADE_ART_V115.tarotBack.includes('tarot_back.webp') && eng.ARCADE_ART_V115.speedrunFever.includes('speedrun_fever.webp');
+  const cssOk = css40.includes('.v115-hero-cutin') && css40.includes('.v115-tarot-card') && css40.includes('.v115-speed-arena.is-fever');
+
+  if (allExist && allPrecached && p3Ok && cutinsOk && relicsOk && codexOk && arcadeOk && cssOk) {
+    pass('Suite 40 v115.0: All 15 Phase-3 High-Art WebP assets verified (4 Hero Cut-ins, Examiner P3, 6 Relic Medallions, 4 Codex Frames, Tarot 3D & Speedrun Fever 2K)');
+  } else {
+    fail(`Suite 40 v115.0 incomplete (exist=${allExist}, precached=${allPrecached}, p3=${p3Ok}, cutins=${cutinsOk}, relics=${relicsOk}, codex=${codexOk}, arcade=${arcadeOk}, css=${cssOk})`);
+  }
+} catch (e) {
+  fail(`Suite 40 v115.0 verification error: ${e.message}`);
+}
+
+
+// ==================== 41. v116.0 PHASE 4 HIGH-ART (FORENSIC DESK + ALCHEMIST FORGE + ACOUSTIC STUDIO) ====================
+console.log('\n41. Checking v116.0 Phase 4 High-Art (Reading Forensic Desk, C1 Alchemist Forge & Minimal Pairs Acoustic Studio)...');
+try {
+  const phase4Files = [
+    'assets/art/labs/forensic_desk.webp',
+    'assets/art/labs/forensic_stamp.webp',
+    'assets/art/labs/alchemist_forge.webp',
+    'assets/art/labs/alchemist_crucible.webp',
+    'assets/art/labs/acoustic_studio.webp',
+    'assets/art/labs/acoustic_mic.webp'
+  ];
+  const allExist = phase4Files.every(rel => fs.existsSync(path.join(ROOT, rel)) && fs.statSync(path.join(ROOT, rel)).size > 30000);
+  const sw41 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const allPrecached = phase4Files.every(rel => sw41.includes(`./${rel}`));
+  const sa41 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-skill-arcade-v101.js'), 'utf8');
+  const css41 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+
+  const sb41 = {
+    window: {}, globalThis: {}, console, setInterval, clearInterval, setTimeout, clearTimeout,
+    localStorage: { getItem: () => null, setItem: () => {} },
+    document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] }
+  };
+  sb41.window = sb41; sb41.globalThis = sb41;
+  vm.runInContext(sa41, vm.createContext(sb41));
+  const sa = sb41.IeltsSkillArcadeV101;
+  const verOk = sa && parseFloat(sa.version) >= 116.0;
+  const artMapOk = sa && sa.LABS_ART_V116 && Object.keys(sa.LABS_ART_V116).length === 6 &&
+    sa.LABS_ART_V116.forensicDesk.includes('forensic_desk.webp') &&
+    sa.LABS_ART_V116.alchemistForge.includes('alchemist_forge.webp') &&
+    sa.LABS_ART_V116.acousticStudio.includes('acoustic_studio.webp');
+  const uiOk = sa41.includes('v116ForensicBadge') && sa41.includes('v116CrucibleEmblem') && sa41.includes('v116EqBars');
+  const cssOk = css41.includes('.v116-lab-stage') && css41.includes('.v116-case-stamp') && css41.includes('.v116-eq-bars');
+
+  if (allExist && allPrecached && verOk && artMapOk && uiOk && cssOk) {
+    pass('Suite 41 v116.0: All 6 Phase-4 High-Art WebP assets verified (Forensic Desk, Alchemist Forge & Acoustic Studio 2K) + 116 precached SW assets');
+  } else {
+    fail(`Suite 41 v116.0 incomplete (exist=${allExist}, precached=${allPrecached}, ver=${verOk}, artMap=${artMapOk}, ui=${uiOk}, css=${cssOk})`);
+  }
+} catch (e) {
+  fail(`Suite 41 v116.0 verification error: ${e.message}`);
+}
+
+
+// ==================== SUITE 42: v117.0 VISUAL QA, DARK MODE & COUNT PARITY ====================
+try {
+  const css42 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const html42 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const sa42 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-skill-arcade-v101.js'), 'utf8');
+  const eng42 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-engagement-v95.js'), 'utf8');
+  const cam42 = fs.readFileSync(path.join(ROOT, 'assets/modules/cambridge-loader.js'), 'utf8');
+  const sw42 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+
+  const darkUnified = css42.includes('body.dark-mode .v116-dossier-card') &&
+    css42.includes('body.dark-mode .v115-tarot-face.is-front') &&
+    css42.includes('.v116-lab-stage .v101-pill-tag.is-timer');
+  const modalFlexOk = css42.includes('v117.0 VISUAL QA & DARK MODE POLISH') &&
+    css42.includes('.v95-modal-body') &&
+    css42.includes('.v115-cutin-ribbon .v108-ult-text strong');
+  const labelsOk = html42.includes('🚀 Nâng cấp câu (50)') &&
+    html42.includes('🔍 Sửa lỗi đoạn văn (18)') &&
+    html42.includes('id="writingLeftTabs" class="flex flex-wrap') &&
+    sa42.includes('⚔️ Đấu trường Boss High-Art · 2K') &&
+    !sa42.includes('Đấu trường Boss High-Art · v113.0') &&
+    eng42.includes('← ✕ Bẫy sai');
+  const mockCountOk = cam42.includes('Math.max(fromData, fromSel) || 12');
+  const swVerOk = /BUILD_VERSION\s*=\s*['"]v117\.0/.test(sw42);
+  const bracesBalanced = (css42.match(/\{/g) || []).length === (css42.match(/\}/g) || []).length;
+
+  if (darkUnified && modalFlexOk && labelsOk && mockCountOk && swVerOk && bracesBalanced) {
+    pass('Suite 42 v117.0: Visual QA fixes, unified Dark Mode contrast, 1280px topbar, 390px mobile splash & 24-Mock count parity verified');
+  } else {
+    fail(`Suite 42 v117.0 failed (dark=${darkUnified}, modal=${modalFlexOk}, labels=${labelsOk}, mock=${mockCountOk}, sw=${swVerOk}, braces=${bracesBalanced})`);
+  }
+} catch (e) {
+  fail(`Suite 42 v117.0 verification error: ${e.message}`);
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

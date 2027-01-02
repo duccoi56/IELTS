@@ -1052,7 +1052,7 @@ body.dash-view-today #tab-dashboard > #week1MiniKpiBarV756:not(.hidden) {
   position: fixed;
   z-index: 9992;
   width: min(390px, calc(100vw - 24px));
-  max-height: calc(100vh - 24px);
+  max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
   overflow-y: auto;
   transition: top 0.24s ease, left 0.24s ease;
 }
@@ -3334,7 +3334,7 @@ body.dark-mode #tab-dashboard [id*="TodayPlan" i] .bg-white {
 @media (min-width: 1024px) {
   #mockReadingPassagePane,
   #mockReadingQuestionsPane {
-    max-height: calc(100vh - 355px) !important;
+    max-height: calc(100vh - 355px) !important; max-height: calc(100dvh - 355px) !important;
     overflow-y: auto !important;
     padding-bottom: 1.5rem !important;
   }
@@ -11452,4 +11452,825 @@ html.dark .v112-codex-saved-pill, body.dark-mode .v112-codex-saved-pill {
 .v109-foil-rarity.is-rare {
   background: linear-gradient(135deg, #0284c7, #0d9488);
   color: #ffffff;
+}
+
+/* ==================== v114.0 PHASE 2: HIGH-ART 2K DREAM DESK + FOCUS ROOM + ROLEPLAY VN ==================== */
+.v114-desk-stage-hd {
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.v114-desk-art-stage,
+.v114-focus-art-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0f172a;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
+  isolation: isolate;
+}
+.v114-desk-art-stage.is-mini {
+  aspect-ratio: 21 / 9;
+  max-height: 180px;
+}
+.v114-focus-art-stage {
+  margin-bottom: 10px;
+}
+.v114-desk-art-bg,
+.v114-focus-art-bg {
+  position: absolute;
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  object-fit: cover;
+  transform: translate3d(var(--dpx, 0px), var(--dpy, 0px), 0) scale(1.03);
+  transition: transform 0.22s ease-out, opacity 0.35s ease;
+  z-index: 0;
+  pointer-events: none;
+}
+.v114-living-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.v114-desk-art-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.04) 55%, rgba(15, 23, 42, 0.62) 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+.v114-desk-art-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.v114-desk-props-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v114-desk-prop-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+.v114-desk-prop-chip:hover {
+  background: rgba(15, 23, 42, 0.8);
+  transform: translateY(-2px);
+}
+.v114-desk-prop-chip.is-pop {
+  animation: v114PropBounce 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes v114PropBounce {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18) translateY(-3px); }
+  100% { transform: scale(1); }
+}
+.v114-scene-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+/* AI Speaking Roleplay Visual Novel 2K Stage */
+.v114-vn-stage {
+  position: relative;
+  width: 100%;
+  min-height: 176px;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  background: #0f172a;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+  display: flex;
+  align-items: flex-end;
+  padding: 14px;
+  isolation: isolate;
+}
+.v114-vn-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
+.v114-vn-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.18) 0%, rgba(15, 23, 42, 0.78) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+.v114-vn-room-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.v114-vn-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 22px;
+}
+.v114-vn-portrait-wrap {
+  flex: 0 0 84px;
+  width: 84px;
+  height: 84px;
+  border-radius: 18px;
+  padding: 3px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.65), rgba(56,189,248,0.65));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  transition: box-shadow 0.3s ease, background 0.3s ease;
+}
+.v114-vn-portrait-wrap.is-mood-recording {
+  background: linear-gradient(135deg, #f43f5e, #fb923c);
+  box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.35), 0 8px 24px rgba(244, 63, 94, 0.45);
+}
+.v114-vn-portrait-wrap.is-mood-impressed {
+  background: linear-gradient(135deg, #facc15, #34d399);
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.35), 0 8px 24px rgba(250, 204, 21, 0.45);
+}
+.v114-vn-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 15px;
+  display: block;
+}
+.v114-vn-dialogue {
+  flex: 1;
+  min-width: 0;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  padding: 9px 12px;
+  color: #f8fafc;
+}
+.v114-vn-speaker {
+  font-size: 12px;
+  font-weight: 800;
+  color: #fde68a;
+  margin-bottom: 3px;
+}
+.v114-vn-quote {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #f1f5f9;
+}
+.v114-shadow-wave {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: 30px;
+  margin-top: 6px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.55);
+}
+@media (max-width: 480px) {
+  .v114-vn-portrait-wrap { flex: 0 0 68px; width: 68px; height: 68px; }
+  .v114-prop-lbl { display: none; }
+}
+
+/* ==================== v115.0 PHASE 3: BOSS ARENA V2 + TAROT + SPEEDRUN FEVER ==================== */
+.v115-hero-cutin {
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: v115CutInEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.v115-hero-cutin.is-out {
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+.v115-cutin-banner {
+  position: relative;
+  width: 100%;
+  height: 62%;
+  min-height: 150px;
+  max-height: 240px;
+  overflow: hidden;
+  border-top: 2px solid var(--cutin-accent, #f59e0b);
+  border-bottom: 2px solid var(--cutin-accent, #f59e0b);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--cutin-accent, #f59e0b) 55%, transparent);
+  background: #090d1a;
+}
+.v115-cutin-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  filter: contrast(1.08) saturate(1.15);
+  animation: v115CutInZoom 0.85s ease-out forwards;
+}
+.v115-cutin-slash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.42) 50%, transparent 72%);
+  mix-blend-mode: screen;
+  animation: v115SlashSweep 0.48s ease-out forwards;
+}
+.v115-cutin-ribbon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, rgba(9,13,26,0.92), rgba(9,13,26,0.68), transparent);
+  padding: 8px 14px;
+}
+@keyframes v115CutInEnter {
+  from { opacity: 0; transform: translateX(-32px) skewX(-6deg); }
+  to { opacity: 1; transform: translateX(0) skewX(0); }
+}
+@keyframes v115CutInZoom {
+  from { transform: scale(1.14); }
+  to { transform: scale(1.02); }
+}
+@keyframes v115SlashSweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(120%); }
+}
+
+.v115-examiner-p3 .v107-boss-art-img {
+  filter: drop-shadow(0 0 26px rgba(168,85,247,0.85)) drop-shadow(0 0 12px rgba(251,191,36,0.65));
+  animation: v115ExaminerFloat 3.4s ease-in-out infinite;
+}
+@keyframes v115ExaminerFloat {
+  0%, 100% { transform: translateY(0) scale(1.03); }
+  50% { transform: translateY(-8px) scale(1.06); }
+}
+
+.v115-relic-medallion {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1.5px solid rgba(251,191,36,0.6);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+  flex-shrink: 0;
+}
+
+/* 4 Luxury Codex Foil Frames */
+.v115-foil-frame {
+  position: relative;
+  border-width: 2px !important;
+}
+.v115-foil-frame.is-frame-rare {
+  border-color: rgba(56,189,248,0.75) !important;
+  box-shadow: 0 6px 20px rgba(14,165,233,0.22), inset 0 0 0 1px rgba(186,230,253,0.35);
+}
+.v115-foil-frame.is-frame-ssr {
+  border-color: rgba(245,158,11,0.85) !important;
+  box-shadow: 0 8px 24px rgba(245,158,11,0.28), inset 0 0 0 1px rgba(254,243,199,0.45);
+}
+.v115-foil-frame.is-frame-mythic {
+  border-color: rgba(236,72,153,0.88) !important;
+  box-shadow: 0 10px 28px rgba(236,72,153,0.32), inset 0 0 14px rgba(168,85,247,0.22);
+}
+.v115-foil-frame.is-frame-examiner {
+  border-color: #c084fc !important;
+  background: linear-gradient(145deg, rgba(30,27,75,0.94), rgba(88,28,135,0.86), rgba(15,23,42,0.96)) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 10px 30px rgba(168,85,247,0.42), inset 0 0 0 1.5px rgba(251,191,36,0.65);
+}
+
+/* Daily Sprint Tarot 2K Header & 3D Flip */
+.v115-tarot-banner {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  height: 92px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(251,191,36,0.35);
+}
+.v115-tarot-banner-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.75) saturate(1.12);
+}
+.v115-tarot-banner-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, transparent 20%, rgba(15,23,42,0.85) 100%);
+}
+.v115-tarot-pill {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+  background: rgba(15,23,42,0.72);
+  border: 1px solid rgba(148,163,184,0.35);
+  padding: 4px 10px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+.v115-tarot-pill.is-gold {
+  color: #fde68a;
+  border-color: rgba(251,191,36,0.55);
+}
+.v115-tarot-scene {
+  perspective: 1100px;
+  margin: 10px 0 12px;
+}
+.v115-tarot-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v115-tarot-card.is-dealing {
+  transform: rotateY(180deg) scale(0.95);
+}
+.v115-tarot-face.is-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  transform: rotateY(180deg);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid rgba(251,191,36,0.7);
+  box-shadow: 0 12px 28px rgba(15,23,42,0.45);
+}
+.v115-tarot-face.is-back img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.v115-tarot-face.is-front {
+  backface-visibility: hidden;
+  border: 1.5px solid rgba(251,191,36,0.55) !important;
+  box-shadow: 0 10px 26px rgba(15,23,42,0.18), inset 0 0 0 1px rgba(251,191,36,0.22);
+}
+.v115-tarot-arcana {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b45309;
+  margin-bottom: 8px;
+}
+[data-theme="dark"] .v115-tarot-arcana { color: #fde68a; }
+
+/* Speedrun 60s 2K Arena & Fever Overdrive */
+.v115-speed-arena {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 14px;
+  background: #0b1120;
+  border: 1.5px solid rgba(56,189,248,0.4);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.v115-speed-arena.is-fever {
+  border-color: rgba(251,191,36,0.92);
+  box-shadow: 0 0 28px rgba(245,158,11,0.42), inset 0 0 24px rgba(239,68,68,0.25);
+}
+.v115-speed-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.v115-speed-bg.is-base { opacity: 0.42; }
+.v115-speed-bg.is-fever { opacity: 0; }
+.v115-speed-arena.is-fever .v115-speed-bg.is-base { opacity: 0.14; }
+.v115-speed-arena.is-fever .v115-speed-bg.is-fever { opacity: 0.56; }
+.v115-speed-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.v115-speed-fg {
+  position: relative;
+  z-index: 2;
+}
+.v115-fever-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+.v115-fever-bar-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(15,23,42,0.72);
+  overflow: hidden;
+  border: 1px solid rgba(148,163,184,0.3);
+}
+.v115-fever-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  transition: width 0.25s ease;
+}
+.v115-fever-bar-wrap.is-fever .v115-fever-bar-fill {
+  background: linear-gradient(90deg, #f59e0b, #ef4444, #fde047);
+}
+.v115-fever-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+.v115-fever-bar-wrap.is-fever .v115-fever-label { color: #fde047; }
+.v115-fever-pill {
+  background: linear-gradient(135deg, #f59e0b, #dc2626) !important;
+  color: #fff !important;
+  box-shadow: 0 0 14px rgba(245,158,11,0.6);
+}
+
+/* ==================== v116.0 PHASE 4: FORENSIC DESK + ALCHEMIST FORGE + ACOUSTIC STUDIO ==================== */
+.v116-lab-stage {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 14px;
+  background: #0b1120;
+  border: 1.5px solid rgba(148,163,184,0.35);
+}
+.v116-lab-stage.is-forensic { border-color: rgba(16,185,129,0.55); }
+.v116-lab-stage.is-alchemist { border-color: rgba(245,158,11,0.6); }
+.v116-lab-stage.is-acoustic { border-color: rgba(56,189,248,0.55); }
+.v116-lab-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.34;
+  filter: saturate(1.1);
+  pointer-events: none;
+}
+.v116-lab-fg {
+  position: relative;
+  z-index: 2;
+}
+.v116-lab-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(15,23,42,0.78);
+  border: 1px solid rgba(255,255,255,0.14);
+  backdrop-filter: blur(8px);
+  margin-bottom: 10px;
+}
+.v116-lab-emblem {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  object-fit: cover;
+  border: 1.5px solid rgba(251,191,36,0.65);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  flex-shrink: 0;
+}
+.v116-lab-emblem.is-pulse {
+  animation: v116EmblemPulse 0.65s ease-out;
+}
+.v116-lab-emblem.is-transmuted {
+  animation: v116GoldFlash 0.72s ease-out;
+}
+@keyframes v116EmblemPulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56,189,248,0.75); }
+  50% { transform: scale(1.09); box-shadow: 0 0 0 10px rgba(56,189,248,0); }
+  100% { transform: scale(1); box-shadow: 0 4px 12px rgba(0,0,0,0.45); }
+}
+@keyframes v116GoldFlash {
+  0% { transform: scale(1); filter: brightness(1); }
+  45% { transform: scale(1.12); filter: brightness(1.45) drop-shadow(0 0 14px #f59e0b); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+.v116-lab-head-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.v116-lab-head-txt strong {
+  font-size: 13px;
+  color: #f8fafc;
+  letter-spacing: 0.02em;
+}
+.v116-lab-head-txt small {
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+.v116-glass-panel, .v116-dossier-card {
+  background: rgba(255,255,255,0.92);
+  border-radius: 14px;
+  padding: 12px;
+  border: 1px solid rgba(148,163,184,0.28);
+  box-shadow: 0 8px 24px rgba(2,6,23,0.35);
+}
+[data-theme="dark"] .v116-glass-panel,
+[data-theme="dark"] .v116-dossier-card {
+  background: rgba(15,23,42,0.88);
+  border-color: rgba(148,163,184,0.25);
+}
+.v116-case-stamp {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(251,191,36,0.65);
+  color: #fde68a;
+  background: rgba(15,23,42,0.75);
+  white-space: nowrap;
+}
+.v116-case-stamp.is-solved {
+  border-color: #10b981;
+  color: #6ee7b7;
+  background: rgba(6,78,59,0.72);
+}
+.v116-case-stamp.is-trapped {
+  border-color: #f43f5e;
+  color: #fda4af;
+  background: rgba(136,19,55,0.72);
+}
+.v116-purity-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(15,23,42,0.75);
+  border: 1px solid rgba(251,191,36,0.35);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.v116-purity-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #fde047, #fb923c);
+  transition: width 0.35s ease;
+}
+.v116-eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+  padding: 0 4px;
+}
+.v116-eq-bars span {
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background: #38bdf8;
+  opacity: 0.65;
+}
+.v116-eq-bars.is-live span {
+  animation: v116EqBounce 0.52s ease-in-out 2;
+  opacity: 1;
+}
+.v116-eq-bars.is-live span:nth-child(2) { animation-delay: 0.08s; }
+.v116-eq-bars.is-live span:nth-child(3) { animation-delay: 0.16s; }
+.v116-eq-bars.is-live span:nth-child(4) { animation-delay: 0.24s; }
+.v116-eq-bars.is-live span:nth-child(5) { animation-delay: 0.12s; }
+@keyframes v116EqBounce {
+  0%, 100% { height: 6px; }
+  50% { height: 22px; background: #fde047; }
+}
+
+/* ==================== v117.0 VISUAL QA & DARK MODE POLISH ==================== */
+
+/* 1. Topbar 1280px fit: prevent Settings icon clipping & tab truncation */
+#v796SaveStatusPill {
+  max-width: 165px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 3px 8px;
+  font-size: 10.5px;
+}
+@media (max-width: 1180px) {
+  #v796SaveStatusPill { display: none !important; }
+}
+#desktopNav {
+  gap: 0.18rem;
+}
+#desktopNav .nav-btn {
+  padding: 0.38rem 0.56rem;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* 2. Modal scrollbar inside body so rounded corners stay crisp */
+.v95-modal-card,
+.v96-modal-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+}
+.v95-modal-header {
+  flex-shrink: 0;
+}
+.v95-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* 4. Hero Ultimate Cut-in ribbon responsive wrap (zero right-edge clip) */
+.v115-cutin-ribbon {
+  padding: 8px 14px;
+  box-sizing: border-box;
+}
+.v115-cutin-ribbon .v108-ult-text {
+  min-width: 0;
+  max-width: 100%;
+}
+.v115-cutin-ribbon .v108-ult-text strong {
+  font-size: clamp(11.5px, 1.9vw, 15px);
+  line-height: 1.25;
+  white-space: normal;
+  word-break: break-word;
+  display: block;
+}
+
+/* 5. Mobile Boss Entrance Splash compact layout (390px zero bottom clip) */
+@media (max-width: 520px) {
+  .v108-entrance-slash {
+    width: 104%;
+    padding: 10px 14px;
+    gap: 10px;
+    transform: skewY(-1.5deg);
+  }
+  .v108-entrance-portrait {
+    width: 66px;
+    height: 66px;
+    transform: skewY(1.5deg) scale(1.04);
+  }
+  .v108-entrance-copy {
+    transform: skewY(1.5deg);
+    gap: 2px;
+    min-width: 0;
+  }
+  .v108-entrance-kicker {
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+  }
+  .v108-entrance-name {
+    font-size: 15.5px !important;
+    line-height: 1.15 !important;
+  }
+  .v108-entrance-sub {
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+  }
+}
+
+/* 6. Lab Stage Timer Pill + Unified Dark Mode (body.dark-mode & html.dark & [data-theme="dark"]) */
+.v116-lab-stage .v101-pill-tag {
+  background: rgba(15, 23, 42, 0.82);
+  border-color: rgba(148, 163, 184, 0.38);
+  color: #f8fafc;
+}
+.v116-lab-stage .v101-pill-tag.is-timer {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: rgba(250, 204, 21, 0.65);
+  color: #fde047;
+}
+.v116-lab-stage .v101-pill-btn {
+  background: rgba(15, 23, 42, 0.84);
+  border-color: rgba(148, 163, 184, 0.45);
+  color: #f8fafc;
+}
+
+/* Dark Mode for v116 Lab Dossier & Glass Panels */
+body.dark-mode .v116-glass-panel,
+html.dark .v116-glass-panel,
+[data-theme="dark"] .v116-glass-panel,
+body.dark-mode .v116-dossier-card,
+html.dark .v116-dossier-card,
+[data-theme="dark"] .v116-dossier-card {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #f1f5f9;
+}
+body.dark-mode .v116-lab-stage .v101-q-prompt,
+html.dark .v116-lab-stage .v101-q-prompt,
+body.dark-mode .v116-lab-stage .v101-mp-contrast,
+html.dark .v116-lab-stage .v101-mp-contrast,
+body.dark-mode .v116-lab-stage .v101-read-claim,
+html.dark .v116-lab-stage .v101-read-claim {
+  color: #f8fafc;
+}
+body.dark-mode .v116-lab-stage .v101-read-passage,
+html.dark .v116-lab-stage .v101-read-passage {
+  background: rgba(30, 41, 59, 0.92);
+  border-color: rgba(148, 163, 184, 0.3);
+  color: #e2e8f0;
+}
+body.dark-mode .v116-lab-stage .v101-opt-btn,
+html.dark .v116-lab-stage .v101-opt-btn,
+body.dark-mode .v116-lab-stage .v101-mp-btn,
+html.dark .v116-lab-stage .v101-mp-btn {
+  background: rgba(30, 41, 59, 0.92);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #f8fafc;
+}
+body.dark-mode .v116-lab-stage .v101-opt-btn:hover,
+html.dark .v116-lab-stage .v101-opt-btn:hover,
+body.dark-mode .v116-lab-stage .v101-mp-btn:hover,
+html.dark .v116-lab-stage .v101-mp-btn:hover {
+  background: rgba(51, 65, 85, 0.96);
+  border-color: rgba(251, 191, 36, 0.65);
+}
+
+/* Dark Mode for v115 Daily Sprint Tarot Front Card */
+body.dark-mode .v115-tarot-face.is-front,
+html.dark .v115-tarot-face.is-front,
+[data-theme="dark"] .v115-tarot-face.is-front {
+  background: linear-gradient(160deg, #1e1b4b 0%, #0f172a 100%) !important;
+  border-color: rgba(251, 191, 36, 0.65) !important;
+  color: #f8fafc !important;
+}
+body.dark-mode .v115-tarot-arcana,
+html.dark .v115-tarot-arcana,
+[data-theme="dark"] .v115-tarot-arcana {
+  color: #fde68a !important;
+}
+body.dark-mode .v115-tarot-face.is-front .v95-swipe-phrase,
+html.dark .v115-tarot-face.is-front .v95-swipe-phrase {
+  color: #f8fafc !important;
+}
+body.dark-mode .v115-tarot-face.is-front .v95-swipe-meaning,
+html.dark .v115-tarot-face.is-front .v95-swipe-meaning {
+  color: #cbd5e1 !important;
+}
+
+/* Dark Mode for v115 Speedrun 60s Fever Arena */
+body.dark-mode .v115-speed-arena .v95-speed-q,
+html.dark .v115-speed-arena .v95-speed-q {
+  color: #f8fafc;
+}
+body.dark-mode .v115-speed-arena .v95-speed-opt,
+html.dark .v115-speed-arena .v95-speed-opt {
+  background: rgba(30, 41, 59, 0.92);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #f8fafc;
 }

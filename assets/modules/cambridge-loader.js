@@ -682,9 +682,10 @@
   }
 
   function countStudioMocks(sel) {
-    if (!sel) return 8;
-    const opts = Array.from(sel.querySelectorAll('option'));
-    return opts.filter(o => STUDIO_MOCK_RE.test(o.value)).length || 8;
+    const mockMap = (typeof root !== 'undefined' && root.MOCK_TESTS) || (typeof window !== 'undefined' && window.MOCK_TESTS);
+    const fromData = mockMap ? Object.keys(mockMap).filter(k => STUDIO_MOCK_RE.test(k)).length : 0;
+    const fromSel = sel ? Array.from(sel.querySelectorAll('option')).filter(o => STUDIO_MOCK_RE.test(o.value)).length : 0;
+    return Math.max(fromData, fromSel) || 12;
   }
 
   function countCambridgeMocks() {

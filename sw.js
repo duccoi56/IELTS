@@ -1,5 +1,7 @@
-const BUILD_VERSION = 'v112.1-20270101-0573a7';
+const BUILD_VERSION = 'v117.0-20270102-5538f7';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
+const ART_VERSION = 'v117.0-art-03596d';
+const ART_CACHE_NAME = `ielts-mastery-art-${ART_VERSION}`;
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -41,6 +43,42 @@ const CORE_ASSETS = [
   './assets/boss-art/boss_reading_p2.webp',
   './assets/boss-art/boss_vocab_p1.webp',
   './assets/boss-art/boss_vocab_p2.webp',
+  './assets/art/desk/desk_matcha.webp',
+  './assets/art/desk/desk_midnight.webp',
+  './assets/art/desk/desk_oxford.webp',
+  './assets/art/desk/desk_sakura.webp',
+  './assets/art/focus/focus_rain.webp',
+  './assets/art/focus/focus_brown.webp',
+  './assets/art/focus/focus_lofi.webp',
+  './assets/art/focus/focus_library.webp',
+  './assets/art/focus/focus_wind.webp',
+  './assets/art/roleplay/bg_examiner.webp',
+  './assets/art/roleplay/bg_chill.webp',
+  './assets/art/roleplay/bg_hr.webp',
+  './assets/art/roleplay/portrait_examiner.webp',
+  './assets/art/roleplay/portrait_chill.webp',
+  './assets/art/roleplay/portrait_hr.webp',
+  './assets/boss-art/cutin_mage.webp',
+  './assets/boss-art/cutin_blade.webp',
+  './assets/boss-art/cutin_ranger.webp',
+  './assets/boss-art/cutin_champion.webp',
+  './assets/boss-art/boss_examiner_p3.webp',
+  './assets/boss-art/relic_oxford_lens.webp',
+  './assets/boss-art/relic_aegis_charm.webp',
+  './assets/boss-art/relic_gold_hourglass.webp',
+  './assets/boss-art/relic_rage_quill.webp',
+  './assets/boss-art/relic_echo_crystal.webp',
+  './assets/boss-art/relic_band_crown.webp',
+  './assets/art/arcade/tarot_back.webp',
+  './assets/art/arcade/tarot_header.webp',
+  './assets/art/arcade/speedrun_arena.webp',
+  './assets/art/arcade/speedrun_fever.webp',
+  './assets/art/labs/forensic_desk.webp',
+  './assets/art/labs/forensic_stamp.webp',
+  './assets/art/labs/alchemist_forge.webp',
+  './assets/art/labs/alchemist_crucible.webp',
+  './assets/art/labs/acoustic_studio.webp',
+  './assets/art/labs/acoustic_mic.webp',
   './assets/modules/genz-dream-desk-v104.js',
   './assets/modules/genz-skill-arcade-v101.js',
   './assets/modules/v98-polish-audio-update.js',
@@ -92,18 +130,34 @@ const CACHEABLE_CDN_HOSTS = [
   'www.gstatic.com'
 ];
 
+function isArtOrImagePath(pathname) {
+  return /\/assets\/(boss-art|art)\//i.test(pathname) ||
+    /\/icons\//i.test(pathname) ||
+    /\.(webp|png|jpe?g|avif|svg)$/i.test(pathname);
+}
+
+async function precacheInBatches(cache, assets, batchSize) {
+  const step = Math.max(1, batchSize || 8);
+  for (let i = 0; i < assets.length; i += step) {
+    const chunk = assets.slice(i, i + step);
+    await Promise.all(chunk.map((asset) =>
+      fetch(new Request(asset, { cache: 'reload' }))
+        .then((resp) => {
+          if (resp && resp.ok) return cache.put(asset, resp);
+        })
+        .catch(() => {})
+    ));
+  }
+}
+
 self.addEventListener('install', (event) => {
+  const coreOnly = CORE_ASSETS.filter((a) => !isArtOrImagePath(a));
+  const artOnly = CORE_ASSETS.filter((a) => isArtOrImagePath(a));
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => Promise.all(
-        CORE_ASSETS.map((asset) =>
-          fetch(new Request(asset, { cache: 'reload' }))
-            .then((resp) => {
-              if (resp && resp.ok) return cache.put(asset, resp);
-            })
-            .catch(() => {})
-        )
-      ))
+    Promise.all([
+      caches.open(CACHE_NAME).then((c) => precacheInBatches(c, coreOnly, 8)),
+      caches.open(ART_CACHE_NAME).then((c) => precacheInBatches(c, artOnly, 6))
+    ])
   );
 });
 
@@ -114,9 +168,10 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
+  const keepCaches = new Set([CACHE_NAME, ART_CACHE_NAME]);
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => !keepCaches.has(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -130,28 +185,46 @@ self.addEventListener('fetch', (event) => {
 
   // Do not cache live dictionary or AI API requests; let them go straight to network
   if (!isSameOrigin && !isAllowedCdn) return;
-  // Bypass Service Worker for MP3 streams so iOS Safari Range (206) seeking works cleanly
-  // and tracks are cached once in IndexedDB via Kho Audio instead of duplicated in CacheStorage
+  // Bypass Service Worker for audio streams so iOS Safari Range (206) seeking works cleanly
   if (/\.(mp3|m4a|wav|ogg)$/i.test(url.pathname)) return;
+  // Bypass Service Worker for live update check pings (?v99_chk=...)
+  if (isSameOrigin && url.pathname.endsWith('/sw.js')) return;
 
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = (isSameOrigin
-        ? fetch(event.request.url, { cache: 'no-cache', credentials: 'same-origin' })
-        : fetch(event.request)
-      ).then((resp) => {
-        if (resp && (resp.status === 200 || resp.type === 'opaque')) {
-          const clone = resp.clone();
-          return caches.open(CACHE_NAME)
-            .then((cache) => cache.put(event.request, clone))
-            .catch(() => {})
-            .then(() => resp);
-        }
-        return resp;
-      }).catch(() => cached);
+  // 1. High-Art & Image Assets: Strict Cache-First in dedicated ART_CACHE_NAME
+  // Avoids hammering mobile networks on every reload when High-Art packs grow to 25-40MB+
+  if (isSameOrigin && isArtOrImagePath(url.pathname)) {
+    event.respondWith(
+      caches.open(ART_CACHE_NAME).then((artCache) =>
+        artCache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request, { credentials: 'same-origin' })
+            .then((resp) => {
+              if (resp && resp.status === 200) {
+                artCache.put(event.request, resp.clone()).catch(() => {});
+              }
+              return resp;
+            })
+            .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
+        })
+      )
+    );
+    return;
+  }
 
-      // For HTML navigation, use network-first with a 3.5s timeout so slow mobile networks fall back to cached shell immediately
-      if (event.request.mode === 'navigate') {
+  // 2. HTML Navigation: Network-First with 3.5s timeout fallback to cached shell
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        const networkFetch = fetch(event.request.url, { cache: 'no-cache', credentials: 'same-origin' })
+          .then((resp) => {
+            if (resp && resp.status === 200) {
+              const clone = resp.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(event.request, clone)).catch(() => {});
+            }
+            return resp;
+          })
+          .catch(() => null);
+
         const navTimeout = new Promise((resolve) => setTimeout(() => resolve(null), 3500));
         return Promise.race([networkFetch, navTimeout]).then((resp) => {
           if (resp && resp.ok) return resp;
@@ -165,18 +238,53 @@ self.addEventListener('fetch', (event) => {
               return fallback;
             }
             return networkFetch.then((netResp) =>
-              netResp || new Response('Offline — không thể tải trang.', { status: 503, statusText: 'Service Unavailable', headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+              netResp || new Response('Offline — không thể tải trang.', {
+                status: 503,
+                statusText: 'Service Unavailable',
+                headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+              })
             );
           });
         });
-      }
+      })
+    );
+    return;
+  }
 
-      // Stale-while-revalidate for static assets and whitelisted CDN libraries
-      if (cached) {
-        event.waitUntil(networkFetch);
-        return cached;
-      }
-      return networkFetch.then((resp) => resp || new Response('', { status: 503, statusText: 'Offline' }));
-    })
+  // 3. Same-origin versioned Core JS/CSS/JSON: Cache-First (updated cleanly on BUILD_VERSION bump)
+  if (isSameOrigin) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((coreCache) =>
+        coreCache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request, { credentials: 'same-origin' })
+            .then((resp) => {
+              if (resp && resp.status === 200) {
+                coreCache.put(event.request, resp.clone()).catch(() => {});
+              }
+              return resp;
+            })
+            .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
+        })
+      )
+    );
+    return;
+  }
+
+  // 4. Whitelisted CDN libraries/fonts: Cache-First with network fallback
+  event.respondWith(
+    caches.open(CACHE_NAME).then((coreCache) =>
+      coreCache.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request)
+          .then((resp) => {
+            if (resp && (resp.status === 200 || resp.type === 'opaque')) {
+              coreCache.put(event.request, resp.clone()).catch(() => {});
+            }
+            return resp;
+          })
+          .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
+      })
+    )
   );
 });

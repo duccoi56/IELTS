@@ -1,43 +1,49 @@
 #!/usr/bin/env node
 /**
- * Automatic PWA Cache Version Bumper for IELTS Mastery Studio.
+ * Automatic 2-Tier PWA Cache Version Bumper for IELTS Mastery Studio (v113.0+).
  * Usage: node bump-cache.js [versionTag]
- * Computes a deterministic build tag (v75.1-YYYYMMDD-<shortHash>) from core assets
- * and updates BUILD_VERSION inside sw.js automatically.
+ * Computes independent deterministic hashes for Core assets (BUILD_VERSION)
+ * and High-Art/Image assets (ART_VERSION) so code updates never force re-downloading 2K art.
  */
 const fs = require('fs');
 const crypto = require('crypto');
 const path = require('path');
 
 const swPath = path.join(__dirname, 'sw.js');
-const swCode = fs.readFileSync(swPath, 'utf8');
+let swCode = fs.readFileSync(swPath, 'utf8');
 
 const coreBlockMatch = swCode.match(/const CORE_ASSETS = \[([\s\S]*?)\];/);
 const assetMatches = [...new Set((coreBlockMatch ? coreBlockMatch[1] : swCode).match(/'\.\/[^']+'/g) || [])];
-const hash = crypto.createHash('sha256');
+const isArt = (rel) => /\/assets\/(boss-art|art)\//i.test(rel) || /\/icons\//i.test(rel) || /\.(webp|png|jpe?g|avif|svg)$/i.test(rel);
+
+const coreHash = crypto.createHash('sha256');
+const artHash = crypto.createHash('sha256');
 for (const raw of assetMatches) {
   const rel = raw.replace(/'/g, '');
   const full = path.join(__dirname, rel);
   if (fs.existsSync(full) && fs.statSync(full).isFile()) {
-    hash.update(fs.readFileSync(full));
+    const buf = fs.readFileSync(full);
+    if (isArt(rel)) artHash.update(buf);
+    else coreHash.update(buf);
   }
 }
-const shortHash = hash.digest('hex').slice(0, 6);
+
 const now = new Date();
 const ymd = now.toISOString().slice(0, 10).replace(/-/g, '');
 const curMatch = swCode.match(/const BUILD_VERSION = '([^-']+)/);
-const prefix = process.argv[2] || (curMatch ? curMatch[1] : 'v90.40');
-const newBuild = `${prefix}-${ymd}-${shortHash}`;
+const prefix = process.argv[2] || (curMatch ? curMatch[1] : 'v113.0');
+const newBuild = `${prefix}-${ymd}-${coreHash.digest('hex').slice(0, 6)}`;
+const newArt = `${prefix}-art-${artHash.digest('hex').slice(0, 6)}`;
 
-const declRe = /const BUILD_VERSION = '[^']+';/;
-if (!declRe.test(swCode)) {
+const buildRe = /const BUILD_VERSION = '[^']+';/;
+const artRe = /const ART_VERSION = '[^']+';/;
+if (!buildRe.test(swCode)) {
   console.error('Could not find BUILD_VERSION declaration in sw.js');
   process.exit(1);
 }
-const updated = swCode.replace(declRe, `const BUILD_VERSION = '${newBuild}';`);
-if (updated === swCode) {
-  console.log(`sw.js BUILD_VERSION already up-to-date -> ${newBuild}`);
-  process.exit(0);
+swCode = swCode.replace(buildRe, `const BUILD_VERSION = '${newBuild}';`);
+if (artRe.test(swCode)) {
+  swCode = swCode.replace(artRe, `const ART_VERSION = '${newArt}';`);
 }
-fs.writeFileSync(swPath, updated, 'utf8');
-console.log(`Updated sw.js BUILD_VERSION -> ${newBuild}`);
+fs.writeFileSync(swPath, swCode, 'utf8');
+console.log(`Updated sw.js -> BUILD_VERSION=${newBuild} | ART_VERSION=${newArt}`);

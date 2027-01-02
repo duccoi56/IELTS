@@ -23,7 +23,9 @@
       desk: '#d6b48c',
       deskEdge: '#b89166',
       accent: '#15803d',
-      windowTint: '#a7f3d0'
+      windowTint: '#a7f3d0',
+      artImg: './assets/art/desk/desk_matcha.webp',
+      fxMode: 'matcha'
     },
     {
       id: 'paris',
@@ -36,7 +38,9 @@
       desk: '#f1e4db',
       deskEdge: '#d9c2b2',
       accent: '#be185d',
-      windowTint: '#fbcfe8'
+      windowTint: '#fbcfe8',
+      artImg: './assets/art/desk/desk_sakura.webp',
+      fxMode: 'sakura'
     },
     {
       id: 'seoul',
@@ -49,7 +53,9 @@
       desk: '#e2e8f0',
       deskEdge: '#cbd5e1',
       accent: '#0369a1',
-      windowTint: '#bae6fd'
+      windowTint: '#bae6fd',
+      artImg: './assets/art/desk/desk_midnight.webp',
+      fxMode: 'rain'
     },
     {
       id: 'oxford',
@@ -62,7 +68,9 @@
       desk: '#9a6b49',
       deskEdge: '#784e30',
       accent: '#9f1239',
-      windowTint: '#fdba74'
+      windowTint: '#fdba74',
+      artImg: './assets/art/desk/desk_oxford.webp',
+      fxMode: 'autumn_rain'
     }
   ];
 
@@ -657,6 +665,148 @@
     });
   }
 
+
+  const DESK_PROP_REACTIONS = {
+    matcha: '🍵 Hương matcha ấm dịu lan tỏa — +10% năng lượng tập trung!',
+    plant: '🪴 Lá Monstera rung nhẹ trong nắng sớm thật thư thái.',
+    planner: '📔 Sổ Planner đã đánh dấu mục tiêu Band 7.5+ hôm nay!',
+    lamp: '🛋️ Ánh đèn gốm vàng ấm bật sáng góc học tập.',
+    candle: '🕯️ Nến Trà Trắng tỏa hương nhẹ giúp đầu óc tỉnh táo.',
+    frame: '🖼️ Khung Band 7.5+ nhắc bạn giữ vững phong độ mỗi ngày!',
+    bouquet: '🌷 Cánh hoa Tulip khẽ đung đưa bên cửa sổ.',
+    cat: '🐱 Mèo Mướp kêu "prrr..." cực chill khi bạn chạm vào!',
+    vinyl: '💿 Đĩa than quay đều — không gian chuẩn Lo-fi Study!',
+    ticket: '✈️ Hộ chiếu & vé bay sẵn sàng cho ước mơ du học!'
+  };
+
+  function getDeskArtPath(themeId) {
+    const th = getThemeObj(themeId);
+    return (th && th.artImg) || './assets/art/desk/desk_matcha.webp';
+  }
+
+  function renderDeskHighArtHtml(st, isMini) {
+    const th = getThemeObj(st.theme);
+    const placedObjs = (st.placedItems || []).map(id => DESK_ITEMS.find(x => x.id === id)).filter(Boolean);
+    const propsHtml = isMini ? '' : (
+      '<div class="v114-desk-props-bar">' +
+        placedObjs.map(it =>
+          `<button type="button" class="v114-desk-prop-chip" data-prop-tap="${it.id}" title="${escapeHtml(it.name)}">` +
+            `<span class="v114-prop-emo">${it.emoji}</span><span class="v114-prop-lbl">${escapeHtml(it.name)}</span>` +
+          '</button>'
+        ).join('') +
+      '</div>'
+    );
+    return (
+      `<div class="v114-desk-art-stage ${isMini ? 'is-mini' : ''}" data-fx-mode="${th.fxMode || 'matcha'}">` +
+        `<img class="v114-desk-art-bg" src="${th.artImg || './assets/art/desk/desk_matcha.webp'}" alt="${escapeHtml(th.name)}" loading="eager" decoding="async" />` +
+        '<canvas class="v114-living-canvas" aria-hidden="true"></canvas>' +
+        '<div class="v114-desk-art-vignette" aria-hidden="true"></div>' +
+        `<div class="v114-desk-art-badge">${th.emoji} ${escapeHtml(th.name)} · 2K Studio</div>` +
+        propsHtml +
+      '</div>'
+    );
+  }
+
+  function attachLivingDeskFx(stageEl, fxMode) {
+    if (!stageEl || typeof window === 'undefined') return () => {};
+    const canvas = stageEl.querySelector('.v114-living-canvas');
+    let alive = true;
+    let rafId = null;
+
+    // Subtle pointer/touch parallax on 2K backdrop
+    const applyTilt = (cx, cy) => {
+      const r = stageEl.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const nx = Math.max(-0.5, Math.min(0.5, (cx - r.left) / r.width - 0.5));
+      const ny = Math.max(-0.5, Math.min(0.5, (cy - r.top) / r.height - 0.5));
+      stageEl.style.setProperty('--dpx', (nx * 12).toFixed(1) + 'px');
+      stageEl.style.setProperty('--dpy', (ny * 8).toFixed(1) + 'px');
+    };
+    const onPtr = (e) => applyTilt(e.clientX, e.clientY);
+    const onTch = (e) => { const t = e.touches && e.touches[0]; if (t) applyTilt(t.clientX, t.clientY); };
+    const onReset = () => { stageEl.style.setProperty('--dpx', '0px'); stageEl.style.setProperty('--dpy', '0px'); };
+    stageEl.addEventListener('pointermove', onPtr);
+    stageEl.addEventListener('pointerleave', onReset);
+    stageEl.addEventListener('touchmove', onTch, { passive: true });
+    stageEl.addEventListener('touchend', onReset, { passive: true });
+
+    if (canvas && canvas.getContext) {
+      const ctx = canvas.getContext('2d');
+      const resize = () => {
+        const r = stageEl.getBoundingClientRect();
+        const w = Math.max(240, Math.round(r.width || 560));
+        const h = Math.max(135, Math.round(r.height || 260));
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      };
+      resize();
+      const mode = fxMode || stageEl.getAttribute('data-fx-mode') || 'matcha';
+      const count = (mode === 'rain' || mode === 'autumn_rain') ? 46 : (mode === 'sakura' ? 24 : 26);
+      const parts = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: mode === 'sakura' ? (0.4 + Math.random() * 0.7) : (mode.includes('rain') ? -0.9 : (Math.random() - 0.5) * 0.35),
+        vy: mode.includes('rain') ? (5.5 + Math.random() * 4.5) : (mode === 'sakura' ? (0.6 + Math.random() * 0.8) : (-0.25 - Math.random() * 0.4)),
+        r: mode === 'sakura' ? (3 + Math.random() * 3.5) : (1.2 + Math.random() * 2.2),
+        a: 0.28 + Math.random() * 0.5,
+        rot: Math.random() * Math.PI * 2,
+        len: 12 + Math.random() * 14
+      }));
+      let f = 0;
+      const tick = () => {
+        if (!alive) return;
+        if (typeof canvas.isConnected === 'boolean' && !canvas.isConnected) { alive = false; return; }
+        if ((f++ % 45) === 0) resize();
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < parts.length; i++) {
+          const p = parts[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 0.025;
+          if (p.y > h + 14) { p.y = -12; p.x = Math.random() * w; }
+          if (p.y < -14) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.x > w + 14) p.x = -10;
+          if (p.x < -14) p.x = w + 10;
+
+          ctx.save();
+          ctx.globalAlpha = p.a;
+          if (mode === 'rain' || mode === 'autumn_rain') {
+            ctx.strokeStyle = mode === 'autumn_rain' ? 'rgba(253, 224, 171, 0.55)' : 'rgba(186, 230, 253, 0.58)';
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x + p.vx * 2.2, p.y + p.len);
+            ctx.stroke();
+          } else if (mode === 'sakura') {
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = '#fbcfe8';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.r * 1.4, p.r * 0.7, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = '#fef3c7';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        if (typeof requestAnimationFrame === 'function') rafId = requestAnimationFrame(tick);
+      };
+      if (typeof requestAnimationFrame === 'function') rafId = requestAnimationFrame(tick);
+    }
+
+    return () => {
+      alive = false;
+      if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+      stageEl.removeEventListener('pointermove', onPtr);
+      stageEl.removeEventListener('pointerleave', onReset);
+      stageEl.removeEventListener('touchmove', onTch);
+      stageEl.removeEventListener('touchend', onReset);
+    };
+  }
+
   function openDreamDeskModal() {
     if (typeof document === 'undefined') return;
     if (!window.IeltsGenZEngagementV95 || typeof window.IeltsGenZEngagementV95.openModal !== 'function') return;
@@ -667,6 +817,15 @@
     let qIdx = 0;
     let score = 0;
     let locked = false;
+    let modalClosed = false;
+    let nextQTimer = null;
+    let detachDeskFx = null;
+    function clearNextQTimer() {
+      if (nextQTimer) { clearTimeout(nextQTimer); nextQTimer = null; }
+    }
+    function stopDeskFx() {
+      if (typeof detachDeskFx === 'function') { try { detachDeskFx(); } catch (_) {} detachDeskFx = null; }
+    }
 
     function render(body) {
       const st = loadState();
@@ -675,9 +834,9 @@
       let tabContent = '';
       if (activeTab === 'studio') {
         tabContent =
-          `<div class="v104-desk-stage">${renderDeskSvg(st, false)}</div>` +
+          `<div class="v104-desk-stage v114-desk-stage-hd">${renderDeskHighArtHtml(st, false)}</div>` +
           '<div class="v104-studio-bar">' +
-            `<button type="button" id="v104StartMatchaPlay" class="v95-btn-primary">🍵 Chơi 5 câu kiếm Matcha Coins (+75)</button>` +
+            `<button type="button" id="v104StartMatchaPlay" class="v95-btn-primary">🍵 Chơi 5 câu kiếm Matcha Coins (tới +100)</button>` +
             `<button type="button" id="v104ToggleFocusBg" class="v95-pill-btn ${st.focusBackdrop ? 'v96-pill-active' : ''}">${st.focusBackdrop ? '✅ Đang làm nền Focus Room' : '🎧 Đặt làm nền Focus Room'}</button>` +
           '</div>' +
           '<div class="v104-studio-sec-title">🎨 Phong cách Studio</div>' +
@@ -707,7 +866,7 @@
           const bonus = score === deck.length ? 25 : 0;
           const earned = score * 15 + bonus;
           tabContent =
-            `<div class="v104-desk-stage">${renderDeskSvg(st, true)}</div>` +
+            `<div class="v104-desk-stage v114-desk-stage-hd">${renderDeskHighArtHtml(st, true)}</div>` +
             '<div class="v104-play-done">' +
               `<div class="v104-done-emo">${score >= 4 ? '✨🍵✨' : '🌿'}</div>` +
               `<h4>Hoàn thành lượt! Đúng ${score}/${deck.length} câu</h4>` +
@@ -749,8 +908,23 @@
         '</div>' +
         tabContent;
 
+      stopDeskFx();
+      const artStageEl = body.querySelector('.v114-desk-art-stage');
+      if (artStageEl) detachDeskFx = attachLivingDeskFx(artStageEl, th.fxMode);
+      body.querySelectorAll('[data-prop-tap]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const pid = chip.getAttribute('data-prop-tap');
+          chip.classList.remove('is-pop');
+          void chip.offsetWidth;
+          chip.classList.add('is-pop');
+          safeToast(DESK_PROP_REACTIONS[pid] || '✨ Góc học tập thêm sống động!', 'info');
+        });
+      });
+
       body.querySelectorAll('[data-dd-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
+          clearNextQTimer();
+          locked = false;
           activeTab = btn.getAttribute('data-dd-tab');
           if (activeTab === 'play' && (!deck.length || qIdx >= deck.length)) {
             deck = buildRoundDeck(playTrack); qIdx = 0; score = 0; locked = false;
@@ -824,6 +998,7 @@
 
       body.querySelectorAll('[data-dd-track]').forEach(btn => {
         btn.addEventListener('click', () => {
+          clearNextQTimer();
           playTrack = btn.getAttribute('data-dd-track') || 'all';
           deck = buildRoundDeck(playTrack); qIdx = 0; score = 0; locked = false;
           render(body);
@@ -847,7 +1022,10 @@
             fb.className = 'v101-feedback ' + (ok ? 'is-ok' : 'is-err');
             fb.innerHTML = `<strong>${ok ? '✅ Chuẩn Band 7.5+! (+15 🪙)' : '💡 Gợi ý nâng cấp:'}</strong> ${escapeHtml(q.explain)}`;
           }
-          setTimeout(() => {
+          clearNextQTimer();
+          nextQTimer = setTimeout(() => {
+            nextQTimer = null;
+            if (modalClosed) return;
             qIdx++;
             locked = false;
             if (qIdx >= deck.length) {
@@ -860,6 +1038,7 @@
                 if (window.appState) {
                   window.appState.xp = (Number(window.appState.xp) || 0) + score * 6;
                   if (typeof window.saveState === 'function') window.saveState();
+                  if (typeof window.updateHeaderAndKPIs === 'function') window.updateHeaderAndKPIs();
                 }
               } catch (_) {}
             }
@@ -884,7 +1063,11 @@
       }
     }
 
-    window.IeltsGenZEngagementV95.openModal('🪴 Dream Desk & Matcha Studio', '', render);
+    window.IeltsGenZEngagementV95.openModal('🪴 Dream Desk & Matcha Studio · 2K', '', render, () => {
+      modalClosed = true;
+      clearNextQTimer();
+      stopDeskFx();
+    });
   }
 
   function renderMiniBackdropSvg() {
@@ -894,7 +1077,10 @@
   }
 
   window.IeltsDreamDeskV104 = {
-    version: '104.0',
+    version: '114.0',
+    getDeskArtPath,
+    renderDeskHighArtHtml,
+    attachLivingDeskFx,
     STUDIO_THEMES,
     DESK_ITEMS,
     CHALLENGES,

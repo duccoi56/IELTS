@@ -19,6 +19,13 @@
   const FREEZE_COST_XP = 100;
   const FREEZE_MAX = 3;
 
+  const ARCADE_ART_V115 = {
+    tarotBack: './assets/art/arcade/tarot_back.webp',
+    tarotHeader: './assets/art/arcade/tarot_header.webp',
+    speedrunArena: './assets/art/arcade/speedrun_arena.webp',
+    speedrunFever: './assets/art/arcade/speedrun_fever.webp'
+  };
+
   // Pentatonic scale (C5 -> E6) for escalating Speedrun combo SFX
   const COMBO_FREQS = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
 
@@ -219,7 +226,7 @@
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
-      if (!_audioCtx) _audioCtx = new Ctx();
+      if (!_audioCtx) _audioCtx = window.__IeltsSharedAudioCtx || (window.__IeltsSharedAudioCtx = new Ctx());
       if (_audioCtx.state === 'suspended') _audioCtx.resume().catch(() => {});
       const now = _audioCtx.currentTime;
       const osc = _audioCtx.createOscillator();
@@ -1097,6 +1104,11 @@
     }
     const existing = document.getElementById('v95ModalOverlay');
     if (existing) existing.remove();
+    // Prevent overlapping v101 Skill Arcade / Boss Arena modals (stops BGM & 50ms timers cleanly)
+    document.querySelectorAll('.v101-modal-overlay').forEach(el => {
+      if (el._cleanup) { try { el._cleanup(); } catch (_) {} }
+      el.remove();
+    });
   }
 
   function openModal(title, bodyHtml, onMount, onCleanup) {
@@ -1152,7 +1164,8 @@
     let correctCount = 0;
     let answered = false;
 
-    openModal('⚡ Daily Sprint · Smart Deck 3 phút', '<div id="v95SprintStage"></div>', (body) => {
+    let tarotFlipTimer = null;
+    openModal('🔮 Daily Sprint · IELTS Tarot 3 phút', '<div id="v95SprintStage"></div>', (body) => {
       const stage = body.querySelector('#v95SprintStage');
 
       const onKey = (e) => {
@@ -1176,6 +1189,7 @@
       document.addEventListener('keydown', onKey);
       const prevCleanup = _activeModalCleanup;
       _activeModalCleanup = () => {
+        if (tarotFlipTimer) { clearTimeout(tarotFlipTimer); tarotFlipTimer = null; }
         document.removeEventListener('keydown', onKey);
         if (prevCleanup) prevCleanup();
       };
@@ -1251,15 +1265,20 @@
         let content = '';
         if (card.type === 'swipe') {
           content =
-            '<div id="v95SwipeBox" class="v95-swipe-card">' +
-              '<span id="v97StampYes" class="v97-swipe-stamp is-yes">✅ CHUẨN</span>' +
-              '<span id="v97StampNo" class="v97-swipe-stamp is-no">❌ BẪY SAI</span>' +
-              `<span class="v95-chip">${escapeHtml(card.tag)}</span>` +
-              `<div class="v95-swipe-phrase">"${escapeHtml(card.prompt)}"</div>` +
-              '<p class="v95-swipe-hint">Vuốt trái (Bẫy sai) · Vuốt phải (Chuẩn IELTS) hoặc dùng phím ← / →</p>' +
+            '<div class="v115-tarot-scene">' +
+              '<div id="v115TarotCard" class="v115-tarot-card is-dealing">' +
+                `<div class="v115-tarot-face is-back" aria-hidden="true"><img src="${ARCADE_ART_V115.tarotBack}" alt="Tarot" decoding="async" /></div>` +
+                '<div id="v95SwipeBox" class="v95-swipe-card v115-tarot-face is-front">' +
+                  '<span id="v97StampYes" class="v97-swipe-stamp is-yes">✅ CHUẨN</span>' +
+                  '<span id="v97StampNo" class="v97-swipe-stamp is-no">❌ BẪY SAI</span>' +
+                  `<div class="v115-tarot-arcana">✦ LÁ BÀI ${idx + 1}/${deck.length} · ${escapeHtml(card.tag)} ✦</div>` +
+                  `<div class="v95-swipe-phrase">"${escapeHtml(card.prompt)}"</div>` +
+                  '<p class="v95-swipe-hint">Vuốt trái (Bẫy sai) · Vuốt phải (Chuẩn IELTS) hoặc phím ← / →</p>' +
+                '</div>' +
+              '</div>' +
             '</div>' +
             '<div class="v95-swipe-actions">' +
-              '<button type="button" id="v95SwipeNo" class="v95-btn-danger">← ❌ Bẫy sai</button>' +
+              '<button type="button" id="v95SwipeNo" class="v95-btn-danger">← ✕ Bẫy sai</button>' +
               '<button type="button" id="v95SwipeYes" class="v95-btn-success">✅ Chuẩn IELTS →</button>' +
             '</div>';
         } else {
@@ -1277,13 +1296,21 @@
         }
 
         stage.innerHTML =
-          '<div class="v95-progress-row">' +
-            `<span class="v95-progress-label">Câu ${idx + 1} / ${deck.length}</span>` +
-            `<span class="v95-progress-score">Đúng: ${correctCount}</span>` +
+          '<div class="v115-tarot-banner">' +
+            `<img class="v115-tarot-banner-bg" src="${ARCADE_ART_V115.tarotHeader}" alt="IELTS Tarot Table" decoding="async" />` +
+            '<div class="v115-tarot-banner-overlay">' +
+              `<span class="v115-tarot-pill">🔮 Lá bài ${idx + 1} / ${deck.length}</span>` +
+              `<span class="v115-tarot-pill is-gold">✨ Chuẩn: ${correctCount}</span>` +
+            '</div>' +
           '</div>' +
           `<div class="v95-progress-track"><div class="v95-progress-fill" style="width:${pct}%"></div></div>` +
           content +
           '<div id="v95SprintFeedback"></div>';
+        const tarotEl = stage.querySelector('#v115TarotCard');
+        if (tarotEl) {
+          if (tarotFlipTimer) clearTimeout(tarotFlipTimer);
+          tarotFlipTimer = setTimeout(() => { tarotFlipTimer = null; tarotEl.classList.remove('is-dealing'); }, 220);
+        }
 
         if (card.type === 'swipe') {
           stage.querySelector('#v95SwipeNo').addEventListener('click', () => submitSwipe(false));
@@ -1344,8 +1371,13 @@
     let correct = 0;
     let total = 0;
     let timerId = null;
+    let nextQTimeoutId = null;
+    let feverRafId = null;
+    let feverPeakCount = 0;
     let lastPrompt = '';
     let finished = false;
+
+    function isFeverActive(c) { return c >= 5; }
 
     function getMultiplier(c) {
       if (c >= 10) return 5;
@@ -1354,8 +1386,61 @@
       return 1;
     }
 
-    openModal('🔥 Speedrun 60 giây · Combo Ngũ Cung', '<div id="v95SpeedStage"></div>', (body) => {
+    openModal('🔥 Speedrun 60 giây · Fever Overdrive 2K', '<div id="v115SpeedArena" class="v115-speed-arena">' +
+      `<img class="v115-speed-bg is-base" src="${ARCADE_ART_V115.speedrunArena}" alt="Speedrun Arena" decoding="async" />` +
+      `<img class="v115-speed-bg is-fever" src="${ARCADE_ART_V115.speedrunFever}" alt="Fever Overdrive" decoding="async" />` +
+      '<canvas id="v115SpeedCanvas" class="v115-speed-canvas" aria-hidden="true"></canvas>' +
+      '<div id="v95SpeedStage" class="v115-speed-fg"></div>' +
+    '</div>', (body) => {
+      const arenaWrap = body.querySelector('#v115SpeedArena');
+      const speedCanvas = body.querySelector('#v115SpeedCanvas');
       const stage = body.querySelector('#v95SpeedStage');
+      function stopFeverFx() {
+        if (feverRafId) { try { cancelAnimationFrame(feverRafId); } catch (_) {} feverRafId = null; }
+      }
+      function startFeverFx() {
+        if (!speedCanvas || typeof requestAnimationFrame !== 'function') return;
+        const ctx = speedCanvas.getContext && speedCanvas.getContext('2d');
+        if (!ctx) return;
+        const streaks = Array.from({ length: 28 }, (_, i) => ({
+          ang: (i / 28) * Math.PI * 2 + Math.random() * 0.2,
+          dist: 20 + Math.random() * 140,
+          len: 18 + Math.random() * 44,
+          spd: 2.6 + Math.random() * 4.2
+        }));
+        let frame = 0;
+        const loop = () => {
+          if (finished || !speedCanvas.isConnected) { feverRafId = null; return; }
+          if (frame % 30 === 0) {
+            const w = speedCanvas.clientWidth || 560;
+            const h = speedCanvas.clientHeight || 420;
+            if (speedCanvas.width !== w || speedCanvas.height !== h) { speedCanvas.width = w; speedCanvas.height = h; }
+          }
+          frame++;
+          const w = speedCanvas.width || 560;
+          const h = speedCanvas.height || 420;
+          ctx.clearRect(0, 0, w, h);
+          const fever = isFeverActive(combo);
+          if (arenaWrap) arenaWrap.classList.toggle('is-fever', fever);
+          const cx = w * 0.5, cy = h * 0.5;
+          const multSpd = fever ? 2.5 : (combo >= 3 ? 1.4 : 0.75);
+          ctx.lineWidth = fever ? 2.2 : 1.2;
+          for (let i = 0; i < streaks.length; i++) {
+            const s = streaks[i];
+            s.dist += s.spd * multSpd;
+            if (s.dist > Math.max(w, h) * 0.65) s.dist = 30 + Math.random() * 50;
+            const x1 = cx + Math.cos(s.ang) * s.dist;
+            const y1 = cy + Math.sin(s.ang) * s.dist;
+            const x2 = cx + Math.cos(s.ang) * (s.dist + s.len * (fever ? 1.5 : 0.8));
+            const y2 = cy + Math.sin(s.ang) * (s.dist + s.len * (fever ? 1.5 : 0.8));
+            ctx.strokeStyle = fever ? 'rgba(251,191,36,0.45)' : 'rgba(56,189,248,0.22)';
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          }
+          feverRafId = requestAnimationFrame(loop);
+        };
+        feverRafId = requestAnimationFrame(loop);
+      }
+      startFeverFx();
       const onSpeedKey = (e) => {
         if (finished) return;
         if (['1', '2', '3', '4'].includes(e.key)) {
@@ -1373,6 +1458,8 @@
 
       function stopTimer() {
         if (timerId) { clearInterval(timerId); timerId = null; }
+        if (nextQTimeoutId) { clearTimeout(nextQTimeoutId); nextQTimeoutId = null; }
+        stopFeverFx();
       }
 
       function finishRun() {
@@ -1411,6 +1498,9 @@
         const q = buildSpeedrunQuestion(lastPrompt, modeFilter);
         lastPrompt = q.prompt;
         const mult = getMultiplier(combo);
+        const feverOn = isFeverActive(combo);
+        const feverPct = Math.min(100, Math.round((combo / 5) * 100));
+        if (arenaWrap) arenaWrap.classList.toggle('is-fever', feverOn);
 
         stage.innerHTML =
           '<div class="v97-mode-filter-row">' +
@@ -1425,8 +1515,9 @@
           '<div class="v95-speed-hud">' +
             `<div class="v95-hud-pill ${timeLeft <= 10 ? 'is-urgent' : ''}">⏱ <span id="v95SpeedClock">${timeLeft}</span>s</div>` +
             `<div class="v95-hud-pill">⭐ <strong>${score}</strong> đ</div>` +
-            `<div class="v95-hud-pill ${mult > 1 ? 'is-combo' : ''}">🔥 Combo ${combo} (x${mult})</div>` +
+            `<div class="v95-hud-pill ${mult > 1 ? 'is-combo' : ''} ${feverOn ? 'v115-fever-pill' : ''}">${feverOn ? '⚡ FEVER x' + mult : '🔥 Combo ' + combo + ' (x' + mult + ')'}</div>` +
           '</div>' +
+          `<div class="v115-fever-bar-wrap ${feverOn ? 'is-fever' : ''}"><div class="v115-fever-bar-track"><div class="v115-fever-bar-fill" style="width:${feverPct}%"></div></div><span class="v115-fever-label">${feverOn ? '🔥 FEVER OVERDRIVE (+50% ĐIỂM)!' : `Nạp Fever: ${combo}/5 combo`}</span></div>` +
           '<div class="v95-choice-card">' +
             `<span class="v95-chip">${escapeHtml(q.tag)}</span>` +
             `<div class="v95-choice-prompt">${escapeHtml(q.prompt)}</div>` +
@@ -1441,6 +1532,8 @@
 
         stage.querySelectorAll('[data-srmode]').forEach(btn => {
           btn.addEventListener('click', () => {
+            if (finished) return;
+            if (nextQTimeoutId) { clearTimeout(nextQTimeoutId); nextQTimeoutId = null; }
             modeFilter = btn.getAttribute('data-srmode');
             renderQuestion();
           });
@@ -1457,7 +1550,10 @@
               correct++;
               combo++;
               if (combo > bestCombo) bestCombo = combo;
-              score += 10 * getMultiplier(combo);
+              const basePts = 10 * getMultiplier(combo);
+              const feverBonus = isFeverActive(combo) ? Math.round(basePts * 0.5) : 0;
+              if (isFeverActive(combo)) feverPeakCount++;
+              score += basePts + feverBonus;
               playSfx(combo >= 3 ? 'combo' : 'correct', combo);
               renderQuestion();
             } else {
@@ -1466,7 +1562,8 @@
               const fl = stage.querySelector('#v95SpeedFlash');
               if (fl) fl.textContent = `❌ Đáp án đúng: ${q.correctOption}`;
               btn.classList.add('is-wrong');
-              setTimeout(() => { if (!finished) renderQuestion(); }, 320);
+              if (nextQTimeoutId) clearTimeout(nextQTimeoutId);
+              nextQTimeoutId = setTimeout(() => { nextQTimeoutId = null; if (!finished) renderQuestion(); }, 320);
             }
           });
         });
@@ -1485,7 +1582,8 @@
 
       renderQuestion();
     }, () => {
-      if (timerId) clearInterval(timerId);
+      finished = true;
+      stopTimer();
     });
   }
 
@@ -2000,7 +2098,8 @@
   }
 
   window.IeltsGenZEngagementV95 = {
-    version: '97.0',
+    version: '117.0',
+    ARCADE_ART_V115,
     THEME_PACKS,
     STORY_LAYOUTS,
     LIFE_MILESTONES,

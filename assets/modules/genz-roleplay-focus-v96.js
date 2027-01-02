@@ -31,6 +31,36 @@
     }
   ];
 
+
+  const ROLEPLAY_ART = {
+    examiner: {
+      bg: './assets/art/roleplay/bg_examiner.webp',
+      portrait: './assets/art/roleplay/portrait_examiner.webp',
+      roomLabel: 'Phòng thi IELTS · British Council',
+      greeting: 'Good morning. Take a deep breath — speak naturally and develop your ideas clearly.'
+    },
+    chill: {
+      bg: './assets/art/roleplay/bg_chill.webp',
+      portrait: './assets/art/roleplay/portrait_chill.webp',
+      roomLabel: 'Quán Café London · Coffee Chat',
+      greeting: 'Hey! Grab a coffee and tell me what you think — no pressure at all!'
+    },
+    hr: {
+      bg: './assets/art/roleplay/bg_hr.webp',
+      portrait: './assets/art/roleplay/portrait_hr.webp',
+      roomLabel: 'Phòng Phỏng vấn Quốc tế · Global HR',
+      greeting: 'Welcome! Walk me through your perspective with clear structure and concrete examples.'
+    }
+  };
+
+  const FOCUS_SCENES = {
+    rain:    { img: './assets/art/focus/focus_rain.webp',    label: '🌧 Quán Café Mưa' },
+    brown:   { img: './assets/art/focus/focus_brown.webp',   label: '🔥 Lò Sưởi Gỗ' },
+    lofi:    { img: './assets/art/focus/focus_lofi.webp',    label: '🎹 Phòng Đĩa Than' },
+    library: { img: './assets/art/focus/focus_library.webp', label: '🏛️ Thư Viện Đêm' },
+    wind:    { img: './assets/art/focus/focus_wind.webp',    label: '🌲 Rừng Thông Sương' }
+  };
+
   const GENZ_SPEAKING_TOPICS = [
     {
       id: 'gz-ai-career',
@@ -385,24 +415,87 @@
     let shadowStream = null;
     let shadowAudioUrl = '';
     let isShadowRec = false;
+    let vnMood = 'idle'; // 'idle' | 'recording' | 'impressed' | 'steady'
+    let vnQuote = '';
+    let waveRafId = null;
+    let waveSource = null;
+    let waveAnalyser = null;
+
+    function stopWaveVisualizer() {
+      if (waveRafId && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(waveRafId); waveRafId = null; }
+      try { if (waveSource) waveSource.disconnect(); } catch (_) {}
+      try { if (waveAnalyser) waveAnalyser.disconnect(); } catch (_) {}
+      waveSource = null;
+      waveAnalyser = null;
+    }
+
+    function startWaveVisualizer(stream, canvasEl) {
+      stopWaveVisualizer();
+      if (!stream || !canvasEl || !canvasEl.getContext) return;
+      try {
+        const ctxA = getAudioCtx();
+        if (!ctxA) return;
+        waveSource = ctxA.createMediaStreamSource(stream);
+        waveAnalyser = ctxA.createAnalyser();
+        waveAnalyser.fftSize = 64;
+        waveSource.connect(waveAnalyser);
+        const dataArr = new Uint8Array(waveAnalyser.frequencyBinCount);
+        const g = canvasEl.getContext('2d');
+        const draw = () => {
+          if (!isShadowRec || !canvasEl.isConnected) { stopWaveVisualizer(); return; }
+          waveAnalyser.getByteFrequencyData(dataArr);
+          const w = canvasEl.width, h = canvasEl.height;
+          g.clearRect(0, 0, w, h);
+          const bars = 24;
+          const bw = Math.max(3, (w / bars) - 3);
+          for (let i = 0; i < bars; i++) {
+            const v = (dataArr[i % dataArr.length] || 0) / 255;
+            const bh = Math.max(4, v * (h - 6));
+            g.fillStyle = v > 0.55 ? '#f59e0b' : '#38bdf8';
+            g.fillRect(i * (bw + 3) + 2, (h - bh) / 2, bw, bh);
+          }
+          if (typeof requestAnimationFrame === 'function') waveRafId = requestAnimationFrame(draw);
+        };
+        if (typeof requestAnimationFrame === 'function') waveRafId = requestAnimationFrame(draw);
+      } catch (_) {}
+    }
 
     function stopShadowHardware() {
+      stopWaveVisualizer();
       try { if (shadowRecorder && shadowRecorder.state !== 'inactive') shadowRecorder.stop(); } catch (_) {}
       try { if (shadowStream) shadowStream.getTracks().forEach(t => t.stop()); } catch (_) {}
       shadowRecorder = null;
       shadowStream = null;
       isShadowRec = false;
+      if (vnMood === 'recording') vnMood = 'idle';
     }
 
-    openV96Modal('🎭 AI Speaking Roleplay · 26 Chủ đề Chặng 0 → Part 3', '<div id="v96RoleplayStage"></div>', (body) => {
+    openV96Modal('🎭 AI Speaking Roleplay · Visual Novel 2K', '<div id="v96RoleplayStage"></div>', (body) => {
       const stage = body.querySelector('#v96RoleplayStage');
 
       function render() {
         const topic = GENZ_SPEAKING_TOPICS.find(t => t.id === activeTopicId) || GENZ_SPEAKING_TOPICS[0];
         const persona = AI_PERSONAS.find(p => p.id === activePersona) || AI_PERSONAS[0];
+        const pArt = ROLEPLAY_ART[persona.id] || ROLEPLAY_ART.examiner;
         const modelText = topic[activeBandTab] || topic.band80;
+        const activeQuote = vnQuote || pArt.greeting;
 
         stage.innerHTML =
+          `<div id="v114RoleplayVnStage" class="v114-vn-stage is-mood-${vnMood}">` +
+            `<img class="v114-vn-bg" src="${pArt.bg}" alt="${escapeHtml(pArt.roomLabel)}" loading="eager" decoding="async" />` +
+            '<div class="v114-vn-scrim" aria-hidden="true"></div>' +
+            `<div class="v114-vn-room-tag">${escapeHtml(pArt.roomLabel)}</div>` +
+            '<div class="v114-vn-content">' +
+              `<div class="v114-vn-portrait-wrap is-mood-${vnMood}">` +
+                `<img class="v114-vn-portrait" src="${pArt.portrait}" alt="${escapeHtml(persona.name)}" loading="eager" decoding="async" />` +
+              '</div>' +
+              '<div class="v114-vn-dialogue">' +
+                `<div class="v114-vn-speaker">${persona.emoji} ${escapeHtml(persona.name)}</div>` +
+                `<div class="v114-vn-quote" id="v114VnQuote">"${escapeHtml(activeQuote)}"</div>` +
+                (isShadowRec ? '<canvas id="v114ShadowWave" class="v114-shadow-wave" width="260" height="32"></canvas>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
           '<div class="v96-section-label">1. Chọn vai Giám khảo / Partner</div>' +
           '<div class="v96-persona-row">' +
             AI_PERSONAS.map(p =>
@@ -483,8 +576,12 @@
           '</div>' +
           '<div id="v97GradeResult"></div>';
 
+        if (isShadowRec && shadowStream) {
+          const wCv = stage.querySelector('#v114ShadowWave');
+          if (wCv) startWaveVisualizer(shadowStream, wCv);
+        }
         stage.querySelectorAll('[data-persona]').forEach(btn => {
-          btn.addEventListener('click', () => { activePersona = btn.getAttribute('data-persona'); render(); });
+          btn.addEventListener('click', () => { activePersona = btn.getAttribute('data-persona'); vnQuote = ''; vnMood = 'idle'; render(); });
         });
         stage.querySelectorAll('[data-rp-stage]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -532,13 +629,16 @@
               shadowRecorder.onstop = () => {
                 if (chunks.length) {
                   if (shadowAudioUrl) { try { URL.revokeObjectURL(shadowAudioUrl); } catch (_) {} }
-                  shadowAudioUrl = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' }));
+                  const recMime = (shadowRecorder && shadowRecorder.mimeType) || (chunks[0] && chunks[0].type) || 'audio/mp4';
+                  shadowAudioUrl = URL.createObjectURL(new Blob(chunks, { type: recMime }));
                 }
                 stopShadowHardware();
                 render();
               };
               shadowRecorder.start();
               isShadowRec = true;
+              vnMood = 'recording';
+              vnQuote = 'I am listening closely to your pronunciation and intonation...';
               render();
             } catch (_) {
               safeToast('Không thể truy cập micro — hãy cấp quyền micro cho trình duyệt.', 'warning');
@@ -581,6 +681,18 @@
             evalData = evaluateSpeakingOffline(ans, activeTopicId, activePersona);
           }
 
+          const numBand = parseFloat(evalData.band) || 6.0;
+          vnMood = numBand >= 7.5 ? 'impressed' : 'steady';
+          vnQuote = numBand >= 7.5
+            ? `Impressive Band ${evalData.band}! Strong lexical range and natural cohesion.`
+            : `Solid Band ${evalData.band} foundation. Try weaving in the C1 upgrades below!`;
+          const vnEl = stage.querySelector('#v114RoleplayVnStage');
+          const vnWrap = stage.querySelector('.v114-vn-portrait-wrap');
+          const vnQ = stage.querySelector('#v114VnQuote');
+          if (vnEl) vnEl.className = `v114-vn-stage is-mood-${vnMood}`;
+          if (vnWrap) vnWrap.className = `v114-vn-portrait-wrap is-mood-${vnMood}`;
+          if (vnQ) vnQ.textContent = `"${vnQuote}"`;
+
           resBox.innerHTML =
             '<div class="v95-feedback is-ok">' +
               `<div class="v95-feedback-head">${evalData.mode === 'ai' ? '✨ Chấm AI trực tiếp' : '⚡ Phân tích nhanh Offline'} · Ước lượng Band <strong>${escapeHtml(evalData.band)}</strong></div>` +
@@ -603,7 +715,18 @@
           safeToast('Đã tạo Prompt chấm bài.', 'info');
         });
 
-        stage.querySelector('#v96FinishRoleplayBtn').addEventListener('click', () => {
+        const finRpBtn = stage.querySelector('#v96FinishRoleplayBtn');
+        if (!window.__v96AwardedRoleplayTopics) window.__v96AwardedRoleplayTopics = new Set();
+        const rpAwardKey = `${new Date().toISOString().slice(0, 10)}:${topic.id}`;
+        if (window.__v96AwardedRoleplayTopics.has(rpAwardKey)) {
+          finRpBtn.textContent = '✅ Đã nhận +15 XP chủ đề này hôm nay';
+          finRpBtn.disabled = true;
+        }
+        finRpBtn.addEventListener('click', () => {
+          if (window.__v96AwardedRoleplayTopics.has(rpAwardKey)) return;
+          window.__v96AwardedRoleplayTopics.add(rpAwardKey);
+          finRpBtn.textContent = '✅ Đã nhận +15 XP chủ đề này hôm nay';
+          finRpBtn.disabled = true;
           const v95 = getV95();
           if (v95 && typeof v95.touchStreakAndAwardXp === 'function') {
             v95.touchStreakAndAwardXp(15, `🎭 Luyện Speaking Roleplay (${topic.title})`);
@@ -656,7 +779,7 @@
   function getAudioCtx() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
-    if (!focusState.audioCtx) focusState.audioCtx = new Ctx();
+    if (!focusState.audioCtx) focusState.audioCtx = window.__IeltsSharedAudioCtx || (window.__IeltsSharedAudioCtx = new Ctx());
     if (focusState.audioCtx.state === 'suspended') focusState.audioCtx.resume().catch(() => {});
     return focusState.audioCtx;
   }
@@ -674,7 +797,7 @@
   }
 
   function stopAllAmbient() {
-    ['rain', 'brown', 'lofi'].forEach(k => {
+    Object.keys(focusState.layers).forEach(k => {
       focusState.layers[k].vol = 0;
       stopLayer(k);
     });
@@ -839,7 +962,7 @@
   }
 
   function hasAnyAmbientOn() {
-    return ['rain', 'brown', 'lofi'].some(k => focusState.layers[k].vol > 0.01);
+    return Object.keys(focusState.layers).some(k => focusState.layers[k].vol > 0.01);
   }
 
   function formatMmSs(sec) {
@@ -910,25 +1033,130 @@
     syncOpenClockDisplay();
   }
 
+  function getDominantFocusScene() {
+    let bestKey = 'rain', bestVol = 0;
+    Object.keys(FOCUS_SCENES).forEach(k => {
+      const v = (focusState.layers[k] && focusState.layers[k].vol) || 0;
+      if (v > bestVol) { bestVol = v; bestKey = k; }
+    });
+    return bestKey;
+  }
+
   function openFocusRoomModal() {
-    openV96Modal('🎧 Focus Room · Lo-fi Mixer & SVG Pomodoro', '<div id="v96FocusStage"></div>', (body) => {
+    let manualScene = null;
+    let focusFxRaf = null;
+    let focusFxAlive = false;
+
+    function stopFocusFx() {
+      focusFxAlive = false;
+      if (focusFxRaf && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(focusFxRaf); focusFxRaf = null; }
+    }
+
+    function startFocusFx(stageEl) {
+      stopFocusFx();
+      const canvas = stageEl && stageEl.querySelector('#v114FocusCanvas');
+      if (!canvas || !canvas.getContext) return;
+      focusFxAlive = true;
+      const ctx = canvas.getContext('2d');
+      const resize = () => {
+        const r = stageEl.getBoundingClientRect();
+        const w = Math.max(240, Math.round(r.width || 540));
+        const h = Math.max(130, Math.round(r.height || 220));
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      };
+      resize();
+      const drops = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        len: 10 + Math.random() * 14, spd: 5 + Math.random() * 5, a: 0.25 + Math.random() * 0.45
+      }));
+      const motes = Array.from({ length: 34 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.4, vx: (Math.random() - 0.5) * 0.5, vy: -0.25 - Math.random() * 0.55,
+        a: 0.22 + Math.random() * 0.5
+      }));
+      let f = 0;
+      const tick = () => {
+        if (!focusFxAlive) return;
+        if (typeof canvas.isConnected === 'boolean' && !canvas.isConnected) { stopFocusFx(); return; }
+        if ((f++ % 45) === 0) resize();
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const rainV = (focusState.layers.rain && focusState.layers.rain.vol) || 0;
+        const windV = (focusState.layers.wind && focusState.layers.wind.vol) || 0;
+        const brownV = (focusState.layers.brown && focusState.layers.brown.vol) || 0;
+        const warmV = Math.max(brownV, (focusState.layers.lofi && focusState.layers.lofi.vol) || 0, (focusState.layers.library && focusState.layers.library.vol) || 0);
+
+        const rainCount = Math.round(drops.length * Math.max(rainV, (!hasAnyAmbientOn() && manualScene === 'rain') ? 0.35 : 0));
+        if (rainCount > 0) {
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.58)';
+          ctx.lineWidth = 1.2;
+          for (let i = 0; i < rainCount; i++) {
+            const d = drops[i];
+            d.y += d.spd; d.x -= 0.8 + windV * 1.8;
+            if (d.y > h + 14) { d.y = -12; d.x = Math.random() * (w + 40); }
+            if (d.x < -14) d.x = w + 10;
+            ctx.globalAlpha = d.a;
+            ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 2.2, d.y + d.len); ctx.stroke();
+          }
+        }
+
+        const moteCount = Math.round(motes.length * Math.max(0.35, warmV, windV));
+        for (let i = 0; i < moteCount; i++) {
+          const m = motes[i];
+          m.x += m.vx + windV * 1.6;
+          m.y += m.vy - brownV * 0.6;
+          if (m.y < -10) { m.y = h + 8; m.x = Math.random() * w; }
+          if (m.x > w + 10) m.x = -8;
+          if (m.x < -10) m.x = w + 8;
+          ctx.globalAlpha = m.a;
+          ctx.fillStyle = brownV > 0.25 ? '#fb923c' : (windV > 0.3 ? '#e0f2fe' : '#fef08a');
+          ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if (typeof requestAnimationFrame === 'function') focusFxRaf = requestAnimationFrame(tick);
+      };
+      if (typeof requestAnimationFrame === 'function') focusFxRaf = requestAnimationFrame(tick);
+    }
+
+    openV96Modal('🎧 Focus Room · 2K Live Scenes & Lo-fi Mixer', '<div id="v96FocusStage"></div>', (body) => {
       const stage = body.querySelector('#v96FocusStage');
+
+      function resolveSceneInfo() {
+        const deskApi = window.IeltsDreamDeskV104;
+        const deskSt = deskApi && typeof deskApi.loadState === 'function' ? deskApi.loadState() : null;
+        const wantDesk = manualScene === 'desk' || (!manualScene && !hasAnyAmbientOn() && deskSt && deskSt.focusBackdrop !== false);
+        if (wantDesk && deskApi && typeof deskApi.getDeskArtPath === 'function') {
+          return { id: 'desk', img: deskApi.getDeskArtPath(deskSt.theme), label: '🪴 Dream Desk 2K' };
+        }
+        const key = (manualScene && FOCUS_SCENES[manualScene]) ? manualScene : getDominantFocusScene();
+        const sc = FOCUS_SCENES[key] || FOCUS_SCENES.rain;
+        return { id: key, img: sc.img, label: sc.label };
+      }
 
       function render() {
         const total = Math.max(1, focusState.modeMins * 60);
         const circ = 2 * Math.PI * 58;
         const offset = (circ * (1 - Math.max(0, Math.min(1, focusState.remainingSec / total)))).toFixed(1);
+        const scene = resolveSceneInfo();
 
-        const deskApi = window.IeltsDreamDeskV104;
-        const deskBackdropHtml = (deskApi && typeof deskApi.renderMiniBackdropSvg === 'function' && deskApi.loadState && deskApi.loadState().focusBackdrop !== false)
-          ? '<div class="v104-focus-desk-wrap">' +
-              deskApi.renderMiniBackdropSvg() +
-              '<button type="button" id="v104FocusEditDeskBtn" class="v104-focus-desk-edit">🪴 Đổi góc bàn</button>' +
-            '</div>'
-          : '';
+        const liveSceneHtml =
+          '<div id="v114FocusArtStage" class="v114-focus-art-stage">' +
+            `<img id="v114FocusSceneImg" class="v114-focus-art-bg" src="${scene.img}" alt="${escapeHtml(scene.label)}" loading="eager" decoding="async" />` +
+            '<canvas id="v114FocusCanvas" class="v114-living-canvas" aria-hidden="true"></canvas>' +
+            '<div class="v114-desk-art-vignette" aria-hidden="true"></div>' +
+            `<div class="v114-desk-art-badge" id="v114FocusSceneBadge">${escapeHtml(scene.label)} · 2K Live</div>` +
+            '<button type="button" id="v104FocusEditDeskBtn" class="v104-focus-desk-edit">🪴 Góc bàn</button>' +
+          '</div>' +
+          '<div class="v114-scene-chips">' +
+            Object.keys(FOCUS_SCENES).map(k =>
+              `<button type="button" class="v95-pill-btn ${scene.id === k ? 'v96-pill-active' : ''}" data-fscene="${k}">${FOCUS_SCENES[k].label}</button>`
+            ).join('') +
+            `<button type="button" class="v95-pill-btn ${scene.id === 'desk' ? 'v96-pill-active' : ''}" data-fscene="desk">🪴 Dream Desk</button>` +
+          '</div>';
 
         stage.innerHTML =
-          deskBackdropHtml +
+          liveSceneHtml +
           '<div class="v96-focus-clock-box">' +
             '<div class="v97-ring-wrap">' +
               `<svg class="v97-ring-svg" viewBox="0 0 132 132" width="144" height="144">` +
@@ -992,6 +1220,16 @@
           render();
         });
 
+        const artBox = stage.querySelector('#v114FocusArtStage');
+        if (artBox) startFocusFx(artBox);
+
+        stage.querySelectorAll('[data-fscene]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            manualScene = btn.getAttribute('data-fscene');
+            render();
+          });
+        });
+
         stage.querySelectorAll('[data-mix]').forEach(slider => {
           slider.addEventListener('input', () => {
             const k = slider.getAttribute('data-mix');
@@ -999,6 +1237,14 @@
             setLayerVolume(k, pct / 100);
             const valEl = stage.querySelector(`[data-mixval="${k}"]`);
             if (valEl) valEl.textContent = `${pct}%`;
+            if (!manualScene || manualScene !== 'desk') {
+              manualScene = null;
+              const sc = resolveSceneInfo();
+              const imgEl = stage.querySelector('#v114FocusSceneImg');
+              const bdEl = stage.querySelector('#v114FocusSceneBadge');
+              if (imgEl && imgEl.getAttribute('src') !== sc.img) imgEl.setAttribute('src', sc.img);
+              if (bdEl) bdEl.textContent = `${sc.label} · 2K Live`;
+            }
           });
         });
 
@@ -1027,6 +1273,8 @@
       }
 
       render();
+    }, () => {
+      stopFocusFx();
     });
   }
 
@@ -1210,7 +1458,9 @@
   }
 
   window.IeltsGenZRoleplayV96 = {
-    version: '97.0',
+    version: '114.0',
+    ROLEPLAY_ART,
+    FOCUS_SCENES,
     AI_PERSONAS,
     GENZ_SPEAKING_TOPICS,
     LOFI_CHORDS,

@@ -482,21 +482,40 @@
     return { wrap, body: wrap.querySelector('#' + id + '_body'), close: closeFn };
   }
 
+  const LABS_ART_V116 = {
+    forensicDesk: './assets/art/labs/forensic_desk.webp',
+    forensicStamp: './assets/art/labs/forensic_stamp.webp',
+    alchemistForge: './assets/art/labs/alchemist_forge.webp',
+    alchemistCrucible: './assets/art/labs/alchemist_crucible.webp',
+    acousticStudio: './assets/art/labs/acoustic_studio.webp',
+    acousticMic: './assets/art/labs/acoustic_mic.webp'
+  };
+
   // ==================== 1. MINIMAL PAIRS AUDIO RUSH MODAL ====================
   function openMinimalPairsRushModal() {
     if (typeof document === 'undefined') return;
     const deck = buildMinimalPairsDeck(10);
-    let idx = 0, score = 0, streak = 0, accent = 'en-GB', locked = false;
-    const { wrap, body, close } = createModalShell('v101MinimalPairsModal', '🎧 Minimal Pairs Audio Rush (0ms)');
+    let idx = 0, score = 0, streak = 0, accent = 'en-GB', locked = false, closed = false;
+    let speakTimer = null, nextTimer = null;
+    const clearMpTimers = () => {
+      if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+      if (nextTimer) { clearTimeout(nextTimer); nextTimer = null; }
+    };
+    const { wrap, body, close } = createModalShell('v101MinimalPairsModal', '🎙️ Minimal Pairs · London Sound Studio 2K');
 
     function onKey(e) {
-      if (!document.getElementById('v101MinimalPairsModal')) return;
+      if (closed || !document.getElementById('v101MinimalPairsModal')) return;
       if (e.key === '1') { const b = body.querySelector('[data-mp-idx="0"]'); if (b) b.click(); }
       else if (e.key === '2') { const b = body.querySelector('[data-mp-idx="1"]'); if (b) b.click(); }
       else if (e.key.toLowerCase() === 'r') { const r = body.querySelector('#v101MpReplay'); if (r) r.click(); }
     }
     document.addEventListener('keydown', onKey);
-    wrap._cleanup = () => document.removeEventListener('keydown', onKey);
+    wrap._cleanup = () => {
+      closed = true;
+      clearMpTimers();
+      document.removeEventListener('keydown', onKey);
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+    };
 
     function renderRound() {
       if (idx >= deck.length) {
@@ -523,24 +542,45 @@
       if (deck[idx + 1]) prefetchPairWords(deck[idx + 1], accent);
 
       body.innerHTML =
-        '<div class="v101-top-meta">' +
-          `<span class="v101-pill-tag">Câu ${idx + 1}/${deck.length}</span>` +
-          `<span class="v101-pill-tag">🔥 Chuỗi: ${streak}</span>` +
-          `<button type="button" id="v101MpAccent" class="v101-pill-btn">${accent === 'en-GB' ? '🇬🇧 UK' : '🇺🇸 US'}</button>` +
-        '</div>' +
-        '<div class="v101-mp-stage">' +
-          `<div class="v101-mp-contrast">Phân biệt cặp âm: <strong>${escapeHtml(item.contrast)}</strong></div>` +
-          '<button type="button" id="v101MpReplay" class="v101-mp-play-btn">🔊 Nghe từ mục tiêu <small>(phím R)</small></button>' +
-          '<div class="v101-mp-choices">' +
-            `<button type="button" class="v101-mp-choice" data-mp-idx="0" data-word="${escapeHtml(item.a)}"><span class="v101-kbd">1</span><strong>${escapeHtml(item.a)}</strong></button>` +
-            `<button type="button" class="v101-mp-choice" data-mp-idx="1" data-word="${escapeHtml(item.b)}"><span class="v101-kbd">2</span><strong>${escapeHtml(item.b)}</strong></button>` +
+        '<div class="v116-lab-stage is-acoustic">' +
+          `<img class="v116-lab-bg" src="${LABS_ART_V116.acousticStudio}" alt="Acoustic Studio" decoding="async" />` +
+          '<div class="v116-lab-fg">' +
+            '<div class="v116-lab-head">' +
+              `<img id="v116AcousticEmblem" class="v116-lab-emblem" src="${LABS_ART_V116.acousticMic}" alt="Broadcast Mic" decoding="async" />` +
+              '<div class="v116-lab-head-txt">' +
+                '<strong>BBC Acoustic Lab · 0ms Audio Rush</strong>' +
+                `<small>Cặp âm mục tiêu: ${escapeHtml(item.contrast)}</small>` +
+              '</div>' +
+              '<div id="v116EqBars" class="v116-eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>' +
+            '</div>' +
+            '<div class="v101-top-meta">' +
+              `<span class="v101-pill-tag">Câu ${idx + 1}/${deck.length}</span>` +
+              `<span class="v101-pill-tag">🔥 Chuỗi: ${streak}</span>` +
+              `<button type="button" id="v101MpAccent" class="v101-pill-btn">${accent === 'en-GB' ? '🇬🇧 UK' : '🇺🇸 US'}</button>` +
+            '</div>' +
+            '<div class="v101-mp-stage v116-glass-panel">' +
+              `<div class="v101-mp-contrast">Phân biệt cặp âm: <strong>${escapeHtml(item.contrast)}</strong></div>` +
+              '<button type="button" id="v101MpReplay" class="v101-mp-play-btn">🔊 Nghe từ mục tiêu <small>(phím R)</small></button>' +
+              '<div class="v101-mp-choices">' +
+                `<button type="button" class="v101-mp-choice" data-mp-idx="0" data-word="${escapeHtml(item.a)}"><span class="v101-kbd">1</span><strong>${escapeHtml(item.a)}</strong></button>` +
+                `<button type="button" class="v101-mp-choice" data-mp-idx="1" data-word="${escapeHtml(item.b)}"><span class="v101-kbd">2</span><strong>${escapeHtml(item.b)}</strong></button>` +
+              '</div>' +
+              '<div id="v101MpFeedback" class="v101-feedback"></div>' +
+            '</div>' +
           '</div>' +
-          '<div id="v101MpFeedback" class="v101-feedback"></div>' +
         '</div>';
 
-      setTimeout(() => speakWordSafely(item.target, accent), 120);
+      const triggerAcousticPlay = () => {
+        const eq = body.querySelector('#v116EqBars');
+        const emb = body.querySelector('#v116AcousticEmblem');
+        if (eq) { eq.classList.remove('is-live'); void eq.offsetWidth; eq.classList.add('is-live'); }
+        if (emb) { emb.classList.remove('is-pulse'); void emb.offsetWidth; emb.classList.add('is-pulse'); }
+        speakWordSafely(item.target, accent);
+      };
+      clearMpTimers();
+      speakTimer = setTimeout(() => { speakTimer = null; if (!closed) triggerAcousticPlay(); }, 120);
 
-      body.querySelector('#v101MpReplay').addEventListener('click', () => speakWordSafely(item.target, accent));
+      body.querySelector('#v101MpReplay').addEventListener('click', triggerAcousticPlay);
       body.querySelector('#v101MpAccent').addEventListener('click', () => {
         accent = accent === 'en-GB' ? 'en-US' : 'en-GB';
         renderRound();
@@ -561,7 +601,8 @@
           fb.innerHTML = (ok ? '✅ Chính xác! ' : `❌ Từ vừa đọc là <strong>${escapeHtml(item.target)}</strong>. `) +
             `Cặp âm <strong>${escapeHtml(item.a)}</strong> vs <strong>${escapeHtml(item.b)}</strong> (${escapeHtml(item.contrast)}).`;
           fb.className = 'v101-feedback ' + (ok ? 'is-ok' : 'is-err');
-          setTimeout(() => { idx++; renderRound(); }, 1050);
+          if (nextTimer) clearTimeout(nextTimer);
+          nextTimer = setTimeout(() => { nextTimer = null; if (!closed) { idx++; renderRound(); } }, 1050);
         });
       });
     }
@@ -574,7 +615,7 @@
     let catFilter = initialCat || 'all';
     let deck = buildReadingTrapDeck(8, catFilter, getActiveStage());
     let idx = 0, score = 0, timeLeft = 30, timer = null, locked = false;
-    const { wrap, body, close } = createModalShell('v101ReadingTrapModal', '🔍 Bắt bẫy Reading 30s');
+    const { wrap, body, close } = createModalShell('v101ReadingTrapModal', '🕵️ Reading Trap Blitz · Forensic Desk 2K');
 
     function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
     wrap._cleanup = stopTimer;
@@ -612,20 +653,35 @@
       ];
 
       body.innerHTML =
-        '<div class="v101-cat-pills">' +
-          cats.map(c => `<button type="button" class="v100-stage-chip${catFilter === c.id ? ' is-active' : ''}" data-rt-cat="${c.id}">${c.label}</button>`).join('') +
-        '</div>' +
-        '<div class="v101-top-meta">' +
-          `<span class="v101-pill-tag">${escapeHtml(item.catLabel)} · Câu ${idx + 1}/${deck.length}</span>` +
-          `<span class="v101-pill-tag is-timer" id="v101RtTimer">⏱ ${timeLeft}s</span>` +
-        '</div>' +
-        '<div class="v101-timer-bar"><div class="v101-timer-fill" id="v101RtBar" style="width:100%"></div></div>' +
-        (item.passage ? `<div class="v101-passage-box">${escapeHtml(item.passage)}</div>` : '') +
-        `<div class="v101-q-prompt">${escapeHtml(item.statement)}</div>` +
-        '<div class="v101-opt-list">' +
-          item.options.map((opt, i) => `<button type="button" class="v101-opt-btn" data-opt-idx="${i}">${escapeHtml(opt)}</button>`).join('') +
-        '</div>' +
-        '<div id="v101RtFeedback" class="v101-feedback"></div>';
+        '<div class="v116-lab-stage is-forensic">' +
+          `<img class="v116-lab-bg" src="${LABS_ART_V116.forensicDesk}" alt="Forensic Desk" decoding="async" />` +
+          '<div class="v116-lab-fg">' +
+            '<div class="v116-lab-head">' +
+              `<img class="v116-lab-emblem" src="${LABS_ART_V116.forensicStamp}" alt="Forensic Seal" decoding="async" />` +
+              '<div class="v116-lab-head-txt">' +
+                `<strong>HỒ SƠ BẪY READING #${idx + 1} · ${escapeHtml(item.catLabel)}</strong>` +
+                `<small>Phát hiện distractor trong 30 giây · Đã phá án: ${score}/${idx}</small>` +
+              '</div>' +
+              '<span id="v116ForensicBadge" class="v116-case-stamp">CASE OPEN</span>' +
+            '</div>' +
+            '<div class="v101-cat-pills">' +
+              cats.map(c => `<button type="button" class="v100-stage-chip${catFilter === c.id ? ' is-active' : ''}" data-rt-cat="${c.id}">${c.label}</button>`).join('') +
+            '</div>' +
+            '<div class="v101-top-meta">' +
+              `<span class="v101-pill-tag">${escapeHtml(item.catLabel)} · Câu ${idx + 1}/${deck.length}</span>` +
+              `<span class="v101-pill-tag is-timer" id="v101RtTimer">⏱ ${timeLeft}s</span>` +
+            '</div>' +
+            '<div class="v101-timer-bar"><div class="v101-timer-fill" id="v101RtBar" style="width:100%"></div></div>' +
+            '<div class="v116-dossier-card">' +
+              (item.passage ? `<div class="v101-passage-box v116-dossier-passage">${escapeHtml(item.passage)}</div>` : '') +
+              `<div class="v101-q-prompt">${escapeHtml(item.statement)}</div>` +
+              '<div class="v101-opt-list">' +
+                item.options.map((opt, i) => `<button type="button" class="v101-opt-btn" data-opt-idx="${i}">${escapeHtml(opt)}</button>`).join('') +
+              '</div>' +
+              '<div id="v101RtFeedback" class="v101-feedback"></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
 
       body.querySelectorAll('[data-rt-cat]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -659,6 +715,11 @@
           if (item.options[i] === item.answer) b.classList.add('is-correct');
           else if (i === optIdx) b.classList.add('is-wrong');
         });
+        const stamp = body.querySelector('#v116ForensicBadge');
+        if (stamp) {
+          stamp.textContent = ok ? '✓ CASE SOLVED' : '✕ TRAP HIT';
+          stamp.className = 'v116-case-stamp ' + (ok ? 'is-solved' : 'is-trapped');
+        }
         const fb = body.querySelector('#v101RtFeedback');
         fb.innerHTML = (ok ? '✅ Chính xác! ' : (optIdx < 0 ? '⏰ Hết giờ! ' : '❌ Chưa chuẩn! ')) +
           escapeHtml(item.explain) +
@@ -678,13 +739,18 @@
   function openGrammarBlitzModal() {
     if (typeof document === 'undefined') return;
     const deck = buildGrammarBlitzDeck(8);
-    let idx = 0, score = 0, timeLeft = 60, timer = null, locked = false;
-    const { wrap, body, close } = createModalShell('v101GrammarBlitzModal', '⚡ C1 Sentence Upgrade Blitz (60s)');
+    let idx = 0, score = 0, timeLeft = 60, timer = null, nextTimer = null, locked = false, finished = false, closed = false;
+    const { wrap, body, close } = createModalShell('v101GrammarBlitzModal', '⚗️ C1 Grammar · Alchemist Forge 2K');
 
-    function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
-    wrap._cleanup = stopTimer;
+    function stopTimer() {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (nextTimer) { clearTimeout(nextTimer); nextTimer = null; }
+    }
+    wrap._cleanup = () => { closed = true; finished = true; stopTimer(); };
 
     function finishGame() {
+      if (finished || closed) return;
+      finished = true;
       stopTimer();
       const xp = 20 + score * 3;
       awardArcadeXp(xp, `C1 Upgrade Blitz (${score}/${deck.length})`);
@@ -713,17 +779,33 @@
       if (idx >= deck.length || timeLeft <= 0) { finishGame(); return; }
       locked = false;
       const item = deck[idx];
+      const purityPct = Math.round((score / deck.length) * 100);
       body.innerHTML =
-        '<div class="v101-top-meta">' +
-          `<span class="v101-pill-tag">${escapeHtml(item.targetBand)} · ${idx + 1}/${deck.length}</span>` +
-          `<span class="v101-pill-tag is-timer" id="v101GbTimer">⏱ ${timeLeft}s</span>` +
-        '</div>' +
-        `<div class="v101-passage-box"><strong>Câu gốc:</strong> ${escapeHtml(item.source)}</div>` +
-        `<div class="v101-q-prompt">${escapeHtml(item.task)}</div>` +
-        '<div class="v101-opt-list">' +
-          item.options.map((opt, i) => `<button type="button" class="v101-opt-btn" data-opt-idx="${i}">${escapeHtml(opt)}</button>`).join('') +
-        '</div>' +
-        '<div id="v101GbFeedback" class="v101-feedback"></div>';
+        '<div class="v116-lab-stage is-alchemist">' +
+          `<img class="v116-lab-bg" src="${LABS_ART_V116.alchemistForge}" alt="Alchemist Forge" decoding="async" />` +
+          '<div class="v116-lab-fg">' +
+            '<div class="v116-lab-head">' +
+              `<img id="v116CrucibleEmblem" class="v116-lab-emblem" src="${LABS_ART_V116.alchemistCrucible}" alt="Alchemist Crucible" decoding="async" />` +
+              '<div class="v116-lab-head-txt">' +
+                '<strong>LÒ LUYỆN CÂU C1–C2 · ALCHEMIST FORGE</strong>' +
+                `<small>Độ tinh khiết Band 8.5+: ${purityPct}% (${score}/${deck.length} câu đã tinh luyện)</small>` +
+              '</div>' +
+            '</div>' +
+            `<div class="v116-purity-track"><div class="v116-purity-fill" style="width:${purityPct}%"></div></div>` +
+            '<div class="v101-top-meta">' +
+              `<span class="v101-pill-tag">${escapeHtml(item.targetBand)} · ${idx + 1}/${deck.length}</span>` +
+              `<span class="v101-pill-tag is-timer" id="v101GbTimer">⏱ ${timeLeft}s</span>` +
+            '</div>' +
+            '<div class="v116-glass-panel">' +
+              `<div class="v101-passage-box v116-forge-source"><strong>Quặng câu gốc:</strong> ${escapeHtml(item.source)}</div>` +
+              `<div class="v101-q-prompt">${escapeHtml(item.task)}</div>` +
+              '<div class="v101-opt-list">' +
+                item.options.map((opt, i) => `<button type="button" class="v101-opt-btn" data-opt-idx="${i}">${escapeHtml(opt)}</button>`).join('') +
+              '</div>' +
+              '<div id="v101GbFeedback" class="v101-feedback"></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
 
       body.querySelectorAll('.v101-opt-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -731,7 +813,11 @@
           locked = true;
           const optIdx = Number(btn.getAttribute('data-opt-idx'));
           const ok = item.options[optIdx] === item.correctOption;
-          if (ok) score++;
+          if (ok) {
+            score++;
+            const cr = body.querySelector('#v116CrucibleEmblem');
+            if (cr) { cr.classList.remove('is-transmuted'); void cr.offsetWidth; cr.classList.add('is-transmuted'); }
+          }
           body.querySelectorAll('.v101-opt-btn').forEach((b, i) => {
             if (item.options[i] === item.correctOption) b.classList.add('is-correct');
             else if (i === optIdx) b.classList.add('is-wrong');
@@ -739,7 +825,8 @@
           const fb = body.querySelector('#v101GbFeedback');
           fb.innerHTML = (ok ? '✅ Chuẩn Band 8.0+! ' : '❌ Chưa đạt chuẩn C1! ') + escapeHtml(item.tip);
           fb.className = 'v101-feedback ' + (ok ? 'is-ok' : 'is-err');
-          setTimeout(() => { idx++; renderRound(); }, 1150);
+          if (nextTimer) clearTimeout(nextTimer);
+          nextTimer = setTimeout(() => { nextTimer = null; if (!finished && !closed) { idx++; renderRound(); } }, 1150);
         });
       });
     }
@@ -857,11 +944,27 @@
     let chestOpened = false;
     let finisherSaved = false;
 
-    const { wrap, body, close } = createModalShell('v101SkillBossModal', '⚔️ Đấu trường Boss High-Art · v112.1');
+    let modalClosed = false;
+    const pendingTimeouts = new Set();
+    function scheduleBossTimeout(fn, ms) {
+      const id = setTimeout(() => {
+        pendingTimeouts.delete(id);
+        if (!modalClosed) fn();
+      }, ms);
+      pendingTimeouts.add(id);
+      return id;
+    }
+    function clearPendingTimeouts() {
+      pendingTimeouts.forEach(id => clearTimeout(id));
+      pendingTimeouts.clear();
+    }
+
+    const { wrap, body, close } = createModalShell('v101SkillBossModal', '⚔️ Đấu trường Boss High-Art · 2K');
 
     function stopTimers() {
       if (turnTimerId) { clearInterval(turnTimerId); turnTimerId = null; }
       if (illusionTimerId) { clearTimeout(illusionTimerId); illusionTimerId = null; }
+      clearPendingTimeouts();
     }
     function destroyFx() {
       if (canvasFx && typeof canvasFx.destroy === 'function') {
@@ -873,7 +976,7 @@
       if (typeof detachFoil === 'function') { try { detachFoil(); } catch (_) {} detachFoil = null; }
       if (detachCodexFoils.length) { detachCodexFoils.forEach(fn => { try { fn(); } catch (_) {} }); detachCodexFoils = []; }
     }
-    wrap._cleanup = () => { stopTimers(); destroyFx(); const bgm = getBgm(); if (bgm) bgm.stop(); };
+    wrap._cleanup = () => { modalClosed = true; stopTimers(); destroyFx(); const bgm = getBgm(); if (bgm) bgm.stop(); };
 
     function awardMatchaCoins(amount) {
       if (!amount || amount <= 0) return 0;
@@ -962,18 +1065,23 @@
 
     function advanceRushBoss() {
       stopTimers();
+      destroyFx();
       rushStep++;
       skill = RUSH_ORDER[rushStep];
-      maxHp = diff.bossHp;
+      maxHp = calcMaxHp(skill, diff);
       bossHp = maxHp;
-      deck = buildSkillBossDeck(skill, Math.max(7, Math.ceil(maxHp / 18) + 2));
+      deck = buildActiveDeck(skill, maxHp);
       idx = 0; turnNum = 0;
+      locked = false;
+      timeoutPunished = false;
       phase2Triggered = false;
       phase3Triggered = false;
       entranceShownForKey = "";
       bossState = 'idle';
       ultimateArmed = false;
       purgeUsedThisTurn = false;
+      freePurgeAvailable = hasRelic('oxford_lens');
+      aegisAvailable = hasRelic('aegis_charm');
       frozenUntil = 0;
       hintText = '';
       lastTaunt = `⚔️ Boss ${rushStep + 1}/4 xuất chiến! Sẵn sàng nghênh chiến!`;
@@ -1004,19 +1112,22 @@
     function startSpeedCritTimer() {
       stopTimers();
       turnStartMs = Date.now();
+      let lastTickMs = turnStartMs;
       timeoutPunished = false;
       const barFill = body.querySelector('#v105SpeedFill');
       const barLabel = body.querySelector('#v105SpeedLabel');
       const barWrap = body.querySelector('#v105SpeedBar');
 
       turnTimerId = setInterval(() => {
-        if (locked) { stopTimers(); return; }
+        if (locked || modalClosed) { stopTimers(); return; }
         const now = Date.now();
+        const deltaMs = Math.max(0, now - lastTickMs);
+        lastTickMs = now;
         if (frozenUntil > now) {
           const remFreeze = ((frozenUntil - now) / 1000).toFixed(1);
           if (barWrap) barWrap.className = 'v105-speed-bar is-frozen';
           if (barLabel) barLabel.textContent = `⏳ NGƯNG ĐỌNG THỜI GIAN (${remFreeze}s) — Giữ nguyên hệ số Crit!`;
-          turnStartMs += 50; // pause elapsed clock
+          turnStartMs += deltaMs; // accurately pause elapsed clock even on throttled mobile tabs
           return;
         }
         const elapsed = (now - turnStartMs) / 1000;
@@ -1038,10 +1149,18 @@
           }
         } else if (!timeoutPunished) {
           timeoutPunished = true;
-          if (barWrap) barWrap.className = 'v105-speed-bar is-danger';
-          if (barLabel) barLabel.textContent = '🔥 HẾT GIỜ! Boss phản công (−0.5 Khiên · Mất Combo)';
           combo = 0;
-          playerShields = Math.max(0, Number((playerShields - 0.5).toFixed(1)));
+          let timeoutBlocked = false;
+          if (aegisAvailable) {
+            aegisAvailable = false;
+            timeoutBlocked = true;
+          } else {
+            playerShields = Math.max(0, Number((playerShields - 0.5).toFixed(1)));
+          }
+          if (barWrap) barWrap.className = 'v105-speed-bar is-danger';
+          if (barLabel) barLabel.textContent = timeoutBlocked
+            ? '🛡️ HẾT GIỜ! Bùa Chặn Lỗi đã đỡ sát thương (0 mất Khiên)'
+            : '🔥 HẾT GIỜ! Boss phản công (−0.5 Khiên · Mất Combo)';
           const heroPip = body.querySelector('#v109HeroBadge .v109-hero-shield-pip');
           if (heroPip) heroPip.textContent = `🛡️${playerShields}`;
           const heroBadgeEl = body.querySelector('#v109HeroBadge');
@@ -1054,13 +1173,13 @@
             hudShieldChip.textContent = '🛡️'.repeat(fS) + (hS ? '💔' : '') + '🤍'.repeat(eS);
           }
           const sfx = getSfx(); if (sfx) sfx.shieldHit();
-          if (canvasFx) canvasFx.playShieldShatter();
+          if (canvasFx && !timeoutBlocked) canvasFx.playShieldShatter();
           const vis = getVis();
-          if (vis && vis.triggerCombatFx) vis.triggerCombatFx(body, false, '⏱️ -0.5 Khiên!');
+          if (vis && vis.triggerCombatFx) vis.triggerCombatFx(body, timeoutBlocked, timeoutBlocked ? '🛡️ Bùa Chặn Lỗi đỡ đòn!' : '⏱️ -0.5 Khiên!');
           if (playerShields <= 0) {
             locked = true;
             stopTimers();
-            setTimeout(() => renderBoss(), 750);
+            scheduleBossTimeout(() => renderBoss(), 750);
           }
         }
       }, 50);
@@ -1193,7 +1312,7 @@
               `<div class="v105-loot-item"><span>${gotFreeze ? '❄️' : '⚡'}</span><strong>${gotFreeze ? '+1 Freeze' : critRate + '%'}</strong><small>${gotFreeze ? 'Mảnh Streak' : 'Speed-Crit'}</small></div>` +
             '</div>' +
             (lastFinisher
-              ? `<div class="v105-finisher-card v109-foil-card ${cardRarity === 'mythic' ? 'v111-foil-mythic' : ('is-' + cardRarity)}" id="v109FoilCard">` +
+              ? `<div class="v105-finisher-card v109-foil-card ${cardRarity === 'mythic' ? 'v111-foil-mythic' : ('is-' + cardRarity)} v115-foil-frame is-frame-${skill === 'examiner' ? 'examiner' : cardRarity}" id="v109FoilCard">` +
                   '<div class="v109-foil-sheen" aria-hidden="true"></div>' +
                   '<div class="v105-finisher-head v109-foil-head">' +
                     `<span>${cardRarity === 'mythic' ? '👑 THẺ FINISHER BAND 9.0 · PHÁN QUYẾT' : '🗡️ THẺ FINISHER · ĐÒN KẾT LIỄU'}</span>` +
@@ -1610,7 +1729,7 @@
                   const btnLbl = eq ? '✅ Đang mang' : (owned ? 'Trang bị' : `🪙 Mua (${r.cost} Xu)`);
                   return (
                     `<div class="v111-relic-card ${eq ? 'is-equipped' : (owned ? 'is-owned' : '')}">` +
-                      `<div class="v111-relic-top"><span class="v111-relic-ico">${r.icon}</span><strong>${escapeHtml(r.name)}</strong></div>` +
+                      `<div class="v111-relic-top">${r.img ? `<img class="v115-relic-medallion" src="${r.img}" alt="${escapeHtml(r.name)}" loading="lazy" decoding="async" />` : `<span class="v111-relic-ico">${r.icon}</span>`}<strong>${escapeHtml(r.name)}</strong></div>` +
                       `<p class="v111-relic-desc">${escapeHtml(r.desc)}</p>` +
                       `<button type="button" class="v111-relic-act-btn ${eq ? 'is-eq' : ''}" data-relic-id="${r.id}">${btnLbl}</button>` +
                     '</div>'
@@ -1649,7 +1768,7 @@
                       const rLbl = c.rarity === 'mythic' ? '✦ MYTHIC' : (c.rarity === 'ssr' ? '★ SSR' : '◆ RARE');
                       const speakTerm = cleanCodexSpeakText(c.text);
                       return (
-                        `<div class="v112-codex-card is-${escapeHtml(c.rarity || 'rare')}" data-codex-idx="${ci}">` +
+                        `<div class="v112-codex-card is-${escapeHtml(c.rarity || 'rare')} v115-foil-frame is-frame-${c.bossKey === 'examiner' ? 'examiner' : escapeHtml(c.rarity || 'rare')}" data-codex-idx="${ci}">` +
                           '<div class="v109-foil-sheen" aria-hidden="true"></div>' +
                           `<div class="v112-cc-head"><span class="v112-cc-rarity is-${escapeHtml(c.rarity || 'rare')}">${rLbl}</span><span class="v112-cc-boss">${escapeHtml(c.bossName || '')}</span></div>` +
                           `<div class="v112-cc-txt">${escapeHtml(c.text)}</div>` +
@@ -1884,13 +2003,13 @@
             const newPct = Math.round((bossHp / maxHp) * 100);
             const arenaElHit = body.querySelector('#v104BossArenaStage');
             if (usedUlt && arenaElHit && vis && typeof vis.playUltimateCutIn === 'function') {
-              vis.playUltimateCutIn(arenaElHit, skill);
+              vis.playUltimateCutIn(arenaElHit, skill, activeHero ? activeHero.id : null);
             }
             if (bossHp <= 0) {
               if (canvasFx) canvasFx.playDefeatDissolve();
               if (sfx) sfx.ultimate();
             } else if (usedUlt) {
-              setTimeout(() => { if (canvasFx) canvasFx.playSlash(true); }, 80);
+              scheduleBossTimeout(() => { if (canvasFx) canvasFx.playSlash(true); }, 80);
               if (sfx) sfx.ultimate();
             } else if (speedCrit || combo >= 3) {
               if (canvasFx) { canvasFx.playSlash(false); canvasFx.playCritBurst(); }
@@ -1907,7 +2026,7 @@
               if (sfx) sfx.phase2Horn();
               if (bgm) { bgm.setPhase(2); syncBgmUi(); }
               const ar3 = body.querySelector('#v104BossArenaStage');
-              if (ar3) { ar3.classList.add('is-phase3', 'is-p2-flash'); setTimeout(() => ar3.classList.remove('is-p2-flash'), 700); }
+              if (ar3) { ar3.classList.add('is-phase3', 'is-p2-flash'); scheduleBossTimeout(() => ar3.classList.remove('is-p2-flash'), 700); }
             }
             if (!wasPhase2 && newPct <= p2Cut && bossHp > 0 && !phase2Triggered) {
               phase2Triggered = true;
@@ -1915,7 +2034,7 @@
               if (bgm) { bgm.setPhase(2); syncBgmUi(); }
               if (canvasFx) canvasFx.playCritBurst();
               const ar = body.querySelector('#v104BossArenaStage');
-              if (ar) { ar.classList.add('is-phase2', 'is-p2-flash'); setTimeout(() => ar.classList.remove('is-p2-flash'), 700); }
+              if (ar) { ar.classList.add('is-phase2', 'is-p2-flash'); scheduleBossTimeout(() => ar.classList.remove('is-p2-flash'), 700); }
             }
 
             // Update Boss SVG to stagger/defeated immediately
@@ -1935,7 +2054,7 @@
 
             const popLabel = usedUlt
               ? `⚡ TẤT SÁT -${dmg} HP!`
-              : (speedCrit ? `⚡ SPEED-CRIT -${dmg} HP!` : (stoneArmor && combo < 2 ? `🪨 Giáp cản -${dmg} HP` : `💥 -${dmg} HP`));
+              : (speedCrit ? `⚡ SPEED-CRIT -${dmg} HP!` : (stoneArmor && combo < pierceNeed ? `🪨 Giáp cản -${dmg} HP` : `💥 -${dmg} HP`));
             if (vis && vis.triggerCombatFx) vis.triggerCombatFx(body, true, popLabel);
             lastTaunt = usedUlt ? 'Không thể nào! Đòn Tất Sát phá nát phòng tuyến của ta!' : (speedCrit ? 'Phản xạ Band 8.5+! Đòn chí mạng quá nhanh!' : 'Khá lắm! Nhưng trận chiến chưa kết thúc!');
           } else {
@@ -1949,6 +2068,17 @@
               aegisBlocked = true;
             }
             playerShields = Math.max(0, Number((playerShields - shieldLoss).toFixed(1)));
+            const heroPipW = body.querySelector('#v109HeroBadge .v109-hero-shield-pip');
+            if (heroPipW) heroPipW.textContent = `🛡️${playerShields}`;
+            const heroBadgeW = body.querySelector('#v109HeroBadge');
+            if (heroBadgeW) heroBadgeW.classList.toggle('is-low', playerShields <= 1);
+            const hudShieldW = body.querySelector('.v104-player-hud .v104-hud-chip');
+            if (hudShieldW) {
+              const fS = Math.floor(playerShields);
+              const hS = (playerShields - fS) >= 0.4 ? 1 : 0;
+              const eS = Math.max(0, maxShields - fS - hS);
+              hudShieldW.textContent = '🛡️'.repeat(fS) + (hS ? '💔' : '') + '🤍'.repeat(eS);
+            }
             rage = Math.min(100, rage + 15); // minor comeback rage
 
             // Errors Boss Mechanic: Hút Máu Ký Ức (+15 HP)
@@ -1956,9 +2086,12 @@
             if (skill === 'errors' && bossHp > 0) {
               bossHp = Math.min(maxHp, bossHp + 15);
               healMsg = ' · Boss hồi +15 HP!';
+              const healedPct = Math.round((bossHp / maxHp) * 100);
               const hpFill = body.querySelector('.v104-hp-fill');
+              const hpTrail = body.querySelector('.v108-hp-trail');
               const hpTxt = body.querySelector('.v104-hp-txt');
-              if (hpFill) hpFill.style.width = `${Math.round((bossHp / maxHp) * 100)}%`;
+              if (hpFill) hpFill.style.width = `${healedPct}%`;
+              if (hpTrail) hpTrail.style.width = `${healedPct}%`;
               if (hpTxt) hpTxt.textContent = `HP ${bossHp}/${maxHp}`;
             }
 
@@ -1976,7 +2109,7 @@
           const fb = body.querySelector('#v101SbFeedback');
           fb.innerHTML = (ok ? '⚡ Chuẩn xác! ' : '🛡️ Boss phản đòn! ') + escapeHtml(item.explain);
           fb.className = 'v101-feedback ' + (ok ? 'is-ok' : 'is-err');
-          setTimeout(() => { idx++; turnNum++; renderBoss(); }, 1150);
+          scheduleBossTimeout(() => { idx++; turnNum++; renderBoss(); }, 1150);
         });
       });
     }
@@ -2037,7 +2170,8 @@
   }
 
   window.IeltsSkillArcadeV101 = {
-    version: '101.0',
+    version: '117.0',
+    LABS_ART_V116,
     collectMinimalPairs,
     collectReadingTrapItems,
     collectGrammarUpgrades,
