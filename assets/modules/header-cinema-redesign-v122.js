@@ -172,6 +172,10 @@
       const d = document.querySelector('[data-action="open-studio"], #openStudioDeskBtn, #v104OpenDreamDeskBtn');
       if (d) d.click();
     } else if (action === 'focus') {
+      if (window.IeltsGenZRoleplayV96 && typeof window.IeltsGenZRoleplayV96.openFocusRoomModal === 'function') {
+        window.IeltsGenZRoleplayV96.openFocusRoomModal();
+        return;
+      }
       if (window.IeltsFocusV96 && typeof window.IeltsFocusV96.openModal === 'function') {
         window.IeltsFocusV96.openModal();
         return;

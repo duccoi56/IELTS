@@ -15,10 +15,17 @@
     { key: 'rain',      icon: '🌧️', label: 'Mưa đêm Stereo',        tag: 'Thư giãn',  quick: true },
     { key: 'lofi',      icon: '🎹', label: 'Nhạc Studio (8 bài)',   tag: 'Giai điệu', quick: true },
     { key: 'fireplace', icon: '🔥', label: 'Lò sưởi gỗ tách tách',  tag: 'Ấm áp',     quick: true },
-    { key: 'binaural',  icon: '🧠', label: 'Sóng não Alpha/Gamma',  tag: 'Tập trung', quick: true },
+    { key: 'binaural',  icon: '🧠', label: 'Sóng não 4 dải', tag: 'Tập trung', quick: true },
     { key: 'brown',     icon: '🌊', label: 'Brown Noise sâu',       tag: 'Chặn ồn',   quick: false },
     { key: 'library',   icon: '🏛️', label: 'Thư viện đêm',          tag: 'Không gian',quick: false },
     { key: 'wind',      icon: '🌲', label: 'Gió rừng thông',        tag: 'Tự nhiên',  quick: false }
+  ];
+
+  const BINAURAL_BANDS = [
+    { hz: 6,  base: 180, name: 'Theta 6Hz',  desc: 'Thư giãn & Sáng tạo' },
+    { hz: 10, base: 200, name: 'Alpha 10Hz', desc: 'Tập trung êm' },
+    { hz: 16, base: 210, name: 'Beta 16Hz',  desc: 'Đọc & Phân tích' },
+    { hz: 40, base: 220, name: 'Gamma 40Hz', desc: 'Ghi nhớ sâu' }
   ];
 
   // ==================== 8 ORIGINAL MULTI-GENRE OFFLINE TRACKS ====================
@@ -150,35 +157,44 @@
   const PRESETS = {
     tokyo_rain: {
       id: 'tokyo_rain', icon: '🌧️', label: 'Mưa Tokyo', fullLabel: 'Mưa Tokyo & Lo-fi',
-      headerScene: 'tokyo_rain', trackId: 'tokyo_lofi',
+      headerScene: 'tokyo_rain', focusScene: 'rain', trackId: 'tokyo_lofi',
       mix: { rain: 0.55, lofi: 0.48, brown: 0.14 }
     },
     oxford_night: {
       id: 'oxford_night', icon: '🏛️', label: 'Thư viện Đêm', fullLabel: 'Thư viện Đêm Oxford',
-      headerScene: 'night_library', trackId: 'oxford_jazz',
+      headerScene: 'night_library', focusScene: 'library', trackId: 'oxford_jazz',
       mix: { library: 0.56, fireplace: 0.34, lofi: 0.38, rain: 0.15 }
     },
     writing_hearth: {
       id: 'writing_hearth', icon: '🔥', label: 'Lò Sưởi', fullLabel: 'Lò Sưởi Writing',
-      headerScene: 'oxford_sunset', trackId: 'kyoto_piano',
+      headerScene: 'oxford_sunset', focusScene: 'brown', trackId: 'kyoto_piano',
       mix: { fireplace: 0.60, lofi: 0.46, brown: 0.16 }
     },
     deep_reading: {
       id: 'deep_reading', icon: '🧠', label: 'Deep Alpha', fullLabel: 'Deep Reading Alpha',
-      headerScene: null, trackId: 'nordic_ambient',
+      headerScene: null, focusScene: 'lofi', trackId: 'nordic_ambient',
       mix: { brown: 0.44, binaural: 0.34, lofi: 0.30, library: 0.18 }
     },
     cafe_rain: {
       id: 'cafe_rain', icon: '☕', label: 'Cà Phê Mưa', fullLabel: 'Quán Cà Phê Mưa',
-      headerScene: 'tokyo_rain', trackId: 'acoustic_porch',
+      headerScene: 'tokyo_rain', focusScene: 'rain', trackId: 'acoustic_porch',
       mix: { rain: 0.48, lofi: 0.52, library: 0.20 }
     },
     forest_calm: {
       id: 'forest_calm', icon: '🌲', label: 'Rừng Thông', fullLabel: 'Rừng Thông Sáng',
-      headerScene: 'morning_sun', trackId: 'celesta_box',
+      headerScene: 'morning_sun', focusScene: 'wind', trackId: 'celesta_box',
       mix: { wind: 0.54, lofi: 0.42, rain: 0.16, binaural: 0.18 }
     }
   };
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
   function loadSaved() {
     try {
@@ -206,7 +222,8 @@
     reverbMix: typeof saved.reverbMix === 'number' ? saved.reverbMix : 0.34,
     autoDuck: saved.autoDuck !== false,
     syncHeader: saved.syncHeader !== false,
-    binauralHz: saved.binauralHz === 40 ? 40 : 10,
+    binauralHz: [6, 10, 16, 40].includes(Number(saved.binauralHz)) ? Number(saved.binauralHz) : 10,
+    localLoopMode: saved.localLoopMode === 'one' ? 'one' : 'all',
     activePreset: saved.activePreset || null,
     currentTrackId: saved.currentTrackId || 'tokyo_lofi',
     shuffle: Boolean(saved.shuffle),
@@ -223,7 +240,7 @@
   };
 
   LAYERS_META.forEach(m => {
-    state.layers[m.key] = { vol: 0, gain: null, stopFn: null };
+    state.layers[m.key] = { vol: 0, gain: null, stopFn: null, stopTimer: null };
   });
 
   function persist() {
@@ -235,6 +252,7 @@
         autoDuck: state.autoDuck,
         syncHeader: state.syncHeader,
         binauralHz: state.binauralHz,
+        localLoopMode: state.localLoopMode,
         activePreset: state.activePreset,
         currentTrackId: state.currentTrackId,
         shuffle: state.shuffle,
@@ -275,7 +293,58 @@
     } catch (_) {}
   }
 
-  async function importLocalAudioFile(file) {
+  function fmtMediaSec(sec) {
+    if (!isFinite(sec) || sec < 0) return '00:00';
+    const s = Math.floor(sec);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function syncLocalSeekUI() {
+    const el = state.localAudioEl;
+    const cur = (el && isFinite(el.currentTime)) ? el.currentTime : 0;
+    const dur = (el && isFinite(el.duration) && el.duration > 0) ? el.duration : 0;
+    const pct = dur > 0 ? Math.min(100, Math.round((cur / dur) * 100)) : 0;
+    document.querySelectorAll('[data-v125-local-seek]').forEach(sl => {
+      if (document.activeElement !== sl) sl.value = String(pct);
+    });
+    document.querySelectorAll('[data-v125-local-time]').forEach(sp => {
+      sp.textContent = `${fmtMediaSec(cur)} / ${fmtMediaSec(dur)}`;
+    });
+  }
+
+  function seekLocalTrack(pct01) {
+    const el = state.localAudioEl;
+    if (!el || !isFinite(el.duration) || el.duration <= 0) return;
+    el.currentTime = Math.max(0, Math.min(el.duration, el.duration * Math.max(0, Math.min(1, Number(pct01) || 0))));
+    syncLocalSeekUI();
+  }
+
+  function toggleLocalLoopMode() {
+    state.localLoopMode = state.localLoopMode === 'one' ? 'all' : 'one';
+    if (state.localAudioEl) {
+      state.localAudioEl.loop = (state.localLoopMode === 'one' || state.localTracks.length <= 1);
+    }
+    persist();
+    renderLocalTrackLists();
+    syncAllUI();
+  }
+
+  function playNextLocalTrack(dir) {
+    if (!state.localTracks.length) return;
+    const idx = state.localTracks.findIndex(t => t.id === state.activeLocalTrackId);
+    let targetIdx = 0;
+    if (state.shuffle && state.localTracks.length > 1) {
+      let tries = 0;
+      do { targetIdx = Math.floor(Math.random() * state.localTracks.length); tries++; } while (targetIdx === idx && tries < 6);
+    } else {
+      targetIdx = ((idx < 0 ? 0 : idx) + (dir < 0 ? -1 : 1) + state.localTracks.length) % state.localTracks.length;
+    }
+    playLocalTrack(state.localTracks[targetIdx].id);
+  }
+
+  async function importLocalAudioFile(file, skipPlay) {
     if (!file) return null;
     const id = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     const cleanName = String(file.name || 'Nhạc cá nhân').replace(/\.[^/.]+$/, '').slice(0, 42);
@@ -287,13 +356,29 @@
       await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
       state.localTracks.unshift({ id, name: cleanName, addedAt: rec.addedAt });
       renderLocalTrackLists();
-      await playLocalTrack(id);
-      if (typeof window.showToast === 'function') window.showToast(`🎵 Đã nhập & phát "${cleanName}" (lưu offline)`);
+      if (!skipPlay) {
+        await playLocalTrack(id);
+        if (typeof window.showToast === 'function') window.showToast(`🎵 Đã nhập & phát "${cleanName}" (lưu offline)`);
+      }
       return id;
     } catch (err) {
       if (typeof window.showToast === 'function') window.showToast('⚠️ Không thể lưu file nhạc này vào trình duyệt.');
       return null;
     }
+  }
+
+  async function importLocalAudioFiles(fileList) {
+    const files = Array.from(fileList || []).filter(Boolean);
+    if (!files.length) return [];
+    const ids = [];
+    for (let i = 0; i < files.length; i++) {
+      const id = await importLocalAudioFile(files[i], i > 0);
+      if (id) ids.push(id);
+    }
+    if (files.length > 1 && ids.length > 0 && typeof window.showToast === 'function') {
+      window.showToast(`🎵 Đã nhập ${ids.length} bài nhạc cá nhân vào playlist offline!`);
+    }
+    return ids;
   }
 
   async function deleteLocalTrack(id) {
@@ -305,11 +390,15 @@
       await new Promise((res) => { tx.oncomplete = res; tx.onerror = res; });
     } catch (_) {}
     state.localTracks = state.localTracks.filter(t => t.id !== id);
+    if (state.localAudioEl) {
+      state.localAudioEl.loop = (state.localLoopMode === 'one' || state.localTracks.length <= 1);
+    }
     renderLocalTrackLists();
     syncAllUI();
   }
 
-  function stopLocalAudioEl() {
+  function stopLocalAudioEl(skipRender) {
+    const hadActive = Boolean(state.activeLocalTrackId);
     state.activeLocalTrackId = null;
     if (state.localAudioEl) {
       try { state.localAudioEl.pause(); state.localAudioEl.currentTime = 0; } catch (_) {}
@@ -318,6 +407,7 @@
       try { URL.revokeObjectURL(state.localObjectUrl); } catch (_) {}
       state.localObjectUrl = null;
     }
+    if (hadActive && !skipRender) renderLocalTrackLists();
   }
 
   async function playLocalTrack(id) {
@@ -340,17 +430,28 @@
         state.layers.lofi.stopFn = null;
       }
 
-      stopLocalAudioEl();
+      stopLocalAudioEl(true);
       state.activeLocalTrackId = id;
       state.localObjectUrl = URL.createObjectURL(rec.blob);
 
       if (!state.localAudioEl) {
         const el = document.createElement('audio');
-        el.loop = true;
         el.crossOrigin = 'anonymous';
         el.preload = 'auto';
+        el.addEventListener('timeupdate', syncLocalSeekUI);
+        el.addEventListener('loadedmetadata', syncLocalSeekUI);
+        el.addEventListener('ended', () => {
+          if (!state.activeLocalTrackId) return;
+          if (state.localLoopMode === 'one' || state.localTracks.length <= 1) {
+            el.currentTime = 0;
+            el.play().catch(() => {});
+          } else {
+            playNextLocalTrack(1);
+          }
+        });
         state.localAudioEl = el;
       }
+      state.localAudioEl.loop = (state.localLoopMode === 'one' || state.localTracks.length <= 1);
       state.localAudioEl.src = state.localObjectUrl;
 
       if (!state.localAudioNode) {
@@ -367,6 +468,8 @@
       if (state.localGain) rampGain(state.localGain.gain, state.layers.lofi.vol, 0.2);
 
       await state.localAudioEl.play().catch(() => {});
+      renderLocalTrackLists();
+      syncLocalSeekUI();
       syncAllUI();
     } catch (_) {}
   }
@@ -555,16 +658,39 @@
       cleanups.push(() => { try { crackle.stop(); } catch (_) {} });
     }
 
-    // Helper: route voice to dry + stereo reverb send
-    function routeToStudio(node, wetLevel) {
-      node.connect(gainNode);
-      if (state.reverbSend && wetLevel > 0) {
+    // Reusable wet-send buses (prevents per-note GainNode accumulation on state.reverbSend)
+    const wetBusCache = new Map();
+    function getWetBus(wetLevel) {
+      if (!state.reverbSend || wetLevel <= 0) return null;
+      const key = Math.round(wetLevel * 100);
+      if (!wetBusCache.has(key)) {
         const send = ctx.createGain();
         send.gain.value = wetLevel;
-        node.connect(send);
         send.connect(state.reverbSend);
+        wetBusCache.set(key, send);
+        cleanups.push(() => { try { send.disconnect(); } catch (_) {} });
       }
+      return wetBusCache.get(key);
     }
+
+    // Helper: route voice to dry + shared stereo reverb send
+    function routeToStudio(node, wetLevel) {
+      node.connect(gainNode);
+      const wetBus = getWetBus(wetLevel);
+      if (wetBus) node.connect(wetBus);
+    }
+
+    // Pre-allocated percussion noise buffers (zero per-hit GC churn)
+    function makePercBuf(sec, expPow) {
+      const len = Math.max(64, Math.floor(ctx.sampleRate * sec));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, expPow);
+      return buf;
+    }
+    const snareBuf = makePercBuf(0.11, 2.6);
+    const brushBuf = makePercBuf(0.14, 1.8);
+    const hatBuf = makePercBuf(0.045, 3.2);
 
     function playKick(t, vel) {
       const osc = ctx.createOscillator();
@@ -582,12 +708,8 @@
     }
 
     function playSnareBrush(t, vel, isBrush) {
-      const len = Math.floor(ctx.sampleRate * (isBrush ? 0.14 : 0.11));
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, isBrush ? 1.8 : 2.6);
       const src = ctx.createBufferSource();
-      src.buffer = buf;
+      src.buffer = isBrush ? brushBuf : snareBuf;
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
       bp.frequency.value = isBrush ? 3400 : 1850;
@@ -601,12 +723,8 @@
     }
 
     function playHat(t, vel) {
-      const len = Math.floor(ctx.sampleRate * 0.045);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
       const src = ctx.createBufferSource();
-      src.buffer = buf;
+      src.buffer = hatBuf;
       const hp = ctx.createBiquadFilter();
       hp.type = 'highpass';
       hp.frequency.value = 6500;
@@ -728,67 +846,89 @@
       overtone.stop(startT + dur + 0.08);
     }
 
+    // P2 Web Audio Lookahead Scheduler (sample-accurate timing + subtle musical swing)
+    const stepSec = beatSec / 2; // Exact 8th-note grid (zero rounding drift)
+    const SCHEDULE_AHEAD_SEC = 0.14;
+    const LOOKAHEAD_MS = 25;
     let step = 0;
     let barCount = 0;
+    let nextNoteTime = ctx.currentTime + 0.04;
+    let stopped = false;
 
-    const runStep = () => {
-      if (!state.ctx || state.ctx.state === 'closed') return;
-      const now = ctx.currentTime + 0.03;
-      const barStep = step % 8; // 8 eighth-notes per bar
-      const chordIdx = Math.floor(step / 8) % track.chords.length;
+    const scheduleStep = (stepNum, time) => {
+      const barStep = stepNum % 8; // 8 eighth-notes per bar
+      const chordIdx = Math.floor(stepNum / 8) % track.chords.length;
       const chord = track.chords[chordIdx];
       const barDur = beatSec * 4;
+      const swingOffset = (barStep % 2 === 1 && (track.style === 'lofi_rhodes' || track.style === 'study_jazz'))
+        ? stepSec * 0.12
+        : 0;
+      const t = time + swingOffset;
 
       // Chord on beat 1 of each bar
       if (barStep === 0) {
-        playChord(chord, now, barDur * 1.08, track.style);
+        playChord(chord, t, barDur * 1.08, track.style);
         if (['lofi_rhodes', 'study_jazz', 'acoustic_guitar', 'synth_pulse'].includes(track.style)) {
-          playBass(chord[0], now, barDur * 0.9, 0.92);
+          playBass(chord[0], t, barDur * 0.9, 0.92);
         }
         barCount++;
         // Auto-shuffle to next track every 24 bars (~75-95s) when shuffle is enabled
         if (state.shuffle && barCount >= 24 && !state.activeLocalTrackId) {
           barCount = 0;
+          stopped = true;
           setTimeout(() => nextTrack(true), 20);
-          return;
+          return false;
         }
       }
 
       // Walking bass mid-bar for jazz
       if (track.style === 'study_jazz' && (barStep === 4 || barStep === 6)) {
-        playBass(chord[barStep === 4 ? 1 : 2] || chord[0], now, beatSec * 0.9, 0.78);
+        playBass(chord[barStep === 4 ? 1 : 2] || chord[0], t, beatSec * 0.9, 0.78);
       }
 
       // Soft Percussion Grooves
       if (track.style === 'lofi_rhodes') {
-        if (barStep === 0 || barStep === 5) playKick(now, 0.92);
-        if (barStep === 2 || barStep === 6) playSnareBrush(now, 0.82, false);
-        if (barStep % 2 === 1) playHat(now, 0.75);
+        if (barStep === 0 || barStep === 5) playKick(t, 0.92);
+        if (barStep === 2 || barStep === 6) playSnareBrush(t, 0.82, false);
+        if (barStep % 2 === 1) playHat(t, 0.75);
       } else if (track.style === 'study_jazz') {
-        if (barStep === 0) playKick(now, 0.65);
-        if (barStep === 2 || barStep === 6) playSnareBrush(now, 0.9, true);
-        if (barStep === 3 || barStep === 7) playHat(now, 0.6);
+        if (barStep === 0) playKick(t, 0.65);
+        if (barStep === 2 || barStep === 6) playSnareBrush(t, 0.9, true);
+        if (barStep === 3 || barStep === 7) playHat(t, 0.6);
       } else if (track.style === 'synth_pulse') {
-        if (barStep === 0 || barStep === 4) playKick(now, 0.82);
-        if (barStep % 2 === 1) playHat(now, 0.65);
+        if (barStep === 0 || barStep === 4) playKick(t, 0.82);
+        if (barStep % 2 === 1) playHat(t, 0.65);
       }
 
       // Melody / Arpeggio
-      const melIdx = step % track.melody.length;
+      const melIdx = stepNum % track.melody.length;
       const melFreq = track.melody[melIdx];
       if (melFreq > 0) {
         const noteDur = track.style === 'ambient_pad' || track.style === 'harmonic_drone'
           ? beatSec * 3.5
           : (track.style === 'synth_pulse' ? beatSec * 0.55 : beatSec * 1.35);
-        playMelodyNote(melFreq, now, noteDur, track.style);
+        playMelodyNote(melFreq, t, noteDur, track.style);
       }
-
-      step++;
+      return true;
     };
 
-    runStep();
-    const timer = setInterval(runStep, stepMs);
-    cleanups.push(() => clearInterval(timer));
+    const lookaheadScheduler = () => {
+      if (stopped || !state.ctx || state.ctx.state === 'closed') return;
+      // Guard against background-tab sleep burst: snap forward if far behind
+      if (nextNoteTime < ctx.currentTime - 0.5) {
+        nextNoteTime = ctx.currentTime + 0.04;
+      }
+      while (!stopped && nextNoteTime < ctx.currentTime + SCHEDULE_AHEAD_SEC) {
+        const keepGoing = scheduleStep(step, nextNoteTime);
+        if (!keepGoing) break;
+        nextNoteTime += stepSec;
+        step++;
+      }
+    };
+
+    lookaheadScheduler();
+    const timer = setInterval(lookaheadScheduler, LOOKAHEAD_MS);
+    cleanups.push(() => { stopped = true; clearInterval(timer); });
     return () => cleanups.forEach(fn => { try { fn(); } catch (_) {} });
   }
 
@@ -808,6 +948,10 @@
       return;
     }
 
+    if (layer.stopTimer) {
+      clearTimeout(layer.stopTimer);
+      layer.stopTimer = null;
+    }
     if (layer.stopFn) return;
 
     const gain = ctx.createGain();
@@ -904,14 +1048,15 @@
       const stopMusic = buildMusicEngine(ctx, gain, getActiveTrack());
       cleanups.push(stopMusic);
     } else if (key === 'binaural') {
-      const base = 200;
-      const diff = state.binauralHz === 40 ? 40 : 10;
+      const band = BINAURAL_BANDS.find(b => b.hz === state.binauralHz) || BINAURAL_BANDS[1];
       const oscL = ctx.createOscillator();
       const oscR = ctx.createOscillator();
       oscL.type = 'sine';
       oscR.type = 'sine';
-      oscL.frequency.value = base;
-      oscR.frequency.value = base + diff;
+      oscL.frequency.value = band.base;
+      oscR.frequency.value = band.base + band.hz;
+      layer.oscL = oscL;
+      layer.oscR = oscR;
 
       const merger = ctx.createChannelMerger(2);
       const gL = ctx.createGain();
@@ -922,7 +1067,11 @@
       oscR.connect(gR); gR.connect(merger, 0, 1);
       merger.connect(gain);
       oscL.start(); oscR.start();
-      cleanups.push(() => { try { oscL.stop(); oscR.stop(); } catch (_) {} });
+      cleanups.push(() => {
+        layer.oscL = null;
+        layer.oscR = null;
+        try { oscL.stop(); oscR.stop(); } catch (_) {}
+      });
     }
 
     layer.stopFn = () => {
@@ -940,10 +1089,19 @@
       try { state.localAudioEl.pause(); } catch (_) {}
     }
     if (!layer.stopFn) return;
+    if (layer.stopTimer) {
+      clearTimeout(layer.stopTimer);
+      layer.stopTimer = null;
+    }
     if (layer.gain && state.ctx) {
       const fn = layer.stopFn;
       rampGain(layer.gain.gain, 0.0001, 0.14);
-      setTimeout(() => { try { fn(); } catch (_) {} }, 160);
+      layer.stopTimer = setTimeout(() => {
+        layer.stopTimer = null;
+        if (layer.vol <= 0.005) {
+          try { fn(); } catch (_) {}
+        }
+      }, 160);
     } else {
       layer.stopFn();
     }
@@ -1015,6 +1173,10 @@
   }
 
   function nextTrack(fromAutoShuffle) {
+    if (state.activeLocalTrackId && state.localTracks.length > 1) {
+      playNextLocalTrack(1);
+      return;
+    }
     const idx = TRACKS.findIndex(t => t.id === state.currentTrackId);
     let nextIdx = (idx + 1) % TRACKS.length;
     if (state.shuffle && TRACKS.length > 1) {
@@ -1025,6 +1187,10 @@
   }
 
   function prevTrack() {
+    if (state.activeLocalTrackId && state.localTracks.length > 1) {
+      playNextLocalTrack(-1);
+      return;
+    }
     const idx = TRACKS.findIndex(t => t.id === state.currentTrackId);
     const prevIdx = (idx - 1 + TRACKS.length) % TRACKS.length;
     selectTrack(TRACKS[prevIdx].id, true);
@@ -1053,6 +1219,9 @@
     });
     if (state.syncHeader && preset.headerScene && window.IeltsHeaderCinemaV122 && typeof window.IeltsHeaderCinemaV122.setHeaderScene === 'function') {
       try { window.IeltsHeaderCinemaV122.setHeaderScene(preset.headerScene); } catch (_) {}
+    }
+    if (preset.focusScene) {
+      try { window.dispatchEvent(new CustomEvent('ielts-focus-preset-scene', { detail: { scene: preset.focusScene, presetId } })); } catch (_) {}
     }
     persist();
     syncAllUI();
@@ -1108,11 +1277,23 @@
   }
 
   function setBinauralHz(hz) {
-    state.binauralHz = hz === 40 ? 40 : 10;
-    if (state.layers.binaural.vol > 0.005) {
-      const prev = state.layers.binaural.vol;
-      stopLayerEngine('binaural');
-      setTimeout(() => setLayerVolume('binaural', prev), 180);
+    const band = BINAURAL_BANDS.find(b => b.hz === Number(hz)) || BINAURAL_BANDS[1];
+    state.binauralHz = band.hz;
+    const binLayer = state.layers.binaural;
+    if (binLayer && binLayer.oscL && binLayer.oscR && state.ctx) {
+      // Smooth 250ms frequency glide — zero dropout or audio click
+      const now = state.ctx.currentTime;
+      try {
+        binLayer.oscL.frequency.cancelScheduledValues(now);
+        binLayer.oscR.frequency.cancelScheduledValues(now);
+        binLayer.oscL.frequency.setValueAtTime(binLayer.oscL.frequency.value, now);
+        binLayer.oscR.frequency.setValueAtTime(binLayer.oscR.frequency.value, now);
+        binLayer.oscL.frequency.linearRampToValueAtTime(band.base, now + 0.25);
+        binLayer.oscR.frequency.linearRampToValueAtTime(band.base + band.hz, now + 0.25);
+      } catch (_) {
+        binLayer.oscL.frequency.value = band.base;
+        binLayer.oscR.frequency.value = band.base + band.hz;
+      }
     }
     persist();
     syncAllUI();
@@ -1130,6 +1311,9 @@
       stopAll();
     } else if (state.activeLocalTrackId && state.localAudioEl) {
       ensureBus();
+      const restoredVol = (state.lastNonZeroMix && state.lastNonZeroMix.lofi > 0.05) ? state.lastNonZeroMix.lofi : 0.65;
+      state.layers.lofi.vol = restoredVol;
+      if (state.localGain) rampGain(state.localGain.gain, restoredVol, 0.18);
       state.localAudioEl.play().catch(() => {});
       syncAllUI();
     } else {
@@ -1202,15 +1386,41 @@
         box.innerHTML = '<div class="v124-local-empty">Chưa có bài nhạc cá nhân nào. Bấm "＋ Thêm MP3/M4A" để phát offline cùng tiếng mưa/lò sưởi.</div>';
         return;
       }
-      box.innerHTML = state.localTracks.map(t => `
-        <div class="v124-local-row ${state.activeLocalTrackId === t.id ? 'is-active' : ''}">
-          <button type="button" class="v124-local-play" data-v124-play-local="${t.id}">
-            <span>${state.activeLocalTrackId === t.id ? '🔊' : '🎵'}</span>
-            <span class="v124-local-name">${t.name}</span>
-          </button>
-          <button type="button" class="v124-local-del" data-v124-del-local="${t.id}" title="Xóa bài này">✕</button>
+      const activeLocal = state.activeLocalTrackId ? state.localTracks.find(t => t.id === state.activeLocalTrackId) : null;
+      const loopLbl = state.localLoopMode === 'one' ? '🔂 Lặp 1' : '🔁 Lặp DS';
+      const playerBarHtml = activeLocal ? `
+        <div class="v125-local-player-bar" id="v125LocalPlayerBar">
+          <input type="range" class="v123-slider v125-local-seek" data-v125-local-seek min="0" max="100" step="1" value="0" aria-label="Tua bài nhạc cá nhân" />
+          <span class="v125-local-time" data-v125-local-time>00:00 / 00:00</span>
+          <button type="button" class="v125-local-loop-btn ${state.localLoopMode === 'one' ? 'is-one' : ''}" data-v125-local-loop title="Chuyển chế độ lặp 1 bài / lặp danh sách">${loopLbl}</button>
         </div>
-      `).join('');
+      ` : '';
+      box.innerHTML = playerBarHtml + state.localTracks.map(t => {
+        const safeId = escapeHtml(t.id);
+        const safeName = escapeHtml(t.name);
+        return `
+        <div class="v124-local-row ${state.activeLocalTrackId === t.id ? 'is-active' : ''}">
+          <button type="button" class="v124-local-play" data-v124-play-local="${safeId}">
+            <span>${state.activeLocalTrackId === t.id ? '🔊' : '🎵'}</span>
+            <span class="v124-local-name">${safeName}</span>
+          </button>
+          <button type="button" class="v124-local-del" data-v124-del-local="${safeId}" title="Xóa bài này">✕</button>
+        </div>
+      `;
+      }).join('');
+
+      box.querySelectorAll('[data-v125-local-seek]').forEach(sl => {
+        sl.addEventListener('input', (e) => {
+          seekLocalTrack(parseInt(e.target.value, 10) / 100);
+        });
+      });
+      box.querySelectorAll('[data-v125-local-loop]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleLocalLoopMode();
+        });
+      });
+      syncLocalSeekUI();
 
       box.querySelectorAll('[data-v124-play-local]').forEach(b => {
         b.addEventListener('click', (e) => {
@@ -1366,6 +1576,7 @@
       state.autoDuck = Boolean(e.target.checked);
       if (!state.autoDuck && state.duckGain) rampGain(state.duckGain.gain, 1.0, 0.2);
       persist();
+      syncAllUI();
     });
     pop.querySelectorAll('[data-v123-preset]').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -1407,6 +1618,23 @@
 
   // ==================== 6. UPGRADE FOCUS ROOM MODAL (8-TRACK DECK + MASTERING + 7 LAYERS) ====================
   let vizRaf = null;
+  let activeStudioTab = 'tracks'; // 'tracks' | 'mixer'
+  const lastLayerNonZero = {};
+
+  function setStudioTab(tab) {
+    activeStudioTab = tab === 'mixer' ? 'mixer' : 'tracks';
+    const panel = document.getElementById('v123StudioPanel');
+    if (!panel) return;
+    panel.setAttribute('data-studio-tab', activeStudioTab);
+    panel.querySelectorAll('[data-v125-stab]').forEach(btn => {
+      const isAct = btn.getAttribute('data-v125-stab') === activeStudioTab;
+      btn.classList.toggle('is-active', isAct);
+      btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    });
+    panel.querySelectorAll('[data-v125-spane]').forEach(pane => {
+      pane.classList.toggle('is-hidden', pane.getAttribute('data-v125-spane') !== activeStudioTab);
+    });
+  }
 
   function startModalVisualizer(canvas) {
     if (vizRaf) { cancelAnimationFrame(vizRaf); vizRaf = null; }
@@ -1469,20 +1697,33 @@
       oldSectionLabel.style.display = 'none';
     }
     oldMixerList.style.display = 'none';
+    // Hide legacy v96 preset/mute buttons so they never trigger the old v96 audio engine
+    const oldActions = modalEl.querySelector('.v96-roleplay-actions');
+    if (oldActions) oldActions.style.display = 'none';
 
     const curTrack = getActiveTrack();
     const panel = document.createElement('div');
     panel.id = 'v123StudioPanel';
     panel.className = 'v123-studio-panel';
+    panel.setAttribute('data-studio-tab', activeStudioTab);
+    const activeLayerCount = LAYERS_META.filter(m => (state.layers[m.key] && state.layers[m.key].vol > 0.005)).length;
     panel.innerHTML = `
       <div class="v123-studio-top">
         <div>
-          <div class="v123-studio-title">🎛️ Focus Audio Studio v3 · 8 Bài Nhạc & 7 Lớp Stereo 3D</div>
+          <div class="v123-studio-title">🎛️ Focus Audio Studio v3 · 8 Bài Nhạc & 7 Lớp Stereo</div>
           <div class="v123-studio-sub">Stereo Reverb · Tape Warmth · Soft Limiter · Smart Auto-Ducking</div>
         </div>
-        <canvas id="v123FocusVisualizer" class="v123-viz-canvas" width="180" height="36" aria-label="Sóng âm thanh trực tiếp"></canvas>
+        <canvas id="v123FocusVisualizer" class="v123-viz-canvas" width="320" height="30" aria-label="Sóng âm thanh trực tiếp"></canvas>
       </div>
 
+      <!-- P1 Segmented Studio Tabs -->
+      <div class="v125-studio-tabs" role="tablist" aria-label="Chế độ Focus Audio Studio">
+        <button type="button" class="v125-studio-tab ${activeStudioTab === 'tracks' ? 'is-active' : ''}" data-v125-stab="tracks" role="tab" aria-selected="${activeStudioTab === 'tracks' ? 'true' : 'false'}">🎵 Nhạc &amp; Preset</button>
+        <button type="button" class="v125-studio-tab ${activeStudioTab === 'mixer' ? 'is-active' : ''}" data-v125-stab="mixer" role="tab" aria-selected="${activeStudioTab === 'mixer' ? 'true' : 'false'}">🎛️ Mixer &amp; DSP <span id="v125MixerCountBadge" class="v125-tab-badge">${activeLayerCount}</span></button>
+      </div>
+
+      <!-- Pane 1: Tracks + Presets -->
+      <div class="v125-studio-pane ${activeStudioTab !== 'tracks' ? 'is-hidden' : ''}" data-v125-spane="tracks">
       <!-- 8-Track Studio Music Deck -->
       <div class="v124-track-deck">
         <div class="v124-td-head">
@@ -1499,7 +1740,7 @@
             <button type="button" id="v124ModalShuffleBtn" class="v124-mp-btn ${state.shuffle ? 'is-on' : ''}" title="Phát ngẫu nhiên">🔀</button>
             <label class="v124-import-btn" title="Nhập bài MP3/M4A từ máy (lưu offline)">
               <span>＋ MP3/M4A</span>
-              <input type="file" id="v124ImportFileInput" accept="audio/*" style="display:none" />
+              <input type="file" id="v124ImportFileInput" accept="audio/*" multiple style="display:none" />
             </label>
           </div>
         </div>
@@ -1518,6 +1759,26 @@
         <div class="v124-local-box" data-v124-local-list></div>
       </div>
 
+      <div class="v123-preset-grid">
+        ${Object.values(PRESETS).map(p => `
+          <button type="button" class="v123-preset-chip" data-v123-preset="${p.id}">
+            <span>${p.icon}</span><span>${p.fullLabel}</span>
+          </button>
+        `).join('')}
+        <button type="button" id="v123CustomMixBtn" class="v123-preset-chip ${state.customMix ? '' : 'is-dim'}" title="Phát Mix cá nhân đã lưu">
+          <span>⭐</span><span>Mix của tôi</span>
+        </button>
+        <button type="button" id="v123SaveMixBtn" class="v123-preset-chip v123-save-chip">
+          <span>💾</span><span>Lưu Mix này</span>
+        </button>
+        <button type="button" id="v123MuteAllBtn" class="v123-preset-chip v123-mute-chip">
+          <span>🔇</span><span>Tắt hết</span>
+        </button>
+      </div>
+      </div><!-- /Pane 1 -->
+
+      <!-- Pane 2: DSP + 7-Layer Stereo Mixer -->
+      <div class="v125-studio-pane ${activeStudioTab !== 'mixer' ? 'is-hidden' : ''}" data-v125-spane="mixer">
       <!-- Mastering DSP Controls -->
       <div class="v123-dsp-bar v124-dsp-3col">
         <div class="v123-dsp-ctrl">
@@ -1536,37 +1797,21 @@
 
       <div class="v123-binaural-row">
         <span class="v123-bin-lbl">🧠 Sóng não:</span>
-        <button type="button" class="v123-bin-btn ${state.binauralHz === 10 ? 'is-on' : ''}" data-v123-hz="10">Alpha 10Hz</button>
-        <button type="button" class="v123-bin-btn ${state.binauralHz === 40 ? 'is-on' : ''}" data-v123-hz="40">Gamma 40Hz</button>
-        <span class="v123-duck-badge" id="v123ModalDuckBadge">🎙️ Auto-Ducking: ${state.autoDuck ? 'BẬT' : 'TẮT'}</span>
+        ${BINAURAL_BANDS.map(b => `
+          <button type="button" class="v123-bin-btn ${state.binauralHz === b.hz ? 'is-on' : ''}" data-v123-hz="${b.hz}" title="${b.desc}">${b.name}</button>
+        `).join('')}
+        <button type="button" class="v123-duck-badge ${state.autoDuck ? 'is-on' : ''}" id="v123ModalDuckBadge" title="Bật/tắt tự hạ nhạc khi nghe TTS hoặc Listening">🎙️ Auto-Ducking: ${state.autoDuck ? 'BẬT' : 'TẮT'}</button>
         <label class="v123-sync-chk">
           <input type="checkbox" id="v123ModalSyncHdr" ${state.syncHeader ? 'checked' : ''} />
           <span>Đồng bộ Header</span>
         </label>
       </div>
 
-      <div class="v123-preset-grid">
-        ${Object.values(PRESETS).map(p => `
-          <button type="button" class="v123-preset-chip" data-v123-preset="${p.id}">
-            <span>${p.icon}</span><span>${p.fullLabel}</span>
-          </button>
-        `).join('')}
-        <button type="button" id="v123CustomMixBtn" class="v123-preset-chip ${state.customMix ? '' : 'is-dim'}" title="Phát Mix cá nhân đã lưu">
-          <span>⭐</span><span>Mix của tôi</span>
-        </button>
-        <button type="button" id="v123SaveMixBtn" class="v123-preset-chip v123-save-chip">
-          <span>💾</span><span>Lưu Mix này</span>
-        </button>
-        <button type="button" id="v123MuteAllBtn" class="v123-preset-chip v123-mute-chip">
-          <span>🔇</span><span>Tắt hết</span>
-        </button>
-      </div>
-
       <div class="v123-layer-grid">
         ${LAYERS_META.map(m => `
           <div class="v123-layer-row">
             <div class="v123-layer-meta">
-              <span class="v123-layer-ico">${m.icon}</span>
+              <button type="button" class="v125-layer-mute-btn" data-v125-mute-layer="${m.key}" title="Bật / Tắt nhanh ${m.label}">${m.icon}</button>
               <span class="v123-layer-name">${m.label}</span>
               <span class="v123-layer-tag">${m.tag}</span>
             </div>
@@ -1575,6 +1820,7 @@
           </div>
         `).join('')}
       </div>
+      </div><!-- /Pane 2 -->
     `;
 
     oldMixerList.parentNode.insertBefore(panel, oldMixerList.nextSibling);
@@ -1583,8 +1829,9 @@
     panel.querySelector('#v124ModalNextBtn').addEventListener('click', () => nextTrack(false));
     panel.querySelector('#v124ModalShuffleBtn').addEventListener('click', () => toggleShuffle());
     panel.querySelector('#v124ImportFileInput').addEventListener('change', (e) => {
-      const f = e.target && e.target.files && e.target.files[0];
-      if (f) importLocalAudioFile(f);
+      const fl = e.target && e.target.files;
+      if (fl && fl.length > 1) importLocalAudioFiles(fl);
+      else if (fl && fl[0]) importLocalAudioFile(fl[0]);
       e.target.value = '';
     });
     panel.querySelectorAll('[data-v124-track]').forEach(btn => {
@@ -1595,6 +1842,15 @@
     panel.querySelector('#v123ModalWarmthSl').addEventListener('input', (e) => setWarmth(parseInt(e.target.value, 10)));
     panel.querySelector('#v124ModalReverbSl').addEventListener('input', (e) => setReverbMix(parseInt(e.target.value, 10) / 100));
     panel.querySelector('#v123ModalSyncHdr').addEventListener('change', (e) => { state.syncHeader = Boolean(e.target.checked); persist(); });
+    const modalDuckBtn = panel.querySelector('#v123ModalDuckBadge');
+    if (modalDuckBtn) {
+      modalDuckBtn.addEventListener('click', () => {
+        state.autoDuck = !state.autoDuck;
+        if (!state.autoDuck && state.duckGain) rampGain(state.duckGain.gain, 1.0, 0.2);
+        persist();
+        syncAllUI();
+      });
+    }
 
     panel.querySelectorAll('[data-v123-hz]').forEach(btn => {
       btn.addEventListener('click', () => setBinauralHz(parseInt(btn.getAttribute('data-v123-hz'), 10)));
@@ -1609,11 +1865,29 @@
     panel.querySelector('#v123SaveMixBtn').addEventListener('click', saveCustomMix);
     panel.querySelector('#v123MuteAllBtn').addEventListener('click', stopAll);
 
+    panel.querySelectorAll('[data-v125-stab]').forEach(btn => {
+      btn.addEventListener('click', () => setStudioTab(btn.getAttribute('data-v125-stab')));
+    });
+    panel.querySelectorAll('[data-v125-mute-layer]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.getAttribute('data-v125-mute-layer');
+        const cur = (state.layers[k] && state.layers[k].vol) || 0;
+        state.activePreset = null;
+        if (cur > 0.005) {
+          lastLayerNonZero[k] = cur;
+          setLayerVolume(k, 0);
+        } else {
+          setLayerVolume(k, lastLayerNonZero[k] || 0.45);
+        }
+      });
+    });
     panel.querySelectorAll('[data-v123-layer]').forEach(sl => {
       sl.addEventListener('input', (e) => {
         const k = sl.getAttribute('data-v123-layer');
+        const v = parseInt(e.target.value, 10) / 100;
+        if (v > 0.005) lastLayerNonZero[k] = v;
         state.activePreset = null;
-        setLayerVolume(k, parseInt(e.target.value, 10) / 100);
+        setLayerVolume(k, v);
       });
     });
 
@@ -1692,7 +1966,16 @@
       const k = sl.getAttribute('data-v123-layer');
       const pct = Math.round(((state.layers[k] && state.layers[k].vol) || 0) * 100);
       if (Number(sl.value) !== pct) sl.value = String(pct);
+      const row = sl.closest('.v123-layer-row');
+      if (row) row.classList.toggle('is-on', pct > 0);
     });
+    const modalDuck = document.getElementById('v123ModalDuckBadge');
+    if (modalDuck) {
+      modalDuck.textContent = `🎙️ Auto-Ducking: ${state.autoDuck ? 'BẬT' : 'TẮT'}`;
+      modalDuck.classList.toggle('is-on', state.autoDuck);
+    }
+    const popDuck = document.getElementById('v123PopDuckChk');
+    if (popDuck && popDuck.checked !== state.autoDuck) popDuck.checked = state.autoDuck;
     document.querySelectorAll('[data-v123-val]').forEach(sp => {
       const k = sp.getAttribute('data-v123-val');
       const pct = Math.round(((state.layers[k] && state.layers[k].vol) || 0) * 100);
@@ -1711,18 +1994,28 @@
     }
     const zenPlayBtn = document.getElementById('v124ZenMusicPlayBtn');
     if (zenPlayBtn) zenPlayBtn.textContent = playing ? '⏸' : '▶';
+    const zenVolSl = document.getElementById('v124ZenVolSlider');
+    if (zenVolSl && Number(zenVolSl.value) !== masterPct) zenVolSl.value = String(masterPct);
+    const mixerBadge = document.getElementById('v125MixerCountBadge');
+    if (mixerBadge) {
+      const cnt = LAYERS_META.filter(m => (state.layers[m.key] && state.layers[m.key].vol > 0.005)).length;
+      mixerBadge.textContent = String(cnt);
+      mixerBadge.classList.toggle('is-active', cnt > 0);
+    }
+    const floatAudioBtn = document.getElementById('v124FloatAudioBtn');
+    if (floatAudioBtn) {
+      floatAudioBtn.classList.toggle('is-playing', playing);
+      floatAudioBtn.title = playing ? `Đang phát: ${displayTitle} (Bấm để tạm dừng)` : 'Bật nhanh nhạc nền Focus';
+    }
   }
 
   function observeFocusRoomModal() {
-    const check = () => {
-      const m = document.getElementById('v96FocusStage') || document.getElementById('focusRoomModalV96');
+    const check = (ev) => {
+      const m = (ev && ev.detail && ev.detail.stage) || document.getElementById('v96FocusStage') || document.getElementById('focusRoomModalV96');
       if (m) upgradeFocusRoomModal(m);
     };
     check();
-    if (typeof MutationObserver !== 'undefined') {
-      const mo = new MutationObserver(() => check());
-      mo.observe(document.body, { childList: true, subtree: true });
-    }
+    window.addEventListener('ielts-focus-modal-open', check);
   }
 
   function boot() {
@@ -1742,6 +2035,7 @@
   window.IeltsFocusStudioV123 = {
     version: 'v124.0',
     LAYERS_META,
+    BINAURAL_BANDS,
     PRESETS,
     TRACKS,
     setLayerVolume,
@@ -1751,8 +2045,11 @@
     prevTrack,
     toggleShuffle,
     importLocalAudioFile,
+    importLocalAudioFiles,
     deleteLocalTrack,
     playLocalTrack,
+    toggleLocalLoopMode,
+    seekLocalTrack,
     saveCustomMix,
     applyCustomMix,
     setMasterVolume,
@@ -1764,6 +2061,12 @@
     pauseIfPlayingForPomodoro,
     stopAll,
     isPlaying,
+    setStudioTab,
+    getLayerVolumes: () => {
+      const out = {};
+      LAYERS_META.forEach(m => { out[m.key] = (state.layers[m.key] && state.layers[m.key].vol) || 0; });
+      return out;
+    },
     getAnalyser: () => state.analyser,
     openQuickPopover: () => {
       mountHeaderFocusDock();
@@ -1785,6 +2088,8 @@
       currentTrackId: state.currentTrackId,
       shuffle: state.shuffle,
       localTracksCount: state.localTracks.length,
+      activeLocalTrackId: state.activeLocalTrackId,
+      localLoopMode: state.localLoopMode,
       playing: isPlaying()
     })
   };

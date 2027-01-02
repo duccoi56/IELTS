@@ -28,6 +28,8 @@
   ];
 
   const preloadedCache = new Map();
+  let sceneTransitionToken = 0;
+  let sceneSwapTimer = null;
   let reducedMotionActive = false;
   let manualReducedOverride = null;
 
@@ -44,6 +46,12 @@
   function warmFocusScenesOnIdle() {
     const run = () => {
       FOCUS_SCENE_URLS.forEach(u => preloadSceneUrl(u));
+      try {
+        if (window.IeltsDreamDeskV104 && typeof window.IeltsDreamDeskV104.loadState === 'function' && typeof window.IeltsDreamDeskV104.getDeskArtPath === 'function') {
+          const st = window.IeltsDreamDeskV104.loadState();
+          if (st && st.theme) preloadSceneUrl(window.IeltsDreamDeskV104.getDeskArtPath(st.theme));
+        }
+      } catch (_) {}
     };
     if (typeof window.requestIdleCallback === 'function') {
       window.requestIdleCallback(run, { timeout: 2500 });
@@ -80,10 +88,13 @@
     // If same image already shown, nothing to fade
     if (baseImg.getAttribute('src') === nextUrl) return true;
 
-    // Remove any stale in-flight overlay
+    // Cancel any stale in-flight crossfade timer/overlay
+    const myToken = ++sceneTransitionToken;
+    if (sceneSwapTimer) { clearTimeout(sceneSwapTimer); sceneSwapTimer = null; }
     artStage.querySelectorAll('.v125-scene-fade-layer').forEach(el => el.remove());
 
     const commitSwap = () => {
+      if (myToken !== sceneTransitionToken || !artStage.isConnected) return;
       if (reducedMotionActive) {
         baseImg.src = nextUrl;
         baseImg.alt = nextLabel;
@@ -98,10 +109,13 @@
 
       // Force layout frame then fade in smoothly
       requestAnimationFrame(() => {
+        if (myToken !== sceneTransitionToken) { nextImg.remove(); return; }
         nextImg.classList.add('is-visible');
       });
 
-      setTimeout(() => {
+      sceneSwapTimer = setTimeout(() => {
+        sceneSwapTimer = null;
+        if (myToken !== sceneTransitionToken) { nextImg.remove(); return; }
         baseImg.src = nextUrl;
         baseImg.alt = nextLabel;
         nextImg.remove();
@@ -186,6 +200,9 @@
         }
       });
     }
+    try {
+      window.dispatchEvent(new CustomEvent('ielts-reduced-motion-change', { detail: { reduced: reducedMotionActive } }));
+    } catch (_) {}
   }
 
   function setReducedMotion(val) {
@@ -215,17 +232,14 @@
     warmFocusScenesOnIdle();
     enhanceMountedFocusStage();
 
-    if (typeof MutationObserver !== 'undefined') {
-      const mo = new MutationObserver(() => {
-        enhanceMountedFocusStage();
-        if (reducedMotionActive) {
-          document.querySelectorAll('#v122HeaderCinema video, header video').forEach(v => {
-            try { if (!v.paused) v.pause(); } catch (_) {}
-          });
-        }
-      });
-      mo.observe(document.body, { childList: true, subtree: true });
-    }
+    window.addEventListener('ielts-focus-modal-open', () => {
+      enhanceMountedFocusStage();
+      if (reducedMotionActive) {
+        document.querySelectorAll('#v122HeaderCinema video, header video').forEach(v => {
+          try { if (!v.paused) v.pause(); } catch (_) {}
+        });
+      }
+    });
   }
 
   if (document.readyState === 'loading') {

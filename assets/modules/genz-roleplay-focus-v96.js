@@ -1033,6 +1033,11 @@
     syncOpenClockDisplay();
   }
 
+  let lastFocusSceneInfo = { id: 'rain', img: FOCUS_SCENES.rain.img, label: FOCUS_SCENES.rain.label };
+  function getActiveFocusScene() {
+    return Object.assign({}, lastFocusSceneInfo);
+  }
+
   function getDominantFocusScene() {
     let bestKey = 'rain', bestVol = 0;
     Object.keys(FOCUS_SCENES).forEach(k => {
@@ -1047,9 +1052,11 @@
     let focusFxRaf = null;
     let focusFxAlive = false;
 
+    let onReducedMotionEv = null;
     function stopFocusFx() {
       focusFxAlive = false;
       if (focusFxRaf && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(focusFxRaf); focusFxRaf = null; }
+      if (onReducedMotionEv) { window.removeEventListener('ielts-reduced-motion-change', onReducedMotionEv); onReducedMotionEv = null; }
     }
 
     function startFocusFx(stageEl) {
@@ -1077,18 +1084,26 @@
       let f = 0;
       const tick = () => {
         if (!focusFxAlive) return;
-        if (document.body && document.body.classList.contains('v125-reduced-motion')) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+        if (document.body && document.body.classList.contains('v125-reduced-motion')) { ctx.clearRect(0, 0, canvas.width, canvas.height); focusFxRaf = null; return; }
         if (typeof canvas.isConnected === 'boolean' && !canvas.isConnected) { stopFocusFx(); return; }
         if ((f++ % 45) === 0) resize();
         const w = canvas.width, h = canvas.height;
         ctx.clearRect(0, 0, w, h);
 
-        const rainV = (focusState.layers.rain && focusState.layers.rain.vol) || 0;
-        const windV = (focusState.layers.wind && focusState.layers.wind.vol) || 0;
-        const brownV = (focusState.layers.brown && focusState.layers.brown.vol) || 0;
-        const warmV = Math.max(brownV, (focusState.layers.lofi && focusState.layers.lofi.vol) || 0, (focusState.layers.library && focusState.layers.library.vol) || 0);
+        const v123Vols = (window.IeltsFocusStudioV123 && typeof window.IeltsFocusStudioV123.getLayerVolumes === 'function')
+          ? window.IeltsFocusStudioV123.getLayerVolumes()
+          : null;
+        const anyAudioOn = v123Vols
+          ? Object.values(v123Vols).some(v => v > 0.005)
+          : hasAnyAmbientOn();
+        const rainV = v123Vols ? (v123Vols.rain || 0) : ((focusState.layers.rain && focusState.layers.rain.vol) || 0);
+        const windV = v123Vols ? (v123Vols.wind || 0) : ((focusState.layers.wind && focusState.layers.wind.vol) || 0);
+        const brownV = v123Vols ? Math.max(v123Vols.brown || 0, v123Vols.fireplace || 0) : ((focusState.layers.brown && focusState.layers.brown.vol) || 0);
+        const warmV = v123Vols
+          ? Math.max(brownV, v123Vols.lofi || 0, v123Vols.library || 0, v123Vols.fireplace || 0)
+          : Math.max(brownV, (focusState.layers.lofi && focusState.layers.lofi.vol) || 0, (focusState.layers.library && focusState.layers.library.vol) || 0);
 
-        const rainCount = Math.round(drops.length * Math.max(rainV, (!hasAnyAmbientOn() && manualScene === 'rain') ? 0.35 : 0));
+        const rainCount = Math.round(drops.length * Math.max(rainV, (!anyAudioOn && manualScene === 'rain') ? 0.35 : 0));
         if (rainCount > 0) {
           ctx.strokeStyle = 'rgba(186, 230, 253, 0.58)';
           ctx.lineWidth = 1.2;
@@ -1117,23 +1132,50 @@
         ctx.globalAlpha = 1;
         if (typeof requestAnimationFrame === 'function') focusFxRaf = requestAnimationFrame(tick);
       };
+      onReducedMotionEv = (ev) => {
+        if (!focusFxAlive || !canvas.isConnected) return;
+        const reduced = ev && ev.detail ? Boolean(ev.detail.reduced) : false;
+        if (!reduced && !focusFxRaf && typeof requestAnimationFrame === 'function') {
+          focusFxRaf = requestAnimationFrame(tick);
+        }
+      };
+      window.addEventListener('ielts-reduced-motion-change', onReducedMotionEv);
       if (typeof requestAnimationFrame === 'function') focusFxRaf = requestAnimationFrame(tick);
     }
 
-    openV96Modal('🎧 Focus Room · 2K Live Scenes & Lo-fi Mixer', '<div id="v96FocusStage"></div>', (body) => {
+    let onPresetSceneEv = null;
+    openV96Modal('🎧 Focus Room · 2K Live Scenes & Audio Studio', '<div id="v96FocusStage" data-mobile-tab="pomo"></div>', (body) => {
       const stage = body.querySelector('#v96FocusStage');
+      const modalCard = body.closest('.v95-modal-card, .v96-modal-card');
+      if (modalCard) modalCard.classList.add('v125-focus-room-modal');
 
       function resolveSceneInfo() {
         const deskApi = window.IeltsDreamDeskV104;
         const deskSt = deskApi && typeof deskApi.loadState === 'function' ? deskApi.loadState() : null;
-        const wantDesk = manualScene === 'desk' || (!manualScene && !hasAnyAmbientOn() && deskSt && deskSt.focusBackdrop !== false);
+        const v123Active = window.IeltsFocusStudioV123 && typeof window.IeltsFocusStudioV123.isPlaying === 'function' && window.IeltsFocusStudioV123.isPlaying();
+        const wantDesk = manualScene === 'desk' || (!manualScene && !hasAnyAmbientOn() && !v123Active && deskSt && deskSt.focusBackdrop !== false);
+        let info;
         if (wantDesk && deskApi && typeof deskApi.getDeskArtPath === 'function') {
-          return { id: 'desk', img: deskApi.getDeskArtPath(deskSt.theme), label: '🪴 Dream Desk 2K' };
+          info = { id: 'desk', img: deskApi.getDeskArtPath(deskSt.theme), label: '🪴 Dream Desk 2K' };
+        } else {
+          const key = (manualScene && FOCUS_SCENES[manualScene]) ? manualScene : getDominantFocusScene();
+          const sc = FOCUS_SCENES[key] || FOCUS_SCENES.rain;
+          info = { id: key, img: sc.img, label: sc.label };
         }
-        const key = (manualScene && FOCUS_SCENES[manualScene]) ? manualScene : getDominantFocusScene();
-        const sc = FOCUS_SCENES[key] || FOCUS_SCENES.rain;
-        return { id: key, img: sc.img, label: sc.label };
+        lastFocusSceneInfo = info;
+        return info;
       }
+
+      onPresetSceneEv = (ev) => {
+        const sceneKey = ev && ev.detail ? ev.detail.scene : null;
+        if (!sceneKey || !FOCUS_SCENES[sceneKey] || manualScene === 'desk') return;
+        manualScene = sceneKey;
+        const info = resolveSceneInfo();
+        if (window.IeltsVisualPolishV125 && typeof window.IeltsVisualPolishV125.transitionFocusScene === 'function') {
+          window.IeltsVisualPolishV125.transitionFocusScene(stage, info);
+        }
+      };
+      window.addEventListener('ielts-focus-preset-scene', onPresetSceneEv);
 
       function render() {
         const total = Math.max(1, focusState.modeMins * 60);
@@ -1157,49 +1199,71 @@
           '</div>';
 
         stage.innerHTML =
-          liveSceneHtml +
-          '<div class="v96-focus-clock-box">' +
-            '<div class="v97-ring-wrap">' +
-              `<svg class="v97-ring-svg" viewBox="0 0 132 132" width="144" height="144">` +
-                '<circle class="v97-ring-bg" cx="66" cy="66" r="58" />' +
-                `<circle id="v97FocusRingArc" class="v97-ring-arc" cx="66" cy="66" r="58" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset}" />` +
-              '</svg>' +
-              `<div class="v97-ring-time" id="v96ClockDisplay">${formatMmSs(focusState.remainingSec)}</div>` +
-            '</div>' +
-            '<div class="v96-focus-modes">' +
-              [15, 25, 45].map(m =>
-                `<button type="button" class="v95-pill-btn ${focusState.modeMins === m ? 'v96-pill-active' : ''}" data-fmode="${m}">${m} phút</button>`
-              ).join('') +
-            '</div>' +
-            '<div class="v96-focus-controls">' +
-              `<button type="button" id="v96FocusStartBtn" class="v95-btn-primary">${focusState.running ? '⏸ Tạm dừng' : '▶ Bắt đầu Focus'}</button>` +
-              '<button type="button" id="v96FocusResetBtn" class="v95-btn-secondary">↺ Đặt lại</button>' +
-            '</div>' +
+          '<div class="v125-mobile-tabs" role="tablist" aria-label="Chuyển nhanh khu vực Focus Room">' +
+            '<button type="button" class="v125-mob-tab is-active" data-v125-mobtab="pomo" role="tab">⏱ Pomodoro</button>' +
+            '<button type="button" class="v125-mob-tab" data-v125-mobtab="tracks" role="tab">🎵 Nhạc &amp; Preset</button>' +
+            '<button type="button" class="v125-mob-tab" data-v125-mobtab="mixer" role="tab">🎛️ Mixer 7 lớp</button>' +
           '</div>' +
-          '<div class="v96-section-label v95-mt-3">Mixer Âm thanh 5 Lớp · 100% Offline (Kéo để phối cùng lúc)</div>' +
-          '<div class="v97-mixer-list">' +
-            [
-              { key: 'rain', label: '🌧 Tiếng mưa nhẹ' },
-              { key: 'brown', label: '🌊 Brown Noise tập trung' },
-              { key: 'lofi', label: '🎹 Lo-fi Hòa âm + Đĩa than' },
-              { key: 'library', label: '🏛️ Thư viện đêm yên tĩnh' },
-              { key: 'wind', label: '🌲 Gió rừng thông thư giãn' }
-            ].map(row => {
-              const pct = Math.round((focusState.layers[row.key].vol || 0) * 100);
-              return (
-                '<div class="v97-mixer-row">' +
-                  `<span class="v97-mixer-label">${row.label}</span>` +
-                  `<input type="range" class="v97-mixer-slider" data-mix="${row.key}" min="0" max="100" step="5" value="${pct}" />` +
-                  `<span class="v97-mixer-val" data-mixval="${row.key}">${pct}%</span>` +
-                '</div>'
-              );
-            }).join('') +
-          '</div>' +
-          '<div class="v96-roleplay-actions v95-mt-3">' +
-            '<button type="button" id="v97PresetCafeBtn" class="v95-btn-secondary v95-btn-sm">☕ Quán Cà Phê Mưa</button>' +
-            '<button type="button" id="v102PresetLibBtn" class="v95-btn-secondary v95-btn-sm">🏛️ Thư Viện Đêm</button>' +
-            '<button type="button" id="v97MuteAllBtn" class="v95-btn-ghost v95-btn-sm">🔇 Tắt hết nhạc</button>' +
+          '<div class="v125-focus-grid">' +
+            '<div class="v125-focus-col-left">' +
+              liveSceneHtml +
+              '<div class="v96-focus-clock-box">' +
+                '<div class="v97-ring-wrap">' +
+                  `<svg class="v97-ring-svg" viewBox="0 0 132 132" width="144" height="144">` +
+                    '<circle class="v97-ring-bg" cx="66" cy="66" r="58" />' +
+                    `<circle id="v97FocusRingArc" class="v97-ring-arc" cx="66" cy="66" r="58" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset}" />` +
+                  '</svg>' +
+                  `<div class="v97-ring-time" id="v96ClockDisplay">${formatMmSs(focusState.remainingSec)}</div>` +
+                '</div>' +
+                '<div class="v96-focus-modes">' +
+                  [15, 25, 45].map(m =>
+                    `<button type="button" class="v95-pill-btn ${focusState.modeMins === m ? 'v96-pill-active' : ''}" data-fmode="${m}">${m} phút</button>`
+                  ).join('') +
+                '</div>' +
+                '<div class="v96-focus-controls">' +
+                  `<button type="button" id="v96FocusStartBtn" class="v95-btn-primary">${focusState.running ? '⏸ Tạm dừng' : '▶ Bắt đầu Focus'}</button>` +
+                  '<button type="button" id="v96FocusResetBtn" class="v95-btn-secondary">↺ Đặt lại</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="v125-focus-col-right">' +
+              '<div class="v96-section-label v95-mt-3">Mixer Âm thanh 5 Lớp · 100% Offline (Kéo để phối cùng lúc)</div>' +
+              '<div class="v97-mixer-list">' +
+                [
+                  { key: 'rain', label: '🌧 Tiếng mưa nhẹ' },
+                  { key: 'brown', label: '🌊 Brown Noise tập trung' },
+                  { key: 'lofi', label: '🎹 Lo-fi Hòa âm + Đĩa than' },
+                  { key: 'library', label: '🏛️ Thư viện đêm yên tĩnh' },
+                  { key: 'wind', label: '🌲 Gió rừng thông thư giãn' }
+                ].map(row => {
+                  const pct = Math.round((focusState.layers[row.key].vol || 0) * 100);
+                  return (
+                    '<div class="v97-mixer-row">' +
+                      `<span class="v97-mixer-label">${row.label}</span>` +
+                      `<input type="range" class="v97-mixer-slider" data-mix="${row.key}" min="0" max="100" step="5" value="${pct}" />` +
+                      `<span class="v97-mixer-val" data-mixval="${row.key}">${pct}%</span>` +
+                    '</div>'
+                  );
+                }).join('') +
+              '</div>' +
+              '<div class="v96-roleplay-actions v95-mt-3">' +
+                '<button type="button" id="v97PresetCafeBtn" class="v95-btn-secondary v95-btn-sm">☕ Quán Cà Phê Mưa</button>' +
+                '<button type="button" id="v102PresetLibBtn" class="v95-btn-secondary v95-btn-sm">🏛️ Thư Viện Đêm</button>' +
+                '<button type="button" id="v97MuteAllBtn" class="v95-btn-ghost v95-btn-sm">🔇 Tắt hết nhạc</button>' +
+              '</div>' +
+            '</div>' +
           '</div>';
+
+        stage.querySelectorAll('[data-v125-mobtab]').forEach(tabBtn => {
+          tabBtn.addEventListener('click', () => {
+            const target = tabBtn.getAttribute('data-v125-mobtab') || 'pomo';
+            stage.setAttribute('data-mobile-tab', target);
+            stage.querySelectorAll('[data-v125-mobtab]').forEach(b => b.classList.toggle('is-active', b === tabBtn));
+            if ((target === 'tracks' || target === 'mixer') && window.IeltsFocusStudioV123 && typeof window.IeltsFocusStudioV123.setStudioTab === 'function') {
+              window.IeltsFocusStudioV123.setStudioTab(target);
+            }
+          });
+        });
 
         stage.querySelectorAll('[data-fmode]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -1231,6 +1295,7 @@
               if (window.IeltsVisualPolishV125.transitionFocusScene(stage, resolveSceneInfo())) return;
             }
             render();
+            try { window.dispatchEvent(new CustomEvent('ielts-focus-modal-open', { detail: { stage } })); } catch (_) {}
           });
         });
 
@@ -1277,8 +1342,11 @@
       }
 
       render();
+      try { window.dispatchEvent(new CustomEvent('ielts-focus-modal-open', { detail: { stage } })); } catch (_) {}
     }, () => {
       stopFocusFx();
+      if (onPresetSceneEv) { window.removeEventListener('ielts-focus-preset-scene', onPresetSceneEv); onPresetSceneEv = null; }
+      try { window.dispatchEvent(new CustomEvent('ielts-focus-modal-close')); } catch (_) {}
     });
   }
 
@@ -1465,6 +1533,7 @@
     version: '114.0',
     ROLEPLAY_ART,
     FOCUS_SCENES,
+    getActiveFocusScene,
     AI_PERSONAS,
     GENZ_SPEAKING_TOPICS,
     LOFI_CHORDS,

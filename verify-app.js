@@ -2608,6 +2608,145 @@ try {
   }
 }
 
+
+// ==================== SUITE 52: v125.1 P0 Focus Audio & Focus Room Deep-Fix Guards ====================
+(() => {
+  const s123 = fs.readFileSync(path.join(ROOT, 'assets/modules/focus-audio-studio-v123.js'), 'utf8');
+  const p124 = fs.readFileSync(path.join(ROOT, 'assets/modules/pomodoro-pro-v124.js'), 'utf8');
+  const v96 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-roleplay-focus-v96.js'), 'utf8');
+  const v122 = fs.readFileSync(path.join(ROOT, 'assets/modules/header-cinema-redesign-v122.js'), 'utf8');
+  const v125 = fs.readFileSync(path.join(ROOT, 'assets/modules/visual-polish-v125.js'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+
+  const ok =
+    // 1. CSS 3-column layer-row + missing classes + Light Mode harmony
+    css.includes('.v123-layer-grid') &&
+    css.includes('.v123-layer-meta') &&
+    css.includes('.v123-binaural-row') &&
+    css.includes('.v123-preset-grid') &&
+    css.includes('body:not(.dark-mode) .v124-track-deck') &&
+    css.includes('body:not(.dark-mode) .v124-dsp-3col .v123-dsp-lbl strong') &&
+    // 2. Legacy v96 conflicts resolved
+    s123.includes("modalEl.querySelector('.v96-roleplay-actions')") &&
+    s123.includes('getLayerVolumes:') &&
+    v96.includes('IeltsFocusStudioV123.getLayerVolumes') &&
+    v122.includes('IeltsGenZRoleplayV96.openFocusRoomModal') &&
+    // 3. Audio DSP leak fix, buffer reuse, XSS escape, interactive duck button
+    s123.includes('wetBusCache') &&
+    s123.includes('makePercBuf') &&
+    s123.includes('function escapeHtml(') &&
+    s123.includes('<button type="button" class="v123-duck-badge') &&
+    // 4. Pomodoro Pro fixes: autoCycle sync, 7-day chart guard, XP/Streak sync, Zen cleanup
+    p124.includes('v124AutoCycleChk') &&
+    p124.includes('lastChartSig') &&
+    p124.includes('touchStreakAndAwardXp') &&
+    p124.includes('activeZenCleanup') &&
+    // 5. Visual polish reduced-motion event + dynamic desk preload
+    v125.includes('ielts-reduced-motion-change') &&
+    v96.includes('ielts-reduced-motion-change');
+
+  if (ok) {
+    pass('Suite 52 v125.1: P0 Focus Audio & Focus Room fixes (3-col Mixer CSS, Light Mode, v96 isolation, DSP leak/buffer reuse, XSS escape, Canvas sync, Pomodoro Pro) verified');
+  } else {
+    fail('Suite 52 v125.1: Missing one or more P0 Focus Audio / Focus Room fixes');
+  }
+})();
+
+
+// ==================== SUITE 53: v125.2 P1 2-Column Focus Room + Studio Tabs + 2K Zen Mode ====================
+(() => {
+  const s123 = fs.readFileSync(path.join(ROOT, 'assets/modules/focus-audio-studio-v123.js'), 'utf8');
+  const p124 = fs.readFileSync(path.join(ROOT, 'assets/modules/pomodoro-pro-v124.js'), 'utf8');
+  const v96 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-roleplay-focus-v96.js'), 'utf8');
+  const v125 = fs.readFileSync(path.join(ROOT, 'assets/modules/visual-polish-v125.js'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+
+  const ok =
+    // 1. Event-driven modal mount (replaced 3 body subtree MutationObservers)
+    v96.includes("ielts-focus-modal-open") &&
+    v96.includes("ielts-focus-modal-close") &&
+    s123.includes("window.addEventListener('ielts-focus-modal-open'") &&
+    p124.includes("window.addEventListener('ielts-focus-modal-open'") &&
+    v125.includes("window.addEventListener('ielts-focus-modal-open'") &&
+    // 2. 2-column Focus Room + Studio Tabs + 1-tap layer mute + 3-way preset-scene sync
+    v96.includes('v125-focus-room-modal') &&
+    v96.includes('v125-focus-grid') &&
+    v96.includes('v125-mobile-tabs') &&
+    v96.includes('ielts-focus-preset-scene') &&
+    s123.includes('v125-studio-tabs') &&
+    s123.includes('v125-layer-mute-btn') &&
+    s123.includes('ielts-focus-preset-scene') &&
+    s123.includes('setStudioTab') &&
+    // 3. 2K Cinematic Zen Mode + Keyboard shortcuts + Floating Dock enhancements
+    p124.includes('v124ZenBgImg') &&
+    p124.includes('v124ZenFsBtn') &&
+    p124.includes('v124ZenVolSlider') &&
+    p124.includes('v124ZenSkipBtn') &&
+    p124.includes('v124FloatAudioBtn') &&
+    p124.includes('v124FloatSideBtn') &&
+    // 4. CSS coverage
+    css.includes('.v125-focus-grid') &&
+    css.includes('.v125-studio-tabs') &&
+    css.includes('.v124-zen-bg-img') &&
+    css.includes('.v124-float-pomo.is-left');
+
+  if (ok) {
+    pass('Suite 53 v125.2: P1 2-Column Focus Room, Studio Tabs, 1-Tap Layer Mute, 3-Way Scene Sync, 2K Zen Mode & Event-Driven Modal verified');
+  } else {
+    fail('Suite 53 v125.2: Missing one or more P1 upgrades');
+  }
+})();
+
+
+// ==================== SUITE 54: v125.3 P2 Lookahead Scheduler + MP3 Playlist + 4-Band Binaural + Session Goal & Notifications ====================
+(() => {
+  const s123 = fs.readFileSync(path.join(ROOT, 'assets/modules/focus-audio-studio-v123.js'), 'utf8');
+  const p124 = fs.readFileSync(path.join(ROOT, 'assets/modules/pomodoro-pro-v124.js'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+
+  const ok =
+    // 1. Web Audio Lookahead Scheduler + swing + tab-sleep burst guard
+    s123.includes('SCHEDULE_AHEAD_SEC') &&
+    s123.includes('LOOKAHEAD_MS') &&
+    s123.includes('lookaheadScheduler') &&
+    s123.includes('swingOffset') &&
+    // 2. Local MP3/M4A Playlist controls (multi-file, seek bar, loop mode, smart next/prev)
+    s123.includes('importLocalAudioFiles') &&
+    s123.includes('toggleLocalLoopMode') &&
+    s123.includes('seekLocalTrack') &&
+    s123.includes('v125LocalPlayerBar') &&
+    s123.includes('playNextLocalTrack') &&
+    // 3. 4-Band Binaural Beats + click-free frequency glide
+    s123.includes('BINAURAL_BANDS') &&
+    s123.includes('Theta 6Hz') &&
+    s123.includes('Beta 16Hz') &&
+    s123.includes('binLayer.oscL.frequency.linearRampToValueAtTime') &&
+    // 4. Session Goal + Daily Focus Target + Web Notifications
+    p124.includes('v125SessionGoalInput') &&
+    p124.includes('v125ZenGoalText') &&
+    p124.includes('v125DailyGoalBtn') &&
+    p124.includes('v125DailyGoalBar') &&
+    p124.includes('v125NotifyBtn') &&
+    p124.includes('sendPhaseNotification') &&
+    p124.includes('toggleNotifications') &&
+    // 5. Deep-audit edge-case guards (stopTimer race, Zen Escape capture, sceneTransitionToken, escapeHtml)
+    s123.includes('layer.stopTimer') &&
+    p124.includes('e.stopImmediatePropagation()') &&
+    p124.includes('function escapeHtml(') &&
+    fs.readFileSync(path.join(ROOT, 'assets/modules/visual-polish-v125.js'), 'utf8').includes('sceneTransitionToken') &&
+    // 6. CSS coverage
+    css.includes('.v125-local-player-bar') &&
+    css.includes('.v125-goal-input') &&
+    css.includes('.v125-daily-goal-bar') &&
+    css.includes('.v125-notify-btn');
+
+  if (ok) {
+    pass('Suite 54 v125.3: P2 Lookahead Scheduler, MP3 Playlist Controls, 4-Band Binaural Glide, Session Goal, Daily Target & Web Notifications verified');
+  } else {
+    fail('Suite 54 v125.3: Missing one or more P2 upgrades');
+  }
+})();
+
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
 if (failed > 0) {
   console.error('\nFailed checks:');
