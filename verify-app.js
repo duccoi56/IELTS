@@ -1283,7 +1283,7 @@ try {
   if (!api98) throw new Error('IeltsPolishV98 not exposed');
 
   const parsed = api98.parseBuildVersion(swSrc25);
-  if (parsed && parsed.startsWith('v117.0')) {
+  if (parsed && parsed.startsWith('v119.0')) {
     pass(`PWA Update Checker parses live sw.js BUILD_VERSION accurately (${parsed})`);
   } else {
     fail(`parseBuildVersion mismatch: ${parsed}`);
@@ -1548,8 +1548,8 @@ try {
   else fail('Boss Badge victory persistence failed');
 
   if (
-    DD && Array.isArray(DD.STUDIO_THEMES) && DD.STUDIO_THEMES.length === 4 &&
-    Array.isArray(DD.DESK_ITEMS) && DD.DESK_ITEMS.length === 10 &&
+    DD && Array.isArray(DD.STUDIO_THEMES) && DD.STUDIO_THEMES.length >= 4 &&
+    Array.isArray(DD.DESK_ITEMS) && DD.DESK_ITEMS.length >= 10 &&
     Array.isArray(DD.CHALLENGES) && DD.CHALLENGES.length >= 30
   ) {
     pass('Dream Desk & Matcha Studio verified (4 aesthetic themes, 10 SVG items, 30+ IELTS micro-challenges)');
@@ -2238,7 +2238,7 @@ try {
     !sa42.includes('Đấu trường Boss High-Art · v113.0') &&
     eng42.includes('← ✕ Bẫy sai');
   const mockCountOk = cam42.includes('Math.max(fromData, fromSel) || 12');
-  const swVerOk = /BUILD_VERSION\s*=\s*['"]v117\.0/.test(sw42);
+  const swVerOk = /BUILD_VERSION\s*=\s*['"]v1(1[7-9]|[2-9]\d)\./.test(sw42);
   const bracesBalanced = (css42.match(/\{/g) || []).length === (css42.match(/\}/g) || []).length;
 
   if (darkUnified && modalFlexOk && labelsOk && mockCountOk && swVerOk && bracesBalanced) {
@@ -2248,6 +2248,112 @@ try {
   }
 } catch (e) {
   fail(`Suite 42 v117.0 verification error: ${e.message}`);
+}
+
+
+// ==================== SUITE 43: v118.0 ATMOSPHERE WEATHER ENGINE (AAA DYNAMIC IMMERSION) ====================
+try {
+  const weatherFiles = [
+    'assets/art/weather/sun_godrays.webp',
+    'assets/art/weather/rain_bokeh.webp',
+    'assets/art/weather/snow_frost.webp',
+    'assets/art/weather/sakura_glow.webp',
+    'assets/art/weather/aurora_sky.webp',
+    'assets/art/weather/autumn_warmth.webp'
+  ];
+  const allExist = weatherFiles.every(rel => fs.existsSync(path.join(ROOT, rel)) && fs.statSync(path.join(ROOT, rel)).size > 20000);
+  const sw43 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const allPrecached = weatherFiles.every(rel => sw43.includes(`./${rel}`)) && sw43.includes('./assets/modules/atmosphere-weather-v118.js');
+  const html43 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const css43 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const js43 = fs.readFileSync(path.join(ROOT, 'assets/modules/atmosphere-weather-v118.js'), 'utf8');
+
+  const sb43 = {
+    window: {}, globalThis: {}, console, setTimeout, clearTimeout,
+    localStorage: { _m: {}, getItem(k) { return this._m[k] || null; }, setItem(k, val) { this._m[k] = String(val); } }
+  };
+  sb43.window = sb43; sb43.globalThis = sb43;
+  vm.runInContext(js43, vm.createContext(sb43));
+  const atm = sb43.IeltsAtmosphereV118;
+
+  const apiOk = atm && atm.version === '118.0' && Object.keys(atm.PRESETS).length === 7 && Object.keys(atm.INTENSITIES).length === 3;
+  const syncOk = atm.syncFromContext('rain') && atm.getState().preset === 'rain' &&
+    atm.syncFromContext('matcha') && atm.getState().preset === 'sakura' &&
+    atm.syncFromContext('midnight') && atm.getState().preset === 'aurora';
+  const guardOk = atm.STUDY_GUARD_TABS.includes('reading') && atm.STUDY_GUARD_TABS.includes('writing') && atm.STUDY_GUARD_TABS.includes('mocktest');
+  const shaderOk = js43.includes('#version 300 es') && js43.includes('rainLayer') && css43.includes('.v118-atmosphere-layer.is-study-guard');
+  const wiredOk = html43.includes('atmosphere-weather-v118.js') && /BUILD_VERSION\s*=\s*['"]v1(1[89]|[2-9]\d)\./.test(sw43);
+
+  if (allExist && allPrecached && apiOk && syncOk && guardOk && shaderOk && wiredOk) {
+    pass('Suite 43 v118.0: Atmosphere Weather Engine AAA verified (6x 2K WebP overlays, WebGL2 Shaders + High-DPI 2D, Auto-Sync & Smart Study Guard)');
+  } else {
+    fail(`Suite 43 v118.0 failed (exist=${allExist}, precache=${allPrecached}, api=${apiOk}, sync=${syncOk}, guard=${guardOk}, shader=${shaderOk}, wired=${wiredOk})`);
+  }
+} catch (e) {
+  fail(`Suite 43 v118.0 verification error: ${e.message}`);
+}
+
+
+// ==================== SUITE 44: v119.0 DREAM DESK PHƯƠNG ÁN C + IPHONE UI FIXES ====================
+try {
+  const deskV119Files = [
+    'assets/art/desk/desk_tokyo_rain.webp',
+    'assets/art/desk/desk_alpine_cabin.webp',
+    'assets/art/desk/pet_matcha_cat.webp',
+    'assets/art/desk/pet_oxford_corgi.webp',
+    'assets/art/desk/plant_stage_1.webp',
+    'assets/art/desk/plant_stage_2.webp',
+    'assets/art/desk/plant_stage_3.webp',
+    'assets/art/desk/item_lamp.webp',
+    'assets/art/desk/item_matcha.webp',
+    'assets/art/desk/item_vinyl.webp',
+    'assets/art/desk/item_candle.webp',
+    'assets/art/desk/item_trophy.webp',
+    'assets/art/desk/item_espresso.webp',
+    'assets/art/desk/item_snowglobe.webp',
+    'assets/art/desk/item_headphones.webp',
+    'assets/art/desk/item_books.webp',
+    'assets/art/desk/item_notebook.webp',
+    'assets/art/desk/item_clock.webp',
+    'assets/art/desk/item_galaxy_lamp.webp'
+  ];
+  const allExist = deskV119Files.every(rel => fs.existsSync(path.join(ROOT, rel)) && fs.statSync(path.join(ROOT, rel)).size > 15000);
+  const sw44 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const allPrecached = deskV119Files.every(rel => sw44.includes(`./${rel}`)) && /BUILD_VERSION\s*=\s*['"]v119\.0/.test(sw44);
+  const ddSrc44 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-dream-desk-v104.js'), 'utf8');
+  const engSrc44 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-engagement-v95.js'), 'utf8');
+  const mobCss44 = fs.readFileSync(path.join(ROOT, 'assets/mobile-iphone.css'), 'utf8');
+  const thCss44 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+
+  const sb44 = {
+    window: {}, globalThis: {}, console, setTimeout, clearTimeout,
+    localStorage: { _m: {}, getItem(k) { return this._m[k] || null; }, setItem(k, v) { this._m[k] = String(v); } }
+  };
+  sb44.window = sb44; sb44.globalThis = sb44;
+  vm.runInContext(ddSrc44, vm.createContext(sb44));
+  const dd44 = sb44.IeltsDreamDeskV104;
+
+  const apiOk = dd44 && dd44.version === '119.0' &&
+    dd44.STUDIO_THEMES.length === 6 &&
+    dd44.DESK_ITEMS.length === 12 &&
+    dd44.PET_COMPANIONS.length === 3 &&
+    dd44.STREAK_PLANT_STAGES.length === 3 &&
+    typeof dd44.openZenWallpaperMode === 'function' &&
+    typeof dd44.exportDeskWallpaper === 'function';
+  const htmlRender = dd44.renderDeskHighArtHtml(dd44.loadState(), false);
+  const renderOk = htmlRender.includes('v119-desk-sprite') && htmlRender.includes('pet_matcha_cat.webp') && htmlRender.includes('plant_stage_1.webp');
+  const iphoneFixOk = engSrc44.includes('v119OpenWeatherDrawerBtn') &&
+    engSrc44.includes('r.left < vw * 0.52') &&
+    mobCss44.includes('calc(56px + env(safe-area-inset-top, 0px))') &&
+    thCss44.includes('v119-desk-stage');
+
+  if (allExist && allPrecached && apiOk && renderOk && iphoneFixOk) {
+    pass('Suite 44 v119.0: Dream Desk Phương án C (6x 2K rooms, 12 RGBA sprites, Pet 2K, Streak Plant, Zen Mode) & iPhone UI fixes verified');
+  } else {
+    fail(`Suite 44 v119.0 failed (exist=${allExist}, precache=${allPrecached}, api=${apiOk}, render=${renderOk}, iphone=${iphoneFixOk})`);
+  }
+} catch (e) {
+  fail(`Suite 44 v119.0 verification error: ${e.message}`);
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

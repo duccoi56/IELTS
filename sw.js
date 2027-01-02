@@ -1,6 +1,6 @@
-const BUILD_VERSION = 'v117.0-20270102-5538f7';
+const BUILD_VERSION = 'v119.0-20270102-899447';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
-const ART_VERSION = 'v117.0-art-03596d';
+const ART_VERSION = 'v119.0-art-a7df3b';
 const ART_CACHE_NAME = `ielts-mastery-art-${ART_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -47,6 +47,25 @@ const CORE_ASSETS = [
   './assets/art/desk/desk_midnight.webp',
   './assets/art/desk/desk_oxford.webp',
   './assets/art/desk/desk_sakura.webp',
+  './assets/art/desk/desk_tokyo_rain.webp',
+  './assets/art/desk/desk_alpine_cabin.webp',
+  './assets/art/desk/pet_matcha_cat.webp',
+  './assets/art/desk/pet_oxford_corgi.webp',
+  './assets/art/desk/plant_stage_1.webp',
+  './assets/art/desk/plant_stage_2.webp',
+  './assets/art/desk/plant_stage_3.webp',
+  './assets/art/desk/item_lamp.webp',
+  './assets/art/desk/item_matcha.webp',
+  './assets/art/desk/item_vinyl.webp',
+  './assets/art/desk/item_candle.webp',
+  './assets/art/desk/item_trophy.webp',
+  './assets/art/desk/item_espresso.webp',
+  './assets/art/desk/item_snowglobe.webp',
+  './assets/art/desk/item_headphones.webp',
+  './assets/art/desk/item_books.webp',
+  './assets/art/desk/item_notebook.webp',
+  './assets/art/desk/item_clock.webp',
+  './assets/art/desk/item_galaxy_lamp.webp',
   './assets/art/focus/focus_rain.webp',
   './assets/art/focus/focus_brown.webp',
   './assets/art/focus/focus_lofi.webp',
@@ -79,6 +98,13 @@ const CORE_ASSETS = [
   './assets/art/labs/alchemist_crucible.webp',
   './assets/art/labs/acoustic_studio.webp',
   './assets/art/labs/acoustic_mic.webp',
+  './assets/art/weather/sun_godrays.webp',
+  './assets/art/weather/rain_bokeh.webp',
+  './assets/art/weather/snow_frost.webp',
+  './assets/art/weather/sakura_glow.webp',
+  './assets/art/weather/aurora_sky.webp',
+  './assets/art/weather/autumn_warmth.webp',
+  './assets/modules/atmosphere-weather-v118.js',
   './assets/modules/genz-dream-desk-v104.js',
   './assets/modules/genz-skill-arcade-v101.js',
   './assets/modules/v98-polish-audio-update.js',

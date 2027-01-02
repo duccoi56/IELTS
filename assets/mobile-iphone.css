@@ -768,7 +768,7 @@ html {
       align-items: center;
       gap: 6px;
       position: sticky;
-      top: 56px;
+      top: calc(56px + env(safe-area-inset-top, 0px));
       z-index: 32;
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
@@ -2077,7 +2077,7 @@ html {
       justify-content: space-between;
       gap: 6px;
       position: sticky;
-      top: 106px;
+      top: calc(106px + env(safe-area-inset-top, 0px));
       z-index: 31;
       padding: 6px 8px;
       border-radius: 0.9rem;
@@ -2796,5 +2796,25 @@ body.dark-mode #cdNavToggleBtnV82 {
   #floatingTtsAccentBtn {
     padding: 0.4rem 0.7rem !important;
     font-size: 11px !important;
+  }
+}
+
+/* v119.0 iPhone Safe-Area & Drawer Guard */
+@media (max-width: 768px) {
+  html {
+    scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px));
+  }
+  body:not(.cd-exam-fullscreen):not(.mobile-kb-open) main {
+    padding-top: calc(0.85rem + 4px) !important;
+  }
+  #dashSubTabsBar {
+    scroll-margin-top: calc(72px + env(safe-area-inset-top, 0px));
+    margin-top: 2px;
+  }
+  .v104-more-drawer {
+    left: 0;
+    right: auto;
+    min-width: 204px;
+    max-width: calc(100vw - 32px);
   }
 }

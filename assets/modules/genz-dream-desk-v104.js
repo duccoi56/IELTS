@@ -1,10 +1,12 @@
 /* ==========================================================================
- * IELTS Mastery Studio v104.0 — Dream Desk & Matcha Studio
- *  - Cozy Aesthetic Study-Sim × IELTS Micro-Challenge for Women 20–25
- *  - 4 Aesthetic Studio Themes (Kyoto Matcha, Paris Morning, Seoul Minimal, Oxford Autumn)
- *  - 10 Collectible Animated SVG Desk Items + Toggle Placement
- *  - 30 Curated IELTS Micro-Challenges (Career & CV C1, Lifestyle & Self-Care, Travel)
- *  - Focus Room Live Backdrop Integration + 9:16 Story Card Export
+ * IELTS Mastery Studio v119.0 — Dream Desk Phương án C (Cozy Life-Sim + Thú cưng 2K)
+ *  - 6 Flagship 2K Room Themes (Kyoto Matcha, Paris Morning, Seoul Minimal,
+ *    Oxford Autumn, Tokyo Rainy Loft, Swiss Alpine Cabin)
+ *  - 12 High-Art Transparent RGBA WebP Desk Sprites + Free Drag & Drop Placement
+ *  - Interactive 2K Pet Companion (Mèo Matcha / Corgi Oxford) with 4 Mood States
+ *  - Streak-Growing Plant (3 High-Art Evolving Stages synced with live Streak)
+ *  - Day / Sunset / Night Lighting Cycle + v118.0 Weather Engine Auto-Sync
+ *  - Fullscreen Zen Study Wallpaper Mode + 2K Desktop (16:9) & Story (9:16) Export
  * ========================================================================== */
 (function () {
   'use strict';
@@ -25,7 +27,40 @@
       accent: '#15803d',
       windowTint: '#a7f3d0',
       artImg: './assets/art/desk/desk_matcha.webp',
-      fxMode: 'matcha'
+      fxMode: 'matcha',
+      weatherSync: 'sakura'
+    },
+    {
+      id: 'tokyo',
+      name: 'Tokyo Rainy Loft',
+      emoji: '🌙',
+      cost: 0,
+      skyTop: '#1e1b4b',
+      skyBot: '#312e81',
+      wall: '#1e293b',
+      desk: '#475569',
+      deskEdge: '#334155',
+      accent: '#38bdf8',
+      windowTint: '#818cf8',
+      artImg: './assets/art/desk/desk_tokyo_rain.webp',
+      fxMode: 'rain',
+      weatherSync: 'rain'
+    },
+    {
+      id: 'alpine',
+      name: 'Swiss Alpine Cabin',
+      emoji: '🏔️',
+      cost: 0,
+      skyTop: '#e0f2fe',
+      skyBot: '#fef3c7',
+      wall: '#f5ebe0',
+      desk: '#8d5b4c',
+      deskEdge: '#6c4235',
+      accent: '#0284c7',
+      windowTint: '#bae6fd',
+      artImg: './assets/art/desk/desk_alpine_cabin.webp',
+      fxMode: 'snow',
+      weatherSync: 'snow'
     },
     {
       id: 'paris',
@@ -40,7 +75,8 @@
       accent: '#be185d',
       windowTint: '#fbcfe8',
       artImg: './assets/art/desk/desk_sakura.webp',
-      fxMode: 'sakura'
+      fxMode: 'sakura',
+      weatherSync: 'sun'
     },
     {
       id: 'seoul',
@@ -55,7 +91,8 @@
       accent: '#0369a1',
       windowTint: '#bae6fd',
       artImg: './assets/art/desk/desk_midnight.webp',
-      fxMode: 'rain'
+      fxMode: 'rain',
+      weatherSync: 'aurora'
     },
     {
       id: 'oxford',
@@ -70,21 +107,42 @@
       accent: '#9f1239',
       windowTint: '#fdba74',
       artImg: './assets/art/desk/desk_oxford.webp',
-      fxMode: 'autumn_rain'
+      fxMode: 'autumn_rain',
+      weatherSync: 'autumn'
     }
   ];
 
   const DESK_ITEMS = [
-    { id: 'matcha', name: 'Matcha Đá Latte', emoji: '🍵', cost: 0, desc: 'Ly matcha kem béo chuẩn quán quen' },
-    { id: 'plant', name: 'Cây Monstera', emoji: '🪴', cost: 30, desc: 'Góc xanh dịu mắt khi ôn Reading' },
-    { id: 'planner', name: 'Sổ Planner & Bút', emoji: '📔', cost: 35, desc: 'Theo dõi lịch ôn Band 7.5+ mỗi ngày' },
-    { id: 'lamp', name: 'Đèn Gốm Ấm', emoji: '🛋️', cost: 40, desc: 'Ánh sáng vàng ấm cho buổi tối chill' },
-    { id: 'candle', name: 'Nến Trà Trắng', emoji: '🕯️', cost: 45, desc: 'Hương thơm thư giãn giảm áp lực thi' },
-    { id: 'frame', name: 'Khung Band 7.5+', emoji: '🖼️', cost: 50, desc: 'Bảng mục tiêu truyền động lực mỗi sáng' },
-    { id: 'bouquet', name: 'Hoa Tulip Pastel', emoji: '🌷', cost: 55, desc: 'Bình hoa tươi rạng rỡ trên bàn học' },
-    { id: 'cat', name: 'Mèo Mướp Ngủ', emoji: '🐱', cost: 60, desc: 'Bạn đồng hành cuộn tròn nghe Lo-fi' },
-    { id: 'vinyl', name: 'Máy Đĩa Than', emoji: '💿', cost: 70, desc: 'Quay đĩa nhạc tập trung cực sâu' },
-    { id: 'ticket', name: 'Hộ chiếu & Vé bay', emoji: '✈️', cost: 90, desc: 'Biểu tượng săn học bổng & du lịch tự túc' }
+    { id: 'matcha', name: 'Matcha Đá Latte', emoji: '🍵', cost: 0, img: './assets/art/desk/item_matcha.webp', x: 26, y: 74, size: 13, effect: 'steam', desc: 'Ly matcha kem béo chuẩn quán quen' },
+    { id: 'lamp', name: 'Đèn Gốm Ấm', emoji: '🛋️', cost: 0, img: './assets/art/desk/item_lamp.webp', x: 82, y: 58, size: 17, effect: 'glow', desc: 'Chạm để bật/tắt quầng sáng vàng ấm' },
+    { id: 'books', name: 'Chồng Sách IELTS', emoji: '📚', cost: 25, img: './assets/art/desk/item_books.webp', x: 16, y: 66, size: 16, effect: 'sparkle', desc: 'Bộ Cambridge & Từ vựng C1 kinh điển' },
+    { id: 'espresso', name: 'Espresso Crema', emoji: '☕', cost: 30, img: './assets/art/desk/item_espresso.webp', x: 38, y: 78, size: 12, effect: 'steam', desc: 'Tách cà phê nóng cho buổi luyện Reading' },
+    { id: 'planner', name: 'Sổ Planner & Bút', emoji: '📔', cost: 35, img: './assets/art/desk/item_notebook.webp', x: 52, y: 80, size: 16, effect: 'sparkle', desc: 'Theo dõi lịch ôn Band 7.5+ mỗi ngày' },
+    { id: 'clock', name: 'Đồng Hồ Cổ Điển', emoji: '🕰️', cost: 40, img: './assets/art/desk/item_clock.webp', x: 64, y: 62, size: 12, effect: 'pulse', desc: 'Nhắc nhịp Pomodoro 25 phút chuẩn xác' },
+    { id: 'candle', name: 'Nến Trà Trắng', emoji: '🕯️', cost: 45, img: './assets/art/desk/item_candle.webp', x: 70, y: 74, size: 11, effect: 'flicker', desc: 'Hương thơm thư giãn giảm áp lực thi' },
+    { id: 'vinyl', name: 'Máy Đĩa Than Lo-fi', emoji: '💿', cost: 50, img: './assets/art/desk/item_vinyl.webp', x: 24, y: 54, size: 16, effect: 'spin', desc: 'Chạm để xoay đĩa nhạc tập trung cực sâu' },
+    { id: 'headphones', name: 'Tai Nghe Focus', emoji: '🎧', cost: 55, img: './assets/art/desk/item_headphones.webp', x: 46, y: 66, size: 14, effect: 'pulse', desc: 'Tai nghe chống ồn luyện Listening 9.0' },
+    { id: 'snowglobe', name: 'Quả Cầu Tuyết', emoji: '🔮', cost: 65, img: './assets/art/desk/item_snowglobe.webp', x: 60, y: 70, size: 13, effect: 'sparkle', desc: 'Lắc nhẹ tuyết rơi lấp lánh trên bàn học' },
+    { id: 'galaxy', name: 'Đèn Cầu Thiên Hà', emoji: '🌌', cost: 80, img: './assets/art/desk/item_galaxy_lamp.webp', x: 76, y: 68, size: 14, effect: 'glow', desc: 'Ánh sao ngân hà dịu mắt cho buổi học đêm' },
+    { id: 'trophy', name: 'Cúp Band 8.5+', emoji: '🏆', cost: 90, img: './assets/art/desk/item_trophy.webp', x: 88, y: 72, size: 14, effect: 'sparkle', desc: 'Biểu tượng chinh phục Band điểm mơ ước' }
+  ];
+
+  const PET_COMPANIONS = [
+    { id: 'cat', name: 'Mèo Matcha', emoji: '🐱', img: './assets/art/desk/pet_matcha_cat.webp', x: 74, y: 80, quotes: ['Meow~ Tập trung 25 phút nữa nhé! 🍵', 'Prrr... Bạn học chăm quá đi mất ❤️', 'Band 7.5+ đang vẫy gọi bạn đó! ✨', 'Nghỉ uống nước một chút rồi chiến tiếp nha!'] },
+    { id: 'corgi', name: 'Corgi Oxford', emoji: '🐶', img: './assets/art/desk/pet_oxford_corgi.webp', x: 74, y: 80, quotes: ['Gâu gâu! Đọc kỹ từ khóa IELTS nhé! 📖', 'Corgi tin bạn sẽ vượt mục tiêu Band! 🏆', 'Cùng làm thêm 5 câu Matcha nào! ✨', 'Vẫy đuôi cổ vũ bạn nè! 🐾'] },
+    { id: 'none', name: 'Ẩn thú cưng', emoji: '🚫', img: '', x: 74, y: 80, quotes: [] }
+  ];
+
+  const STREAK_PLANT_STAGES = [
+    { stage: 1, minStreak: 0, name: 'Mầm Non Sương Sớm', emoji: '🌱', img: './assets/art/desk/plant_stage_1.webp', desc: 'Streak 0–2 ngày · Giữ chuỗi 3 ngày để nở lá Monstera!' },
+    { stage: 2, minStreak: 3, name: 'Monstera Xanh Mướt', emoji: '🪴', img: './assets/art/desk/plant_stage_2.webp', desc: 'Streak 3–6 ngày · Giữ chuỗi 7 ngày để nở Bonsai Anh Đào!' },
+    { stage: 3, minStreak: 7, name: 'Bonsai Anh Đào Phát Sáng', emoji: '🌸', img: './assets/art/desk/plant_stage_3.webp', desc: 'Streak 7+ ngày · Đỉnh cao kỷ luật IELTS!' }
+  ];
+
+  const LIGHTING_MODES = [
+    { id: 'day', label: '☀️ Sáng' },
+    { id: 'sunset', label: '🌇 Hoàng hôn' },
+    { id: 'night', label: '🌙 Đêm' }
   ];
 
   const CHALLENGES = [
@@ -457,23 +515,43 @@
 
   function loadState() {
     const def = {
-      coins: 45,
+      coins: 65,
       theme: 'kyoto',
-      unlockedThemes: ['kyoto'],
-      ownedItems: ['matcha'],
-      placedItems: ['matcha'],
+      unlockedThemes: ['kyoto', 'tokyo', 'alpine'],
+      ownedItems: ['matcha', 'lamp', 'books'],
+      placedItems: ['matcha', 'lamp', 'books'],
+      itemPositions: {},
+      pet: 'cat',
+      petPos: { x: 74, y: 80 },
+      plantVisible: true,
+      plantPreviewStage: 0, // 0 = auto from streak, 1..3 = manual preview
+      plantPos: { x: 14, y: 74 },
+      lighting: 'day',
+      lampOn: true,
+      vinylOn: false,
       focusBackdrop: true,
-      roundsCompleted: 0
+      roundsCompleted: 0,
+      lastPetBonusAt: 0
     };
     try {
       if (typeof localStorage === 'undefined') return def;
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return def;
       const parsed = JSON.parse(raw);
+      const unlocked = Array.isArray(parsed.unlockedThemes) && parsed.unlockedThemes.length
+        ? Array.from(new Set(parsed.unlockedThemes.concat(['kyoto', 'tokyo', 'alpine'])))
+        : ['kyoto', 'tokyo', 'alpine'];
+      const owned = Array.isArray(parsed.ownedItems) && parsed.ownedItems.length
+        ? Array.from(new Set(parsed.ownedItems.concat(['matcha', 'lamp'])))
+        : ['matcha', 'lamp', 'books'];
+      const placed = Array.isArray(parsed.placedItems)
+        ? parsed.placedItems.filter(id => DESK_ITEMS.some(x => x.id === id))
+        : ['matcha', 'lamp', 'books'];
       return Object.assign({}, def, parsed, {
-        unlockedThemes: Array.isArray(parsed.unlockedThemes) && parsed.unlockedThemes.length ? parsed.unlockedThemes : ['kyoto'],
-        ownedItems: Array.isArray(parsed.ownedItems) && parsed.ownedItems.length ? parsed.ownedItems : ['matcha'],
-        placedItems: Array.isArray(parsed.placedItems) ? parsed.placedItems : ['matcha']
+        unlockedThemes: unlocked,
+        ownedItems: owned,
+        placedItems: placed,
+        itemPositions: (parsed.itemPositions && typeof parsed.itemPositions === 'object') ? parsed.itemPositions : {}
       });
     } catch (_) {
       return def;
@@ -504,6 +582,35 @@
 
   function getThemeObj(id) {
     return STUDIO_THEMES.find(t => t.id === id) || STUDIO_THEMES[0];
+  }
+
+  function getPetObj(id) {
+    return PET_COMPANIONS.find(p => p.id === id) || PET_COMPANIONS[0];
+  }
+
+  function getLiveStreak() {
+    try {
+      if (window.appState && typeof window.appState.streak === 'number') return window.appState.streak;
+    } catch (_) {}
+    return 1;
+  }
+
+  function getStreakPlantObj(st) {
+    if (st && st.plantPreviewStage >= 1 && st.plantPreviewStage <= 3) {
+      return STREAK_PLANT_STAGES[st.plantPreviewStage - 1];
+    }
+    const streak = getLiveStreak();
+    if (streak >= 7) return STREAK_PLANT_STAGES[2];
+    if (streak >= 3) return STREAK_PLANT_STAGES[1];
+    return STREAK_PLANT_STAGES[0];
+  }
+
+  function getItemPos(st, item) {
+    const custom = st && st.itemPositions && st.itemPositions[item.id];
+    if (custom && typeof custom.x === 'number' && typeof custom.y === 'number') {
+      return { x: custom.x, y: custom.y };
+    }
+    return { x: item.x, y: item.y };
   }
 
   function renderDeskSvg(state, compact) {
@@ -668,15 +775,17 @@
 
   const DESK_PROP_REACTIONS = {
     matcha: '🍵 Hương matcha ấm dịu lan tỏa — +10% năng lượng tập trung!',
-    plant: '🪴 Lá Monstera rung nhẹ trong nắng sớm thật thư thái.',
+    lamp: '🛋️ Đã bật/tắt ánh đèn gốm vàng ấm trên bàn học!',
+    books: '📚 Chồng sách Cambridge IELTS sẵn sàng cho buổi luyện đề!',
+    espresso: '☕ Hương Espresso Crema đậm đà đánh thức sự tỉnh táo!',
     planner: '📔 Sổ Planner đã đánh dấu mục tiêu Band 7.5+ hôm nay!',
-    lamp: '🛋️ Ánh đèn gốm vàng ấm bật sáng góc học tập.',
-    candle: '🕯️ Nến Trà Trắng tỏa hương nhẹ giúp đầu óc tỉnh táo.',
-    frame: '🖼️ Khung Band 7.5+ nhắc bạn giữ vững phong độ mỗi ngày!',
-    bouquet: '🌷 Cánh hoa Tulip khẽ đung đưa bên cửa sổ.',
-    cat: '🐱 Mèo Mướp kêu "prrr..." cực chill khi bạn chạm vào!',
-    vinyl: '💿 Đĩa than quay đều — không gian chuẩn Lo-fi Study!',
-    ticket: '✈️ Hộ chiếu & vé bay sẵn sàng cho ước mơ du học!'
+    clock: '🕰️ Đồng hồ cổ điển tích tắc đều nhịp — tập trung tuyệt đối!',
+    candle: '🕯️ Nến Trà Trắng tỏa hương dịu nhẹ giúp đầu óc thư thái.',
+    vinyl: '💿 Đĩa than Lo-fi quay đều — không gian học tập chuẩn chill!',
+    headphones: '🎧 Tai nghe Focus chống ồn — sẵn sàng luyện Listening 9.0!',
+    snowglobe: '🔮 Quả cầu tuyết lấp lánh rơi nhẹ đầy cảm hứng!',
+    galaxy: '🌌 Đèn cầu Thiên Hà chiếu ánh sao dịu mắt!',
+    trophy: '🏆 Cúp Band 8.5+ tỏa sáng nhắc nhở mục tiêu phía trước!'
   };
 
   function getDeskArtPath(themeId) {
@@ -684,43 +793,93 @@
     return (th && th.artImg) || './assets/art/desk/desk_matcha.webp';
   }
 
-  function renderDeskHighArtHtml(st, isMini) {
+  function renderDeskHighArtHtml(state, isMini, opts) {
+    const st = state || loadState();
     const th = getThemeObj(st.theme);
+    const options = opts || {};
+    const lighting = st.lighting || 'day';
+    const petObj = getPetObj(st.pet);
+    const plantObj = getStreakPlantObj(st);
+    const petPos = st.petPos || { x: 74, y: 80 };
+    const plantPos = st.plantPos || { x: 14, y: 74 };
+
     const placedObjs = (st.placedItems || []).map(id => DESK_ITEMS.find(x => x.id === id)).filter(Boolean);
-    const propsHtml = isMini ? '' : (
-      '<div class="v114-desk-props-bar">' +
-        placedObjs.map(it =>
-          `<button type="button" class="v114-desk-prop-chip" data-prop-tap="${it.id}" title="${escapeHtml(it.name)}">` +
-            `<span class="v114-prop-emo">${it.emoji}</span><span class="v114-prop-lbl">${escapeHtml(it.name)}</span>` +
-          '</button>'
-        ).join('') +
+    const lampItem = placedObjs.find(x => x.id === 'lamp' || x.id === 'galaxy');
+    const lampPos = lampItem ? getItemPos(st, lampItem) : { x: 82, y: 58 };
+    const hasLampGlow = Boolean(st.lampOn && (placedObjs.some(x => x.id === 'lamp' || x.id === 'candle' || x.id === 'galaxy')));
+
+    const spritesHtml = isMini ? '' : (
+      '<div class="v119-sprites-layer">' +
+        placedObjs.map(it => {
+          const pos = getItemPos(st, it);
+          const litCls = (st.lampOn && (it.id === 'lamp' || it.id === 'candle' || it.id === 'galaxy')) ? ' is-lit' : '';
+          const spinCls = (st.vinylOn && it.id === 'vinyl') ? ' is-spinning' : '';
+          return (
+            `<div class="v119-desk-sprite${litCls}${spinCls}" data-sprite-kind="item" data-sprite-id="${it.id}" ` +
+              `style="left:${pos.x}%;top:${pos.y}%;--sp-size:${it.size || 14}%;" title="${escapeHtml(it.name)} (Kéo để di chuyển · Chạm để tương tác)">` +
+              `<img src="${it.img}" alt="${escapeHtml(it.name)}" draggable="false" />` +
+              `<span class="v119-sprite-tag">${it.emoji} ${escapeHtml(it.name)}</span>` +
+            '</div>'
+          );
+        }).join('') +
+        (st.plantVisible !== false ? (
+          `<div class="v119-desk-sprite v119-plant-sprite" data-sprite-kind="plant" data-sprite-id="streak_plant" data-stage="${plantObj.stage}" ` +
+            `style="left:${plantPos.x}%;top:${plantPos.y}%;" title="${escapeHtml(plantObj.name)} — ${escapeHtml(plantObj.desc)}">` +
+            `<img src="${plantObj.img}" alt="${escapeHtml(plantObj.name)}" draggable="false" />` +
+            `<span class="v119-sprite-tag">${plantObj.emoji} Cấp ${plantObj.stage}: ${escapeHtml(plantObj.name)}</span>` +
+          '</div>'
+        ) : '') +
+        (petObj && petObj.id !== 'none' ? (
+          `<div class="v119-desk-sprite v119-pet-sprite" data-sprite-kind="pet" data-sprite-id="${petObj.id}" data-mood="${options.petMood || 'idle'}" ` +
+            `style="left:${petPos.x}%;top:${petPos.y}%;" title="${escapeHtml(petObj.name)} (Chạm để vuốt ve · Kéo để đặt lại)">` +
+            `<img src="${petObj.img}" alt="${escapeHtml(petObj.name)}" draggable="false" />` +
+            `<span class="v119-sprite-tag">${petObj.emoji} ${escapeHtml(petObj.name)}</span>` +
+          '</div>'
+        ) : '') +
       '</div>'
     );
+
+    const topBarHtml = isMini ? `<div class="v114-desk-art-badge">${th.emoji} ${escapeHtml(th.name)} · 2K</div>` : (
+      '<div class="v119-stage-top-bar">' +
+        `<div class="v114-desk-art-badge" style="position:static;">${th.emoji} ${escapeHtml(th.name)} · 2K</div>` +
+        '<div class="v119-stage-pill-group" role="group" aria-label="Ánh sáng phòng">' +
+          LIGHTING_MODES.map(lm =>
+            `<button type="button" class="v119-mini-pill${lighting === lm.id ? ' is-active' : ''}" data-dd-light="${lm.id}">${lm.label}</button>`
+          ).join('') +
+        '</div>' +
+      '</div>' +
+      '<div class="v119-drag-hint">✋ Kéo thả đồ vật / thú cưng tự do · Chạm để tương tác</div>'
+    );
+
     return (
-      `<div class="v114-desk-art-stage ${isMini ? 'is-mini' : ''}" data-fx-mode="${th.fxMode || 'matcha'}">` +
+      `<div class="v114-desk-art-stage v119-desk-stage ${isMini ? 'is-mini' : ''} ${hasLampGlow ? 'has-lamp-on' : ''}" ` +
+        `data-fx-mode="${th.fxMode || 'matcha'}" data-lighting="${lighting}" ` +
+        `style="--lamp-x:${lampPos.x}%;--lamp-y:${lampPos.y}%;">` +
         `<img class="v114-desk-art-bg" src="${th.artImg || './assets/art/desk/desk_matcha.webp'}" alt="${escapeHtml(th.name)}" loading="eager" decoding="async" />` +
+        '<div class="v119-lighting-wash" aria-hidden="true"></div>' +
+        '<div class="v119-lamp-cone" aria-hidden="true"></div>' +
         '<canvas class="v114-living-canvas" aria-hidden="true"></canvas>' +
         '<div class="v114-desk-art-vignette" aria-hidden="true"></div>' +
-        `<div class="v114-desk-art-badge">${th.emoji} ${escapeHtml(th.name)} · 2K Studio</div>` +
-        propsHtml +
+        spritesHtml +
+        topBarHtml +
       '</div>'
     );
   }
 
-  function attachLivingDeskFx(stageEl, fxMode) {
+  function attachLivingDeskFx(stageEl, fxMode, onStateChange) {
     if (!stageEl || typeof window === 'undefined') return () => {};
     const canvas = stageEl.querySelector('.v114-living-canvas');
     let alive = true;
     let rafId = null;
 
-    // Subtle pointer/touch parallax on 2K backdrop
+    // 1. Subtle pointer/touch parallax on 2K backdrop
     const applyTilt = (cx, cy) => {
       const r = stageEl.getBoundingClientRect();
       if (!r.width || !r.height) return;
       const nx = Math.max(-0.5, Math.min(0.5, (cx - r.left) / r.width - 0.5));
       const ny = Math.max(-0.5, Math.min(0.5, (cy - r.top) / r.height - 0.5));
-      stageEl.style.setProperty('--dpx', (nx * 12).toFixed(1) + 'px');
-      stageEl.style.setProperty('--dpy', (ny * 8).toFixed(1) + 'px');
+      stageEl.style.setProperty('--dpx', (nx * 14).toFixed(1) + 'px');
+      stageEl.style.setProperty('--dpy', (ny * 9).toFixed(1) + 'px');
     };
     const onPtr = (e) => applyTilt(e.clientX, e.clientY);
     const onTch = (e) => { const t = e.touches && e.touches[0]; if (t) applyTilt(t.clientX, t.clientY); };
@@ -730,26 +889,141 @@
     stageEl.addEventListener('touchmove', onTch, { passive: true });
     stageEl.addEventListener('touchend', onReset, { passive: true });
 
+    // 2. Pointer Drag & Drop + Interactive Click on Sprites (Items, Pet, Plant)
+    let activeDrag = null;
+    const onSpriteDown = (e) => {
+      const sp = e.target && e.target.closest ? e.target.closest('.v119-desk-sprite') : null;
+      if (!sp || !stageEl.contains(sp)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const rect = stageEl.getBoundingClientRect();
+      activeDrag = {
+        el: sp,
+        kind: sp.getAttribute('data-sprite-kind'),
+        id: sp.getAttribute('data-sprite-id'),
+        startX: e.clientX,
+        startY: e.clientY,
+        moved: false,
+        rect
+      };
+      sp.classList.add('is-dragging');
+      try { if (sp.setPointerCapture) sp.setPointerCapture(e.pointerId); } catch (_) {}
+    };
+
+    const onSpriteMove = (e) => {
+      if (!activeDrag) return;
+      const dx = e.clientX - activeDrag.startX;
+      const dy = e.clientY - activeDrag.startY;
+      if (Math.hypot(dx, dy) > 5) activeDrag.moved = true;
+      if (!activeDrag.moved) return;
+      const r = activeDrag.rect;
+      const pctX = Math.max(6, Math.min(94, ((e.clientX - r.left) / r.width) * 100));
+      const pctY = Math.max(24, Math.min(90, ((e.clientY - r.top) / r.height) * 100));
+      activeDrag.el.style.left = pctX.toFixed(1) + '%';
+      activeDrag.el.style.top = pctY.toFixed(1) + '%';
+      activeDrag.lastX = Number(pctX.toFixed(1));
+      activeDrag.lastY = Number(pctY.toFixed(1));
+      if (activeDrag.id === 'lamp' || activeDrag.id === 'galaxy') {
+        stageEl.style.setProperty('--lamp-x', activeDrag.lastX + '%');
+        stageEl.style.setProperty('--lamp-y', activeDrag.lastY + '%');
+      }
+    };
+
+    const showPetBubble = (petEl, text) => {
+      const old = petEl.querySelector('.v119-pet-bubble');
+      if (old) old.remove();
+      const b = document.createElement('div');
+      b.className = 'v119-pet-bubble';
+      b.textContent = text;
+      petEl.appendChild(b);
+      setTimeout(() => { if (b.isConnected) b.remove(); }, 2800);
+    };
+
+    const onSpriteUp = () => {
+      if (!activeDrag) return;
+      const d = activeDrag;
+      activeDrag = null;
+      d.el.classList.remove('is-dragging');
+      const st = loadState();
+
+      if (d.moved && typeof d.lastX === 'number' && typeof d.lastY === 'number') {
+        if (d.kind === 'item') {
+          st.itemPositions = st.itemPositions || {};
+          st.itemPositions[d.id] = { x: d.lastX, y: d.lastY };
+        } else if (d.kind === 'pet') {
+          st.petPos = { x: d.lastX, y: d.lastY };
+        } else if (d.kind === 'plant') {
+          st.plantPos = { x: d.lastX, y: d.lastY };
+        }
+        saveState(st);
+        return;
+      }
+
+      // Short tap -> Interactive micro-reaction!
+      d.el.classList.remove('is-pop');
+      void d.el.offsetWidth;
+      d.el.classList.add('is-pop');
+
+      if (d.kind === 'pet') {
+        const pet = getPetObj(d.id);
+        d.el.setAttribute('data-mood', 'happy');
+        const q = pet.quotes[Math.floor(Math.random() * pet.quotes.length)] || '❤️';
+        showPetBubble(d.el, q);
+        const now = Date.now();
+        if (!st.lastPetBonusAt || (now - st.lastPetBonusAt) > 120000) {
+          st.coins = (st.coins || 0) + 2;
+          st.lastPetBonusAt = now;
+          saveState(st);
+          safeToast(`${pet.emoji} ${pet.name} vui lắm! (+2 Matcha Coins)`, 'success');
+          if (typeof onStateChange === 'function') onStateChange('coins');
+        }
+        setTimeout(() => { if (d.el.isConnected) d.el.setAttribute('data-mood', 'idle'); }, 1500);
+      } else if (d.kind === 'plant') {
+        const plant = getStreakPlantObj(st);
+        const streak = getLiveStreak();
+        safeToast(`${plant.emoji} ${plant.name} (Streak hiện tại: ${streak} ngày) — ${plant.desc}`, 'info');
+      } else if (d.kind === 'item') {
+        if (d.id === 'lamp' || d.id === 'galaxy' || d.id === 'candle') {
+          st.lampOn = !st.lampOn;
+          saveState(st);
+          stageEl.classList.toggle('has-lamp-on', st.lampOn);
+          stageEl.querySelectorAll('[data-sprite-id="lamp"], [data-sprite-id="galaxy"], [data-sprite-id="candle"]').forEach(el => {
+            el.classList.toggle('is-lit', st.lampOn);
+          });
+        } else if (d.id === 'vinyl') {
+          st.vinylOn = !st.vinylOn;
+          saveState(st);
+          d.el.classList.toggle('is-spinning', st.vinylOn);
+        }
+        safeToast(DESK_PROP_REACTIONS[d.id] || '✨ Góc học tập thêm sống động!', 'info');
+      }
+    };
+
+    stageEl.addEventListener('pointerdown', onSpriteDown);
+    window.addEventListener('pointermove', onSpriteMove);
+    window.addEventListener('pointerup', onSpriteUp);
+
+    // 3. Ambient Particle Canvas (rain, snow, sakura, matcha dust)
     if (canvas && canvas.getContext) {
       const ctx = canvas.getContext('2d');
       const resize = () => {
         const r = stageEl.getBoundingClientRect();
         const w = Math.max(240, Math.round(r.width || 560));
-        const h = Math.max(135, Math.round(r.height || 260));
+        const h = Math.max(135, Math.round(r.height || 315));
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       };
       resize();
       const mode = fxMode || stageEl.getAttribute('data-fx-mode') || 'matcha';
-      const count = (mode === 'rain' || mode === 'autumn_rain') ? 46 : (mode === 'sakura' ? 24 : 26);
+      const count = (mode === 'rain' || mode === 'autumn_rain') ? 54 : (mode === 'snow' ? 42 : (mode === 'sakura' ? 24 : 26));
       const parts = Array.from({ length: count }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        vx: mode === 'sakura' ? (0.4 + Math.random() * 0.7) : (mode.includes('rain') ? -0.9 : (Math.random() - 0.5) * 0.35),
-        vy: mode.includes('rain') ? (5.5 + Math.random() * 4.5) : (mode === 'sakura' ? (0.6 + Math.random() * 0.8) : (-0.25 - Math.random() * 0.4)),
-        r: mode === 'sakura' ? (3 + Math.random() * 3.5) : (1.2 + Math.random() * 2.2),
-        a: 0.28 + Math.random() * 0.5,
+        vx: mode === 'sakura' ? (0.4 + Math.random() * 0.7) : (mode === 'snow' ? ((Math.random() - 0.5) * 0.6) : (mode.includes('rain') ? -1.1 : (Math.random() - 0.5) * 0.35)),
+        vy: mode.includes('rain') ? (6.2 + Math.random() * 4.8) : (mode === 'snow' ? (0.7 + Math.random() * 1.1) : (mode === 'sakura' ? (0.6 + Math.random() * 0.8) : (-0.25 - Math.random() * 0.4))),
+        r: mode === 'sakura' ? (3 + Math.random() * 3.5) : (mode === 'snow' ? (1.6 + Math.random() * 2.8) : (1.2 + Math.random() * 2.2)),
+        a: 0.32 + Math.random() * 0.52,
         rot: Math.random() * Math.PI * 2,
-        len: 12 + Math.random() * 14
+        len: 13 + Math.random() * 15
       }));
       let f = 0;
       const tick = () => {
@@ -765,18 +1039,23 @@
           p.rot += 0.025;
           if (p.y > h + 14) { p.y = -12; p.x = Math.random() * w; }
           if (p.y < -14) { p.y = h + 10; p.x = Math.random() * w; }
-          if (p.x > w + 14) p.x = -10;
-          if (p.x < -14) p.x = w + 10;
+          if (p.x > w + 14) { p.x = -10; }
+          if (p.x < -14) { p.x = w + 10; }
 
           ctx.save();
           ctx.globalAlpha = p.a;
           if (mode === 'rain' || mode === 'autumn_rain') {
-            ctx.strokeStyle = mode === 'autumn_rain' ? 'rgba(253, 224, 171, 0.55)' : 'rgba(186, 230, 253, 0.58)';
-            ctx.lineWidth = 1.25;
+            ctx.strokeStyle = mode === 'autumn_rain' ? 'rgba(253, 224, 171, 0.58)' : 'rgba(186, 230, 253, 0.62)';
+            ctx.lineWidth = 1.3;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p.x + p.vx * 2.2, p.y + p.len);
             ctx.stroke();
+          } else if (mode === 'snow') {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
           } else if (mode === 'sakura') {
             ctx.translate(p.x, p.y);
             ctx.rotate(p.rot);
@@ -804,14 +1083,231 @@
       stageEl.removeEventListener('pointerleave', onReset);
       stageEl.removeEventListener('touchmove', onTch);
       stageEl.removeEventListener('touchend', onReset);
+      stageEl.removeEventListener('pointerdown', onSpriteDown);
+      window.removeEventListener('pointermove', onSpriteMove);
+      window.removeEventListener('pointerup', onSpriteUp);
     };
+  }
+
+  function loadImgAsync(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  async function exportDeskWallpaper(aspect) {
+    if (typeof document === 'undefined') return;
+    const isStory = aspect === '9:16';
+    const W = isStory ? 1080 : 1920;
+    const H = isStory ? 1920 : 1080;
+    const st = loadState();
+    const th = getThemeObj(st.theme);
+    const petObj = getPetObj(st.pet);
+    const plantObj = getStreakPlantObj(st);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    safeToast(`📸 Đang kết xuất ảnh ${isStory ? 'Story 9:16' : 'Wallpaper 2K (1920×1080)'}...`, 'info');
+    const bgImg = await loadImgAsync(th.artImg);
+    if (bgImg) {
+      const scale = Math.max(W / bgImg.width, H / bgImg.height);
+      const dw = bgImg.width * scale;
+      const dh = bgImg.height * scale;
+      ctx.save();
+      if (st.lighting === 'sunset') ctx.filter = 'brightness(0.95) saturate(1.22) sepia(0.2)';
+      else if (st.lighting === 'night') ctx.filter = 'brightness(0.58) contrast(1.12)';
+      ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // Draw placed sprites + plant + pet at their exact positions
+    const drawList = [];
+    (st.placedItems || []).forEach(id => {
+      const it = DESK_ITEMS.find(x => x.id === id);
+      if (it) {
+        const p = getItemPos(st, it);
+        drawList.push({ src: it.img, x: p.x, y: p.y, frac: (it.size || 14) / 100 });
+      }
+    });
+    if (st.plantVisible !== false) {
+      const pp = st.plantPos || { x: 14, y: 74 };
+      drawList.push({ src: plantObj.img, x: pp.x, y: pp.y, frac: 0.17 });
+    }
+    if (petObj && petObj.id !== 'none') {
+      const cp = st.petPos || { x: 74, y: 80 };
+      drawList.push({ src: petObj.img, x: cp.x, y: cp.y, frac: 0.19 });
+    }
+
+    for (const entry of drawList) {
+      const im = await loadImgAsync(entry.src);
+      if (!im) continue;
+      const targetW = Math.round((isStory ? W * 1.15 : W) * entry.frac);
+      const targetH = Math.round((im.height / im.width) * targetW);
+      const cx = (entry.x / 100) * W;
+      const cy = (entry.y / 100) * H;
+      ctx.save();
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.45)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 12;
+      ctx.drawImage(im, cx - targetW / 2, cy - targetH / 2, targetW, targetH);
+      ctx.restore();
+    }
+
+    // Watermark badge
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.62)';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(42, H - 96, 480, 56, 28);
+    else ctx.rect(42, H - 96, 480, 56);
+    ctx.fill();
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`IELTS Mastery Studio · ${th.name} 2K`, 68, H - 60);
+    ctx.restore();
+
+    try {
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ielts-dream-desk-${th.id}-${isStory ? 'story-9x16' : 'wallpaper-2k'}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      safeToast(`✅ Đã tải xuống ${isStory ? 'Story 9:16' : 'Wallpaper 2K'}!`, 'success');
+    } catch (_) {
+      safeToast('Không thể xuất ảnh trên trình duyệt này.', 'warning');
+    }
+  }
+
+  function openZenWallpaperMode() {
+    if (typeof document === 'undefined') return;
+    const existing = document.getElementById('v119ZenOverlay');
+    if (existing) existing.remove();
+
+    let secondsLeft = 25 * 60;
+    let running = false;
+    let timerId = null;
+    let detachZenFx = null;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'v119ZenOverlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-label', 'Dream Desk Fullscreen Zen Mode');
+
+    const formatClock = (s) => {
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    };
+
+    const cleanup = () => {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      if (typeof detachZenFx === 'function') { try { detachZenFx(); } catch (_) {} detachZenFx = null; }
+      document.removeEventListener('keydown', onEsc);
+      overlay.remove();
+    };
+    const onEsc = (e) => { if (e.key === 'Escape') cleanup(); };
+    document.addEventListener('keydown', onEsc);
+
+    const renderZen = () => {
+      if (typeof detachZenFx === 'function') { try { detachZenFx(); } catch (_) {} detachZenFx = null; }
+      const st = loadState();
+      const th = getThemeObj(st.theme);
+      overlay.innerHTML =
+        renderDeskHighArtHtml(st, false, { petMood: running ? 'study' : 'idle' }) +
+        '<div class="v119-zen-hud-bottom">' +
+          `<span class="v119-zen-timer" id="v119ZenClock">${formatClock(secondsLeft)}</span>` +
+          `<button type="button" class="v119-zen-btn is-primary" id="v119ZenToggleBtn">${running ? '⏸ Tạm dừng' : '▶ Bắt đầu Pomodoro'}</button>` +
+          '<button type="button" class="v119-zen-btn" id="v119ZenResetBtn">↺ 25:00</button>' +
+          '<button type="button" class="v119-zen-btn" id="v119ZenWeatherBtn">✨ Thời tiết 2K</button>' +
+          '<button type="button" class="v119-zen-btn" id="v119ZenExport2kBtn">📸 Wallpaper 2K</button>' +
+          '<button type="button" class="v119-zen-btn is-danger" id="v119ZenCloseBtn">✕ Thoát Zen</button>' +
+        '</div>';
+
+      const stage = overlay.querySelector('.v119-desk-stage');
+      if (stage) detachZenFx = attachLivingDeskFx(stage, th.fxMode);
+
+      overlay.querySelectorAll('[data-dd-light]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cur = loadState();
+          cur.lighting = btn.getAttribute('data-dd-light') || 'day';
+          saveState(cur);
+          renderZen();
+        });
+      });
+
+      const toggleBtn = overlay.querySelector('#v119ZenToggleBtn');
+      const clockEl = overlay.querySelector('#v119ZenClock');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          running = !running;
+          if (running) {
+            toggleBtn.textContent = '⏸ Tạm dừng';
+            const petEl = overlay.querySelector('.v119-pet-sprite');
+            if (petEl) petEl.setAttribute('data-mood', 'study');
+            timerId = setInterval(() => {
+              secondsLeft = Math.max(0, secondsLeft - 1);
+              if (clockEl) clockEl.textContent = formatClock(secondsLeft);
+              if (secondsLeft === 0) {
+                clearInterval(timerId); timerId = null; running = false;
+                const cur = loadState();
+                cur.coins = (cur.coins || 0) + 30;
+                saveState(cur);
+                safeToast('🎉 Hoàn thành 25 phút Zen Pomodoro! (+30 Matcha Coins)', 'success');
+                renderZen();
+              }
+            }, 1000);
+          } else {
+            if (timerId) { clearInterval(timerId); timerId = null; }
+            toggleBtn.textContent = '▶ Tiếp tục';
+            const petEl = overlay.querySelector('.v119-pet-sprite');
+            if (petEl) petEl.setAttribute('data-mood', 'idle');
+          }
+        });
+      }
+      const resetBtn = overlay.querySelector('#v119ZenResetBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          if (timerId) { clearInterval(timerId); timerId = null; }
+          running = false;
+          secondsLeft = 25 * 60;
+          renderZen();
+        });
+      }
+      const weatherBtn = overlay.querySelector('#v119ZenWeatherBtn');
+      if (weatherBtn) {
+        weatherBtn.addEventListener('click', () => {
+          if (window.IeltsAtmosphereV118 && typeof window.IeltsAtmosphereV118.openPicker === 'function') {
+            window.IeltsAtmosphereV118.openPicker();
+          }
+        });
+      }
+      const expBtn = overlay.querySelector('#v119ZenExport2kBtn');
+      if (expBtn) expBtn.addEventListener('click', () => exportDeskWallpaper('16:9'));
+      const closeBtn = overlay.querySelector('#v119ZenCloseBtn');
+      if (closeBtn) closeBtn.addEventListener('click', cleanup);
+    };
+
+    document.body.appendChild(overlay);
+    renderZen();
   }
 
   function openDreamDeskModal() {
     if (typeof document === 'undefined') return;
     if (!window.IeltsGenZEngagementV95 || typeof window.IeltsGenZEngagementV95.openModal !== 'function') return;
 
-    let activeTab = 'studio'; // 'studio' | 'play' | 'shop'
+    let activeTab = 'studio'; // 'studio' | 'play'
     let playTrack = 'all';
     let deck = [];
     let qIdx = 0;
@@ -830,16 +1326,41 @@
     function render(body) {
       const st = loadState();
       const th = getThemeObj(st.theme);
+      const plantObj = getStreakPlantObj(st);
 
       let tabContent = '';
       if (activeTab === 'studio') {
         tabContent =
           `<div class="v104-desk-stage v114-desk-stage-hd">${renderDeskHighArtHtml(st, false)}</div>` +
-          '<div class="v104-studio-bar">' +
-            `<button type="button" id="v104StartMatchaPlay" class="v95-btn-primary">🍵 Chơi 5 câu kiếm Matcha Coins (tới +100)</button>` +
-            `<button type="button" id="v104ToggleFocusBg" class="v95-pill-btn ${st.focusBackdrop ? 'v96-pill-active' : ''}">${st.focusBackdrop ? '✅ Đang làm nền Focus Room' : '🎧 Đặt làm nền Focus Room'}</button>` +
+          '<div class="v119-studio-actions-row">' +
+            '<button type="button" id="v119OpenZenBtn" class="v95-btn-primary">🖥️ Fullscreen Zen Mode</button>' +
+            '<button type="button" id="v104StartMatchaPlay" class="v95-pill-btn">🍵 Chơi 5 câu (+Coins)</button>' +
+            '<button type="button" id="v119SyncWeatherBtn" class="v95-pill-btn">✨ Đồng bộ Thời tiết 2K</button>' +
+            '<button type="button" id="v119Export2kBtn" class="v95-pill-btn">📸 Wallpaper 2K</button>' +
+            '<button type="button" id="v119ExportStoryBtn" class="v95-pill-btn">📱 Story 9:16</button>' +
+            '<button type="button" id="v119ResetPosBtn" class="v95-pill-btn">↺ Đặt lại vị trí</button>' +
+            `<button type="button" id="v104ToggleFocusBg" class="v95-pill-btn ${st.focusBackdrop ? 'v96-pill-active' : ''}">${st.focusBackdrop ? '✅ Nền Focus Room' : '🎧 Đặt làm nền Focus'}</button>` +
           '</div>' +
-          '<div class="v104-studio-sec-title">🎨 Phong cách Studio</div>' +
+          '<div class="v119-companion-row">' +
+            '<div class="v119-companion-card">' +
+              '<div class="v119-companion-title"><span>🐾 Thú cưng đồng hành 2K</span><small style="opacity:0.75;">Chạm để vuốt ve</small></div>' +
+              '<div class="v119-chip-row">' +
+                PET_COMPANIONS.map(p =>
+                  `<button type="button" class="v95-pill-btn ${st.pet === p.id ? 'v96-pill-active' : ''}" data-dd-pet="${p.id}">${p.emoji} ${escapeHtml(p.name)}</button>`
+                ).join('') +
+              '</div>' +
+            '</div>' +
+            '<div class="v119-companion-card">' +
+              `<div class="v119-companion-title"><span>${plantObj.emoji} Cây Streak: ${escapeHtml(plantObj.name)}</span><small style="opacity:0.75;">Streak ${getLiveStreak()}d</small></div>` +
+              '<div class="v119-chip-row">' +
+                `<button type="button" class="v95-pill-btn ${!st.plantPreviewStage ? 'v96-pill-active' : ''}" data-dd-plant-stage="0">⚡ Auto</button>` +
+                STREAK_PLANT_STAGES.map(ps =>
+                  `<button type="button" class="v95-pill-btn ${st.plantPreviewStage === ps.stage ? 'v96-pill-active' : ''}" data-dd-plant-stage="${ps.stage}">${ps.emoji} Cấp ${ps.stage}</button>`
+                ).join('') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="v104-studio-sec-title">🎨 6 Phòng Học 2K Flagship</div>' +
           '<div class="v104-theme-chips">' +
             STUDIO_THEMES.map(t => {
               const owned = st.unlockedThemes.includes(t.id);
@@ -847,14 +1368,14 @@
               return `<button type="button" class="v95-pill-btn ${act ? 'v96-pill-active' : ''}" data-dd-theme="${t.id}">${t.emoji} ${t.name}${owned ? '' : ' · 🪙' + t.cost}</button>`;
             }).join('') +
           '</div>' +
-          '<div class="v104-studio-sec-title">🪴 Đồ trang trí của bạn (Chạm để đặt / cất)</div>' +
+          '<div class="v104-studio-sec-title">🪴 12 Đồ Decor High-Art (Chạm để đặt / cất · Kéo tự do trên bàn)</div>' +
           '<div class="v104-item-grid">' +
             DESK_ITEMS.map(it => {
               const owned = st.ownedItems.includes(it.id);
               const placed = st.placedItems.includes(it.id);
               return (
                 `<button type="button" class="v104-item-card ${owned ? (placed ? 'is-placed' : 'is-owned') : 'is-locked'}" data-dd-item="${it.id}">` +
-                  `<span class="v104-item-emo">${it.emoji}</span>` +
+                  `<img class="v119-item-thumb" src="${it.img}" alt="${escapeHtml(it.name)}" loading="lazy" />` +
                   `<span class="v104-item-info"><strong>${escapeHtml(it.name)}</strong><small>${owned ? (placed ? 'Đang bày trên bàn' : 'Đã mua · Chạm để bày') : '🪙 ' + it.cost + ' Coins'}</small></span>` +
                 '</button>'
               );
@@ -904,22 +1425,81 @@
             `<button type="button" class="v95-pill-btn ${activeTab === 'studio' ? 'v96-pill-active' : ''}" data-dd-tab="studio">🪴 Góc bàn (${st.placedItems.length}/${DESK_ITEMS.length})</button>` +
             `<button type="button" class="v95-pill-btn ${activeTab === 'play' ? 'v96-pill-active' : ''}" data-dd-tab="play">🍵 Thử thách 5 câu</button>` +
           '</div>' +
-          `<div class="v104-coin-pill">🪙 <strong>${st.coins}</strong> Matcha Coins</div>` +
+          `<div class="v104-coin-pill">🪙 <strong id="v119CoinVal">${st.coins}</strong> Matcha Coins</div>` +
         '</div>' +
         tabContent;
 
       stopDeskFx();
       const artStageEl = body.querySelector('.v114-desk-art-stage');
-      if (artStageEl) detachDeskFx = attachLivingDeskFx(artStageEl, th.fxMode);
-      body.querySelectorAll('[data-prop-tap]').forEach(chip => {
-        chip.addEventListener('click', () => {
-          const pid = chip.getAttribute('data-prop-tap');
-          chip.classList.remove('is-pop');
-          void chip.offsetWidth;
-          chip.classList.add('is-pop');
-          safeToast(DESK_PROP_REACTIONS[pid] || '✨ Góc học tập thêm sống động!', 'info');
+      if (artStageEl) {
+        detachDeskFx = attachLivingDeskFx(artStageEl, th.fxMode, (changed) => {
+          if (changed === 'coins') {
+            const cv = body.querySelector('#v119CoinVal');
+            if (cv) cv.textContent = String(loadState().coins);
+          }
+        });
+      }
+
+      body.querySelectorAll('[data-dd-light]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cur = loadState();
+          cur.lighting = btn.getAttribute('data-dd-light') || 'day';
+          saveState(cur);
+          render(body);
         });
       });
+
+      body.querySelectorAll('[data-dd-pet]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cur = loadState();
+          cur.pet = btn.getAttribute('data-dd-pet') || 'cat';
+          saveState(cur);
+          render(body);
+        });
+      });
+
+      body.querySelectorAll('[data-dd-plant-stage]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cur = loadState();
+          cur.plantPreviewStage = Number(btn.getAttribute('data-dd-plant-stage')) || 0;
+          saveState(cur);
+          render(body);
+        });
+      });
+
+      const zenBtn = body.querySelector('#v119OpenZenBtn');
+      if (zenBtn) zenBtn.addEventListener('click', openZenWallpaperMode);
+
+      const syncWBtn = body.querySelector('#v119SyncWeatherBtn');
+      if (syncWBtn) {
+        syncWBtn.addEventListener('click', () => {
+          if (window.IeltsAtmosphereV118 && typeof window.IeltsAtmosphereV118.setPreset === 'function') {
+            const target = th.weatherSync || 'sakura';
+            window.IeltsAtmosphereV118.setPreset(target);
+            safeToast(`✨ Đã đồng bộ Thời tiết 2K (${target}) với phòng ${th.name}!`, 'success');
+          } else {
+            safeToast('Mở nút ✨ Thời tiết trên thanh công cụ để chọn hiệu ứng!', 'info');
+          }
+        });
+      }
+
+      const exp2k = body.querySelector('#v119Export2kBtn');
+      if (exp2k) exp2k.addEventListener('click', () => exportDeskWallpaper('16:9'));
+      const expStory = body.querySelector('#v119ExportStoryBtn');
+      if (expStory) expStory.addEventListener('click', () => exportDeskWallpaper('9:16'));
+
+      const resetPosBtn = body.querySelector('#v119ResetPosBtn');
+      if (resetPosBtn) {
+        resetPosBtn.addEventListener('click', () => {
+          const cur = loadState();
+          cur.itemPositions = {};
+          cur.petPos = { x: 74, y: 80 };
+          cur.plantPos = { x: 14, y: 74 };
+          saveState(cur);
+          safeToast('↺ Đã đặt lại vị trí gọn gàng cho toàn bộ đồ vật!', 'info');
+          render(body);
+        });
+      }
 
       body.querySelectorAll('[data-dd-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1063,7 +1643,7 @@
       }
     }
 
-    window.IeltsGenZEngagementV95.openModal('🪴 Dream Desk & Matcha Studio · 2K', '', render, () => {
+    window.IeltsGenZEngagementV95.openModal('🪴 Dream Desk Studio 2K · Life-Sim', '', render, () => {
       modalClosed = true;
       clearNextQTimer();
       stopDeskFx();
@@ -1077,12 +1657,17 @@
   }
 
   window.IeltsDreamDeskV104 = {
-    version: '114.0',
+    version: '119.0',
     getDeskArtPath,
     renderDeskHighArtHtml,
     attachLivingDeskFx,
+    openZenWallpaperMode,
+    exportDeskWallpaper,
     STUDIO_THEMES,
     DESK_ITEMS,
+    PET_COMPANIONS,
+    STREAK_PLANT_STAGES,
+    LIGHTING_MODES,
     CHALLENGES,
     loadState,
     saveState,

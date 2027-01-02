@@ -1973,6 +1973,7 @@
               `<button type="button" id="v95OpenBossBtn" class="v104-more-item" title="Diệt Boss Sổ lỗi sai">👾 Boss Lỗi${openErrCount > 0 ? ' (' + openErrCount + ')' : ''}</button>` +
               `<button type="button" id="v95OpenFreezeBtn" class="v104-more-item" title="Bùa giữ chuỗi & Nhắc học">❄️ Freeze x${freezeCount}</button>` +
               '<button type="button" id="v95OpenStoryBtn" class="v104-more-item" title="Xuất ảnh Story 9:16">📸 Story 9:16</button>' +
+              '<button type="button" id="v119OpenWeatherDrawerBtn" class="v104-more-item" title="Hiệu ứng Thời tiết 2K">✨ Thời tiết 2K</button>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -2004,6 +2005,15 @@
     sec.querySelector('#v95OpenBossBtn').addEventListener('click', () => { closeMore(); openBossFightModal(); });
     sec.querySelector('#v95OpenFreezeBtn').addEventListener('click', () => { closeMore(); openStreakFreezeModal(); });
     sec.querySelector('#v95OpenStoryBtn').addEventListener('click', () => { closeMore(); openShareStoryModal(); });
+    const wDrawerBtn = sec.querySelector('#v119OpenWeatherDrawerBtn');
+    if (wDrawerBtn) {
+      wDrawerBtn.addEventListener('click', () => {
+        closeMore();
+        if (window.IeltsAtmosphereV118 && typeof window.IeltsAtmosphereV118.openPicker === 'function') {
+          window.IeltsAtmosphereV118.openPicker();
+        }
+      });
+    }
     sec.querySelector('#v95OpenThemeBtn').addEventListener('click', openThemePickerModal);
     const ddBtn = sec.querySelector('#v104OpenDreamDeskBtn');
     if (ddBtn) {
@@ -2028,6 +2038,19 @@
         e.stopPropagation();
         const isHidden = moreDrawer.classList.toggle('hidden');
         moreBtn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+        if (!isHidden) {
+          try {
+            const r = moreBtn.getBoundingClientRect();
+            const vw = window.innerWidth || document.documentElement.clientWidth || 390;
+            if (r.left < vw * 0.52) {
+              moreDrawer.style.left = '0px';
+              moreDrawer.style.right = 'auto';
+            } else {
+              moreDrawer.style.right = '0px';
+              moreDrawer.style.left = 'auto';
+            }
+          } catch (_) {}
+        }
       });
       document.addEventListener('click', (e) => {
         if (!moreDrawer.classList.contains('hidden') && !moreDrawer.contains(e.target) && e.target !== moreBtn) {

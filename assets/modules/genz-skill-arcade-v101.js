@@ -1237,7 +1237,7 @@
       }
 
       if (!chestOpened && won) {
-        if (sfx) sfx.victoryFanfare();
+        if (sfx) sfx.victoryFanfare(); if (window.IeltsAtmosphereV118 && typeof window.IeltsAtmosphereV118.celebrate === 'function') window.IeltsAtmosphereV118.celebrate('aurora');
         if (vis && typeof vis.saveBadgeWin === 'function') {
           if (isRush) {
             RUSH_ORDER.forEach(k => vis.saveBadgeWin(k, Math.ceil(playerShields), maxCombo));
@@ -2170,7 +2170,7 @@
   }
 
   window.IeltsSkillArcadeV101 = {
-    version: '117.0',
+    version: '118.0',
     LABS_ART_V116,
     collectMinimalPairs,
     collectReadingTrapItems,
