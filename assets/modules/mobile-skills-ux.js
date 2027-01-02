@@ -100,7 +100,8 @@
       activeAccent = checked.closest('[data-tts-accent]').getAttribute('data-tts-accent') || 'en-GB';
     } else {
       try {
-        const raw = localStorage.getItem('ielts_tts_accent') || localStorage.getItem('ttsAccent');
+        const accSel = document.getElementById('vocabAccentSelect');
+        const raw = (accSel && accSel.value) || localStorage.getItem('ielts_tts_accent') || localStorage.getItem('ttsAccent');
         if (raw) activeAccent = raw;
       } catch (e) {}
     }

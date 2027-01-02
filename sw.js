@@ -1,6 +1,6 @@
-const BUILD_VERSION = 'v121.0-20270102-96bf66';
+const BUILD_VERSION = 'v121.1-20270102-663cb6';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
-const ART_VERSION = 'v121.0-art-cd2e2e';
+const ART_VERSION = 'v121.1-art-cd2e2e';
 const ART_CACHE_NAME = `ielts-mastery-art-${ART_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -249,7 +249,7 @@ self.addEventListener('fetch', (event) => {
   if (isSameOrigin && isArtOrImagePath(url.pathname)) {
     event.respondWith(
       caches.open(ART_CACHE_NAME).then((artCache) =>
-        artCache.match(event.request).then((cached) => {
+        artCache.match(event.request, { ignoreSearch: true }).then((cached) => {
           if (cached) return cached;
           return fetch(event.request, { credentials: 'same-origin' })
             .then((resp) => {
@@ -309,7 +309,7 @@ self.addEventListener('fetch', (event) => {
   if (isSameOrigin) {
     event.respondWith(
       caches.open(CACHE_NAME).then((coreCache) =>
-        coreCache.match(event.request).then((cached) => {
+        coreCache.match(event.request, { ignoreSearch: true }).then((cached) => {
           if (cached) return cached;
           return fetch(event.request, { credentials: 'same-origin' })
             .then((resp) => {

@@ -13800,10 +13800,7 @@ body.dark-mode .v121-vg-eyebrow { color: #818cf8; }
   perspective: 1100px;
 }
 .v121-holo-card {
-  position: relative;
   overflow: hidden;
-  transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
   box-shadow: 0 14px 30px -14px rgba(79, 70, 229, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 .v121-holo-card::after {
@@ -13963,3 +13960,19 @@ body.dark-mode .v121-badges-curr { color: #a5b4fc; }
   .v121-medal { flex: 0 0 132px; scroll-snap-align: start; padding: 12px 10px; }
 }
 /* ==================== END v121.0 AAA 2K VISUAL OVERHAUL ==================== */
+
+/* v121.1 iPhone Flashcard Front Word + Ready Pill wrap fix */
+@media (max-width: 768px) {
+  #vocabCardTapArea .v95-front-center > div:first-child {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    max-width: 100% !important;
+  }
+  #vocabCardTapArea #cardWord {
+    width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+    font-size: 1.55rem !important;
+    line-height: 1.25 !important;
+  }
+}

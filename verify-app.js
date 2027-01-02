@@ -2439,6 +2439,12 @@ try {
     swJs.includes('world_map_8stages.webp') &&
     themeSrc.includes('v121-worldmap-card') &&
     themeSrc.includes('v121-holo-card') &&
+    !modSrc.includes("tab: 'mock'") &&
+    modSrc.includes("tab: 'mocktest'") &&
+    modSrc.includes('kpiCurrentOverall') &&
+    modSrc.includes('ielts_mastery_state_v2') &&
+    swJs.includes('ignoreSearch: true') &&
+    !html.includes('?v=104.0') &&
     allWebpsExist;
   if (ok) pass('Suite 46 v121.0: AAA 2K Visual Overhaul verified (16 2K WebPs, World Map 8 Stages, 4 Skill Rooms, 8 Vocab Decks & 3D Metallic Badges)'); else fail('Suite 46 v121.0 failed');
 }

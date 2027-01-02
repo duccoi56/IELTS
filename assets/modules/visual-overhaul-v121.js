@@ -49,7 +49,7 @@
     { id: 5, band: '6.0', name: 'Tháp Đồng Hồ', x: 58, y: 63, tab: 'writing', icon: '🕰️', desc: 'Viết mạch lạc Writing Task 1 Overview & phản xạ tự nhiên Speaking Part 1–2.' },
     { id: 6, band: '6.5–7.0', name: 'Học Viện Oxford', x: 70, y: 42, tab: 'speaking', icon: '🏛️', desc: 'Lập luận sắc bén Writing Task 2, đọc hiểu đoạn học thuật dài và Speaking Part 3.' },
     { id: 7, band: '7.5–8.0', name: 'Đỉnh Thiên Văn', x: 81, y: 54, tab: 'reading', icon: '🔭', desc: 'Đảo ngữ C1/C2, từ vựng sắc thái chính xác và tốc độ xử lý đề áp lực cao.' },
-    { id: 8, band: '8.5–9.0', name: 'Thành Cổ Thiên Đường', x: 90, y: 26, tab: 'mock', icon: '👑', desc: 'Chinh phục Full Mock Exam 4 kỹ năng & đạt đẳng cấp học giả Band 8.5–9.0.' }
+    { id: 8, band: '8.5–9.0', name: 'Thành Cổ Thiên Đường', x: 90, y: 26, tab: 'mocktest', icon: '👑', desc: 'Chinh phục Full Mock Exam 4 kỹ năng & đạt đẳng cấp học giả Band 8.5–9.0.' }
   ];
 
   const SKILL_ROOMS = [
@@ -134,21 +134,46 @@
     return saved === 'auto' ? detectAutoTod() : saved;
   }
 
+  function computeBandFromState(st) {
+    if (!st || typeof st !== 'object') return null;
+    const b = st.bands || st.currentBands;
+    if (b && typeof b === 'object') {
+      const vals = [b.listening, b.reading, b.writing, b.speaking]
+        .map(v => parseFloat(v))
+        .filter(v => Number.isFinite(v) && v >= 1 && v <= 9);
+      if (vals.length === 4) {
+        const avg = vals.reduce((a, c) => a + c, 0) / 4;
+        return Math.min(9, Math.max(4, Math.round(avg * 2) / 2));
+      }
+    }
+    const xp = Number(st.xp || 0);
+    if (xp >= 2500) return 8.0;
+    if (xp >= 1200) return 7.0;
+    if (xp >= 450) return 6.5;
+    if (xp >= 150) return 6.0;
+    return null;
+  }
+
   function detectUserBand() {
     try {
-      const bandEl = document.getElementById('dashOverallBand') || document.getElementById('v79BandPill');
+      const bandEl = document.getElementById('kpiCurrentOverall') ||
+                     document.getElementById('dashOverallBand') ||
+                     document.getElementById('v79BandPill');
       if (bandEl) {
         const m = String(bandEl.textContent || '').match(/(\d(?:\.\d)?)/);
         if (m) return Math.min(9, Math.max(4, parseFloat(m[1])));
       }
-      const raw = localStorage.getItem('ielts_app_state_v1') || localStorage.getItem('ieltsState');
+      if (window.appState) {
+        const fromLive = computeBandFromState(window.appState);
+        if (fromLive !== null) return fromLive;
+      }
+      const raw = localStorage.getItem('ielts_mastery_state_v2') ||
+                  localStorage.getItem('ielts_app_state_v1') ||
+                  localStorage.getItem('ieltsState');
       if (raw) {
         const parsed = JSON.parse(raw);
-        const xp = Number(parsed?.xp || 0);
-        if (xp >= 2500) return 8.0;
-        if (xp >= 1200) return 7.0;
-        if (xp >= 450) return 6.5;
-        if (xp >= 150) return 6.0;
+        const fromLs = computeBandFromState(parsed);
+        if (fromLs !== null) return fromLs;
       }
     } catch (_) {}
     return 6.0;
@@ -277,17 +302,17 @@
             if (wm) wm.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }, 120);
         } else if (act === 'boss') {
-          if (window.IeltsBossArenaAAA && typeof window.IeltsBossArenaAAA.open === 'function') {
-            window.IeltsBossArenaAAA.open();
+          if (window.IeltsBossAAA_V120 && typeof window.IeltsBossAAA_V120.openLobby === 'function') {
+            window.IeltsBossAAA_V120.openLobby('bosses');
           } else {
-            const bBtn = document.querySelector('[data-action="open-boss"], #openBossArenaBtn');
+            const bBtn = document.querySelector('[data-action="open-boss"], #openBossArenaBtn, #v101OpenBossBtn');
             if (bBtn) bBtn.click();
           }
         } else if (act === 'desk') {
-          if (window.IeltsDreamDeskV119 && typeof window.IeltsDreamDeskV119.open === 'function') {
-            window.IeltsDreamDeskV119.open();
+          if (window.IeltsDreamDeskV104 && typeof window.IeltsDreamDeskV104.openDreamDeskModal === 'function') {
+            window.IeltsDreamDeskV104.openDreamDeskModal();
           } else {
-            const sBtn = document.querySelector('[data-action="open-studio"], #openStudioDeskBtn');
+            const sBtn = document.querySelector('[data-action="open-studio"], #openStudioDeskBtn, #v104OpenDreamDeskBtn');
             if (sBtn) sBtn.click();
           }
         }
@@ -490,10 +515,9 @@
       btn.classList.toggle('is-active', btn.dataset.deck === deckId);
     });
 
-    // Try to click matching filter pill inside #vocabTopicFilters
-    const filterWrap = document.getElementById('vocabTopicFilters');
-    if (filterWrap) {
-      const buttons = Array.from(filterWrap.querySelectorAll('button'));
+    // Try to click matching filter pill inside #vocabTopicFilters or mobile sheet mount
+    const buttons = Array.from(document.querySelectorAll('#vocabTopicFilters button, #v80VocabSheetTopicMount button'));
+    if (buttons.length) {
       if (!deckId) {
         const allBtn = buttons.find(b => /tất cả|all/i.test(b.textContent || ''));
         if (allBtn) allBtn.click();
@@ -645,6 +669,47 @@
   /* --------------------------------------------------------------------------
    * 6. Bootstrap & Public API
    * -------------------------------------------------------------------------- */
+  function ensureDashboardOrder() {
+    const subBar = document.getElementById('dashSubTabsBar');
+    const hero = document.getElementById('v121HeroBanner');
+    const wm = document.getElementById('v121WorldMapCard');
+    if (subBar && hero && subBar.nextElementSibling !== hero) {
+      subBar.insertAdjacentElement('afterend', hero);
+    }
+    const anchor = hero || subBar;
+    if (anchor && wm && anchor.nextElementSibling !== wm) {
+      anchor.insertAdjacentElement('afterend', wm);
+    }
+  }
+
+  function bindDashboardSubtabSync() {
+    if (document.body.dataset.v121SubSync === '1') return;
+    document.body.dataset.v121SubSync = '1';
+    ['dashSubTodayBtn', 'dashSubRoadmapBtn', 'dashSubStatsBtn'].forEach(function (id) {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.addEventListener('click', function () {
+          setTimeout(function () {
+            ensureDashboardOrder();
+            renderBandBadges();
+            renderHeroBanner();
+          }, 30);
+          setTimeout(ensureDashboardOrder, 160);
+        });
+      }
+    });
+    const sliders = document.getElementById('bandSlidersContainer');
+    if (sliders) {
+      sliders.addEventListener('change', function () {
+        setTimeout(function () {
+          renderBandBadges();
+          renderHeroBanner();
+          renderWorldMap();
+        }, 60);
+      });
+    }
+  }
+
   function initAll() {
     try { document.body.classList.add('v121-visual-overhaul'); } catch (_) {}
     renderHeroBanner();
@@ -653,6 +718,8 @@
     renderVocabDeckGallery();
     enhanceHolographicFlashcards();
     renderBandBadges();
+    ensureDashboardOrder();
+    bindDashboardSubtabSync();
   }
 
   window.IeltsVisualOverhaulV121 = {
