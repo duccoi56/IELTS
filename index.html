@@ -369,6 +369,19 @@
                 </span>
                 <span id="aiStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400 ring-2 ring-white shrink-0"></span>
               </button>
+              <button type="button" id="openTtsApiSettingsBtn" class="relative w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-slate-50 text-left text-xs font-bold text-slate-700 transition-colors" title="Chọn API Giọng đọc (TTS), mức độ sẵn sàng & thứ tự ưu tiên" aria-label="Cài đặt API Giọng đọc TTS">
+                <span class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 rounded-lg bg-cyan-50 text-cyan-700 flex items-center justify-center shrink-0"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></span>
+                  <span class="min-w-0 truncate">
+                    <span class="block leading-tight">API Giọng đọc (TTS)</span>
+                    <span id="ttsGearSubLabel" class="block text-[10px] font-semibold text-slate-400 leading-tight mt-0.5 truncate">Tự động • 4 tầng ưu tiên</span>
+                  </span>
+                </span>
+                <span class="flex items-center gap-1.5 shrink-0">
+                  <span id="ttsGearReadyBadge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Sẵn sàng</span>
+                  <span id="ttsStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white shrink-0"></span>
+                </span>
+              </button>
               <button type="button" id="openAdminBtn" class="relative w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-slate-50 text-left text-xs font-bold text-slate-700 transition-colors" title="Cổng Quản trị viên (Alt+Shift+A)" aria-label="Cổng Quản trị viên">
                 <span class="flex items-center gap-2">
                   <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i></span>

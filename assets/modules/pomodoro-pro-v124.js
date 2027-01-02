@@ -379,7 +379,7 @@
 
 
   // ==================== FLOATING TRANSLUCENT BOTTOM-CORNER POMODORO DOCK ====================
-  let floatMinimized = false;
+  let floatMinimized = (typeof window !== 'undefined' && window.innerWidth <= 768);
   let floatOnLeft = false;
   try { floatOnLeft = localStorage.getItem('ielts_pomo_float_side') === 'left'; } catch (_) {}
 
@@ -392,7 +392,7 @@
     const audioPlaying = Boolean(window.IeltsFocusStudioV123 && typeof window.IeltsFocusStudioV123.isPlaying === 'function' && window.IeltsFocusStudioV123.isPlaying());
     const dock = document.createElement('div');
     dock.id = 'v124FloatPomoDock';
-    dock.className = 'v124-float-pomo' + (floatOnLeft ? ' is-left' : '');
+    dock.className = 'v124-float-pomo' + (floatOnLeft ? ' is-left' : '') + (floatMinimized ? ' is-minimized' : '');
     dock.setAttribute('role', 'region');
     dock.setAttribute('aria-label', 'Pomodoro nổi góc dưới');
     dock.innerHTML = `

@@ -52,28 +52,48 @@
     'en-AU': { female: 'en_GB-alba-medium', male: 'en_GB-alan-medium' },
   };
 
+  const DEFAULT_PRIORITY = ['dict-native', 'edge-tts', 'piper', 'system'];
+  function normalizePriorityOrder(arr) {
+    const out = [];
+    if (Array.isArray(arr)) {
+      for (const id of arr) {
+        if (DEFAULT_PRIORITY.includes(id) && !out.includes(id)) out.push(id);
+      }
+    }
+    for (const id of DEFAULT_PRIORITY) {
+      if (!out.includes(id)) out.push(id);
+    }
+    return out;
+  }
+
   const DEFAULT_CFG = {
-    mode: 'auto', // 'auto' (Edge-TTS -> Piper -> System) | 'piper' (Piper -> System) | 'system'
+    mode: 'auto', // 'auto' (Priority queue) | 'piper' (Piper -> System) | 'system'
     proxyUrl: (typeof window.IELTS_EDGE_TTS_PROXY_URL === 'string' && window.IELTS_EDGE_TTS_PROXY_URL.trim())
       ? window.IELTS_EDGE_TTS_PROXY_URL.trim()
       : '',
+    dictEnabled: true,
+    edgeEnabled: true,
     piperEnabled: true,
     cacheEnabled: true,
+    priorityOrder: DEFAULT_PRIORITY.slice(),
   };
 
   function loadCfg() {
     try {
       const raw = localStorage.getItem(CFG_KEY);
-      if (!raw) return { ...DEFAULT_CFG };
+      if (!raw) return { ...DEFAULT_CFG, priorityOrder: DEFAULT_PRIORITY.slice() };
       const parsed = JSON.parse(raw);
       return {
         mode: ['auto', 'piper', 'system'].includes(parsed.mode) ? parsed.mode : DEFAULT_CFG.mode,
         proxyUrl: typeof parsed.proxyUrl === 'string' ? parsed.proxyUrl.trim() : DEFAULT_CFG.proxyUrl,
+        dictEnabled: parsed.dictEnabled !== false,
+        edgeEnabled: parsed.edgeEnabled !== false,
         piperEnabled: parsed.piperEnabled !== false,
         cacheEnabled: parsed.cacheEnabled !== false,
+        priorityOrder: normalizePriorityOrder(parsed.priorityOrder),
       };
     } catch {
-      return { ...DEFAULT_CFG };
+      return { ...DEFAULT_CFG, priorityOrder: DEFAULT_PRIORITY.slice() };
     }
   }
 
@@ -135,18 +155,23 @@
 
   function saveCfg(next) {
     const prevUrl = cfg.proxyUrl;
+    const n = next || {};
     cfg = {
-      mode: ['auto', 'piper', 'system'].includes(next.mode) ? next.mode : cfg.mode,
-      proxyUrl: typeof next.proxyUrl === 'string' ? next.proxyUrl.trim().replace(/\/+$/, '') : cfg.proxyUrl,
-      piperEnabled: next.piperEnabled !== false,
-      cacheEnabled: next.cacheEnabled !== false,
+      mode: ['auto', 'piper', 'system'].includes(n.mode) ? n.mode : cfg.mode,
+      proxyUrl: typeof n.proxyUrl === 'string' ? n.proxyUrl.trim().replace(/\/+$/, '') : cfg.proxyUrl,
+      dictEnabled: typeof n.dictEnabled === 'boolean' ? n.dictEnabled : cfg.dictEnabled,
+      edgeEnabled: typeof n.edgeEnabled === 'boolean' ? n.edgeEnabled : cfg.edgeEnabled,
+      piperEnabled: typeof n.piperEnabled === 'boolean' ? n.piperEnabled : cfg.piperEnabled,
+      cacheEnabled: typeof n.cacheEnabled === 'boolean' ? n.cacheEnabled : cfg.cacheEnabled,
+      priorityOrder: Array.isArray(n.priorityOrder) ? normalizePriorityOrder(n.priorityOrder) : normalizePriorityOrder(cfg.priorityOrder),
     };
-    if (cfg.proxyUrl !== prevUrl || next.resetCircuit) {
+    if (cfg.proxyUrl !== prevUrl || n.resetCircuit) {
       edgeFailCount = 0;
       edgeCircuitOpenUntil = 0;
     }
     try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch {}
     syncUiStatus();
+    updateGearTtsIndicator();
     return cfg;
   }
 
@@ -960,41 +985,52 @@
       }
     } catch {}
 
-    // TIER 1.5 (v106.0 Fast Lane): Native Human UK/US Dictionary MP3 (<= 1.2s fast-fail)
-    if (shortWord && cfg.mode === 'auto') {
-      const dictRes = await fetchDictionaryAudioBlob(chunkText, lang, signal);
-      if (dictRes && dictRes.blob) {
-        memBlobCache.set(cacheKey, { blob: dictRes.blob, engine: 'dict-native' });
-        idbPut(cacheKey, dictRes.blob, { engine: 'dict-native', voice: dictRes.voice, text: chunkText, mime: 'audio/mpeg' }).catch(() => {});
-        return { blob: dictRes.blob, engine: 'dict-native', applyPlaybackRate: true };
-      }
-    }
+    const order = cfg.mode === 'piper'
+      ? ['piper', 'system']
+      : normalizePriorityOrder(cfg.priorityOrder);
 
-    // TIER 2: Edge-TTS Proxy (skipped in 0ms when Circuit Breaker is open)
-    if (cfg.mode === 'auto' && cfg.proxyUrl && !isEdgeCircuitOpen()) {
-      try {
-        const res = await fetchEdgeTtsBlob(chunkText, lang, rate, pitch, signal);
-        idbPut(cacheKey, res.blob, { engine: 'edge-tts', voice: res.voice, text: chunkText, mime: 'audio/mpeg' }).catch(() => {});
-        return { blob: res.blob, engine: 'edge-tts', applyPlaybackRate: false };
-      } catch (err) {
-        if (signal && signal.aborted) throw err;
+    for (const eng of order) {
+      if (eng === 'system') {
+        // User prioritized OS Web Speech ahead of remaining engines -> return null so speak() uses safeSystemSpeak
+        return null;
       }
-    }
-
-    // TIER 3: Piper TTS WASM
-    // For short vocab words in 'auto' mode, ONLY run Piper if that accent voice is ALREADY warm in RAM
-    // (prevents 10-30s cold 63MB ONNX download when toggling UK/US); otherwise fall straight to 0ms Local-First Web Speech!
-    const targetPiperVoice = resolvePiperVoice(lang, pitch);
-    const allowPiper = cfg.piperEnabled && (
-      cfg.mode === 'piper' ||
-      (cfg.mode === 'auto' && (!shortWord || piperReadyVoices.has(targetPiperVoice)))
-    );
-    if (allowPiper) {
-      try {
-        const res = await synthesizePiperBlob(chunkText, lang, pitch);
-        idbPut(cacheKey, res.blob, { engine: 'piper', voice: res.voice, text: chunkText, mime: 'audio/wav' }).catch(() => {});
-        return { blob: res.blob, engine: 'piper', applyPlaybackRate: true };
-      } catch {}
+      if (eng === 'dict-native') {
+        if (shortWord && cfg.mode === 'auto' && cfg.dictEnabled !== false) {
+          const dictRes = await fetchDictionaryAudioBlob(chunkText, lang, signal);
+          if (dictRes && dictRes.blob) {
+            memBlobCache.set(cacheKey, { blob: dictRes.blob, engine: 'dict-native' });
+            idbPut(cacheKey, dictRes.blob, { engine: 'dict-native', voice: dictRes.voice, text: chunkText, mime: 'audio/mpeg' }).catch(() => {});
+            return { blob: dictRes.blob, engine: 'dict-native', applyPlaybackRate: true };
+          }
+        }
+        continue;
+      }
+      if (eng === 'edge-tts') {
+        if (cfg.mode === 'auto' && cfg.edgeEnabled !== false && cfg.proxyUrl && !isEdgeCircuitOpen()) {
+          try {
+            const res = await fetchEdgeTtsBlob(chunkText, lang, rate, pitch, signal);
+            idbPut(cacheKey, res.blob, { engine: 'edge-tts', voice: res.voice, text: chunkText, mime: 'audio/mpeg' }).catch(() => {});
+            return { blob: res.blob, engine: 'edge-tts', applyPlaybackRate: false };
+          } catch (err) {
+            if (signal && signal.aborted) throw err;
+          }
+        }
+        continue;
+      }
+      if (eng === 'piper') {
+        const targetPiperVoice = resolvePiperVoice(lang, pitch);
+        const allowPiper = cfg.piperEnabled !== false && (
+          cfg.mode === 'piper' ||
+          (cfg.mode === 'auto' && (!shortWord || piperReadyVoices.has(targetPiperVoice)))
+        );
+        if (allowPiper) {
+          try {
+            const res = await synthesizePiperBlob(chunkText, lang, pitch);
+            idbPut(cacheKey, res.blob, { engine: 'piper', voice: res.voice, text: chunkText, mime: 'audio/wav' }).catch(() => {});
+            return { blob: res.blob, engine: 'piper', applyPlaybackRate: true };
+          } catch {}
+        }
+      }
     }
 
     return null;
@@ -1381,6 +1417,402 @@
   }
 
   // ==================== 10. PUBLIC API & BOOT ====================
+
+  // ==================== 8. v128.2 TTS API & PRIORITY MANAGER MODAL ====================
+  function getEnSystemVoiceCount() {
+    try {
+      if (typeof window === 'undefined' || !window.speechSynthesis) return 0;
+      const vs = window.speechSynthesis.getVoices() || [];
+      return vs.filter(v => /^en[-_]/i.test(v.lang || '')).length;
+    } catch { return 0; }
+  }
+
+  function getEngineStatuses() {
+    const online = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
+    const circuitOpen = isEdgeCircuitOpen();
+    const cooldownSec = circuitOpen ? Math.max(1, Math.ceil((edgeCircuitOpenUntil - Date.now()) / 1000)) : 0;
+    const enVoices = getEnSystemVoiceCount();
+    const warmPiper = piperReadyVoices.size;
+
+    const meta = {
+      'dict-native': {
+        id: 'dict-native',
+        icon: '🎙️',
+        name: 'Từ điển Bản xứ UK/US',
+        typeTag: 'Human MP3 • Từ đơn',
+        desc: 'Âm thanh người thật cho từ vựng & cụm ngắn (0đ, siêu nét, fast-fail 1.2s).',
+        enabled: cfg.dictEnabled !== false,
+        canDisable: true,
+        readiness: cfg.dictEnabled === false
+          ? { level: 'off', label: 'Đang tắt' }
+          : (online ? { level: 'ready', label: 'Sẵn sàng • Online' } : { level: 'warn', label: 'Cần mạng (Offline)' }),
+      },
+      'edge-tts': {
+        id: 'edge-tts',
+        icon: '☁️',
+        name: 'Edge-TTS Neural Proxy',
+        typeTag: 'Cloud Neural HD',
+        desc: 'Giọng đọc AI Neural chất lượng cao cho cả câu dài & bài Listening/Reading.',
+        enabled: cfg.edgeEnabled !== false,
+        canDisable: true,
+        readiness: cfg.edgeEnabled === false
+          ? { level: 'off', label: 'Đang tắt' }
+          : !cfg.proxyUrl
+            ? { level: 'needs-config', label: 'Chưa gắn Proxy URL' }
+            : circuitOpen
+              ? { level: 'error', label: `Tạm nghỉ (${cooldownSec}s)` }
+              : (online ? { level: 'ready', label: 'Sẵn sàng • Cloud HD' } : { level: 'warn', label: 'Đang Offline' }),
+      },
+      'piper': {
+        id: 'piper',
+        icon: '⚡',
+        name: 'Piper Neural WASM',
+        typeTag: 'Offline Neural',
+        desc: 'Chạy AI giọng đọc ngay trong trình duyệt — không cần API key hay Internet sau khi tải.',
+        enabled: cfg.piperEnabled !== false,
+        canDisable: true,
+        readiness: cfg.piperEnabled === false
+          ? { level: 'off', label: 'Đang tắt' }
+          : (warmPiper > 0
+              ? { level: 'ready', label: `Đã nạp RAM (${warmPiper} giọng)` }
+              : { level: 'standby', label: 'Sẵn sàng tải khi dùng' }),
+      },
+      'system': {
+        id: 'system',
+        icon: '🖥️',
+        name: 'Giọng Trình duyệt / OS',
+        typeTag: 'Web Speech • 0ms',
+        desc: 'Lớp dự phòng tức thì 0ms luôn hoạt động trên iPhone, iPad và máy tính.',
+        enabled: true,
+        canDisable: false,
+        readiness: enVoices > 0
+          ? { level: 'ready', label: `Sẵn sàng (${enVoices} giọng EN)` }
+          : { level: 'standby', label: 'Sẵn sàng (Mặc định OS)' },
+      },
+    };
+
+    return normalizePriorityOrder(cfg.priorityOrder).map((id, idx) => ({
+      ...meta[id],
+      priority: idx + 1,
+    }));
+  }
+
+  function updateGearTtsIndicator() {
+    try {
+      if (typeof document === 'undefined') return;
+      const dot = document.getElementById('ttsStatusDot');
+      const badge = document.getElementById('ttsGearReadyBadge');
+      const sub = document.getElementById('ttsGearSubLabel');
+      const statuses = getEngineStatuses();
+      const readyCount = statuses.filter(s => s.enabled && (s.readiness.level === 'ready' || s.readiness.level === 'standby')).length;
+      const modeLabel = cfg.mode === 'auto' ? 'Tự động' : (cfg.mode === 'piper' ? 'Piper Offline' : 'Giọng OS');
+      const topEng = statuses.find(s => s.enabled) || statuses[statuses.length - 1];
+      const shortNames = { 'dict-native': 'Từ điển', 'edge-tts': 'Edge HD', 'piper': 'Piper AI', 'system': 'Giọng OS' };
+      if (sub) {
+        sub.textContent = `${modeLabel} • #1: ${topEng ? (shortNames[topEng.id] || topEng.name) : 'Giọng OS'}`;
+      }
+      if (badge) {
+        badge.textContent = `${readyCount}/${statuses.length} sẵn sàng`;
+        badge.className = 'text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ' + (
+          readyCount >= 2 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+        );
+      }
+      if (dot) {
+        dot.className = 'w-2.5 h-2.5 rounded-full ring-2 ring-white shrink-0 ' + (
+          readyCount >= 2 ? 'bg-emerald-500' : 'bg-amber-500'
+        );
+      }
+    } catch {}
+  }
+
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function closeTtsApiSettingsModal() {
+    const m = document.getElementById('v128TtsSettingsModal');
+    if (m) m.remove();
+  }
+
+  async function renderTtsModalContent(modal) {
+    const body = modal.querySelector('#v128TtsModalBody');
+    if (!body) return;
+    const statuses = getEngineStatuses();
+    const stats = await getCacheStats().catch(() => ({ count: 0, bytes: 0 }));
+    const mb = (stats.bytes / (1024 * 1024)).toFixed(2);
+    const circuitOpen = isEdgeCircuitOpen();
+
+    const levelBadge = (r) => {
+      const map = {
+        ready: 'v128-tts-pill-ready',
+        standby: 'v128-tts-pill-standby',
+        'needs-config': 'v128-tts-pill-warn',
+        warn: 'v128-tts-pill-warn',
+        error: 'v128-tts-pill-err',
+        off: 'v128-tts-pill-off',
+      };
+      return `<span class="v128-tts-pill ${map[r.level] || 'v128-tts-pill-off'}"><span class="v128-tts-dot"></span>${escHtml(r.label)}</span>`;
+    };
+
+    const modeOptions = [
+      { id: 'auto', icon: '✨', title: 'Tự động theo ưu tiên', sub: 'Chạy lần lượt #1 → #4' },
+      { id: 'piper', icon: '⚡', title: 'Piper Offline', sub: 'Ưu tiên AI không cần mạng' },
+      { id: 'system', icon: '🖥️', title: 'Chỉ giọng OS', sub: 'Tức thì 0ms, siêu nhẹ' },
+    ];
+
+    body.innerHTML = `
+      <div class="v128-tts-section">
+        <div class="v128-tts-label-row">
+          <span class="v128-tts-label">🎛️ Chế độ định tuyến giọng đọc</span>
+          <span class="v128-tts-meta">Gần nhất: <strong>${escHtml(lastUsedEngine || 'chưa đọc')}</strong></span>
+        </div>
+        <div class="v128-tts-mode-grid">
+          ${modeOptions.map(m => `
+            <button type="button" class="v128-tts-mode-btn ${cfg.mode === m.id ? 'is-active' : ''}" data-tts-mode="${m.id}">
+              <span class="v128-tts-mode-ico">${m.icon}</span>
+              <span class="v128-tts-mode-title">${m.title}</span>
+              <span class="v128-tts-mode-sub">${m.sub}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="v128-tts-section">
+        <div class="v128-tts-label-row">
+          <span class="v128-tts-label">📊 Loại API, Mức độ sẵn sàng &amp; Thứ tự ưu tiên</span>
+          <span class="v128-tts-meta">Bấm ▲/▼ để đổi độ ưu tiên</span>
+        </div>
+        <div class="v128-tts-queue">
+          ${statuses.map((eng, idx) => `
+            <div class="v128-tts-card ${!eng.enabled ? 'is-disabled' : ''} ${cfg.mode !== 'auto' && eng.id !== cfg.mode && eng.id !== 'system' ? 'is-dimmed' : ''}" data-eng="${eng.id}">
+              <div class="v128-tts-card-top">
+                <div class="v128-tts-card-left">
+                  <span class="v128-tts-rank">#${eng.priority}</span>
+                  <span class="v128-tts-ico">${eng.icon}</span>
+                  <div class="v128-tts-info">
+                    <div class="v128-tts-name-row">
+                      <span class="v128-tts-name">${escHtml(eng.name)}</span>
+                      <span class="v128-tts-type">${escHtml(eng.typeTag)}</span>
+                    </div>
+                    <p class="v128-tts-desc">${escHtml(eng.desc)}</p>
+                  </div>
+                </div>
+                <div class="v128-tts-controls">
+                  <button type="button" class="v128-tts-order-btn" data-tts-move="up" data-eng="${eng.id}" ${idx === 0 ? 'disabled' : ''} title="Tăng ưu tiên">▲</button>
+                  <button type="button" class="v128-tts-order-btn" data-tts-move="down" data-eng="${eng.id}" ${idx === statuses.length - 1 ? 'disabled' : ''} title="Giảm ưu tiên">▼</button>
+                  ${eng.canDisable ? `
+                    <label class="v128-tts-switch" title="Bật/tắt nguồn này">
+                      <input type="checkbox" data-tts-toggle="${eng.id}" ${eng.enabled ? 'checked' : ''} />
+                      <span class="v128-tts-slider"></span>
+                    </label>
+                  ` : `<span class="v128-tts-lock" title="Lớp dự phòng luôn sẵn sàng">Luôn bật</span>`}
+                </div>
+              </div>
+              <div class="v128-tts-card-foot">
+                ${levelBadge(eng.readiness)}
+                ${eng.id === 'piper' && eng.enabled ? `<button type="button" class="v128-tts-mini-act" data-tts-action="preload-piper">⬇️ Nạp sẵn giọng Piper</button>` : ''}
+                ${eng.id === 'edge-tts' && circuitOpen ? `<button type="button" class="v128-tts-mini-act" data-tts-action="reset-cb">🔄 Mở lại kết nối</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="v128-tts-section v128-tts-advanced">
+        <div class="v128-tts-adv-row">
+          <label class="v128-tts-label" for="v128TtsProxyInput">🔗 Edge-TTS Cloud Proxy URL (tùy chọn)</label>
+          <input id="v128TtsProxyInput" type="url" class="v128-tts-input" placeholder="https://your-edge-tts-proxy.workers.dev" value="${escHtml(cfg.proxyUrl || '')}" />
+        </div>
+        <div class="v128-tts-cache-bar">
+          <label class="v128-tts-check-inline">
+            <input type="checkbox" id="v128TtsCacheCheck" ${cfg.cacheEnabled ? 'checked' : ''} />
+            <span>Lưu đệm âm thanh offline (<strong>${stats.count}</strong> câu • <strong>${mb} MB</strong>)</span>
+          </label>
+          <button type="button" class="v128-tts-mini-act is-danger" data-tts-action="clear-cache">🗑️ Xóa cache</button>
+        </div>
+      </div>
+
+      <div id="v128TtsTestResult" class="v128-tts-test-log hidden"></div>
+    `;
+
+    // Bind events inside modal body
+    body.querySelectorAll('[data-tts-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        saveCfg({ mode: btn.dataset.ttsMode });
+        renderTtsModalContent(modal);
+      });
+    });
+
+    body.querySelectorAll('[data-tts-move]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const eng = btn.dataset.eng;
+        const dir = btn.dataset.ttsMove;
+        const nextOrder = normalizePriorityOrder(cfg.priorityOrder);
+        const i = nextOrder.indexOf(eng);
+        if (i < 0) return;
+        const j = dir === 'up' ? i - 1 : i + 1;
+        if (j < 0 || j >= nextOrder.length) return;
+        [nextOrder[i], nextOrder[j]] = [nextOrder[j], nextOrder[i]];
+        saveCfg({ priorityOrder: nextOrder });
+        renderTtsModalContent(modal);
+      });
+    });
+
+    body.querySelectorAll('[data-tts-toggle]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const eng = chk.dataset.ttsToggle;
+        if (eng === 'dict-native') saveCfg({ dictEnabled: chk.checked });
+        if (eng === 'edge-tts') saveCfg({ edgeEnabled: chk.checked });
+        if (eng === 'piper') saveCfg({ piperEnabled: chk.checked });
+        renderTtsModalContent(modal);
+      });
+    });
+
+    const proxyInp = body.querySelector('#v128TtsProxyInput');
+    if (proxyInp) {
+      proxyInp.addEventListener('change', () => {
+        saveCfg({ proxyUrl: proxyInp.value.trim(), resetCircuit: true });
+        renderTtsModalContent(modal);
+      });
+    }
+
+    const cacheChk = body.querySelector('#v128TtsCacheCheck');
+    if (cacheChk) {
+      cacheChk.addEventListener('change', () => {
+        saveCfg({ cacheEnabled: cacheChk.checked });
+      });
+    }
+
+    body.querySelectorAll('[data-tts-action]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const act = btn.dataset.ttsAction;
+        if (act === 'clear-cache') {
+          await clearCache();
+          renderTtsModalContent(modal);
+          if (typeof window.showToast === 'function') window.showToast('Đã xóa bộ đệm giọng đọc TTS.', 'info');
+        } else if (act === 'reset-cb') {
+          resetCircuitBreaker();
+          renderTtsModalContent(modal);
+        } else if (act === 'preload-piper') {
+          btn.disabled = true;
+          btn.textContent = '⏳ Đang nạp giọng Piper...';
+          try {
+            await preloadPiperVoice('en-GB', 1.0);
+            if (typeof window.showToast === 'function') window.showToast('Đã nạp sẵn giọng Piper Neural EN-GB!', 'success');
+          } catch {
+            if (typeof window.showToast === 'function') window.showToast('Không thể nạp Piper ngay lúc này, sẽ tự dự phòng OS.', 'warning');
+          }
+          renderTtsModalContent(modal);
+        }
+      });
+    });
+  }
+
+  function openTtsApiSettingsModal() {
+    if (typeof document === 'undefined') return;
+    // Close utility gear menu if open
+    const utilMenu = document.getElementById('headerUtilityMenu');
+    if (utilMenu) utilMenu.classList.add('hidden');
+    closeTtsApiSettingsModal();
+
+    const modal = document.createElement('div');
+    modal.id = 'v128TtsSettingsModal';
+    modal.className = 'v128-tts-backdrop';
+    modal.innerHTML = `
+      <div class="v128-tts-dialog" role="dialog" aria-modal="true" aria-labelledby="v128TtsModalTitle">
+        <div class="v128-tts-header">
+          <div class="v128-tts-header-left">
+            <span class="v128-tts-header-ico">🔊</span>
+            <div>
+              <h3 id="v128TtsModalTitle" class="v128-tts-title">Cài đặt API Giọng đọc (TTS)</h3>
+              <p class="v128-tts-subtitle">Chọn nguồn API, kiểm tra mức độ sẵn sàng &amp; sắp xếp thứ tự ưu tiên</p>
+            </div>
+          </div>
+          <button type="button" id="v128TtsCloseBtn" class="v128-tts-close" aria-label="Đóng">✕</button>
+        </div>
+
+        <div id="v128TtsModalBody" class="v128-tts-body"></div>
+
+        <div class="v128-tts-footer">
+          <div class="v128-tts-footer-left">
+            <button type="button" id="v128TtsTestBtn" class="v128-tts-btn v128-tts-btn-test">🔊 Nghe thử UK</button>
+            <button type="button" id="v128TtsResetBtn" class="v128-tts-btn v128-tts-btn-ghost">↺ Mặc định</button>
+          </div>
+          <button type="button" id="v128TtsSaveBtn" class="v128-tts-btn v128-tts-btn-primary">Lưu &amp; Đóng</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeTtsApiSettingsModal();
+    });
+    modal.querySelector('#v128TtsCloseBtn').addEventListener('click', closeTtsApiSettingsModal);
+    modal.querySelector('#v128TtsSaveBtn').addEventListener('click', () => {
+      const proxyInp = modal.querySelector('#v128TtsProxyInput');
+      if (proxyInp) saveCfg({ proxyUrl: proxyInp.value.trim() });
+      closeTtsApiSettingsModal();
+      if (typeof window.showToast === 'function') window.showToast('Đã lưu cấu hình API Giọng đọc (TTS)!', 'success');
+    });
+    modal.querySelector('#v128TtsResetBtn').addEventListener('click', () => {
+      saveCfg({
+        mode: 'auto',
+        dictEnabled: true,
+        edgeEnabled: true,
+        piperEnabled: true,
+        cacheEnabled: true,
+        priorityOrder: DEFAULT_PRIORITY.slice(),
+        resetCircuit: true,
+      });
+      renderTtsModalContent(modal);
+    });
+    modal.querySelector('#v128TtsTestBtn').addEventListener('click', () => {
+      const log = modal.querySelector('#v128TtsTestResult');
+      const t0 = performance.now();
+      if (log) {
+        log.classList.remove('hidden');
+        log.textContent = '⏳ Đang phát thử câu mẫu IELTS (en-GB)...';
+      }
+      speak({
+        text: 'Welcome to IELTS Mastery Studio. Your voice engine is ready.',
+        lang: 'en-GB',
+        rate: 0.96,
+        onStart: (eng) => {
+          const ms = Math.round(performance.now() - t0);
+          if (log) log.innerHTML = `✅ Đang phát bằng nguồn: <strong>${escHtml(eng || lastUsedEngine)}</strong> (${ms}ms)`;
+        },
+        onDone: () => {
+          renderTtsModalContent(modal);
+        },
+        onError: () => {
+          if (log) log.textContent = '⚠️ Trình duyệt chặn tự phát hoặc không có giọng khả dụng.';
+        },
+      });
+    });
+
+    renderTtsModalContent(modal);
+  }
+
+  function bindGearTtsButton() {
+    if (typeof document === 'undefined') return;
+    if (document.body && document.body.dataset.v128TtsBound === '1') return;
+    if (document.body) document.body.dataset.v128TtsBound = '1';
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('#openTtsApiSettingsBtn') : null;
+      if (btn) {
+        e.preventDefault();
+        e.stopPropagation();
+        openTtsApiSettingsModal();
+      }
+    });
+    updateGearTtsIndicator();
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.addEventListener('voiceschanged', updateGearTtsIndicator);
+      }
+    } catch {}
+  }
+
   window.IeltsTtsRouterV92 = {
     version: 'v92.2',
     speak,
@@ -1410,6 +1842,9 @@
     resetCircuitBreaker,
     unlockAudioOnFirstGesture,
     safeSystemSpeak,
+    getEngineStatuses,
+    openSettingsModal: openTtsApiSettingsModal,
+    updateGearIndicator: updateGearTtsIndicator,
   };
 
   if (typeof window !== 'undefined' && typeof window.safeSpeakUtteranceV843 !== 'function') {
@@ -1432,7 +1867,13 @@
   hookNativeSpeechSynthesis();
 
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('online', resetCircuitBreaker);
+    window.addEventListener('online', () => { resetCircuitBreaker(); updateGearTtsIndicator(); });
+    window.addEventListener('offline', updateGearTtsIndicator);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindGearTtsButton, { once: true });
+    } else {
+      bindGearTtsButton();
+    }
   }
 
   if (typeof document !== 'undefined') {

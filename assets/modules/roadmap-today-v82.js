@@ -4829,16 +4829,46 @@
       '<option value="' + v.toFixed(1) + '"' + (Math.abs(v - val) < 0.01 ? ' selected' : '') + '>Đích ' + v.toFixed(1) + '</option>'
     ).join('');
 
+    if (typeof window.__v128ShowSpikyGuide === 'undefined') window.__v128ShowSpikyGuide = false;
+    const showGuide = Boolean(window.__v128ShowSpikyGuide);
     el.className = 'v88-spiky-strip rounded-2xl border p-3.5 sm:p-4 shadow-sm space-y-2.5';
     el.innerHTML =
-      '<div class="flex flex-wrap items-center justify-between gap-2">' +
-        '<div class="flex items-center gap-2">' +
-          '<span class="text-xs font-extrabold tracking-tight">🎯 Tầng &amp; Đích từng kỹ năng (Spiky-Profile)</span>' +
+      '<div class="v128-spiky-head">' +
+        '<div class="v128-spiky-head-text">' +
+          '<span class="text-xs sm:text-sm font-extrabold tracking-tight">🎯 Tầng &amp; Đích từng kỹ năng (Spiky-Profile)</span>' +
+          '<p class="v128-spiky-desc">Mỗi kỹ năng có thể ở một tầng độ khó và mục tiêu Band riêng — app tự ưu tiên bài tập hằng ngày cho kỹ năng còn lệch thấp nhất.</p>' +
         '</div>' +
-        '<button type="button" id="v90ToggleSkillTargetsBtn" class="v90-target-toggle-btn">' +
-          (__v90ShowSkillTargets ? 'Ẩn chỉnh đích ▴' : '🎯 Đích từng kỹ năng ▾') +
-        '</button>' +
+        '<div class="v128-spiky-head-actions">' +
+          '<button type="button" id="v128SpikyGuideBtn" class="v128-spiky-guide-btn' + (showGuide ? ' is-open' : '') + '">' +
+            (showGuide ? '📖 Ẩn hướng dẫn ▴' : '📖 Hướng dẫn ▾') +
+          '</button>' +
+          '<button type="button" id="v90ToggleSkillTargetsBtn" class="v90-target-toggle-btn">' +
+            (__v90ShowSkillTargets ? 'Ẩn chỉnh đích ▴' : '🎯 Đích từng kỹ năng ▾') +
+          '</button>' +
+        '</div>' +
       '</div>' +
+      (showGuide
+        ? '<div id="v128SpikyGuidePanel" class="v128-spiky-guide">' +
+            '<div class="v128-sg-grid">' +
+              '<div class="v128-sg-box">' +
+                '<div class="v128-sg-title">📚 3 Tầng độ khó bài luyện</div>' +
+                '<ul class="v128-sg-list">' +
+                  '<li><span class="v128-sg-tag v128-sg-t1">🌱 Nền tảng (&lt;4.5)</span> Xây gốc từ vựng cốt lõi, IPA, ngữ pháp căn bản &amp; bài đọc/nghe ngắn có gợi ý.</li>' +
+                  '<li><span class="v128-sg-tag v128-sg-t2">🌉 Cầu nối (4.5–6.5)</span> Rèn kỹ năng làm bài IELTS: Skimming, Paraphrase, khung Task 1–2 &amp; Speaking Part 1–2.</li>' +
+                  '<li><span class="v128-sg-tag v128-sg-t3">🚀 Toàn phần (6.5–9.0)</span> Đề chuẩn áp lực thời gian, bẫy nâng cao, lập luận C1/C2 &amp; Full Mock.</li>' +
+                '</ul>' +
+              '</div>' +
+              '<div class="v128-sg-box">' +
+                '<div class="v128-sg-title">🎯 Cách dùng hiệu quả (3 bước)</div>' +
+                '<ol class="v128-sg-steps">' +
+                  '<li><strong>Chọn Tầng theo sức từng môn:</strong> Ví dụ Reading chọn <em>Toàn phần</em>, Writing còn yếu chọn <em>Cầu nối</em>.</li>' +
+                  '<li><strong>Đặt Đích từng kỹ năng:</strong> Bấm nút <em>🎯 Đích từng kỹ năng</em> để chỉnh Band mục tiêu (4.5–9.0). Khoảng cách <code>Hiện tại → Đích</code> càng xa, app càng ưu tiên môn đó.</li>' +
+                  '<li><strong>Bấm tên kỹ năng để học ngay:</strong> Chạm vào tên 📖 Reading, 🎧 Listening, ✍️ Writing hoặc 🗣️ Speaking để mở thẳng phòng luyện tương ứng.</li>' +
+                '</ol>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        : '') +
       '<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">' +
         skills.map(sk => {
           const b = prio.bands[sk.k];
@@ -4861,6 +4891,11 @@
         }).join('') +
       '</div>';
 
+    const guideBtn = el.querySelector('#v128SpikyGuideBtn');
+    if (guideBtn) guideBtn.addEventListener('click', () => {
+      window.__v128ShowSpikyGuide = !window.__v128ShowSpikyGuide;
+      renderSpikyStripV88();
+    });
     const tglBtn = el.querySelector('#v90ToggleSkillTargetsBtn');
     if (tglBtn) tglBtn.addEventListener('click', () => {
       __v90ShowSkillTargets = !__v90ShowSkillTargets;
@@ -4906,9 +4941,11 @@
       if (tp && tp.parentNode === stack) stack.insertBefore(sp, tp.nextSibling);
       else stack.appendChild(sp);
     }
+    const hero = document.getElementById('v121HeroBanner');
     const bar = document.getElementById('dashSubTabsBar');
-    if (bar && bar.parentNode === dash) {
-      if (bar.nextElementSibling !== stack) dash.insertBefore(stack, bar.nextSibling);
+    const anchor = (hero && hero.parentNode === dash) ? hero : ((bar && bar.parentNode === dash) ? bar : null);
+    if (anchor) {
+      if (anchor.nextElementSibling !== stack) dash.insertBefore(stack, anchor.nextSibling);
     } else if (stack.parentNode !== dash) {
       dash.prepend(stack);
     }

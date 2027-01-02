@@ -10,35 +10,106 @@
   'use strict';
 
   const STORAGE_TOD = 'ielts_v121_hero_tod';
+  const STORAGE_MOTION = 'ielts_v128_hero_motion';
   const STORAGE_STAGE = 'ielts_v121_world_stage';
   const ART_BASE = './assets/art/world/';
 
+  const HERO_SCENE_ALIASES = {
+    morning: 'morning_sun',
+    golden: 'oxford_sunset',
+    night: 'night_library'
+  };
+
   const HERO_SCENES = {
-    morning: {
-      id: 'morning',
-      label: 'Sáng',
+    morning_sun: {
+      id: 'morning_sun',
+      label: 'Sáng nắng',
       icon: '☀️',
       greeting: 'Chào buổi sáng, Học giả IELTS',
-      subtitle: 'Ánh sáng ban mai hoàn hảo cho 15 phút nạp Từ vựng & Reading tập trung.',
-      img: ART_BASE + 'hero_morning.webp'
+      subtitle: 'Ánh nắng ban mai chuyển động nhẹ — hoàn hảo cho 15 phút Từ vựng & Reading tập trung.',
+      img: './assets/art/header/header_morning_sun.webp',
+      video: './assets/art/header/header_morning_sun.mp4',
+      fx: 'sunmotes',
+      motionClass: 'v128-kb-pan-right'
     },
-    golden: {
-      id: 'golden',
-      label: 'Hoàng hôn',
+    oxford_sunset: {
+      id: 'oxford_sunset',
+      label: 'Oxford chiều',
       icon: '🌇',
-      greeting: 'Chiều vàng rực rỡ, sẵn sàng bứt phá',
-      subtitle: 'Giờ vàng luyện Speaking, Listening & nâng cấp câu C1/C2.',
-      img: ART_BASE + 'hero_golden.webp'
+      greeting: 'Chiều vàng Oxford, sẵn sàng bứt phá',
+      subtitle: 'Giờ vàng luyện Speaking, Listening & nâng cấp cấu trúc học thuật C1/C2.',
+      img: './assets/art/header/header_oxford_sunset.webp',
+      video: './assets/art/header/header_oxford_sunset.mp4',
+      fx: 'sunmotes',
+      motionClass: 'v128-kb-zoom-in'
     },
-    night: {
-      id: 'night',
-      label: 'Đêm',
+    tokyo_rain: {
+      id: 'tokyo_rain',
+      label: 'Tokyo mưa',
+      icon: '🌧️',
+      greeting: 'Mưa đêm Tokyo — tập trung sâu',
+      subtitle: 'Nhịp mưa rơi thư giãn giúp tăng độ sâu khi luyện Listening & Reading dài.',
+      img: './assets/art/header/header_tokyo_rain.webp',
+      video: './assets/art/header/header_tokyo_rain.mp4',
+      fx: 'rain',
+      motionClass: 'v128-kb-pan-left'
+    },
+    night_library: {
+      id: 'night_library',
+      label: 'Thư viện đêm',
       icon: '🌙',
-      greeting: 'Đêm tĩnh lặng, chiều sâu học thuật',
-      subtitle: 'Không gian yên tĩnh lý tưởng cho Writing Essay & ôn tập SRS.',
-      img: ART_BASE + 'hero_night.webp'
+      greeting: 'Thư viện đêm tĩnh lặng, chiều sâu học thuật',
+      subtitle: 'Không gian ánh đèn ấm lý tưởng cho Writing Essay & ôn tập SRS.',
+      img: './assets/art/header/header_night_library.webp',
+      video: './assets/art/header/header_night_library.mp4',
+      fx: 'fireflies',
+      motionClass: 'v128-kb-zoom-out'
+    },
+    sakura_studio: {
+      id: 'sakura_studio',
+      label: 'Hoa anh đào',
+      icon: '🌸',
+      greeting: 'Mùa hoa anh đào — cảm hứng mỗi ngày',
+      subtitle: 'Cánh hoa rơi chậm rãi cùng bàn học 2K giúp duy trì chuỗi Streak bền bỉ.',
+      img: './assets/art/desk/desk_sakura.webp',
+      fx: 'sakura',
+      motionClass: 'v128-kb-pan-right'
+    },
+    kyoto_matcha: {
+      id: 'kyoto_matcha',
+      label: 'Kyoto Matcha',
+      icon: '🍵',
+      greeting: 'Tĩnh tại kiểu Kyoto, học chắc từng Band',
+      subtitle: 'Không gian xanh dịu mắt giảm mỏi khi đọc hiểu & phân tích đề Writing.',
+      img: './assets/art/desk/desk_matcha.webp',
+      fx: 'sunmotes',
+      motionClass: 'v128-kb-zoom-in'
+    },
+    alpine_snow: {
+      id: 'alpine_snow',
+      label: 'Cabin tuyết',
+      icon: '❄️',
+      greeting: 'Cabin tuyết ấm áp — giữ nhịp học ổn định',
+      subtitle: 'Tuyết rơi nhẹ ngoài khung cửa, tập trung trọn vẹn cho mục tiêu IELTS hôm nay.',
+      img: './assets/art/desk/desk_alpine_cabin.webp',
+      fx: 'snow',
+      motionClass: 'v128-kb-pan-left'
+    },
+    lofi_aurora: {
+      id: 'lofi_aurora',
+      label: 'Đêm cực quang',
+      icon: '🌌',
+      greeting: 'Đêm cực quang — bứt tốc mục tiêu Band',
+      subtitle: 'Ánh sao chuyển động êm dịu cho phiên ôn tập sâu & chinh phục Boss 2K.',
+      img: './assets/art/focus/focus_lofi.webp',
+      fx: 'aurora',
+      motionClass: 'v128-kb-zoom-out'
     }
   };
+  const HERO_SCENE_ORDER = [
+    'morning_sun', 'oxford_sunset', 'tokyo_rain', 'night_library',
+    'sakura_studio', 'kyoto_matcha', 'alpine_snow', 'lofi_aurora'
+  ];
 
   const WORLD_STAGES = [
     { id: 1, band: 'A0–A1', name: 'Làng Khởi Đầu', x: 11, y: 74, tab: 'vocab', icon: '🌱', desc: 'Xây nền phát âm chuẩn IPA, 800 từ vựng cốt lõi và thói quen học 15 phút mỗi ngày.' },
@@ -105,17 +176,51 @@
 
   function detectAutoTod() {
     const h = new Date().getHours();
-    if (h >= 5 && h < 16) return 'morning';
-    if (h >= 16 && h < 20) return 'golden';
-    return 'night';
+    if (h >= 5 && h < 15) return 'morning_sun';
+    if (h >= 15 && h < 19) return 'oxford_sunset';
+    if (h >= 19 && h < 22) return 'tokyo_rain';
+    return 'night_library';
   }
 
   function getSavedTod() {
     try {
-      const v = localStorage.getItem(STORAGE_TOD);
+      let v = localStorage.getItem(STORAGE_TOD);
+      if (v && HERO_SCENE_ALIASES[v]) v = HERO_SCENE_ALIASES[v];
       if (v && HERO_SCENES[v]) return v;
     } catch (_) {}
     return 'auto';
+  }
+
+  function isHeroMotionEnabled() {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+      const v = localStorage.getItem(STORAGE_MOTION);
+      if (v === '0') return false;
+    } catch (_) {}
+    return true;
+  }
+
+  function toggleHeroMotion() {
+    const next = !isHeroMotionEnabled();
+    try { localStorage.setItem(STORAGE_MOTION, next ? '1' : '0'); } catch (_) {}
+    renderHeroBanner();
+    setTimeout(ensureDashboardOrder, 250);
+    setTimeout(ensureDashboardOrder, 900);
+    const dashEl = document.getElementById('tab-dashboard');
+    if (dashEl && typeof MutationObserver !== 'undefined' && !dashEl.dataset.v128OrderObs) {
+      dashEl.dataset.v128OrderObs = '1';
+      let obsLock = false;
+      new MutationObserver(function () {
+        if (obsLock) return;
+        const subBar = document.getElementById('dashSubTabsBar');
+        const hero = document.getElementById('v121HeroBanner');
+        if (subBar && hero && subBar.parentNode === dashEl && subBar.nextElementSibling !== hero) {
+          obsLock = true;
+          subBar.insertAdjacentElement('afterend', hero);
+          setTimeout(function () { obsLock = false; }, 0);
+        }
+      }).observe(dashEl, { childList: true });
+    }
   }
 
   function getActiveTodKey() {
@@ -217,8 +322,119 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 1. Dynamic Time-of-Day 2K Dashboard Hero Banner
+   * 1. Dynamic Animated 2K Dashboard Hero Banner (Top of Today)
    * -------------------------------------------------------------------------- */
+  let heroFxRaf = 0;
+
+  function stopHeroFx() {
+    if (heroFxRaf) {
+      cancelAnimationFrame(heroFxRaf);
+      heroFxRaf = 0;
+    }
+  }
+
+  function startHeroFxCanvas(canvas, fxType) {
+    stopHeroFx();
+    if (!canvas || !fxType) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.max(240, Math.round(rect.width * dpr));
+      canvas.height = Math.max(140, Math.round(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+
+    const w = () => canvas.clientWidth || 360;
+    const h = () => canvas.clientHeight || 220;
+    const count = fxType === 'rain' ? 42 : fxType === 'snow' ? 36 : fxType === 'sakura' ? 22 : 26;
+    const particles = [];
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * w(),
+        y: Math.random() * h(),
+        r: fxType === 'sakura' ? (3.5 + Math.random() * 3.5) : fxType === 'snow' ? (1.4 + Math.random() * 2.4) : (1.2 + Math.random() * 2.6),
+        vx: fxType === 'rain' ? -1.4 : fxType === 'sakura' ? (-0.45 - Math.random() * 0.65) : ((Math.random() - 0.5) * 0.4),
+        vy: fxType === 'rain' ? (5.5 + Math.random() * 3.5) : fxType === 'snow' ? (0.55 + Math.random() * 0.85) : fxType === 'sakura' ? (0.45 + Math.random() * 0.65) : (-0.18 - Math.random() * 0.35),
+        phase: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.04,
+        alpha: 0.3 + Math.random() * 0.55
+      });
+    }
+
+    let lastT = 0;
+    function tick(ts) {
+      if (!canvas.isConnected) { stopHeroFx(); return; }
+      if (document.hidden) {
+        heroFxRaf = requestAnimationFrame(tick);
+        return;
+      }
+      if (ts - lastT < 28) {
+        heroFxRaf = requestAnimationFrame(tick);
+        return;
+      }
+      lastT = ts;
+      const cw = w();
+      const ch = h();
+      ctx.clearRect(0, 0, cw, ch);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.phase += 0.03;
+        p.x += p.vx + (fxType !== 'rain' ? Math.sin(p.phase) * 0.3 : 0);
+        p.y += p.vy;
+        p.rot += p.vrot;
+
+        if (p.y > ch + 12) { p.y = -10; p.x = Math.random() * cw; }
+        if (p.y < -12) { p.y = ch + 10; p.x = Math.random() * cw; }
+        if (p.x > cw + 14) p.x = -10;
+        if (p.x < -14) p.x = cw + 10;
+
+        if (fxType === 'rain') {
+          ctx.strokeStyle = 'rgba(186, 230, 253, ' + (p.alpha * 0.55).toFixed(2) + ')';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - 3.5, p.y + 13);
+          ctx.stroke();
+        } else if (fxType === 'sakura') {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = 'rgba(255, 209, 224, ' + p.alpha.toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r, p.r * 0.56, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (fxType === 'snow') {
+          ctx.fillStyle = 'rgba(241, 245, 249, ' + p.alpha.toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (fxType === 'aurora') {
+          const glow = 0.35 + 0.45 * Math.abs(Math.sin(p.phase));
+          ctx.fillStyle = (i % 2 === 0 ? 'rgba(110, 231, 183, ' : 'rgba(165, 180, 252, ') + glow.toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // sunmotes & fireflies
+          const glow = 0.25 + 0.55 * Math.abs(Math.sin(p.phase));
+          ctx.fillStyle = (fxType === 'fireflies' ? 'rgba(253, 224, 71, ' : 'rgba(254, 243, 199, ') + glow.toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      heroFxRaf = requestAnimationFrame(tick);
+    }
+    heroFxRaf = requestAnimationFrame(tick);
+  }
+
   function renderHeroBanner() {
     const dash = document.getElementById('tab-dashboard');
     const subBar = document.getElementById('dashSubTabsBar');
@@ -229,7 +445,7 @@
       banner = document.createElement('section');
       banner.id = 'v121HeroBanner';
       banner.className = 'v121-hero-banner';
-      banner.setAttribute('aria-label', 'Không gian IELTS 2K theo thời gian thực');
+      banner.setAttribute('aria-label', 'Không gian IELTS 2K chuyển động');
     }
     if (subBar.nextElementSibling !== banner) {
       subBar.insertAdjacentElement('afterend', banner);
@@ -237,23 +453,41 @@
 
     const saved = getSavedTod();
     const activeKey = getActiveTodKey();
-    const scene = HERO_SCENES[activeKey];
+    const scene = HERO_SCENES[activeKey] || HERO_SCENES.morning_sun;
+    const motionOn = isHeroMotionEnabled();
     const band = detectUserBand().toFixed(1);
     const stageId = detectUserStage();
     const stageObj = WORLD_STAGES[stageId - 1] || WORLD_STAGES[0];
 
     banner.dataset.tod = activeKey;
+    banner.dataset.motion = motionOn ? 'on' : 'off';
+
+    const sceneBtnsHtml = HERO_SCENE_ORDER.map(function (key) {
+      const sc = HERO_SCENES[key];
+      const active = saved === key ? 'is-active' : '';
+      return `<button type="button" class="v121-tod-btn ${active}" data-tod="${sc.id}" title="Phông nền ${sc.label}${sc.video ? ' (Video chuyển động)' : ' (2K chuyển động)'}">${sc.icon} ${sc.label}</button>`;
+    }).join('');
+
+    const videoLayer = (scene.video && motionOn)
+      ? `<video class="v128-hero-video" autoplay loop muted playsinline preload="metadata" poster="${scene.img}" aria-hidden="true"><source src="${scene.video}" type="video/mp4"></video>`
+      : '';
+
     banner.innerHTML = `
-      <img class="v121-hero-bg" src="${scene.img}" alt="${scene.greeting}" loading="eager" decoding="async">
+      <img class="v121-hero-bg ${motionOn ? ('v128-hero-animated ' + (scene.motionClass || 'v128-kb-pan-right')) : ''}" src="${scene.img}" alt="${scene.greeting}" loading="eager" decoding="async">
+      ${videoLayer}
+      <canvas class="v128-hero-fx-canvas" aria-hidden="true"></canvas>
       <div class="v121-hero-scrim"></div>
       <div class="v121-hero-content">
         <div class="v121-hero-top">
-          <span class="v121-hero-pill">✨ IELTS STUDIO 2K • ${scene.icon} ${scene.label.toUpperCase()}</span>
-          <div class="v121-tod-switcher" role="group" aria-label="Chọn khung cảnh thời gian">
+          <div class="v128-hero-brand-row">
+            <span class="v121-hero-pill">✨ IELTS STUDIO 2K • ${scene.icon} ${scene.label.toUpperCase()}</span>
+            <button type="button" class="v128-motion-toggle ${motionOn ? 'is-on' : ''}" id="v128HeroMotionBtn" title="Bật/tắt chuyển động phông nền">
+              <span class="v128-live-dot"></span>${motionOn ? 'Nền động' : 'Nền tĩnh'}
+            </button>
+          </div>
+          <div class="v121-tod-switcher v128-scene-strip" role="group" aria-label="Chọn phông nền chuyển động">
             <button type="button" class="v121-tod-btn ${saved === 'auto' ? 'is-active' : ''}" data-tod="auto" title="Tự động theo giờ máy">🕒 Tự động</button>
-            <button type="button" class="v121-tod-btn ${saved === 'morning' ? 'is-active' : ''}" data-tod="morning">☀️ Sáng</button>
-            <button type="button" class="v121-tod-btn ${saved === 'golden' ? 'is-active' : ''}" data-tod="golden">🌇 Chiều</button>
-            <button type="button" class="v121-tod-btn ${saved === 'night' ? 'is-active' : ''}" data-tod="night">🌙 Đêm</button>
+            ${sceneBtnsHtml}
           </div>
         </div>
         <div class="v121-hero-main">
@@ -279,6 +513,23 @@
         setHeroTimeOfDay(btn.dataset.tod);
       });
     });
+
+    const motionBtn = banner.querySelector('#v128HeroMotionBtn');
+    if (motionBtn) {
+      motionBtn.addEventListener('click', toggleHeroMotion);
+    }
+
+    const vid = banner.querySelector('.v128-hero-video');
+    if (vid) {
+      vid.play().catch(function () {});
+    }
+
+    const fxCanvas = banner.querySelector('.v128-hero-fx-canvas');
+    if (motionOn && fxCanvas) {
+      startHeroFxCanvas(fxCanvas, scene.fx);
+    } else {
+      stopHeroFx();
+    }
 
     banner.querySelectorAll('[data-v121-action]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -308,7 +559,7 @@
       });
     });
 
-    attachParallax(banner, '.v121-hero-bg', 12);
+    attachParallax(banner, '.v121-hero-bg', 10);
   }
 
   function setHeroTimeOfDay(mode) {
