@@ -2136,14 +2136,14 @@
         '<span class="v101-sk-ico">⚡</span><span class="v101-sk-txt"><strong>C1 Upgrade 60s</strong><small>50 cấu trúc Band 8</small></span>' +
       '</button>' +
       '<button type="button" id="v101OpenSbBtn" class="v101-skill-card">' +
-        '<span class="v101-sk-ico">⚔️</span><span class="v101-sk-txt"><strong>Boss 4 Kỹ năng</strong><small>Ngữ pháp · Từ · Đọc</small></span>' +
+        '<span class="v101-sk-ico">⚔️</span><span class="v101-sk-txt"><strong>Boss Arena AAA</strong><small>7 Boss 2K · Tháp 10 Tầng</small></span>' +
       '</button>';
 
     hub.appendChild(row);
     row.querySelector('#v101OpenMpBtn').addEventListener('click', openMinimalPairsRushModal);
     row.querySelector('#v101OpenRtBtn').addEventListener('click', () => openReadingTrapBlitzModal('all'));
     row.querySelector('#v101OpenGbBtn').addEventListener('click', openGrammarBlitzModal);
-    row.querySelector('#v101OpenSbBtn').addEventListener('click', () => openSkillBossModal('grammar'));
+    row.querySelector('#v101OpenSbBtn').addEventListener('click', () => { if (window.IeltsBossAAA_V120 && window.IeltsBossAAA_V120.openLobby) window.IeltsBossAAA_V120.openLobby('bosses'); else openSkillBossModal('grammar'); });
   }
 
   function boot() {

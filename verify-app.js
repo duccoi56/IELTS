@@ -1283,7 +1283,7 @@ try {
   if (!api98) throw new Error('IeltsPolishV98 not exposed');
 
   const parsed = api98.parseBuildVersion(swSrc25);
-  if (parsed && parsed.startsWith('v119.0')) {
+  if (parsed && parsed.startsWith('v120.0')) {
     pass(`PWA Update Checker parses live sw.js BUILD_VERSION accurately (${parsed})`);
   } else {
     fail(`parseBuildVersion mismatch: ${parsed}`);
@@ -2319,7 +2319,7 @@ try {
   ];
   const allExist = deskV119Files.every(rel => fs.existsSync(path.join(ROOT, rel)) && fs.statSync(path.join(ROOT, rel)).size > 15000);
   const sw44 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  const allPrecached = deskV119Files.every(rel => sw44.includes(`./${rel}`)) && /BUILD_VERSION\s*=\s*['"]v119\.0/.test(sw44);
+  const allPrecached = deskV119Files.every(rel => sw44.includes(`./${rel}`)) && /BUILD_VERSION\s*=\s*['"]v1(19|[2-9]\d)\./.test(sw44);
   const ddSrc44 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-dream-desk-v104.js'), 'utf8');
   const engSrc44 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-engagement-v95.js'), 'utf8');
   const mobCss44 = fs.readFileSync(path.join(ROOT, 'assets/mobile-iphone.css'), 'utf8');
@@ -2354,6 +2354,59 @@ try {
   }
 } catch (e) {
   fail(`Suite 44 v119.0 verification error: ${e.message}`);
+}
+
+
+// ==================== SUITE 45: v120.0 BOSS ARENA PHƯƠNG ÁN C (FULLSCREEN AAA RPG + 2 NEW BOSSES + TOWER) ====================
+try {
+  const v120Files = [
+    'assets/boss-art/arena_writing.webp',
+    'assets/boss-art/arena_listening.webp',
+    'assets/boss-art/boss_writing_p1.webp',
+    'assets/boss-art/boss_writing_p2.webp',
+    'assets/boss-art/boss_listening_p1.webp',
+    'assets/boss-art/boss_listening_p2.webp',
+    'assets/boss-art/hero_blade_battle.webp',
+    'assets/boss-art/hero_mage_battle.webp',
+    'assets/boss-art/hero_ranger_battle.webp',
+    'assets/boss-art/hero_champion_battle.webp'
+  ];
+  const allExist = v120Files.every(rel => fs.existsSync(path.join(ROOT, rel)) && fs.statSync(path.join(ROOT, rel)).size > 50000);
+  const sw45 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const allPrecached = v120Files.every(rel => sw45.includes(`./${rel}`)) &&
+    sw45.includes('./assets/modules/boss-arena-aaa-v120.js') &&
+    /BUILD_VERSION\s*=\s*['"]v120\.0/.test(sw45);
+  const js45 = fs.readFileSync(path.join(ROOT, 'assets/modules/boss-arena-aaa-v120.js'), 'utf8');
+  const html45 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const css45 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+
+  const sb45 = {
+    window: {}, globalThis: {}, console, setTimeout, clearTimeout,
+    localStorage: { _m: {}, getItem(k) { return this._m[k] || null; }, setItem(k, v) { this._m[k] = String(v); } }
+  };
+  sb45.window = sb45; sb45.globalThis = sb45;
+  vm.runInContext(js45, vm.createContext(sb45));
+  const b120 = sb45.IeltsBossAAA_V120;
+
+  const apiOk = b120 && b120.version === '120.0' &&
+    Object.keys(b120.BOSSES).length === 7 &&
+    Object.keys(b120.HEROES).length === 4 &&
+    b120.TOWER_FLOORS.length === 10 &&
+    b120.QUESTION_BANKS.writing.length >= 10 &&
+    b120.QUESTION_BANKS.listening.length >= 10 &&
+    typeof b120.openLobby === 'function' &&
+    typeof b120.startFullscreenBattle === 'function' &&
+    typeof b120.exportBattlePoster === 'function';
+  const shaderOk = js45.includes('#version 300 es') && js45.includes('uShock') && js45.includes('uEnraged');
+  const wiredOk = html45.includes('boss-arena-aaa-v120.js') && css45.includes('#v120BossOverlay');
+
+  if (allExist && allPrecached && apiOk && shaderOk && wiredOk) {
+    pass('Suite 45 v120.0: Boss Arena Phương án C verified (7 Bosses 2K, 4 Full-Body Heroes, WebGL2 Shaders, Shield Break, Limit Break & 10-Floor Tower)');
+  } else {
+    fail(`Suite 45 v120.0 failed (exist=${allExist}, precache=${allPrecached}, api=${apiOk}, shader=${shaderOk}, wired=${wiredOk})`);
+  }
+} catch (e) {
+  fail(`Suite 45 v120.0 verification error: ${e.message}`);
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

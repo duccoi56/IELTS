@@ -1,6 +1,6 @@
-const BUILD_VERSION = 'v119.0-20270102-899447';
+const BUILD_VERSION = 'v120.0-20270102-da8035';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
-const ART_VERSION = 'v119.0-art-a7df3b';
+const ART_VERSION = 'v120.0-art-ea63bf';
 const ART_CACHE_NAME = `ielts-mastery-art-${ART_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -105,6 +105,17 @@ const CORE_ASSETS = [
   './assets/art/weather/aurora_sky.webp',
   './assets/art/weather/autumn_warmth.webp',
   './assets/modules/atmosphere-weather-v118.js',
+  './assets/modules/boss-arena-aaa-v120.js',
+  './assets/boss-art/arena_writing.webp',
+  './assets/boss-art/arena_listening.webp',
+  './assets/boss-art/boss_writing_p1.webp',
+  './assets/boss-art/boss_writing_p2.webp',
+  './assets/boss-art/boss_listening_p1.webp',
+  './assets/boss-art/boss_listening_p2.webp',
+  './assets/boss-art/hero_blade_battle.webp',
+  './assets/boss-art/hero_mage_battle.webp',
+  './assets/boss-art/hero_ranger_battle.webp',
+  './assets/boss-art/hero_champion_battle.webp',
   './assets/modules/genz-dream-desk-v104.js',
   './assets/modules/genz-skill-arcade-v101.js',
   './assets/modules/v98-polish-audio-update.js',
