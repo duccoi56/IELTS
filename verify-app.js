@@ -2420,9 +2420,7 @@ try {
   const expectedWebps = [
     'world_map_8stages.webp',
     'hero_morning.webp', 'hero_golden.webp', 'hero_night.webp',
-    'room_reading.webp', 'room_listening.webp', 'room_writing.webp', 'room_speaking.webp',
-    'topic_environment.webp', 'topic_technology.webp', 'topic_education.webp', 'topic_health.webp',
-    'topic_work.webp', 'topic_culture.webp', 'topic_urban.webp', 'topic_science.webp'
+    'room_reading.webp', 'room_listening.webp', 'room_writing.webp', 'room_speaking.webp'
   ];
   const allWebpsExist = expectedWebps.every(f => {
     const p = path.join(worldDir, f);
@@ -2432,7 +2430,7 @@ try {
     modSrc.includes('IeltsVisualOverhaulV121') &&
     modSrc.includes('WORLD_STAGES') &&
     modSrc.includes('SKILL_ROOMS') &&
-    modSrc.includes('VOCAB_DECKS') &&
+    !modSrc.includes('VOCAB_DECKS') &&
     modSrc.includes('BAND_MEDALLIONS') &&
     html.includes('visual-overhaul-v121.js') &&
     swJs.includes('visual-overhaul-v121.js') &&
@@ -2446,7 +2444,44 @@ try {
     swJs.includes('ignoreSearch: true') &&
     !html.includes('?v=104.0') &&
     allWebpsExist;
-  if (ok) pass('Suite 46 v121.0: AAA 2K Visual Overhaul verified (16 2K WebPs, World Map 8 Stages, 4 Skill Rooms, 8 Vocab Decks & 3D Metallic Badges)'); else fail('Suite 46 v121.0 failed');
+  if (ok) pass('Suite 46 v121.0: AAA 2K Visual Overhaul verified (8 2K WebPs, World Map 8 Stages, 4 Skill Rooms & 3D Metallic Badges)'); else fail('Suite 46 v121.0 failed');
+}
+
+
+/* ── Suite 47: v122.0 Option C Header Cinemagraph + 3-Part UI Redesign ─── */
+{
+  const modPath = path.join(ROOT, 'assets/modules/header-cinema-redesign-v122.js');
+  const modSrc = fs.existsSync(modPath) ? fs.readFileSync(modPath, 'utf8') : '';
+  const themeSrc = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const hdrDir = path.join(ROOT, 'assets/art/header');
+  const expectedMedia = [
+    'header_tokyo_rain.mp4', 'header_tokyo_rain.webp',
+    'header_oxford_sunset.mp4', 'header_oxford_sunset.webp',
+    'header_morning_sun.mp4', 'header_morning_sun.webp',
+    'header_night_library.mp4', 'header_night_library.webp'
+  ];
+  const allMediaExist = expectedMedia.every(f => {
+    const p = path.join(hdrDir, f);
+    return fs.existsSync(p) && fs.statSync(p).size > 15000;
+  });
+  const ok =
+    modSrc.includes('IeltsHeaderCinemaV122') &&
+    modSrc.includes('HEADER_SCENES') &&
+    modSrc.includes('NAV_GROUPS') &&
+    modSrc.includes('enhanceUnifiedHeroCommand') &&
+    modSrc.includes('enhanceRoadmapAccordion') &&
+    html.includes('header-cinema-redesign-v122.js') &&
+    swJs.includes('header-cinema-redesign-v122.js') &&
+    swJs.includes('header_tokyo_rain.webp') &&
+    swJs.includes('mp4|webm') &&
+    themeSrc.includes('.v122-header-cinema') &&
+    themeSrc.includes('.v122-group-btn') &&
+    themeSrc.includes('.v122-hero-kpi-grid') &&
+    themeSrc.includes('min-height: 78px !important') &&
+    allMediaExist;
+  if (ok) pass('Suite 47 v122.0: Option C Header Cinemagraph (4 seamless MP4 loops) + 5-Group Nav + 3-Tier Dashboard + Compact 78px Skill Headers verified');
+  else fail('Suite 47 v122.0 failed');
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);

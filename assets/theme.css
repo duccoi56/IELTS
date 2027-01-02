@@ -13685,112 +13685,7 @@ body.dark-mode .v121-wm-briefing {
   max-width: 60ch;
 }
 
-/* 4. 8 Illustrated 2K Vocab Topic Decks + 3D Holographic Flashcards */
-.v121-vocab-gallery {
-  background: var(--ui-surface, #ffffff);
-  border: 1px solid var(--ui-border, #e2e8f0);
-  border-radius: 20px;
-  padding: 16px;
-  box-shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.12);
-}
-body.dark-mode .v121-vocab-gallery {
-  background: rgba(17, 24, 39, 0.88);
-  border-color: rgba(148, 163, 184, 0.22);
-}
-.v121-vg-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.v121-vg-eyebrow {
-  display: block;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #4f46e5;
-}
-body.dark-mode .v121-vg-eyebrow { color: #818cf8; }
-.v121-vg-title {
-  margin: 2px 0 0;
-  font-size: 1.08rem;
-  font-weight: 900;
-  color: var(--ui-text, #0f172a);
-}
-.v121-vg-reset {
-  border: 1px solid var(--ui-border-strong, #cbd5e1);
-  background: var(--ui-surface-2, #f1f5f9);
-  color: var(--ui-text, #0f172a);
-  font-size: 12px;
-  font-weight: 700;
-  padding: 6px 12px;
-  border-radius: 10px;
-  cursor: pointer;
-}
-.v121-deck-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-.v121-deck-card {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 2px solid transparent;
-  padding: 0;
-  cursor: pointer;
-  text-align: left;
-  background: #0f172a;
-  box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.35);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.v121-deck-card:hover {
-  transform: translateY(-3px) scale(1.015);
-  box-shadow: 0 14px 28px -10px rgba(79, 70, 229, 0.42);
-}
-.v121-deck-card.is-active {
-  border-color: #f59e0b;
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.32), 0 12px 24px -8px rgba(245, 158, 11, 0.45);
-}
-.v121-deck-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.35s ease;
-}
-.v121-deck-card:hover .v121-deck-img { transform: scale(1.08); }
-.v121-deck-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(15,23,42,0.12) 0%, rgba(15,23,42,0.82) 100%);
-}
-.v121-deck-tag {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 800;
-  color: #fff;
-  background: rgba(15, 23, 42, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(8px);
-}
-.v121-deck-meta {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 8px;
-  color: #fff;
-}
-.v121-deck-title { font-size: 13px; font-weight: 900; line-height: 1.15; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
-.v121-deck-vi { font-size: 11px; color: rgba(241, 245, 249, 0.88); margin-top: 1px; }
-
+/* 4. 3D Holographic Flashcards + Sparkle Burst */
 /* 3D Holographic Flashcard Shimmer */
 .v121-holo-stage {
   --hx: 50%;
@@ -13941,15 +13836,6 @@ body.dark-mode .v121-badges-curr { color: #a5b4fc; }
   .v121-node-dot { width: 24px; height: 24px; font-size: 10px; border-width: 2px; }
   .v121-node-label { font-size: 8.5px; padding: 1px 4px; }
   .v121-scholar-pin { top: -22px; font-size: 16px; }
-  .v121-deck-grid {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: 10px;
-    padding-bottom: 4px;
-    -webkit-overflow-scrolling: touch;
-  }
-  .v121-deck-card { flex: 0 0 164px; scroll-snap-align: start; }
   .v121-medals-grid {
     display: flex;
     overflow-x: auto;
@@ -13975,4 +13861,485 @@ body.dark-mode .v121-badges-curr { color: #a5b4fc; }
     font-size: 1.55rem !important;
     line-height: 1.25 !important;
   }
+}
+/* ==================== v122.0 OPTION C HEADER CINEMAGRAPH + 3-PART REDESIGN ==================== */
+/* 1. Option C: Animated Chill Header Cinemagraph & High-Contrast Glass Controls */
+header.v122-cinema-header {
+  position: sticky;
+  top: 0;
+  overflow: visible !important;
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.45) !important;
+}
+header.v122-cinema-header.v122-cinema-off {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+body.dark-mode header.v122-cinema-header.v122-cinema-off {
+  background: rgba(11, 17, 32, 0.94) !important;
+  border-bottom: 1px solid #1f2937 !important;
+}
+.v122-header-cinema {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.v122-header-poster,
+.v122-header-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.02);
+}
+.v122-header-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, rgba(15, 23, 42, 0.78) 0%, rgba(15, 23, 42, 0.58) 50%, rgba(15, 23, 42, 0.78) 100%);
+  backdrop-filter: saturate(1.15);
+}
+body.dark-mode .v122-header-scrim {
+  background: linear-gradient(105deg, rgba(9, 13, 24, 0.84) 0%, rgba(15, 23, 42, 0.66) 50%, rgba(9, 13, 24, 0.86) 100%);
+}
+header.v122-cinema-header > *:not(.v122-header-cinema) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Crisp high-contrast text & glass utility pills when cinema background is active */
+header.v122-cinema-header:not(.v122-cinema-off) #logoHomeBtn span {
+  color: #ffffff !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+header.v122-cinema-header:not(.v122-cinema-off) #logoHomeBtn span:last-child {
+  color: rgba(226, 232, 240, 0.88) !important;
+}
+header.v122-cinema-header:not(.v122-cinema-off) #logoHomeBtn:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+header.v122-cinema-header:not(.v122-cinema-off) .rounded-full.bg-slate-100,
+header.v122-cinema-header:not(.v122-cinema-off) .rounded-full.bg-slate-50,
+header.v122-cinema-header:not(.v122-cinema-off) #openDictBtn,
+header.v122-cinema-header:not(.v122-cinema-off) #themeToggleBtn,
+header.v122-cinema-header:not(.v122-cinema-off) #v122SceneCycleBtn,
+header.v122-cinema-header:not(.v122-cinema-off) #openHelpGuideBtnV756,
+header.v122-cinema-header:not(.v122-cinema-off) #openCloudSyncBtn,
+header.v122-cinema-header:not(.v122-cinema-off) #headerMoreMenuBtn,
+header.v122-cinema-header:not(.v122-cinema-off) #mobileMenuBtn {
+  background: rgba(15, 23, 42, 0.48) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #f8fafc !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+header.v122-cinema-header:not(.v122-cinema-off) .rounded-full.bg-slate-50 span,
+header.v122-cinema-header:not(.v122-cinema-off) .rounded-full.bg-slate-100 span,
+header.v122-cinema-header:not(.v122-cinema-off) #pomoToggleBtn,
+header.v122-cinema-header:not(.v122-cinema-off) #pomoResetBtn {
+  color: #f8fafc !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+header.v122-cinema-header:not(.v122-cinema-off) #openDictBtn:hover,
+header.v122-cinema-header:not(.v122-cinema-off) #themeToggleBtn:hover,
+header.v122-cinema-header:not(.v122-cinema-off) #v122SceneCycleBtn:hover,
+header.v122-cinema-header:not(.v122-cinema-off) #openHelpGuideBtnV756:hover,
+header.v122-cinema-header:not(.v122-cinema-off) #openCloudSyncBtn:hover,
+header.v122-cinema-header:not(.v122-cinema-off) #headerMoreMenuBtn:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+}
+.v122-scene-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  cursor: pointer;
+}
+.v122-scene-opt {
+  color: #475569;
+  background: transparent;
+  cursor: pointer;
+}
+.v122-scene-opt:hover {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.65);
+}
+.v122-scene-opt.is-active {
+  background: #ffffff;
+  color: #b45b3e;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
+}
+body.dark-mode .v122-scene-opt {
+  color: #cbd5e1;
+}
+body.dark-mode .v122-scene-opt.is-active {
+  background: #334155;
+  color: #fcd34d;
+}
+
+/* 2. Redesign Part 1: 5-Group Scientific Navigation + Contextual Sub-Pill Bar */
+body.v122-nav-active #desktopNav {
+  display: none !important;
+}
+header.v122-cinema-header:not(.v122-cinema-off) #desktopNavBar {
+  background: rgba(15, 23, 42, 0.34) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.v122-group-nav-wrap {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v122-group-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.v122-group-row::-webkit-scrollbar { display: none; }
+.v122-group-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.42);
+  color: rgba(248, 250, 252, 0.9);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.v122-group-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+.v122-group-btn.is-active {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #ffffff;
+  box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.45);
+}
+header.v122-cinema-off .v122-group-btn {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #e2e8f0;
+}
+header.v122-cinema-off .v122-group-btn.is-active {
+  background: #b45b3e;
+  color: #ffffff;
+  border-color: #b45b3e;
+}
+body.dark-mode header.v122-cinema-off .v122-group-btn {
+  background: #1e293b;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+body.dark-mode header.v122-cinema-off .v122-group-btn.is-active {
+  background: #6366f1;
+  color: #ffffff;
+  border-color: #6366f1;
+}
+.v122-g-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: #e11d48;
+  color: #ffffff;
+}
+.v122-sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  flex-wrap: wrap;
+}
+header.v122-cinema-off .v122-sub-row {
+  border-top-color: #e2e8f0;
+}
+.v122-sub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(15, 23, 42, 0.36);
+  color: rgba(241, 245, 249, 0.92);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.v122-sub-pill:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.v122-sub-pill.is-active {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #ffffff;
+  border-color: rgba(254, 215, 170, 0.7);
+  box-shadow: 0 4px 12px -4px rgba(234, 88, 12, 0.65);
+}
+header.v122-cinema-off .v122-sub-pill {
+  background: #ffffff;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+header.v122-cinema-off .v122-sub-pill.is-active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+/* 3. Redesign Part 2: 3-Tier Streamlined Dashboard */
+/* Hide redundant KPI row in Today view since live KPIs are unified inside Hero-Command Card */
+body.v122-redesign.dash-view-today #dashKpiCompactRow {
+  display: none !important;
+}
+/* Hide duplicate Hero Summary inside Stats view so Stats focuses on Badges + Radar + Sliders */
+body.v122-redesign.dash-view-stats #dashHeroSummaryCard {
+  display: none !important;
+}
+.v122-hero-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(128px, 1fr));
+  gap: 8px;
+  flex-shrink: 0;
+}
+.v122-hero-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+.v122-hero-tile:hover {
+  background: rgba(15, 23, 42, 0.72);
+  transform: translateY(-2px);
+}
+.v122-ht-k {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgba(226, 232, 240, 0.86);
+  white-space: nowrap;
+}
+.v122-ht-v {
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.15;
+}
+.v122-ht-v small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fcd34d;
+}
+.v122-ht-s {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: rgba(203, 213, 225, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Collapsible Accordion Weeks in Roadmap */
+.v122-week-card {
+  transition: box-shadow 0.18s ease;
+}
+.v122-week-head {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v122-week-toggle {
+  font-size: 11px;
+  font-weight: 800;
+  color: #4f46e5;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(79, 70, 229, 0.1);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+body.dark-mode .v122-week-toggle {
+  color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.22);
+}
+.v122-week-card.is-collapsed > *:not(:first-child) {
+  display: none !important;
+}
+
+/* 4. Redesign Part 3: Compact 78-84px Skill Room Headers (Reading/Listening/Writing/Speaking) */
+body.v122-redesign .v121-room-banner {
+  min-height: 78px !important;
+  max-height: 92px;
+  border-radius: 16px !important;
+  margin-bottom: 10px !important;
+}
+body.v122-redesign .v121-room-scrim {
+  background: linear-gradient(95deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.58) 55%, rgba(15, 23, 42, 0.34) 100%) !important;
+}
+body.v122-redesign .v121-room-content {
+  min-height: 78px !important;
+  padding: 12px 18px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+}
+body.v122-redesign .v121-room-badge {
+  order: 2;
+  margin-bottom: 0 !important;
+  flex-shrink: 0;
+  align-self: center !important;
+}
+body.v122-redesign .v121-room-title {
+  order: 1;
+  font-size: clamp(1.05rem, 1.5vw, 1.28rem) !important;
+  line-height: 1.2 !important;
+}
+body.v122-redesign .v121-room-sub {
+  display: none !important;
+}
+
+/* Responsive Mobile Polish for v122.0 */
+@media (max-width: 768px) {
+  .v122-hero-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+  }
+  .v122-hero-tile {
+    padding: 8px 8px;
+    border-radius: 11px;
+  }
+  .v122-ht-v { font-size: 0.96rem; }
+  .v122-ht-k, .v122-ht-s { font-size: 9.5px; }
+  body.v122-redesign .v121-room-banner {
+    min-height: 68px !important;
+    max-height: 82px;
+    border-radius: 14px !important;
+  }
+  body.v122-redesign .v121-room-content {
+    min-height: 68px !important;
+    padding: 10px 14px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 4px !important;
+  }
+  body.v122-redesign .v121-room-badge {
+    order: 1;
+    font-size: 9.5px !important;
+    padding: 2px 8px !important;
+  }
+  body.v122-redesign .v121-room-title {
+    order: 2;
+    font-size: 1rem !important;
+  }
+}
+/* ==================== END v122.0 OPTION C + 3-PART REDESIGN ==================== */
+/* v122.1 Visual QA Round-1 Polish Fixes */
+header.v122-cinema-header:not(.v122-cinema-off) svg {
+  color: #f8fafc !important;
+  stroke: currentColor;
+}
+body.v122-redesign .v121-hero-main {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: end !important;
+  gap: 18px !important;
+}
+body.v122-redesign .v121-hero-badges {
+  margin-top: 10px;
+}
+body.v122-redesign .v121-wm-stage-wrap {
+  aspect-ratio: 21 / 9 !important;
+  max-height: 365px !important;
+}
+body.v122-redesign .v122-room-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+body.v122-redesign .v122-room-left .v121-room-sub {
+  display: block !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+  color: rgba(241, 245, 249, 0.86) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 68ch;
+}
+@media (max-width: 768px) {
+  body.v122-redesign .v121-hero-main {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+  body.v122-redesign .v121-wm-stage-wrap {
+    aspect-ratio: 16 / 10 !important;
+    max-height: 240px !important;
+  }
+  body.v122-redesign .v122-room-left .v121-room-sub {
+    display: none !important;
+  }
+}
+/* v122.2 Visual QA Round-2 Final Polish */
+body.v122-redesign .v122-room-left .v121-room-title {
+  order: 0 !important;
+}
+body.v122-redesign .v122-room-left .v121-room-sub {
+  order: 1 !important;
+}
+.v122-scene-opt {
+  white-space: nowrap;
+  font-size: 10.5px;
+  padding: 5px 4px !important;
+}
+#v122HeaderSceneSettings .v122-scene-lbl-row {
+  white-space: nowrap;
+  gap: 6px;
+}
+header.v122-cinema-header > div:nth-of-type(2) {
+  z-index: 30;
 }

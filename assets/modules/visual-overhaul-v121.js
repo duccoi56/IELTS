@@ -3,7 +3,7 @@
  * - Dynamic Time-of-Day 2K Dashboard Hero Banner (Morning / Golden / Night)
  * - Interactive 2K IELTS Journey World Map (8 Glowing Milestones + Scholar Pin)
  * - 4 Atmospheric 2K Skill Studio Room Headers (Reading/Listening/Writing/Speaking)
- * - 8 Illustrated 2K Vocab Topic Decks + 3D Holographic Flashcards + Sparkle Burst
+ * - 3D Holographic Flashcards + Sparkle Burst
  * - 3D Metallic Tilt Band Badges (5.0 -> 9.0) + Neon-Glass Radar Glow
  * ============================================================================ */
 (function () {
@@ -11,7 +11,6 @@
 
   const STORAGE_TOD = 'ielts_v121_hero_tod';
   const STORAGE_STAGE = 'ielts_v121_world_stage';
-  const STORAGE_DECK = 'ielts_v121_vocab_deck';
   const ART_BASE = './assets/art/world/';
 
   const HERO_SCENES = {
@@ -95,16 +94,6 @@
     }
   ];
 
-  const VOCAB_DECKS = [
-    { id: 'environment', title: 'Environment', vi: 'Môi trường & Khí hậu', keywords: ['environment', 'nature', 'climate', 'eco'], img: ART_BASE + 'topic_environment.webp', tag: 'Band 7.0+' },
-    { id: 'technology', title: 'Technology', vi: 'Công nghệ & AI', keywords: ['tech', 'technology', 'digital', 'ai'], img: ART_BASE + 'topic_technology.webp', tag: 'Band 7.5+' },
-    { id: 'education', title: 'Education', vi: 'Giáo dục & Học thuật', keywords: ['education', 'school', 'study', 'academic'], img: ART_BASE + 'topic_education.webp', tag: 'Band 7.0+' },
-    { id: 'health', title: 'Health', vi: 'Sức khỏe & Y học', keywords: ['health', 'medicine', 'medical', 'wellbeing'], img: ART_BASE + 'topic_health.webp', tag: 'Band 7.0+' },
-    { id: 'work', title: 'Work & Economy', vi: 'Sự nghiệp & Kinh tế', keywords: ['work', 'job', 'business', 'economy', 'career'], img: ART_BASE + 'topic_work.webp', tag: 'Band 7.5+' },
-    { id: 'culture', title: 'Culture & Arts', vi: 'Văn hóa & Nghệ thuật', keywords: ['culture', 'art', 'society', 'history', 'media'], img: ART_BASE + 'topic_culture.webp', tag: 'Band 7.5+' },
-    { id: 'urban', title: 'Urbanization', vi: 'Đô thị & Giao thông', keywords: ['urban', 'city', 'cities', 'transport', 'housing'], img: ART_BASE + 'topic_urban.webp', tag: 'Band 8.0+' },
-    { id: 'science', title: 'Science & Space', vi: 'Khoa học & Vũ trụ', keywords: ['science', 'space', 'research', 'innovation'], img: ART_BASE + 'topic_science.webp', tag: 'Band 8.0+' }
-  ];
 
   const BAND_MEDALLIONS = [
     { band: 5.0, code: '5.0', title: 'Bronze Scholar', vi: 'Học Giả Đồng', tier: 'bronze', icon: '🥉', req: 'Nền tảng vững chắc' },
@@ -450,94 +439,8 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 4. 8 Illustrated 2K Vocab Topic Decks + 3D Holographic Flashcards
+   * 4. 3D Holographic Flashcards + Sparkle Burst
    * -------------------------------------------------------------------------- */
-  function renderVocabDeckGallery() {
-    const vocabTab = document.getElementById('tab-vocab');
-    const header = document.getElementById('vocabStudioHeaderV724');
-    if (!vocabTab || !header) return;
-
-    let wrap = document.getElementById('v121VocabDeckGallery');
-    if (!wrap) {
-      wrap = document.createElement('section');
-      wrap.id = 'v121VocabDeckGallery';
-      wrap.className = 'v121-vocab-gallery';
-      wrap.setAttribute('aria-label', '8 Bộ Thẻ Từ Vựng Minh Họa 2K');
-      header.insertAdjacentElement('afterend', wrap);
-    }
-
-    let activeDeck = '';
-    try { activeDeck = localStorage.getItem(STORAGE_DECK) || ''; } catch (_) {}
-
-    const cardsHtml = VOCAB_DECKS.map(function (d) {
-      const activeCls = activeDeck === d.id ? 'is-active' : '';
-      return `
-        <button type="button" class="v121-deck-card ${activeCls}" data-deck="${d.id}">
-          <img class="v121-deck-img" src="${d.img}" alt="${d.title}" loading="lazy" decoding="async">
-          <div class="v121-deck-scrim"></div>
-          <span class="v121-deck-tag">${d.tag}</span>
-          <div class="v121-deck-meta">
-            <div class="v121-deck-title">${d.title}</div>
-            <div class="v121-deck-vi">${d.vi}</div>
-          </div>
-        </button>
-      `;
-    }).join('');
-
-    wrap.innerHTML = `
-      <div class="v121-vg-head">
-        <div>
-          <span class="v121-vg-eyebrow">🎴 8 BỘ THẺ TỪ VỰNG MINH HỌA 2K</span>
-          <h3 class="v121-vg-title">Chọn chủ đề IELTS Academic</h3>
-        </div>
-        <button type="button" class="v121-vg-reset" id="v121VocabDeckResetBtn">Tất cả chủ đề</button>
-      </div>
-      <div class="v121-deck-grid">${cardsHtml}</div>
-    `;
-
-    wrap.querySelectorAll('.v121-deck-card').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        selectVocabDeck(btn.dataset.deck);
-      });
-    });
-
-    const resetBtn = wrap.querySelector('#v121VocabDeckResetBtn');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', function () {
-        selectVocabDeck('');
-      });
-    }
-  }
-
-  function selectVocabDeck(deckId) {
-    try { localStorage.setItem(STORAGE_DECK, deckId || ''); } catch (_) {}
-    document.querySelectorAll('#v121VocabDeckGallery .v121-deck-card').forEach(function (btn) {
-      btn.classList.toggle('is-active', btn.dataset.deck === deckId);
-    });
-
-    // Try to click matching filter pill inside #vocabTopicFilters or mobile sheet mount
-    const buttons = Array.from(document.querySelectorAll('#vocabTopicFilters button, #v80VocabSheetTopicMount button'));
-    if (buttons.length) {
-      if (!deckId) {
-        const allBtn = buttons.find(b => /tất cả|all/i.test(b.textContent || ''));
-        if (allBtn) allBtn.click();
-      } else {
-        const deck = VOCAB_DECKS.find(d => d.id === deckId);
-        const kws = deck ? deck.keywords : [deckId];
-        const hit = buttons.find(b => {
-          const txt = (b.textContent || '').toLowerCase();
-          return kws.some(k => txt.includes(k));
-        });
-        if (hit) hit.click();
-      }
-    }
-
-    const flashBox = document.getElementById('vocabFlashcardBox');
-    if (flashBox && deckId) {
-      flashBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }
-
   function triggerSparkleBurst(anchorEl) {
     const target = anchorEl || document.getElementById('vocabFlipStage');
     if (!target) return;
@@ -715,7 +618,7 @@
     renderHeroBanner();
     renderWorldMap();
     renderSkillRoomHeaders();
-    renderVocabDeckGallery();
+    const oldGallery = document.getElementById('v121VocabDeckGallery'); if (oldGallery) oldGallery.remove();
     enhanceHolographicFlashcards();
     renderBandBadges();
     ensureDashboardOrder();
@@ -727,11 +630,9 @@
     heroScenes: HERO_SCENES,
     worldStages: WORLD_STAGES,
     skillRooms: SKILL_ROOMS,
-    vocabDecks: VOCAB_DECKS,
     bandMedallions: BAND_MEDALLIONS,
     setHeroTimeOfDay: setHeroTimeOfDay,
     selectWorldStage: selectWorldStage,
-    selectVocabDeck: selectVocabDeck,
     triggerSparkleBurst: triggerSparkleBurst,
     refresh: initAll,
     getManifest: function () {
@@ -740,7 +641,6 @@
         heroCount: Object.keys(HERO_SCENES).length,
         worldStages: WORLD_STAGES.length,
         skillRooms: SKILL_ROOMS.length,
-        vocabDecks: VOCAB_DECKS.length,
         bandMedallions: BAND_MEDALLIONS.length,
         activeTod: getActiveTodKey(),
         activeStage: detectUserStage()

@@ -1,6 +1,6 @@
-const BUILD_VERSION = 'v121.1-20270102-663cb6';
+const BUILD_VERSION = 'v121.1-20270102-7205d9';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
-const ART_VERSION = 'v121.1-art-cd2e2e';
+const ART_VERSION = 'v121.1-art-a29390';
 const ART_CACHE_NAME = `ielts-mastery-art-${ART_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -107,6 +107,11 @@ const CORE_ASSETS = [
   './assets/modules/atmosphere-weather-v118.js',
   './assets/modules/boss-arena-aaa-v120.js',
   './assets/modules/visual-overhaul-v121.js',
+  './assets/modules/header-cinema-redesign-v122.js',
+  './assets/art/header/header_tokyo_rain.webp',
+  './assets/art/header/header_oxford_sunset.webp',
+  './assets/art/header/header_morning_sun.webp',
+  './assets/art/header/header_night_library.webp',
   './assets/art/world/world_map_8stages.webp',
   './assets/art/world/hero_morning.webp',
   './assets/art/world/hero_golden.webp',
@@ -115,14 +120,6 @@ const CORE_ASSETS = [
   './assets/art/world/room_listening.webp',
   './assets/art/world/room_writing.webp',
   './assets/art/world/room_speaking.webp',
-  './assets/art/world/topic_environment.webp',
-  './assets/art/world/topic_technology.webp',
-  './assets/art/world/topic_education.webp',
-  './assets/art/world/topic_health.webp',
-  './assets/art/world/topic_work.webp',
-  './assets/art/world/topic_culture.webp',
-  './assets/art/world/topic_urban.webp',
-  './assets/art/world/topic_science.webp',
   './assets/boss-art/arena_writing.webp',
   './assets/boss-art/arena_listening.webp',
   './assets/boss-art/boss_writing_p1.webp',
@@ -241,6 +238,7 @@ self.addEventListener('fetch', (event) => {
   if (!isSameOrigin && !isAllowedCdn) return;
   // Bypass Service Worker for audio streams so iOS Safari Range (206) seeking works cleanly
   if (/\.(mp3|m4a|wav|ogg)$/i.test(url.pathname)) return;
+  if (/\.(mp4|webm)$/i.test(url.pathname)) return;
   // Bypass Service Worker for live update check pings (?v99_chk=...)
   if (isSameOrigin && url.pathname.endsWith('/sw.js')) return;
 
