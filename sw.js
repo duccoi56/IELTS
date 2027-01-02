@@ -1,6 +1,6 @@
-const BUILD_VERSION = 'v120.0-20270102-da8035';
+const BUILD_VERSION = 'v121.0-20270102-96bf66';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
-const ART_VERSION = 'v120.0-art-ea63bf';
+const ART_VERSION = 'v121.0-art-cd2e2e';
 const ART_CACHE_NAME = `ielts-mastery-art-${ART_VERSION}`;
 const CORE_ASSETS = [
   './',
@@ -106,6 +106,23 @@ const CORE_ASSETS = [
   './assets/art/weather/autumn_warmth.webp',
   './assets/modules/atmosphere-weather-v118.js',
   './assets/modules/boss-arena-aaa-v120.js',
+  './assets/modules/visual-overhaul-v121.js',
+  './assets/art/world/world_map_8stages.webp',
+  './assets/art/world/hero_morning.webp',
+  './assets/art/world/hero_golden.webp',
+  './assets/art/world/hero_night.webp',
+  './assets/art/world/room_reading.webp',
+  './assets/art/world/room_listening.webp',
+  './assets/art/world/room_writing.webp',
+  './assets/art/world/room_speaking.webp',
+  './assets/art/world/topic_environment.webp',
+  './assets/art/world/topic_technology.webp',
+  './assets/art/world/topic_education.webp',
+  './assets/art/world/topic_health.webp',
+  './assets/art/world/topic_work.webp',
+  './assets/art/world/topic_culture.webp',
+  './assets/art/world/topic_urban.webp',
+  './assets/art/world/topic_science.webp',
   './assets/boss-art/arena_writing.webp',
   './assets/boss-art/arena_listening.webp',
   './assets/boss-art/boss_writing_p1.webp',

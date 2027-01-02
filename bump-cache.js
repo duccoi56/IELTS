@@ -47,3 +47,12 @@ if (artRe.test(swCode)) {
 }
 fs.writeFileSync(swPath, swCode, 'utf8');
 console.log(`Updated sw.js -> BUILD_VERSION=${newBuild} | ART_VERSION=${newArt}`);
+
+
+// Also sync APP_VERSION in assets/modules/v98-polish-audio-update.js so PWA Update Checker never loops
+const updPath = path.join(__dirname, 'assets/modules/v98-polish-audio-update.js');
+if (fs.existsSync(updPath)) {
+  let updSrc = fs.readFileSync(updPath, 'utf8');
+  updSrc = updSrc.replace(/const APP_VERSION = '[^']+';/, `const APP_VERSION = '${process.argv[2] || 'v120.1'}';`);
+  fs.writeFileSync(updPath, updSrc, 'utf8');
+}

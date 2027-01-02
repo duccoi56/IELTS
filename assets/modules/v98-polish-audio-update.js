@@ -10,7 +10,7 @@
 
   if (window.IeltsPolishV98) return;
 
-  const APP_VERSION = 'v112.1';
+  const APP_VERSION = 'v121.0';
   const LAST_CHECK_LS = 'ielts_v98_last_update_check';
 
   let _audioState = 'ready'; // 'loading' | 'ready' | 'playing'

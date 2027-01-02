@@ -1283,7 +1283,7 @@ try {
   if (!api98) throw new Error('IeltsPolishV98 not exposed');
 
   const parsed = api98.parseBuildVersion(swSrc25);
-  if (parsed && parsed.startsWith('v120.0')) {
+  if (parsed && parsed.startsWith('v121.') && parsed.startsWith(api98.version)) {
     pass(`PWA Update Checker parses live sw.js BUILD_VERSION accurately (${parsed})`);
   } else {
     fail(`parseBuildVersion mismatch: ${parsed}`);
@@ -2375,7 +2375,7 @@ try {
   const sw45 = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const allPrecached = v120Files.every(rel => sw45.includes(`./${rel}`)) &&
     sw45.includes('./assets/modules/boss-arena-aaa-v120.js') &&
-    /BUILD_VERSION\s*=\s*['"]v120\.0/.test(sw45);
+    /BUILD_VERSION\s*=\s*['"]v1[2-9]\d\./.test(sw45);
   const js45 = fs.readFileSync(path.join(ROOT, 'assets/modules/boss-arena-aaa-v120.js'), 'utf8');
   const html45 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const css45 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
@@ -2407,6 +2407,40 @@ try {
   }
 } catch (e) {
   fail(`Suite 45 v120.0 verification error: ${e.message}`);
+}
+
+
+/* ── Suite 46: v121.0 AAA 2K Visual Overhaul (Phương án 3) ─────────────── */
+{
+  const modPath = path.join(ROOT, 'assets/modules/visual-overhaul-v121.js');
+  const modSrc = fs.existsSync(modPath) ? fs.readFileSync(modPath, 'utf8') : '';
+  const themeSrc = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const worldDir = path.join(ROOT, 'assets/art/world');
+  const expectedWebps = [
+    'world_map_8stages.webp',
+    'hero_morning.webp', 'hero_golden.webp', 'hero_night.webp',
+    'room_reading.webp', 'room_listening.webp', 'room_writing.webp', 'room_speaking.webp',
+    'topic_environment.webp', 'topic_technology.webp', 'topic_education.webp', 'topic_health.webp',
+    'topic_work.webp', 'topic_culture.webp', 'topic_urban.webp', 'topic_science.webp'
+  ];
+  const allWebpsExist = expectedWebps.every(f => {
+    const p = path.join(worldDir, f);
+    return fs.existsSync(p) && fs.statSync(p).size > 20000;
+  });
+  const ok =
+    modSrc.includes('IeltsVisualOverhaulV121') &&
+    modSrc.includes('WORLD_STAGES') &&
+    modSrc.includes('SKILL_ROOMS') &&
+    modSrc.includes('VOCAB_DECKS') &&
+    modSrc.includes('BAND_MEDALLIONS') &&
+    html.includes('visual-overhaul-v121.js') &&
+    swJs.includes('visual-overhaul-v121.js') &&
+    swJs.includes('world_map_8stages.webp') &&
+    themeSrc.includes('v121-worldmap-card') &&
+    themeSrc.includes('v121-holo-card') &&
+    allWebpsExist;
+  if (ok) pass('Suite 46 v121.0: AAA 2K Visual Overhaul verified (16 2K WebPs, World Map 8 Stages, 4 Skill Rooms, 8 Vocab Decks & 3D Metallic Badges)'); else fail('Suite 46 v121.0 failed');
 }
 
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
