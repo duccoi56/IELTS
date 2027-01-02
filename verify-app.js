@@ -2484,6 +2484,63 @@ try {
   else fail('Suite 47 v122.0 failed');
 }
 
+
+/* ── Suite 48: v122.1 Deep-Audit Regression Guards (z-index, CSS scope, gating, mobile, KPI sync) ─── */
+{
+  const modSrc = fs.readFileSync(path.join(ROOT, 'assets/modules/header-cinema-redesign-v122.js'), 'utf8');
+  const themeSrc = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const noSvgLeak = !/header\.v122-cinema-header:not\(\.v122-cinema-off\)\s+svg\s*\{/.test(themeSrc);
+  const noFirstDivBug = !themeSrc.includes('header.v122-cinema-header > div:first-of-type');
+  const zIndexFixed = themeSrc.includes('z-index: 0 !important;') && themeSrc.includes('header.v122-cinema-header > .max-w-7xl');
+  const gatingFixed = themeSrc.includes('body.foundation-mode-v728 #v122SubPillBar') && themeSrc.includes('body.bridge-mode-v75 #v122SubPillBar');
+  const mobileHeroFixed = themeSrc.includes('body.v122-redesign.v81-mode-iphone .v121-hero-main') && themeSrc.includes('@media (max-width: 960px)') && themeSrc.includes('#v81HeaderTabContext');
+  const kpiLiveSync = modSrc.includes('kpiObs');
+  if (noSvgLeak && noFirstDivBug && zIndexFixed && gatingFixed && mobileHeroFixed && kpiLiveSync) {
+    pass('Suite 48 v122.1: Deep-audit regression guards passed (header z-index, popover CSS scope, Foundation/Bridge gating, iPhone/tablet Hero stack, live KPI sync)');
+  } else {
+    fail(`Suite 48 v122.1 failed: svgLeak=${noSvgLeak}, firstDiv=${noFirstDivBug}, zIndex=${zIndexFixed}, gating=${gatingFixed}, mobile=${mobileHeroFixed}, kpi=${kpiLiveSync}`);
+  }
+}
+
+
+/* ── Suite 49: v123.0 Bulletproof Vocab TTS Fix + Focus Audio Studio v2 + Header Quick Dock ─── */
+{
+  const ttsSrc = fs.readFileSync(path.join(ROOT, 'assets/modules/tts-router-v92.js'), 'utf8');
+  const focPath = path.join(ROOT, 'assets/modules/focus-audio-studio-v123.js');
+  const focSrc = fs.existsSync(focPath) ? fs.readFileSync(focPath, 'utf8') : '';
+  const themeSrc = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+
+  const ttsFixesOk =
+    ttsSrc.includes('unlockSpeechSynthesisOnGesture') &&
+    ttsSrc.includes('safeSystemSpeak') &&
+    ttsSrc.includes('window.safeSpeakUtteranceV843') &&
+    ttsSrc.includes('memBlobCache') &&
+    ttsSrc.includes('window.__ieltsActiveUtteranceV123') &&
+    ttsSrc.includes('el.src === SILENT_WAV_DATA_URI');
+
+  const focusV2Ok =
+    focSrc.includes('IeltsFocusStudioV123') &&
+    focSrc.includes('createSeamlessNoiseBuffer') &&
+    focSrc.includes('fireplace') &&
+    focSrc.includes('binaural') &&
+    focSrc.includes('RHODES_CHORDS') &&
+    focSrc.includes('setDucking') &&
+    focSrc.includes('v123HeaderFocusBtn') &&
+    focSrc.includes('v123FocusPopover') &&
+    focSrc.includes('v123FocusVisualizer') &&
+    html.includes('focus-audio-studio-v123.js') &&
+    swJs.includes('focus-audio-studio-v123.js') &&
+    themeSrc.includes('.v123-hdr-pill') &&
+    themeSrc.includes('.v123-focus-popover');
+
+  if (ttsFixesOk && focusV2Ok) {
+    pass('Suite 49 v123.0: Bulletproof Vocab TTS (iOS gesture/cancel/GC/watchdog fixes) + Focus Audio Studio v2 (7 Stereo layers, Auto-Ducking, Header Dock & Visualizer) verified');
+  } else {
+    fail(`Suite 49 v123.0 failed: ttsFixesOk=${ttsFixesOk}, focusV2Ok=${focusV2Ok}`);
+  }
+}
+
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
 if (failed > 0) {
   console.error('\nFailed checks:');

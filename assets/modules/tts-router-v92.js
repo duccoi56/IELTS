@@ -616,25 +616,161 @@
     return activeAudio;
   }
 
+  const memBlobCache = new Map(); // v123.0: 0ms RAM cache so playBlob stays inside synchronous user gesture
+  let synthUnlocked = false;
+  let synthSpeakDelayTimer = null;
+  let synthWatchdogTimer = null;
+
+  function unlockSpeechSynthesisOnGesture() {
+    if (synthUnlocked || typeof window === 'undefined' || !('speechSynthesis' in window) || !window.speechSynthesis) return;
+    synthUnlocked = true;
+    try {
+      const synth = window.speechSynthesis;
+      if (synth.paused && typeof synth.resume === 'function') synth.resume();
+      if (!synth.speaking && !synth.pending && typeof SpeechSynthesisUtterance === 'function') {
+        const u = new SpeechSynthesisUtterance(' ');
+        u.__ieltsSystemOnly = true;
+        u.volume = 0;
+        u.rate = 10;
+        const nativeSpeak = window.__ieltsNativeSpeakV92 || synth.speak.bind(synth);
+        nativeSpeak(u);
+      }
+    } catch {}
+  }
+
   function unlockAudioOnFirstGesture() {
+    unlockSpeechSynthesisOnGesture();
     if (audioUnlocked || typeof Audio === 'undefined') return;
     audioUnlocked = true;
     try {
       const el = ensureSharedAudio();
-      if (!el || (el.src && !el.paused)) return;
+      if (!el || (el.src && el.src !== SILENT_WAV_DATA_URI && !el.paused)) return;
       el.muted = true;
       el.src = SILENT_WAV_DATA_URI;
       const p = el.play();
       const finish = () => {
         try {
-          el.pause();
-          el.muted = false;
-          if (el.src === SILENT_WAV_DATA_URI) el.removeAttribute('src');
+          // v123.0 FIX: NEVER pause if real TTS audio already replaced the silent WAV!
+          if (el.src === SILENT_WAV_DATA_URI) {
+            el.pause();
+            el.muted = false;
+            el.removeAttribute('src');
+          } else {
+            el.muted = false;
+          }
         } catch {}
       };
       if (p && typeof p.then === 'function') p.then(finish).catch(finish);
       else finish();
     } catch {}
+  }
+
+  // v123.0 Bulletproof System Web Speech fallback (fixes cancel()+0ms race, Chrome paused bug, GC drop, silent voice watchdog)
+  function safeSystemSpeak(opts) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !window.speechSynthesis || typeof SpeechSynthesisUtterance !== 'function') {
+      if (opts && opts.onError) opts.onError(new Error('speechSynthesis unavailable'));
+      return false;
+    }
+    const synth = window.speechSynthesis;
+    const nativeSpeak = window.__ieltsNativeSpeakV92 || synth.speak.bind(synth);
+    const nativeCancel = window.__ieltsNativeCancelV92 || synth.cancel.bind(synth);
+    const text = String((opts && opts.text) || '').trim();
+    if (!text) {
+      if (opts && opts.onDone) opts.onDone();
+      return true;
+    }
+    const lang = (opts && opts.lang) || 'en-GB';
+    const rate = (opts && Number.isFinite(Number(opts.rate))) ? Math.max(0.5, Math.min(2.0, Number(opts.rate))) : 0.94;
+    const pitch = (opts && Number.isFinite(Number(opts.pitch))) ? Math.max(0.5, Math.min(2.0, Number(opts.pitch))) : 1.0;
+
+    if (synthSpeakDelayTimer) { clearTimeout(synthSpeakDelayTimer); synthSpeakDelayTimer = null; }
+    if (synthWatchdogTimer) { clearTimeout(synthWatchdogTimer); synthWatchdogTimer = null; }
+
+    const runSpeak = (useDefaultVoiceOnly) => {
+      try {
+        if (synth.paused && typeof synth.resume === 'function') synth.resume();
+        const u = new SpeechSynthesisUtterance(text);
+        u.__ieltsSystemOnly = true;
+        u.lang = lang;
+        u.rate = rate;
+        u.pitch = pitch;
+        u.volume = 1.0;
+        if (!useDefaultVoiceOnly) {
+          const v = (opts && opts.voice) || pickLocalFirstVoice(lang);
+          if (v) u.voice = v;
+        }
+        // Hold strong global reference to prevent Chrome/Safari mid-speech GC
+        window.__ieltsActiveUtteranceV123 = u;
+
+        let started = false;
+        let finished = false;
+        const clearWd = () => {
+          if (synthWatchdogTimer) { clearTimeout(synthWatchdogTimer); synthWatchdogTimer = null; }
+        };
+
+        u.onstart = () => {
+          started = true;
+          clearWd();
+          emitTtsState('playing');
+          if (opts && opts.onStart) opts.onStart();
+        };
+        u.onend = () => {
+          if (finished) return;
+          finished = true;
+          clearWd();
+          emitTtsState('ready');
+          if (opts && opts.onDone) opts.onDone();
+        };
+        u.onerror = (ev) => {
+          if (finished) return;
+          clearWd();
+          if (!useDefaultVoiceOnly && ev && ev.error !== 'canceled' && ev.error !== 'interrupted') {
+            try { nativeCancel(); } catch {}
+            synthSpeakDelayTimer = setTimeout(() => runSpeak(true), 55);
+            return;
+          }
+          finished = true;
+          emitTtsState('ready');
+          if (opts && opts.onError) opts.onError(ev);
+        };
+
+        nativeSpeak(u);
+        // Kick Chrome if it silently stays paused after speak()
+        if (synth.paused && typeof synth.resume === 'function') synth.resume();
+
+        // Watchdog: if voice silently fails to start within 850ms, retry once with OS default voice
+        if (!useDefaultVoiceOnly) {
+          synthWatchdogTimer = setTimeout(() => {
+            if (!started && !finished) {
+              try { nativeCancel(); } catch {}
+              synthSpeakDelayTimer = setTimeout(() => runSpeak(true), 55);
+            }
+          }, 850);
+        } else {
+          // Final safety net so UI never stays stuck in 'loading'
+          synthWatchdogTimer = setTimeout(() => {
+            if (!started && !finished) {
+              finished = true;
+              emitTtsState('ready');
+            }
+          }, 2200);
+        }
+      } catch (err) {
+        emitTtsState('ready');
+        if (opts && opts.onError) opts.onError(err);
+      }
+    };
+
+    const needCancel = Boolean((opts && opts.cancelPrev !== false) && (synth.speaking || synth.pending));
+    if (needCancel) {
+      try { nativeCancel(); } catch {}
+      // 45ms delay prevents Chromium/Safari async cancel() from wiping the new utterance
+      synthSpeakDelayTimer = setTimeout(() => runSpeak(false), 45);
+    } else {
+      // Synchronous call preserves iOS/Safari user-gesture activation!
+      runSpeak(false);
+    }
+    return true;
   }
 
   function stopActiveAudio() {
@@ -783,7 +919,10 @@
       const audioResp = await fetch(picked, { signal: ctrl.signal });
       if (!audioResp.ok) { dictMissSet.add(missKey); return null; }
       const blob = await audioResp.blob();
-      if (!blob || blob.size < 256) { dictMissSet.add(missKey); return null; }
+      if (!blob || blob.size < 256 || (blob.type && /^text\/|application\/json/i.test(blob.type))) {
+        dictMissSet.add(missKey);
+        return null;
+      }
       return { blob, voice: isUs ? 'dict-en-US' : 'dict-en-GB', engine: 'dict-native' };
     } catch {
       return null;
@@ -802,8 +941,17 @@
 
     // TIER 1: IndexedDB Cache (0ms)
     try {
+      if (memBlobCache.has(cacheKey)) {
+        const mc = memBlobCache.get(cacheKey);
+        return {
+          blob: mc.blob,
+          engine: `cache (${mc.engine || 'dict-native'})`,
+          applyPlaybackRate: mc.engine === 'piper' || mc.engine === 'dict-native',
+        };
+      }
       const cached = await idbGet(cacheKey);
       if (cached && cached.blob) {
+        memBlobCache.set(cacheKey, { blob: cached.blob, engine: cached.engine || 'edge-tts' });
         return {
           blob: cached.blob,
           engine: `cache (${cached.engine || 'edge-tts'})`,
@@ -816,6 +964,7 @@
     if (shortWord && cfg.mode === 'auto') {
       const dictRes = await fetchDictionaryAudioBlob(chunkText, lang, signal);
       if (dictRes && dictRes.blob) {
+        memBlobCache.set(cacheKey, { blob: dictRes.blob, engine: 'dict-native' });
         idbPut(cacheKey, dictRes.blob, { engine: 'dict-native', voice: dictRes.voice, text: chunkText, mime: 'audio/mpeg' }).catch(() => {});
         return { blob: dictRes.blob, engine: 'dict-native', applyPlaybackRate: true };
       }
@@ -873,6 +1022,7 @@
       if (shortWord && cfg.mode === 'auto') {
         const dictRes = await fetchDictionaryAudioBlob(text, lang, null);
         if (dictRes && dictRes.blob) {
+          memBlobCache.set(cacheKey, { blob: dictRes.blob, engine: 'dict-native' });
           await idbPut(cacheKey, dictRes.blob, { engine: 'dict-native', voice: dictRes.voice, text, mime: 'audio/mpeg' });
           return true;
         }
@@ -918,10 +1068,20 @@
     const systemFallback = opts && opts.systemFallback;
     const isCancelled = opts && opts.isCancelled;
 
+    unlockSpeechSynthesisOnGesture();
+
     if (cfg.mode === 'system') {
       lastUsedEngine = 'system';
       syncUiStatus();
-      return false;
+      return safeSystemSpeak({
+        text: chunks.join(' '),
+        lang, rate, pitch,
+        voice: opts && opts.voice,
+        cancelPrev: !opts || opts.cancelPrev !== false,
+        onStart: opts && opts.onStart,
+        onDone: opts && opts.onDone,
+        onError: opts && opts.onError,
+      });
     }
 
     if (!opts || opts.cancelPrev !== false) {
@@ -930,6 +1090,36 @@
     const token = ++activeToken;
     const abortCtrl = new AbortController();
     activeAbort = abortCtrl;
+
+    // v123.0 SYNC-SAFE FAST PATH:
+    // If single short chunk is a multi-word phrase (no dictionary MP3) or offline/unproxied and NOT in RAM cache,
+    // speak SYNCHRONOUSLY inside the user's tap gesture via safeSystemSpeak (prevents iOS/Safari silent drop!)
+    // while silently prefetching dictionary MP3 in background for single words.
+    if (chunks.length === 1) {
+      const c0 = chunks[0];
+      const accent0 = normalizeAccent(lang);
+      const gender0 = resolveGender(pitch);
+      const key0 = buildCacheKey(c0, accent0, gender0, rate);
+      const inRam = memBlobCache.has(key0);
+      const hasProxy = Boolean(cfg.proxyUrl && !isEdgeCircuitOpen());
+      const hasWarmPiper = Boolean(cfg.piperEnabled && piperReadyVoices.has(resolvePiperVoice(lang, pitch)));
+      const isSingleDictWord = /^[a-zA-Z'-]{2,32}$/.test(c0.trim());
+      const isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false);
+      if (!inRam && !hasProxy && !hasWarmPiper && (!isSingleDictWord || isOffline || dictMissSet.has(`${accent0}:${c0.trim().toLowerCase()}`))) {
+        lastUsedEngine = 'system';
+        syncUiStatus();
+        safeSystemSpeak({
+          text: c0,
+          lang, rate, pitch,
+          voice: opts && opts.voice,
+          cancelPrev: !opts || opts.cancelPrev !== false,
+          onStart: opts && opts.onStart,
+          onDone: opts && opts.onDone,
+          onError: opts && opts.onError,
+        });
+        return true;
+      }
+    }
 
     (async () => {
       const stillValid = () => token === activeToken && (!isCancelled || !isCancelled());
@@ -958,8 +1148,15 @@
           syncUiStatus();
           if (typeof systemFallback === 'function') {
             systemFallback();
-          } else if (opts && opts.onError) {
-            opts.onError(new Error('No TTS engine available'));
+          } else {
+            safeSystemSpeak({
+              text: chunkText, lang, rate, pitch,
+              voice: opts && opts.voice,
+              cancelPrev: false,
+              onStart: opts && opts.onStart,
+              onDone: opts && opts.onDone,
+              onError: opts && opts.onError,
+            });
           }
           return;
         }
@@ -970,9 +1167,10 @@
         try {
           const played = await playBlob(audioResult.blob, token, rate, {
             onStart: () => {
-              if (!startedNotified && opts && opts.onStart) {
+              if (!startedNotified) {
                 startedNotified = true;
-                opts.onStart();
+                emitTtsState('playing');
+                if (opts && opts.onStart) opts.onStart();
               }
             },
             isCancelled,
@@ -993,8 +1191,9 @@
         }
       }
 
-      if (stillValid() && opts && opts.onDone) {
-        opts.onDone();
+      if (stillValid()) {
+        emitTtsState('ready');
+        if (opts && opts.onDone) opts.onDone();
       }
     })();
 
@@ -1031,8 +1230,17 @@
           onDone: () => { emitTtsState('ready'); if (typeof utterance.onend === 'function') utterance.onend({ target: utterance }); },
           onError: (e) => { emitTtsState('ready'); if (typeof utterance.onerror === 'function') utterance.onerror(e); },
           systemFallback: () => {
-            utterance.__ieltsSystemOnly = true;
-            nativeSpeak(utterance);
+            safeSystemSpeak({
+              text: utterance.text,
+              lang: utterance.lang || 'en-GB',
+              rate: utterance.rate || 0.96,
+              pitch: utterance.pitch || 1.0,
+              voice: utterance.voice || null,
+              cancelPrev: true,
+              onStart: () => { if (typeof utterance.onstart === 'function') utterance.onstart({ target: utterance }); },
+              onDone: () => { if (typeof utterance.onend === 'function') utterance.onend({ target: utterance }); },
+              onError: (e) => { if (typeof utterance.onerror === 'function') utterance.onerror(e); },
+            });
           },
         });
         if (!handled) nativeSpeak(utterance);
@@ -1201,7 +1409,25 @@
     }),
     resetCircuitBreaker,
     unlockAudioOnFirstGesture,
+    safeSystemSpeak,
   };
+
+  if (typeof window !== 'undefined' && typeof window.safeSpeakUtteranceV843 !== 'function') {
+    window.safeSpeakUtteranceV843 = function safeSpeakUtteranceV843(u) {
+      if (!u) return;
+      safeSystemSpeak({
+        text: u.text,
+        lang: u.lang || 'en-GB',
+        rate: u.rate || 0.96,
+        pitch: u.pitch || 1.0,
+        voice: u.voice || null,
+        cancelPrev: false,
+        onStart: () => { if (typeof u.onstart === 'function') u.onstart({ target: u }); },
+        onDone: () => { if (typeof u.onend === 'function') u.onend({ target: u }); },
+        onError: (e) => { if (typeof u.onerror === 'function') u.onerror(e); },
+      });
+    };
+  }
 
   hookNativeSpeechSynthesis();
 
@@ -1212,6 +1438,10 @@
   if (typeof document !== 'undefined') {
     document.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true, passive: true });
     document.addEventListener('touchstart', unlockAudioOnFirstGesture, { once: true, passive: true });
+    document.addEventListener('click', unlockAudioOnFirstGesture, { once: true, passive: true });
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      try { window.speechSynthesis.getVoices(); } catch {}
+    }
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', mountTtsSettingsUi, { once: true });
     } else {

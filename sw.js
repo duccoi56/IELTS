@@ -1,4 +1,4 @@
-const BUILD_VERSION = 'v121.1-20270102-7205d9';
+const BUILD_VERSION = 'v121.1-20270102-7ffa61';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
 const ART_VERSION = 'v121.1-art-a29390';
 const ART_CACHE_NAME = `ielts-mastery-art-${ART_VERSION}`;
@@ -108,6 +108,7 @@ const CORE_ASSETS = [
   './assets/modules/boss-arena-aaa-v120.js',
   './assets/modules/visual-overhaul-v121.js',
   './assets/modules/header-cinema-redesign-v122.js',
+  './assets/modules/focus-audio-studio-v123.js',
   './assets/art/header/header_tokyo_rain.webp',
   './assets/art/header/header_oxford_sunset.webp',
   './assets/art/header/header_morning_sun.webp',

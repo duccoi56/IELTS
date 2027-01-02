@@ -405,7 +405,14 @@
         const curr = getActiveTabKey();
         const inGroup = g.items.some(function (it) { return it.type === 'tab' && it.tab === curr; });
         if (!inGroup) {
-          triggerTab(g.defaultTab);
+          let targetTab = g.defaultTab;
+          if (document.body.classList.contains('foundation-mode-v728')) {
+            if (g.id === 'skills') targetTab = 'listening';
+            else if (g.id === 'exam') targetTab = 'errorlog';
+          } else if (document.body.classList.contains('bridge-mode-v75')) {
+            if (g.id === 'exam') targetTab = 'errorlog';
+          }
+          triggerTab(targetTab);
         }
         setTimeout(renderFiveGroupNav, 30);
       });
@@ -643,6 +650,18 @@
         }
       });
       heroObs.observe(dash, { childList: true, subtree: true });
+    }
+
+
+    // Watch hidden KPI row so unified Hero-Command KPI tiles stay 100% live-synced
+    const kpiRow = document.getElementById('dashKpiCompactRow');
+    if (kpiRow && typeof MutationObserver !== 'undefined') {
+      let kpiTimer = null;
+      const kpiObs = new MutationObserver(function () {
+        clearTimeout(kpiTimer);
+        kpiTimer = setTimeout(enhanceUnifiedHeroCommand, 120);
+      });
+      kpiObs.observe(kpiRow, { childList: true, characterData: true, subtree: true });
     }
 
     // Watch navErrorBadge updates
