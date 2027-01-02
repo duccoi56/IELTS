@@ -770,11 +770,127 @@
   function loadImg(src) {
     return new Promise(res => {
       const im = new Image();
-      im.crossOrigin = 'anonymous';
+      if (typeof location !== 'undefined' && /^https?:/i.test(location.protocol)) {
+        im.crossOrigin = 'anonymous';
+      }
       im.onload = () => res(im);
       im.onerror = () => res(null);
       im.src = src;
     });
+  }
+
+  function canvasToBlobSafe(canvas) {
+    return new Promise(resolve => {
+      try {
+        if (typeof canvas.toBlob === 'function') {
+          canvas.toBlob(blob => resolve(blob || null), 'image/png');
+          return;
+        }
+      } catch (_) {}
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const parts = dataUrl.split(',');
+        const bin = atob(parts[1] || '');
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        resolve(new Blob([arr], { type: 'image/png' }));
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  function openPosterPreviewModal(title, filename, shareText) {
+    const old = document.getElementById('v128PosterPreviewModal');
+    if (old) old.remove();
+    const modal = document.createElement('div');
+    modal.id = 'v128PosterPreviewModal';
+    modal.className = 'v128-poster-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', title);
+    modal.innerHTML =
+      '<div class="v128-poster-card">' +
+        '<div class="v128-poster-head">' +
+          `<h4>${escapeHtml(title)}</h4>` +
+          '<button type="button" class="v128-poster-close" aria-label="Đóng">✕</button>' +
+        '</div>' +
+        '<div class="v128-poster-stage">' +
+          '<div class="v128-poster-loading">⏳ Đang kết xuất ảnh chất lượng 2K...</div>' +
+        '</div>' +
+        '<div class="v128-poster-actions">' +
+          '<button type="button" class="v128-poster-btn-share" disabled>📤 Chia sẻ / Lưu ảnh</button>' +
+          '<button type="button" class="v128-poster-btn-dl" disabled>⬇️ Tải PNG</button>' +
+        '</div>' +
+        '<p class="v128-poster-tip">💡 Mẹo iPhone/iPad: Bấm <strong>Chia sẻ / Lưu ảnh</strong> (Save Image) hoặc nhấn giữ trực tiếp vào ảnh để lưu vào Photos.</p>' +
+      '</div>';
+
+    let currentObjUrl = null;
+    const closeModal = () => {
+      document.removeEventListener('keydown', onEsc);
+      if (currentObjUrl) {
+        try { URL.revokeObjectURL(currentObjUrl); } catch (_) {}
+        currentObjUrl = null;
+      }
+      modal.remove();
+    };
+    const onEsc = (e) => { if (e.key === 'Escape') closeModal(); };
+    document.addEventListener('keydown', onEsc);
+    modal.querySelector('.v128-poster-close').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.body.appendChild(modal);
+
+    return {
+      setReady(blob, fallbackDataUrl) {
+        const stage = modal.querySelector('.v128-poster-stage');
+        const shareBtn = modal.querySelector('.v128-poster-btn-share');
+        const dlBtn = modal.querySelector('.v128-poster-btn-dl');
+        const imgUrl = blob ? (currentObjUrl = URL.createObjectURL(blob)) : fallbackDataUrl;
+        if (!imgUrl) {
+          stage.innerHTML = '<div class="v128-poster-loading">⚠️ Không thể xuất ảnh trên trình duyệt này (hãy mở bằng HTTPS hoặc localhost).</div>';
+          return;
+        }
+        stage.innerHTML = `<img src="${imgUrl}" alt="${escapeHtml(title)}" />`;
+        shareBtn.disabled = false;
+        dlBtn.disabled = false;
+
+        const triggerDownload = () => {
+          try {
+            const a = document.createElement('a');
+            a.href = imgUrl;
+            a.download = filename;
+            a.rel = 'noopener';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            safeToast('✅ Đã tải ảnh PNG xuống thiết bị!', 'success');
+          } catch (_) {
+            try { window.open(imgUrl, '_blank'); } catch (__) {}
+          }
+        };
+
+        dlBtn.addEventListener('click', triggerDownload);
+        shareBtn.addEventListener('click', async () => {
+          try {
+            if (blob && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+              const file = new File([blob], filename, { type: 'image/png' });
+              if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                await navigator.share({ title, text: shareText || title, files: [file] });
+                safeToast('✅ Đã chia sẻ / lưu Poster thành công!', 'success');
+                return;
+              }
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+          triggerDownload();
+        });
+      },
+      setError(msg) {
+        const stage = modal.querySelector('.v128-poster-stage');
+        if (stage) stage.innerHTML = `<div class="v128-poster-loading">⚠️ ${escapeHtml(msg)}</div>`;
+      }
+    };
   }
 
   async function exportBattlePoster(summary, aspect) {
@@ -784,14 +900,26 @@
     const H = isStory ? 1920 : 1080;
     const boss = BOSSES[summary.bossId] || BOSSES.writing;
     const hero = HEROES[summary.heroId] || HEROES.blade;
+    const filename = `ielts-boss-victory-${boss.id}-${isStory ? 'story-9x16' : 'poster-2k'}.png`;
+    const modalTitle = isStory ? '📱 Story Chiến Tích (9:16)' : '📸 Poster Chiến Tích 2K (16:9)';
+    const shareText = `🏆 Hạ gục ${boss.name} · Rank ${summary.rank || 'SSS'} (${hero.name}) trên IELTS Mastery Studio!`;
+
+    const preview = openPosterPreviewModal(modalTitle, filename, shareText);
 
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const ctx = c.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) {
+      preview.setError('Trình duyệt không hỗ trợ Canvas 2D.');
+      return;
+    }
 
-    safeToast(`📸 Đang kết xuất Poster Chiến Tích ${isStory ? 'Story 9:16' : '2K (1920×1080)'}...`, 'info');
-    const bg = await loadImg(boss.arena);
+    const [bg, heroImg, bossImg] = await Promise.all([
+      loadImg(boss.arena),
+      loadImg(hero.sprite),
+      loadImg(boss.p2)
+    ]);
+
     if (bg) {
       const sc = Math.max(W / bg.width, H / bg.height);
       ctx.drawImage(bg, (W - bg.width * sc) / 2, (H - bg.height * sc) / 2, bg.width * sc, bg.height * sc);
@@ -806,8 +934,6 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    const heroImg = await loadImg(hero.sprite);
-    const bossImg = await loadImg(boss.p2);
     if (bossImg) {
       ctx.save();
       ctx.globalAlpha = 0.82;
@@ -839,20 +965,19 @@
     ctx.strokeRect(54, H - 230, W - 108, 165);
 
     ctx.fillStyle = '#fde047';
-    ctx.font = '800 30px system-ui, -apple-system, sans-serif';
-    ctx.fillText(`🔥 Max Combo: x${summary.maxCombo || 1}   ·   ⚔️ Tổng sát thương: ${summary.totalDmg || 140}   ·   ⚡ Phá giáp: ${summary.breaks || 1}`, 86, H - 154);
+    ctx.font = isStory ? '800 25px system-ui, -apple-system, sans-serif' : '800 30px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`🔥 Max Combo: x${summary.maxCombo || 1}  ·  ⚔️ Tổng sát thương: ${summary.totalDmg || 140}  ·  ⚡ Phá giáp: ${summary.breaks || 1}`, 86, H - 154, W - 172);
     ctx.fillStyle = '#cbd5e1';
-    ctx.font = '600 24px system-ui, -apple-system, sans-serif';
-    ctx.fillText(`IELTS Mastery Studio v120.0 · ${summary.towerLabel || boss.subtitle}`, 86, H - 102);
+    ctx.font = isStory ? '600 22px system-ui, -apple-system, sans-serif' : '600 24px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`IELTS Mastery Studio v128.1 · ${summary.towerLabel || boss.subtitle}`, 86, H - 102, W - 172);
     ctx.restore();
 
-    try {
-      const a = document.createElement('a');
-      a.href = c.toDataURL('image/png');
-      a.download = `ielts-boss-victory-${boss.id}-${isStory ? 'story-9x16' : 'poster-2k'}.png`;
-      document.body.appendChild(a); a.click(); a.remove();
-      safeToast('✅ Đã tải xuống Poster Chiến Tích 2K!', 'success');
-    } catch (_) {}
+    const blob = await canvasToBlobSafe(c);
+    let fallbackDataUrl = null;
+    if (!blob) {
+      try { fallbackDataUrl = c.toDataURL('image/png'); } catch (_) {}
+    }
+    preview.setReady(blob, fallbackDataUrl);
   }
 
   // ==================== FULLSCREEN BOSS LOBBY & TOWER SELECTOR ====================
@@ -1714,6 +1839,7 @@
     buildDeckForBoss,
     openLobby,
     startFullscreenBattle,
-    exportBattlePoster
+    exportBattlePoster,
+    openPosterPreviewModal
   };
 })();

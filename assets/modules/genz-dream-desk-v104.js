@@ -1310,11 +1310,27 @@
     ctx.fillText(`IELTS Mastery Studio · ${th.name} 2K`, 68, H - 60);
     ctx.restore();
 
+    const filename = `ielts-dream-desk-${th.id}-${isStory ? 'story-9x16' : 'wallpaper-2k'}.png`;
+    const modalTitle = isStory ? `📱 Dream Desk Story 9:16 · ${th.name}` : `📸 Dream Desk Wallpaper 2K · ${th.name}`;
     try {
-      const url = canvas.toDataURL('image/png');
+      const blob = await new Promise(resolve => {
+        try {
+          if (typeof canvas.toBlob === 'function') { canvas.toBlob(b => resolve(b || null), 'image/png'); return; }
+        } catch (_) {}
+        resolve(null);
+      });
+      let fallbackUrl = null;
+      if (!blob) { try { fallbackUrl = canvas.toDataURL('image/png'); } catch (_) {} }
+      if (window.IeltsBossAAA_V120 && typeof window.IeltsBossAAA_V120.openPosterPreviewModal === 'function') {
+        const preview = window.IeltsBossAAA_V120.openPosterPreviewModal(modalTitle, filename, `Góc học IELTS Dream Desk (${th.name})!`);
+        preview.setReady(blob, fallbackUrl);
+        return;
+      }
+      const dlUrl = blob ? URL.createObjectURL(blob) : fallbackUrl;
+      if (!dlUrl) throw new Error('No image URL');
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `ielts-dream-desk-${th.id}-${isStory ? 'story-9x16' : 'wallpaper-2k'}.png`;
+      a.href = dlUrl;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       a.remove();
