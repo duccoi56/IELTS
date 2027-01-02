@@ -397,6 +397,26 @@
     syncAllUI();
   }
 
+  // v126.0: Single-track music registry & async race token — guarantees 0 overlapping background tracks
+  const activeMusicEngines = new Set();
+  let musicGenSeq = 0;
+
+  function killAllMusicEngines(fadeSec) {
+    const fade = typeof fadeSec === 'number' ? fadeSec : 0.14;
+    activeMusicEngines.forEach(entry => {
+      try { entry.stopScheduler(); } catch (_) {}
+      try {
+        if (entry.gain && state.ctx && fade > 0.01) {
+          rampGain(entry.gain.gain, 0.0001, fade);
+          setTimeout(() => { try { entry.cleanup(); } catch (_) {} }, Math.round(fade * 1000) + 40);
+        } else {
+          entry.cleanup();
+        }
+      } catch (_) {}
+    });
+    activeMusicEngines.clear();
+  }
+
   function stopLocalAudioEl(skipRender) {
     const hadActive = Boolean(state.activeLocalTrackId);
     state.activeLocalTrackId = null;
@@ -411,23 +431,31 @@
   }
 
   async function playLocalTrack(id) {
+    const mySeq = ++musicGenSeq;
     try {
       const db = await openMusicDb();
+      if (mySeq !== musicGenSeq) return;
       const tx = db.transaction(IDB_STORE, 'readonly');
       const rec = await new Promise((res, rej) => {
         const r = tx.objectStore(IDB_STORE).get(id);
         r.onsuccess = () => res(r.result);
         r.onerror = () => rej(r.error);
       });
-      if (!rec || !rec.blob) return;
+      if (mySeq !== musicGenSeq || !rec || !rec.blob) return;
 
       const ctx = ensureBus();
-      if (!ctx) return;
+      if (!ctx || mySeq !== musicGenSeq) return;
 
-      // Stop procedural lofi layer if playing so they don't clash
-      if (state.layers.lofi && state.layers.lofi.stopFn) {
-        try { state.layers.lofi.stopFn(); } catch (_) {}
+      // Stop all procedural lofi engines & legacy v96 ambient so they never overlap
+      killAllMusicEngines(0.08);
+      if (state.layers.lofi) {
+        if (state.layers.lofi.stopTimer) { clearTimeout(state.layers.lofi.stopTimer); state.layers.lofi.stopTimer = null; }
+        if (state.layers.lofi.stopFn) { try { state.layers.lofi.stopFn(); } catch (_) {} }
         state.layers.lofi.stopFn = null;
+        state.layers.lofi.gain = null;
+      }
+      if (window.IeltsGenZRoleplayV96 && typeof window.IeltsGenZRoleplayV96.stopAllAmbient === 'function') {
+        try { window.IeltsGenZRoleplayV96.stopAllAmbient(); } catch (_) {}
       }
 
       stopLocalAudioEl(true);
@@ -928,8 +956,11 @@
 
     lookaheadScheduler();
     const timer = setInterval(lookaheadScheduler, LOOKAHEAD_MS);
-    cleanups.push(() => { stopped = true; clearInterval(timer); });
-    return () => cleanups.forEach(fn => { try { fn(); } catch (_) {} });
+    const stopScheduler = () => { stopped = true; clearInterval(timer); };
+    cleanups.push(stopScheduler);
+    const stopAllFn = () => cleanups.forEach(fn => { try { fn(); } catch (_) {} });
+    stopAllFn.stopScheduler = stopScheduler;
+    return stopAllFn;
   }
 
   // ==================== 3. 7-LAYER STEREO SOUND SYNTHESIZERS ====================
@@ -948,11 +979,17 @@
       return;
     }
 
+    if (window.IeltsGenZRoleplayV96 && typeof window.IeltsGenZRoleplayV96.stopAllAmbient === 'function') {
+      try { window.IeltsGenZRoleplayV96.stopAllAmbient(); } catch (_) {}
+    }
     if (layer.stopTimer) {
       clearTimeout(layer.stopTimer);
       layer.stopTimer = null;
     }
     if (layer.stopFn) return;
+    if (key === 'lofi') {
+      killAllMusicEngines(0.16);
+    }
 
     const gain = ctx.createGain();
     gain.gain.value = 0.0001;
@@ -1046,7 +1083,19 @@
       cleanups.push(() => { try { crackle.stop(); } catch (_) {} });
     } else if (key === 'lofi') {
       const stopMusic = buildMusicEngine(ctx, gain, getActiveTrack());
-      cleanups.push(stopMusic);
+      const engineEntry = {
+        gain,
+        stopScheduler: () => { if (stopMusic.stopScheduler) stopMusic.stopScheduler(); },
+        cleanup: () => {
+          try { stopMusic(); } catch (_) {}
+          try { gain.disconnect(); } catch (_) {}
+        }
+      };
+      activeMusicEngines.add(engineEntry);
+      cleanups.push(() => {
+        activeMusicEngines.delete(engineEntry);
+        engineEntry.cleanup();
+      });
     } else if (key === 'binaural') {
       const band = BINAURAL_BANDS.find(b => b.hz === state.binauralHz) || BINAURAL_BANDS[1];
       const oscL = ctx.createOscillator();
@@ -1074,12 +1123,13 @@
       });
     }
 
-    layer.stopFn = () => {
+    const stopThis = () => {
       cleanups.forEach(fn => { try { fn(); } catch (_) {} });
       try { gain.disconnect(); } catch (_) {}
-      layer.gain = null;
-      layer.stopFn = null;
+      if (layer.gain === gain) layer.gain = null;
+      if (layer.stopFn === stopThis) layer.stopFn = null;
     };
+    layer.stopFn = stopThis;
   }
 
   function stopLayerEngine(key) {
@@ -1150,22 +1200,25 @@
   function selectTrack(trackId, autoPlayIfSilent) {
     const found = TRACKS.find(t => t.id === trackId);
     if (!found) return;
+    musicGenSeq++;
     stopLocalAudioEl();
     state.currentTrackId = found.id;
     persist();
 
     const lofiLayer = state.layers.lofi;
+    if (lofiLayer.stopTimer) {
+      clearTimeout(lofiLayer.stopTimer);
+      lofiLayer.stopTimer = null;
+    }
     const wasPlaying = lofiLayer.vol > 0.005;
+    // Synchronously stop all running music schedulers & fade old gain out without touching new layer refs
+    killAllMusicEngines(0.2);
+    lofiLayer.stopFn = null;
+    lofiLayer.gain = null;
+
     if (wasPlaying) {
-      // Smooth crossfade switch
-      if (lofiLayer.stopFn) {
-        const oldStop = lofiLayer.stopFn;
-        if (lofiLayer.gain && state.ctx) rampGain(lofiLayer.gain.gain, 0.0001, 0.25);
-        lofiLayer.stopFn = null;
-        setTimeout(() => { try { oldStop(); } catch (_) {} }, 280);
-      }
       startLayerEngine('lofi');
-      if (lofiLayer.gain) rampGain(lofiLayer.gain.gain, lofiLayer.vol * 0.65, 0.35);
+      if (lofiLayer.gain) rampGain(lofiLayer.gain.gain, lofiLayer.vol * 0.65, 0.32);
     } else if (autoPlayIfSilent !== false) {
       setLayerVolume('lofi', 0.48, true);
     }
@@ -1205,12 +1258,16 @@
   function applyPreset(presetId) {
     const preset = PRESETS[presetId];
     if (!preset) return;
+    musicGenSeq++;
     stopLocalAudioEl();
     state.activePreset = presetId;
     if (preset.trackId && preset.trackId !== state.currentTrackId) {
       state.currentTrackId = preset.trackId;
-      if (state.layers.lofi && state.layers.lofi.stopFn) {
-        try { state.layers.lofi.stopFn(); } catch (_) {}
+      killAllMusicEngines(0.14);
+      if (state.layers.lofi) {
+        if (state.layers.lofi.stopTimer) { clearTimeout(state.layers.lofi.stopTimer); state.layers.lofi.stopTimer = null; }
+        state.layers.lofi.stopFn = null;
+        state.layers.lofi.gain = null;
       }
     }
     LAYERS_META.forEach(m => {
@@ -1300,7 +1357,12 @@
   }
 
   function stopAll() {
+    musicGenSeq++;
+    killAllMusicEngines(0.08);
     if (state.localAudioEl) { try { state.localAudioEl.pause(); } catch (_) {} }
+    if (window.IeltsGenZRoleplayV96 && typeof window.IeltsGenZRoleplayV96.stopAllAmbient === 'function') {
+      try { window.IeltsGenZRoleplayV96.stopAllAmbient(); } catch (_) {}
+    }
     LAYERS_META.forEach(m => setLayerVolume(m.key, 0, true));
     syncAllUI();
   }

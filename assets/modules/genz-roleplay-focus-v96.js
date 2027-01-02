@@ -804,6 +804,11 @@
   }
 
   function setLayerVolume(key, volFloat) {
+    if (window.IeltsFocusStudioV123 && typeof window.IeltsFocusStudioV123.setLayerVolume === 'function') {
+      stopAllAmbient();
+      window.IeltsFocusStudioV123.setLayerVolume(key, volFloat);
+      return;
+    }
     const layer = focusState.layers[key];
     if (!layer) return;
     const v = Math.max(0, Math.min(1, Number(volFloat) || 0));
@@ -1543,6 +1548,8 @@
     linkStudyBuddy,
     checkinStudyBuddy,
     setLayerVolume,
+    stopAllAmbient,
+    focusState,
     getFocusLayerKeys: () => Object.keys(focusState.layers),
     formatMmSs,
     openRoleplayModal,

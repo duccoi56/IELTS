@@ -1083,50 +1083,19 @@
     return s.completedItems && typeof s.completedItems === 'object' ? Object.keys(s.completedItems).length : 0;
   }
 
+  // v126.0: Disabled redundant "Đã ghi nhận tiến độ" floating bar (SRS/Undo toast already covers feedback)
   function showNextStepBarV795() {
-    const dashPanel = document.getElementById('tab-dashboard');
-    if (dashPanel && dashPanel.classList.contains('active')) return;
-    let bar = document.getElementById('v795NextStepBar');
-    if (bar) bar.remove();
-    bar = document.createElement('div');
-    bar.id = 'v795NextStepBar';
-    bar.setAttribute('role', 'status');
-    bar.innerHTML =
-      '<div class="min-w-0">' +
-        '<div class="text-[11px] font-extrabold text-emerald-700 uppercase tracking-wide">✓ Đã ghi nhận tiến độ</div>' +
-        '<div class="text-xs font-bold text-slate-800 truncate">Sẵn sàng chuyển sang bước tiếp theo hôm nay?</div>' +
-      '</div>' +
-      '<div class="flex items-center gap-1.5 shrink-0">' +
-        '<button type="button" id="v795GoNextPlanBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">▶ Bước tiếp</button>' +
-        '<button type="button" id="v795DismissNextBtn" class="w-7 h-7 rounded-lg text-slate-500 hover:bg-slate-100 font-bold text-xs" aria-label="Đóng">✕</button>' +
-      '</div>';
-    document.body.appendChild(bar);
-    bar.querySelector('#v795DismissNextBtn').addEventListener('click', () => { clearTimeout(nextBarTimerV795); bar.remove(); });
-    bar.querySelector('#v795GoNextPlanBtn').addEventListener('click', () => {
-      clearTimeout(nextBarTimerV795);
-      bar.remove();
-      if (typeof window.switchTab === 'function') window.switchTab('dashboard');
-      setTimeout(() => {
-        const heroBtn = document.getElementById('v80HeroStartNowBtn');
-        if (heroBtn) heroBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 150);
-    });
-    clearTimeout(nextBarTimerV795);
-    nextBarTimerV795 = setTimeout(() => { if (bar && bar.parentNode) bar.remove(); }, 11000);
+    const existing = document.getElementById('v795NextStepBar');
+    if (existing) existing.remove();
+    if (nextBarTimerV795) { clearTimeout(nextBarTimerV795); nextBarTimerV795 = null; }
   }
   window.showNextStepBarV795 = showNextStepBarV795;
 
   function bootV795() {
     lastDoneCountV795 = getDoneCountV795();
+    const existing = document.getElementById('v795NextStepBar');
+    if (existing) existing.remove();
   }
-
-  window.addEventListener('ielts:v79-state-saved', () => {
-    const cur = getDoneCountV795();
-    if (lastDoneCountV795 !== null && cur > lastDoneCountV795) {
-      showNextStepBarV795();
-    }
-    lastDoneCountV795 = cur;
-  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV795);
   else bootV795();

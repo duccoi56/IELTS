@@ -485,10 +485,15 @@
       timerId = setInterval(_tick, intervalMs);
     }
 
+    let pausedFocusByBoss = false;
     function start(bossKey, phase) {
       currentBoss = MOTIFS[bossKey] ? bossKey : 'grammar';
       currentPhase = Number(phase) >= 2 ? 2 : 1;
       running = true;
+      if (!isMuted() && window.IeltsFocusStudioV123 && typeof window.IeltsFocusStudioV123.isPlaying === 'function' && window.IeltsFocusStudioV123.isPlaying()) {
+        pausedFocusByBoss = true;
+        try { window.IeltsFocusStudioV123.pauseIfPlayingForPomodoro(); } catch (_) {}
+      }
       _ensureCtx();
       _reschedule();
       return { running, bossKey: currentBoss, phase: currentPhase };
@@ -508,6 +513,12 @@
       if (timerId) { clearInterval(timerId); timerId = null; }
       if (ctx && masterGain) {
         try { masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05); } catch (_) {}
+      }
+      if (pausedFocusByBoss) {
+        pausedFocusByBoss = false;
+        if (window.IeltsFocusStudioV123 && typeof window.IeltsFocusStudioV123.resumeIfPausedForPomodoro === 'function') {
+          try { window.IeltsFocusStudioV123.resumeIfPausedForPomodoro(); } catch (_) {}
+        }
       }
     }
 

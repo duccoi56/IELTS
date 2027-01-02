@@ -1953,18 +1953,20 @@
     const paraLive = collectParaphrasePairs(effStage).length;
 
     sec.innerHTML =
-      '<div class="v95-hub-top v104-hub-compact-top">' +
-        '<div class="v95-hub-title-wrap">' +
-          `<span class="v95-hub-milestone">${milestone.badge} ${escapeHtml(milestone.title)}</span>` +
-          `<span class="v95-hub-next">→ ${escapeHtml(milestone.nextLabel)}</span>` +
-          '<div class="v99-band-track-wrap">' +
+      '<div class="v95-hub-top v104-hub-compact-top v126-hub-redesign">' +
+        '<div class="v95-hub-title-wrap v126-hub-head">' +
+          '<div class="v126-hub-head-row1">' +
+            `<span class="v95-hub-milestone">${milestone.badge} ${escapeHtml(milestone.title)}</span>` +
+            `<button type="button" id="v104ToggleStageBtn" class="v104-stage-toggle-pill v126-stage-pill" aria-expanded="false" title="Đổi chặng độ khó mini-game">🎯 ${escapeHtml(stageShortLbl.trim())} · ${collocLive}/${paraLive} ▾</button>` +
+          '</div>' +
+          '<div class="v99-band-track-wrap v126-band-row">' +
             `<span class="v99-band-chip">Band ${Number(curBand || 0).toFixed(1)}</span>` +
             `<div class="v99-band-track"><div class="v99-band-fill" style="width:${bandPct}%"></div></div>` +
             `<span class="v99-band-pct">${bandPct}%</span>` +
-            `<button type="button" id="v104ToggleStageBtn" class="v104-stage-toggle-pill" aria-expanded="false" title="Đổi chặng độ khó mini-game">🎯 ${escapeHtml(stageShortLbl.trim())} · ${collocLive}/${paraLive} ▾</button>` +
+            `<span class="v95-hub-next v126-hub-next">→ ${escapeHtml(milestone.nextLabel)}</span>` +
           '</div>' +
         '</div>' +
-        '<div class="v95-hub-pills v104-hub-pills-clean">' +
+        '<div class="v95-hub-pills v104-hub-pills-clean v126-pills-row">' +
           '<button type="button" id="v104OpenDreamDeskBtn" class="v95-pill-btn v104-pill-studio" title="Dream Desk & Matcha Studio">🪴 Studio</button>' +
           `<button type="button" id="v95OpenThemeBtn" class="v95-pill-btn" title="Đổi bộ giao diện">${pack.emoji} Theme</button>` +
           '<div class="v104-more-wrap">' +

@@ -2747,6 +2747,46 @@ try {
   }
 })();
 
+
+// ==================== 55. v126.0 BUG FIXES, ZERO-OVERLAP AUDIO, ZEN 2K iOS FULLSCREEN & COMPACT HUB ====================
+try {
+  const msu55 = fs.readFileSync(path.join(ROOT, 'assets/modules/mobile-skills-ux.js'), 'utf8');
+  const f123_55 = fs.readFileSync(path.join(ROOT, 'assets/modules/focus-audio-studio-v123.js'), 'utf8');
+  const v96_55 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-roleplay-focus-v96.js'), 'utf8');
+  const bv55 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-boss-visuals-v104.js'), 'utf8');
+  const p124_55 = fs.readFileSync(path.join(ROOT, 'assets/modules/pomodoro-pro-v124.js'), 'utf8');
+  const v95_55 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-engagement-v95.js'), 'utf8');
+  const css55 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+
+  const noProgressBarOk = !msu55.includes('✓ Đã ghi nhận tiến độ') && msu55.includes('v126.0: Disabled redundant');
+  const zeroOverlapAudioOk =
+    f123_55.includes('activeMusicEngines') &&
+    f123_55.includes('killAllMusicEngines') &&
+    f123_55.includes('musicGenSeq') &&
+    f123_55.includes('if (layer.stopFn === stopThis)') &&
+    v96_55.includes('window.IeltsFocusStudioV123.setLayerVolume(key, volFloat)') &&
+    bv55.includes('pausedFocusByBoss');
+  const zen2kIosOk =
+    p124_55.includes('toggleImmersiveFallback') &&
+    p124_55.includes('webkitRequestFullscreen') &&
+    p124_55.includes('v124-zen-lock') &&
+    css55.includes('.v124-zen-overlay.is-immersive-fs') &&
+    css55.includes('max-height: calc(100dvh - 78px');
+  const compactHubOk =
+    v95_55.includes('v126-hub-redesign') &&
+    v95_55.includes('v126-pills-row') &&
+    css55.includes('grid-template-columns: repeat(5, minmax(0, 1fr))') &&
+    css55.includes('#v95GenZHub .v95-hub-actions');
+
+  if (noProgressBarOk && zeroOverlapAudioOk && zen2kIosOk && compactHubOk) {
+    pass('Suite 55 v126.0: Removed redundant progress bar, zero-overlap singleton music engine, iOS Zen 2K fullscreen fallback & compact CV Hub redesign verified');
+  } else {
+    fail(`Suite 55 v126.0 incomplete (noBar=${noProgressBarOk}, audio=${zeroOverlapAudioOk}, zen2k=${zen2kIosOk}, hub=${compactHubOk})`);
+  }
+} catch (e) {
+  fail(`Suite 55 v126.0 verification error: ${e.message}`);
+}
+
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
 if (failed > 0) {
   console.error('\nFailed checks:');

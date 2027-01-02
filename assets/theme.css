@@ -16313,3 +16313,246 @@ body.dark-mode .v125-daily-goal-btn.is-done {
   text-align: center;
   backdrop-filter: blur(8px);
 }
+
+/* ==================== v126.0 POLISH: COMPACT HUB, ZEN 2K iOS FULLSCREEN & ZERO-OVERLAP UX ==================== */
+html.v124-zen-lock,
+html.v124-zen-lock body {
+  overflow: hidden !important;
+  touch-action: none;
+}
+
+/* Focus Audio Popover: always scrollable on small iPhone screens so Focus Room 2K & Zen buttons are reachable */
+.v123-focus-popover {
+  max-height: calc(100dvh - 78px - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Zen 2K Overlay: iPhone notch/home-indicator safe areas + Immersive Fullscreen fallback */
+.v124-zen-overlay {
+  height: 100dvh;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 20px calc(18px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  z-index: 10095;
+}
+.v124-zen-overlay.is-immersive-fs .v124-zen-badge,
+.v124-zen-overlay.is-immersive-fs .v124-zen-hints,
+.v124-zen-overlay.is-immersive-fs #v124ZenExtendBtn,
+.v124-zen-overlay.is-immersive-fs #v124ZenResetBtn {
+  opacity: 0;
+  pointer-events: none;
+  max-height: 0;
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.v124-zen-overlay.is-immersive-fs .v124-zen-bg-img {
+  transform: scale(1.06);
+  filter: saturate(1.12) brightness(0.84);
+}
+.v124-zen-overlay.is-immersive-fs .v124-zen-scrim {
+  background: radial-gradient(circle at 50% 45%, rgba(15, 23, 42, 0.24) 0%, rgba(2, 6, 23, 0.68) 100%);
+}
+.v124-zen-overlay.is-immersive-fs .v124-zen-top {
+  justify-content: flex-end;
+}
+@media (max-width: 640px) {
+  .v124-zen-overlay {
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .v124-zen-top {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .v124-zen-top-acts {
+    gap: 6px;
+  }
+  .v124-zen-close {
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+  .v124-zen-ring-wrap {
+    width: 204px;
+    height: 204px;
+  }
+  .v124-zen-ring-svg {
+    width: 204px;
+    height: 204px;
+  }
+  .v124-zen-time {
+    font-size: 44px;
+  }
+}
+
+/* Dream Desk 2K Zen Overlay: sit cleanly above all modals & wrap HUD on mobile */
+#v119ZenOverlay {
+  z-index: 10095 !important;
+  height: 100dvh;
+}
+#v119ZenOverlay .v119-desk-stage {
+  height: 100dvh;
+}
+.v119-zen-hud-bottom {
+  z-index: 10098 !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100vw - 24px);
+}
+
+/* Hide removed v795NextStepBar unconditionally */
+#v795NextStepBar {
+  display: none !important;
+}
+
+/* Compact & Refined "Mở khóa CV Quốc tế (6.5+)" Hub Card */
+#v95GenZHub.v95-hub-card {
+  padding: 0.72rem 0.78rem !important;
+  border-radius: 1.05rem;
+}
+#v95GenZHub .v126-hub-redesign {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem !important;
+}
+#v95GenZHub .v126-hub-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.34rem;
+  width: 100%;
+}
+#v95GenZHub .v126-hub-head-row1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+}
+#v95GenZHub .v95-hub-milestone {
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#v95GenZHub .v126-stage-pill {
+  flex-shrink: 0;
+  padding: 0.22rem 0.55rem !important;
+  font-size: 0.71rem !important;
+  border-radius: 999px !important;
+  white-space: nowrap;
+}
+#v95GenZHub .v126-band-row {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  margin-top: 0 !important;
+  max-width: 100% !important;
+  width: 100%;
+}
+#v95GenZHub .v126-band-row .v99-band-track {
+  flex: 1 1 60px;
+  min-width: 48px;
+  height: 5px;
+}
+#v95GenZHub .v126-hub-next {
+  font-size: 0.73rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 52%;
+}
+
+/* Single-Row 5-Pill Action Bar (No Orphan Button!) */
+#v95GenZHub .v126-pills-row {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.34rem !important;
+  width: 100%;
+}
+#v95GenZHub .v126-pills-row > .v95-pill-btn,
+#v95GenZHub .v126-pills-row > .v104-more-wrap > .v95-pill-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  padding: 0.38rem 0.24rem !important;
+  font-size: 0.72rem !important;
+  font-weight: 700;
+  border-radius: 0.72rem !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 32px;
+}
+#v95GenZHub .v126-pills-row > .v104-more-wrap {
+  width: 100%;
+}
+
+/* Side-by-Side 2-Column Daily Sprint & Speedrun Cards (Even on iPhone!) */
+#v95GenZHub .v95-hub-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.48rem !important;
+}
+#v95GenZHub .v95-action-card {
+  padding: 0.6rem 0.68rem !important;
+  border-radius: 0.88rem !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.22rem;
+}
+#v95GenZHub .v95-action-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.24rem;
+  font-size: 0.82rem !important;
+  line-height: 1.22;
+  margin-bottom: 0 !important;
+}
+#v95GenZHub .v95-action-tag {
+  font-size: 0.66rem !important;
+  padding: 0.12rem 0.45rem !important;
+  border-radius: 999px;
+}
+#v95GenZHub .v95-action-desc {
+  font-size: 0.68rem !important;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Tighter 2x2 Skill Arcade Grid */
+#v95GenZHub .v101-skill-arcade-grid {
+  margin-top: 0.48rem !important;
+  gap: 0.44rem !important;
+}
+#v95GenZHub .v101-skill-arcade-btn {
+  padding: 0.5rem 0.58rem !important;
+  border-radius: 0.78rem !important;
+}
+@media (max-width: 420px) {
+  #v95GenZHub .v126-pills-row > .v95-pill-btn,
+  #v95GenZHub .v126-pills-row > .v104-more-wrap > .v95-pill-btn {
+    font-size: 0.66rem !important;
+    padding: 0.36rem 0.12rem !important;
+    letter-spacing: -0.01em;
+  }
+  #v95GenZHub .v95-hub-milestone {
+    font-size: 0.84rem;
+  }
+  #v95GenZHub .v126-hub-next {
+    max-width: 46%;
+    font-size: 0.69rem;
+  }
+}
+/* ==================== END v126.0 POLISH ==================== */

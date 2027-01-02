@@ -716,15 +716,58 @@
     `;
 
     document.body.appendChild(overlay);
+    document.documentElement.classList.add('v124-zen-lock');
+
+    const fsBtn = overlay.querySelector('#v124ZenFsBtn');
+    const getFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+    const syncFsBtnLabel = () => {
+      if (!fsBtn) return;
+      const isFs = Boolean(getFsEl()) || overlay.classList.contains('is-immersive-fs');
+      fsBtn.textContent = isFs ? '⛶ Thu gọn' : '⛶ Toàn màn hình';
+      fsBtn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+    };
+    const onFsChange = () => syncFsBtnLabel();
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+
+    const toggleImmersiveFallback = () => {
+      overlay.classList.toggle('is-immersive-fs');
+      syncFsBtnLabel();
+    };
 
     const toggleFullscreen = () => {
       try {
-        if (!document.fullscreenElement) {
-          if (overlay.requestFullscreen) overlay.requestFullscreen().catch(() => {});
-        } else if (document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
+        const fsEl = getFsEl();
+        if (!fsEl) {
+          if (overlay.classList.contains('is-immersive-fs')) {
+            toggleImmersiveFallback();
+            return;
+          }
+          const req = overlay.requestFullscreen || overlay.webkitRequestFullscreen || document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+          if (typeof req === 'function') {
+            const p = req.call(overlay.requestFullscreen || overlay.webkitRequestFullscreen ? overlay : document.documentElement);
+            if (p && typeof p.then === 'function') {
+              p.then(syncFsBtnLabel).catch(() => toggleImmersiveFallback());
+            } else {
+              setTimeout(() => { if (!getFsEl()) toggleImmersiveFallback(); else syncFsBtnLabel(); }, 120);
+            }
+          } else {
+            // iPhone / iOS Safari does not support Fullscreen API — use true edge-to-edge Immersive 2K mode
+            toggleImmersiveFallback();
+          }
+        } else {
+          const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+          if (typeof exitFn === 'function') {
+            const p = exitFn.call(document);
+            if (p && typeof p.then === 'function') p.then(syncFsBtnLabel).catch(() => { overlay.classList.remove('is-immersive-fs'); syncFsBtnLabel(); });
+          } else {
+            overlay.classList.remove('is-immersive-fs');
+            syncFsBtnLabel();
+          }
         }
-      } catch (_) {}
+      } catch (_) {
+        toggleImmersiveFallback();
+      }
     };
 
     const onKeyDown = (e) => {
@@ -751,8 +794,17 @@
     const closeZen = () => {
       if (zenVizRaf) { cancelAnimationFrame(zenVizRaf); zenVizRaf = null; }
       window.removeEventListener('keydown', onKeyDown, true);
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+      document.documentElement.classList.remove('v124-zen-lock');
       activeZenCleanup = null;
-      try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (_) {}
+      try {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (getFsEl() && typeof exitFn === 'function') {
+          const p = exitFn.call(document);
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } catch (_) {}
       if (overlay.parentNode) overlay.remove();
       syncAllDisplays();
     };

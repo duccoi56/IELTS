@@ -1,6 +1,6 @@
-const BUILD_VERSION = 'v121.1-20270102-f2a8c1';
+const BUILD_VERSION = 'v121.0-20270102-5b9cc1';
 const CACHE_NAME = `ielts-mastery-${BUILD_VERSION}`;
-const ART_VERSION = 'v121.1-art-a29390';
+const ART_VERSION = 'v121.0-art-a29390';
 const ART_CACHE_NAME = `ielts-mastery-art-${ART_VERSION}`;
 const CORE_ASSETS = [
   './',
