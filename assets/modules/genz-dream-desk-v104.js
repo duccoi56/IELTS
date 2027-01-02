@@ -145,6 +145,71 @@
     { id: 'night', label: '🌙 Đêm' }
   ];
 
+  // ==================== v127.0 DEEP STUDIO: AUDIO SYNC, PET AFFINITY & ACCESSORIES ====================
+  const THEME_AUDIO_PRESET = {
+    kyoto: 'deep_reading',
+    tokyo: 'tokyo_rain',
+    alpine: 'writing_hearth',
+    paris: 'tokyo_rain',
+    seoul: 'deep_reading',
+    oxford: 'oxford_night'
+  };
+
+  const PET_ACCESSORIES = [
+    { id: 'none', name: 'Mặc định', emoji: '✨', minLevel: 1 },
+    { id: 'ribbon', name: 'Nơ Đỏ', emoji: '🎀', minLevel: 1 },
+    { id: 'gradcap', name: 'Mũ Cử Nhân', emoji: '🎓', minLevel: 2 },
+    { id: 'shades', name: 'Kính Râm Cool', emoji: '🕶️', minLevel: 3 },
+    { id: 'crown', name: 'Vương Miện 9.0', emoji: '👑', minLevel: 4 }
+  ];
+
+  const PET_LEVELS = [
+    { level: 1, minXp: 0, title: 'Làm quen' },
+    { level: 2, minXp: 35, title: 'Bạn cùng bàn' },
+    { level: 3, minXp: 90, title: 'Tri kỷ IELTS' },
+    { level: 4, minXp: 170, title: 'Học bá 8.0' },
+    { level: 5, minXp: 280, title: 'Huyền thoại 9.0' }
+  ];
+
+  function getPetLevelInfo(xp) {
+    const val = Math.max(0, Number(xp) || 0);
+    let cur = PET_LEVELS[0];
+    let next = PET_LEVELS[1];
+    for (let i = 0; i < PET_LEVELS.length; i++) {
+      if (val >= PET_LEVELS[i].minXp) {
+        cur = PET_LEVELS[i];
+        next = PET_LEVELS[i + 1] || null;
+      }
+    }
+    const pct = next
+      ? Math.max(6, Math.min(100, Math.round(((val - cur.minXp) / Math.max(1, next.minXp - cur.minXp)) * 100)))
+      : 100;
+    return { level: cur.level, title: cur.title, xp: val, nextXp: next ? next.minXp : cur.minXp, pct };
+  }
+
+  function getActivePetAccessory(st) {
+    const info = getPetLevelInfo(st && st.petXp);
+    const chosen = (st && st.petAccessory) || 'none';
+    const obj = PET_ACCESSORIES.find(a => a.id === chosen && info.level >= a.minLevel);
+    return obj || PET_ACCESSORIES[0];
+  }
+
+  function syncRoomAudioPreset(themeId, silent) {
+    const presetId = THEME_AUDIO_PRESET[themeId] || 'tokyo_rain';
+    if (window.IeltsFocusStudioV123 && typeof window.IeltsFocusStudioV123.applyPreset === 'function') {
+      try {
+        window.IeltsFocusStudioV123.applyPreset(presetId);
+        if (!silent) {
+          const th = getThemeObj(themeId);
+          safeToast(`🎵 Đã đồng bộ âm thanh phòng ${th.emoji} ${th.name}!`, 'success');
+        }
+        return true;
+      } catch (_) {}
+    }
+    if (!silent) safeToast('Mở 🎧 Focus Audio Studio để nghe nhạc nền phòng!', 'info');
+    return false;
+  }
+
   const CHALLENGES = [
     // Career & CV C1 (10)
     {
@@ -531,7 +596,20 @@
       vinylOn: false,
       focusBackdrop: true,
       roundsCompleted: 0,
-      lastPetBonusAt: 0
+      lastPetBonusAt: 0,
+      // v127.0 Deep Studio fields
+      petXp: 0,
+      petAccessory: 'ribbon',
+      lastFeedAt: 0,
+      autoAudioSync: false,
+      stickyNote: 'Mục tiêu hôm nay: 1 bài Reading + 20 cụm C1!',
+      showStickyOnDesk: true,
+      dailyGoals: [
+        { id: 'g1', text: 'Ôn 15 thẻ Từ vựng SRS', done: false },
+        { id: 'g2', text: 'Luyện 1 phiên Pomodoro 25 phút', done: false },
+        { id: 'g3', text: 'Làm 5 câu Matcha Studio C1', done: false }
+      ],
+      savedSlots: [null, null, null]
     };
     try {
       if (typeof localStorage === 'undefined') return def;
@@ -551,7 +629,9 @@
         unlockedThemes: unlocked,
         ownedItems: owned,
         placedItems: placed,
-        itemPositions: (parsed.itemPositions && typeof parsed.itemPositions === 'object') ? parsed.itemPositions : {}
+        itemPositions: (parsed.itemPositions && typeof parsed.itemPositions === 'object') ? parsed.itemPositions : {},
+        dailyGoals: Array.isArray(parsed.dailyGoals) ? parsed.dailyGoals : def.dailyGoals,
+        savedSlots: Array.isArray(parsed.savedSlots) && parsed.savedSlots.length === 3 ? parsed.savedSlots : [null, null, null]
       });
     } catch (_) {
       return def;
@@ -813,7 +893,8 @@
         placedObjs.map(it => {
           const pos = getItemPos(st, it);
           const litCls = (st.lampOn && (it.id === 'lamp' || it.id === 'candle' || it.id === 'galaxy')) ? ' is-lit' : '';
-          const spinCls = (st.vinylOn && it.id === 'vinyl') ? ' is-spinning' : '';
+          const studioAudioLive = window.IeltsFocusStudioV123 && typeof window.IeltsFocusStudioV123.isPlaying === 'function' && window.IeltsFocusStudioV123.isPlaying();
+          const spinCls = ((st.vinylOn || studioAudioLive) && it.id === 'vinyl') ? ' is-spinning' : '';
           return (
             `<div class="v119-desk-sprite${litCls}${spinCls}" data-sprite-kind="item" data-sprite-id="${it.id}" ` +
               `style="left:${pos.x}%;top:${pos.y}%;--sp-size:${it.size || 14}%;" title="${escapeHtml(it.name)} (Kéo để di chuyển · Chạm để tương tác)">` +
@@ -830,11 +911,20 @@
           '</div>'
         ) : '') +
         (petObj && petObj.id !== 'none' ? (
-          `<div class="v119-desk-sprite v119-pet-sprite" data-sprite-kind="pet" data-sprite-id="${petObj.id}" data-mood="${options.petMood || 'idle'}" ` +
-            `style="left:${petPos.x}%;top:${petPos.y}%;" title="${escapeHtml(petObj.name)} (Chạm để vuốt ve · Kéo để đặt lại)">` +
-            `<img src="${petObj.img}" alt="${escapeHtml(petObj.name)}" draggable="false" />` +
-            `<span class="v119-sprite-tag">${petObj.emoji} ${escapeHtml(petObj.name)}</span>` +
-          '</div>'
+          (() => {
+            const petLvl = getPetLevelInfo(st.petXp);
+            const petAcc = getActivePetAccessory(st);
+            const pomoLive = window.IeltsPomodoroProV124 && window.IeltsPomodoroProV124.getState ? window.IeltsPomodoroProV124.getState() : null;
+            const liveMood = options.petMood || (pomoLive && pomoLive.running ? 'study' : 'idle');
+            return (
+              `<div class="v119-desk-sprite v119-pet-sprite" data-sprite-kind="pet" data-sprite-id="${petObj.id}" data-mood="${liveMood}" ` +
+                `style="left:${petPos.x}%;top:${petPos.y}%;" title="${escapeHtml(petObj.name)} Lv.${petLvl.level} (Chạm để vuốt ve · Kéo để đặt lại)">` +
+                (petAcc && petAcc.id !== 'none' ? `<span class="v127-pet-acc" aria-hidden="true">${petAcc.emoji}</span>` : '') +
+                `<img src="${petObj.img}" alt="${escapeHtml(petObj.name)}" draggable="false" />` +
+                `<span class="v119-sprite-tag">${petObj.emoji} ${escapeHtml(petObj.name)} · Lv.${petLvl.level}</span>` +
+              '</div>'
+            );
+          })()
         ) : '') +
       '</div>'
     );
@@ -848,7 +938,17 @@
           ).join('') +
         '</div>' +
       '</div>' +
-      '<div class="v119-drag-hint">✋ Kéo thả đồ vật / thú cưng tự do · Chạm để tương tác</div>'
+      ((st.showStickyOnDesk !== false && st.stickyNote)
+        ? `<div class="v127-desk-sticky" title="Bấm vào Sổ Planner hoặc tab Sổ tay để chỉnh sửa"><span class="v127-sticky-pin">📌</span><span>${escapeHtml(st.stickyNote)}</span></div>`
+        : '') +
+      (() => {
+        const ps = window.IeltsPomodoroProV124 && window.IeltsPomodoroProV124.getState ? window.IeltsPomodoroProV124.getState() : null;
+        if (!ps) return '';
+        const mm = String(Math.floor((ps.remainingSec || 0) / 60)).padStart(2, '0');
+        const ss = String((ps.remainingSec || 0) % 60).padStart(2, '0');
+        return `<button type="button" class="v127-stage-pomo-pill${ps.running ? ' is-running' : ''}" data-dd-live-pomo="1" title="Bấm để Chạy / Tạm dừng Pomodoro Pro">${ps.running ? '⏸' : '⏱'} ${mm}:${ss}</button>`;
+      })() +
+      '<div class="v119-drag-hint">✋ Kéo thả tự do · Chạm Đồng hồ / Đĩa than / Sổ tay / Sách để dùng thật</div>'
     );
 
     return (
@@ -970,12 +1070,16 @@
         const q = pet.quotes[Math.floor(Math.random() * pet.quotes.length)] || '❤️';
         showPetBubble(d.el, q);
         const now = Date.now();
-        if (!st.lastPetBonusAt || (now - st.lastPetBonusAt) > 120000) {
+        const prevLvl = getPetLevelInfo(st.petXp).level;
+        if (!st.lastPetBonusAt || (now - st.lastPetBonusAt) > 60000) {
           st.coins = (st.coins || 0) + 2;
+          st.petXp = (st.petXp || 0) + 5;
           st.lastPetBonusAt = now;
           saveState(st);
-          safeToast(`${pet.emoji} ${pet.name} vui lắm! (+2 Matcha Coins)`, 'success');
-          if (typeof onStateChange === 'function') onStateChange('coins');
+          const nextLvl = getPetLevelInfo(st.petXp).level;
+          const lvlMsg = nextLvl > prevLvl ? ` 🎉 LÊN CẤP Lv.${nextLvl}!` : '';
+          safeToast(`${pet.emoji} ${pet.name} vui lắm! (+2 🪙 · +5 Thân thiết${lvlMsg})`, 'success');
+          if (typeof onStateChange === 'function') onStateChange('pet');
         }
         setTimeout(() => { if (d.el.isConnected) d.el.setAttribute('data-mood', 'idle'); }, 1500);
       } else if (d.kind === 'plant') {
@@ -990,12 +1094,42 @@
           stageEl.querySelectorAll('[data-sprite-id="lamp"], [data-sprite-id="galaxy"], [data-sprite-id="candle"]').forEach(el => {
             el.classList.toggle('is-lit', st.lampOn);
           });
-        } else if (d.id === 'vinyl') {
-          st.vinylOn = !st.vinylOn;
-          saveState(st);
-          d.el.classList.toggle('is-spinning', st.vinylOn);
+          safeToast(st.lampOn ? '💡 Đã bật ánh đèn ấm cho bàn học!' : '🌙 Đã tắt đèn bàn — dịu mắt hơn!', 'info');
+        } else if (d.id === 'vinyl' || d.id === 'headphones') {
+          if (window.IeltsFocusStudioV123 && typeof window.IeltsFocusStudioV123.toggleQuickPlayPause === 'function') {
+            window.IeltsFocusStudioV123.toggleQuickPlayPause();
+            const nowPlaying = window.IeltsFocusStudioV123.isPlaying();
+            st.vinylOn = nowPlaying;
+            saveState(st);
+            stageEl.querySelectorAll('[data-sprite-id="vinyl"]').forEach(el => el.classList.toggle('is-spinning', nowPlaying));
+            safeToast(nowPlaying ? '💿 Đang phát nhạc nền Focus Audio Studio!' : '⏸ Đã tạm dừng nhạc nền Focus.', 'success');
+          } else {
+            st.vinylOn = !st.vinylOn;
+            saveState(st);
+            d.el.classList.toggle('is-spinning', st.vinylOn);
+            safeToast(DESK_PROP_REACTIONS[d.id] || '💿 Nhịp Lo-fi tập trung!', 'info');
+          }
+        } else if (d.id === 'clock') {
+          if (window.IeltsPomodoroProV124 && typeof window.IeltsPomodoroProV124.toggle === 'function') {
+            window.IeltsPomodoroProV124.toggle();
+            const ps = window.IeltsPomodoroProV124.getState();
+            safeToast(ps.running ? '⏱ Đã bật đồng hồ Pomodoro Pro!' : '⏸ Đã tạm dừng Pomodoro Pro.', 'success');
+            if (typeof onStateChange === 'function') onStateChange('pomo');
+          } else {
+            safeToast(DESK_PROP_REACTIONS[d.id] || '🕰️ Đã sẵn sàng phiên 25 phút!', 'info');
+          }
+        } else if (d.id === 'planner') {
+          if (typeof onStateChange === 'function') {
+            onStateChange('open-notes');
+          } else {
+            safeToast(`📌 Ghi chú bàn: ${st.stickyNote || 'Chưa có ghi chú'}`, 'info');
+          }
+        } else if (d.id === 'books') {
+          const sample = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
+          safeToast(sample ? `📚 Band 8 Spark: ${sample.explain}` : (DESK_PROP_REACTIONS.books || '📚 Sẵn sàng ôn IELTS!'), 'info');
+        } else {
+          safeToast(DESK_PROP_REACTIONS[d.id] || '✨ Góc học tập thêm sống động!', 'info');
         }
-        safeToast(DESK_PROP_REACTIONS[d.id] || '✨ Góc học tập thêm sống động!', 'info');
       }
     };
 
@@ -1195,8 +1329,9 @@
     const existing = document.getElementById('v119ZenOverlay');
     if (existing) existing.remove();
 
-    let secondsLeft = 25 * 60;
-    let running = false;
+    const hasPomoPro = Boolean(window.IeltsPomodoroProV124 && typeof window.IeltsPomodoroProV124.getState === 'function');
+    let secondsLeft = hasPomoPro ? window.IeltsPomodoroProV124.getState().remainingSec : (25 * 60);
+    let running = hasPomoPro ? window.IeltsPomodoroProV124.getState().running : false;
     let timerId = null;
     let detachZenFx = null;
 
@@ -1204,35 +1339,59 @@
     overlay.id = 'v119ZenOverlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-label', 'Dream Desk Fullscreen Zen Mode');
+    document.documentElement.classList.add('v124-zen-lock');
 
     const formatClock = (s) => {
-      const m = Math.floor(s / 60);
-      const r = s % 60;
+      const m = Math.floor(Math.max(0, s) / 60);
+      const r = Math.max(0, s) % 60;
       return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    };
+
+    const syncZenClock = () => {
+      if (hasPomoPro) {
+        const ps = window.IeltsPomodoroProV124.getState();
+        secondsLeft = ps.remainingSec;
+        running = ps.running;
+      }
+      const clockEl = overlay.querySelector('#v119ZenClock');
+      const toggleBtn = overlay.querySelector('#v119ZenToggleBtn');
+      const musicBtn = overlay.querySelector('#v127ZenMusicBtn');
+      if (clockEl) clockEl.textContent = formatClock(secondsLeft);
+      if (toggleBtn) toggleBtn.textContent = running ? '⏸ Tạm dừng' : '▶ Pomodoro';
+      if (musicBtn && window.IeltsFocusStudioV123 && typeof window.IeltsFocusStudioV123.isPlaying === 'function') {
+        const playing = window.IeltsFocusStudioV123.isPlaying();
+        musicBtn.textContent = playing ? '🎧 Đang phát' : '🎧 Bật nhạc';
+      }
     };
 
     const cleanup = () => {
       if (timerId) { clearInterval(timerId); timerId = null; }
       if (typeof detachZenFx === 'function') { try { detachZenFx(); } catch (_) {} detachZenFx = null; }
       document.removeEventListener('keydown', onEsc);
+      document.documentElement.classList.remove('v124-zen-lock');
       overlay.remove();
     };
     const onEsc = (e) => { if (e.key === 'Escape') cleanup(); };
     document.addEventListener('keydown', onEsc);
+    if (hasPomoPro) {
+      timerId = setInterval(syncZenClock, 500);
+    }
 
     const renderZen = () => {
       if (typeof detachZenFx === 'function') { try { detachZenFx(); } catch (_) {} detachZenFx = null; }
       const st = loadState();
       const th = getThemeObj(st.theme);
+      const isMusicOn = window.IeltsFocusStudioV123 && typeof window.IeltsFocusStudioV123.isPlaying === 'function' && window.IeltsFocusStudioV123.isPlaying();
       overlay.innerHTML =
         renderDeskHighArtHtml(st, false, { petMood: running ? 'study' : 'idle' }) +
         '<div class="v119-zen-hud-bottom">' +
           `<span class="v119-zen-timer" id="v119ZenClock">${formatClock(secondsLeft)}</span>` +
-          `<button type="button" class="v119-zen-btn is-primary" id="v119ZenToggleBtn">${running ? '⏸ Tạm dừng' : '▶ Bắt đầu Pomodoro'}</button>` +
-          '<button type="button" class="v119-zen-btn" id="v119ZenResetBtn">↺ 25:00</button>' +
+          `<button type="button" class="v119-zen-btn is-primary" id="v119ZenToggleBtn">${running ? '⏸ Tạm dừng' : '▶ Pomodoro'}</button>` +
+          '<button type="button" class="v119-zen-btn" id="v119ZenResetBtn">↺ Đặt lại</button>' +
+          `<button type="button" class="v119-zen-btn" id="v127ZenMusicBtn">${isMusicOn ? '🎧 Đang phát' : '🎧 Bật nhạc'}</button>` +
           '<button type="button" class="v119-zen-btn" id="v119ZenWeatherBtn">✨ Thời tiết 2K</button>' +
           '<button type="button" class="v119-zen-btn" id="v119ZenExport2kBtn">📸 Wallpaper 2K</button>' +
-          '<button type="button" class="v119-zen-btn is-danger" id="v119ZenCloseBtn">✕ Thoát Zen</button>' +
+          '<button type="button" class="v119-zen-btn is-danger" id="v119ZenCloseBtn">✕ Thoát</button>' +
         '</div>';
 
       const stage = overlay.querySelector('.v119-desk-stage');
@@ -1251,6 +1410,13 @@
       const clockEl = overlay.querySelector('#v119ZenClock');
       if (toggleBtn) {
         toggleBtn.addEventListener('click', () => {
+          if (hasPomoPro && typeof window.IeltsPomodoroProV124.toggle === 'function') {
+            window.IeltsPomodoroProV124.toggle();
+            syncZenClock();
+            const petEl = overlay.querySelector('.v119-pet-sprite');
+            if (petEl) petEl.setAttribute('data-mood', running ? 'study' : 'idle');
+            return;
+          }
           running = !running;
           if (running) {
             toggleBtn.textContent = '⏸ Tạm dừng';
@@ -1259,30 +1425,45 @@
             timerId = setInterval(() => {
               secondsLeft = Math.max(0, secondsLeft - 1);
               if (clockEl) clockEl.textContent = formatClock(secondsLeft);
-              if (secondsLeft === 0) {
+              if (secondsLeft <= 0) {
                 clearInterval(timerId); timerId = null; running = false;
                 const cur = loadState();
                 cur.coins = (cur.coins || 0) + 30;
+                cur.petXp = (cur.petXp || 0) + 25;
                 saveState(cur);
-                safeToast('🎉 Hoàn thành 25 phút Zen Pomodoro! (+30 Matcha Coins)', 'success');
-                renderZen();
+                safeToast('🎉 Hoàn thành 25 phút Zen Pomodoro! (+30 🪙 · +25 Thân thiết)', 'success');
+                if (toggleBtn) toggleBtn.textContent = '▶ Pomodoro';
               }
             }, 1000);
           } else {
+            toggleBtn.textContent = '▶ Pomodoro';
             if (timerId) { clearInterval(timerId); timerId = null; }
-            toggleBtn.textContent = '▶ Tiếp tục';
-            const petEl = overlay.querySelector('.v119-pet-sprite');
-            if (petEl) petEl.setAttribute('data-mood', 'idle');
           }
         });
       }
       const resetBtn = overlay.querySelector('#v119ZenResetBtn');
       if (resetBtn) {
         resetBtn.addEventListener('click', () => {
+          if (hasPomoPro && typeof window.IeltsPomodoroProV124.reset === 'function') {
+            window.IeltsPomodoroProV124.reset();
+            syncZenClock();
+            return;
+          }
           if (timerId) { clearInterval(timerId); timerId = null; }
-          running = false;
-          secondsLeft = 25 * 60;
-          renderZen();
+          running = false; secondsLeft = 25 * 60;
+          if (clockEl) clockEl.textContent = formatClock(secondsLeft);
+          if (toggleBtn) toggleBtn.textContent = '▶ Pomodoro';
+        });
+      }
+      const musicBtn = overlay.querySelector('#v127ZenMusicBtn');
+      if (musicBtn) {
+        musicBtn.addEventListener('click', () => {
+          if (window.IeltsFocusStudioV123 && typeof window.IeltsFocusStudioV123.toggleQuickPlayPause === 'function') {
+            window.IeltsFocusStudioV123.toggleQuickPlayPause();
+            syncZenClock();
+          } else {
+            syncRoomAudioPreset(th.id, false);
+          }
         });
       }
       const weatherBtn = overlay.querySelector('#v119ZenWeatherBtn');
@@ -1334,22 +1515,57 @@
           `<div class="v104-desk-stage v114-desk-stage-hd">${renderDeskHighArtHtml(st, false)}</div>` +
           '<div class="v119-studio-actions-row">' +
             '<button type="button" id="v119OpenZenBtn" class="v95-btn-primary">🖥️ Fullscreen Zen Mode</button>' +
-            '<button type="button" id="v104StartMatchaPlay" class="v95-pill-btn">🍵 Chơi 5 câu (+Coins)</button>' +
-            '<button type="button" id="v119SyncWeatherBtn" class="v95-pill-btn">✨ Đồng bộ Thời tiết 2K</button>' +
+            '<button type="button" id="v127SyncAudioBtn" class="v95-pill-btn">🎵 Nhạc phòng</button>' +
+            '<button type="button" id="v119SyncWeatherBtn" class="v95-pill-btn">✨ Thời tiết 2K</button>' +
+            '<button type="button" id="v127AutoArrangeBtn" class="v95-pill-btn">🪄 Xếp gọn đẹp</button>' +
             '<button type="button" id="v119Export2kBtn" class="v95-pill-btn">📸 Wallpaper 2K</button>' +
             '<button type="button" id="v119ExportStoryBtn" class="v95-pill-btn">📱 Story 9:16</button>' +
-            '<button type="button" id="v119ResetPosBtn" class="v95-pill-btn">↺ Đặt lại vị trí</button>' +
-            `<button type="button" id="v104ToggleFocusBg" class="v95-pill-btn ${st.focusBackdrop ? 'v96-pill-active' : ''}">${st.focusBackdrop ? '✅ Nền Focus Room' : '🎧 Đặt làm nền Focus'}</button>` +
+            '<button type="button" id="v119ResetPosBtn" class="v95-pill-btn">↺ Đặt lại</button>' +
+            `<button type="button" id="v104ToggleFocusBg" class="v95-pill-btn ${st.focusBackdrop ? 'v96-pill-active' : ''}">${st.focusBackdrop ? '✅ Nền Focus' : '🎧 Nền Focus'}</button>` +
           '</div>' +
+          (() => {
+            const slots = Array.isArray(st.savedSlots) ? st.savedSlots : [null, null, null];
+            return (
+              '<div class="v127-presets-bar">' +
+                '<span class="v127-presets-lbl">💾 Bộ bố cục phòng:</span>' +
+                '<div class="v127-slot-group">' +
+                  slots.map((sl, idx) => {
+                    const label = sl ? `${getThemeObj(sl.theme).emoji} Góc ${idx + 1}` : `＋ Lưu góc ${idx + 1}`;
+                    return (
+                      '<div class="v127-slot-pill">' +
+                        `<button type="button" class="v127-slot-load${sl ? ' has-data' : ''}" data-dd-slot-load="${idx}" title="${sl ? 'Tải bố cục đã lưu' : 'Lưu bố cục hiện tại vào ô này'}">${label}</button>` +
+                        (sl ? `<button type="button" class="v127-slot-save" data-dd-slot-save="${idx}" title="Ghi đè bố cục hiện tại">💾</button>` : '') +
+                      '</div>'
+                    );
+                  }).join('') +
+                '</div>' +
+                `<label class="v127-auto-audio-lbl"><input type="checkbox" id="v127AutoAudioChk" ${st.autoAudioSync ? 'checked' : ''} /><span>Tự đổi nhạc theo phòng</span></label>` +
+              '</div>'
+            );
+          })() +
           '<div class="v119-companion-row">' +
-            '<div class="v119-companion-card">' +
-              '<div class="v119-companion-title"><span>🐾 Thú cưng đồng hành 2K</span><small style="opacity:0.75;">Chạm để vuốt ve</small></div>' +
-              '<div class="v119-chip-row">' +
-                PET_COMPANIONS.map(p =>
-                  `<button type="button" class="v95-pill-btn ${st.pet === p.id ? 'v96-pill-active' : ''}" data-dd-pet="${p.id}">${p.emoji} ${escapeHtml(p.name)}</button>`
-                ).join('') +
-              '</div>' +
-            '</div>' +
+            (() => {
+              const pLvl = getPetLevelInfo(st.petXp);
+              const curAcc = getActivePetAccessory(st);
+              return (
+                '<div class="v119-companion-card">' +
+                  `<div class="v119-companion-title"><span>🐾 Thú cưng · Lv.${pLvl.level} ${escapeHtml(pLvl.title)}</span><button type="button" id="v127FeedPetBtn" class="v127-feed-btn" title="Cho ăn bánh Matcha (+20 Thân thiết)">🍖 Cho ăn (5🪙)</button></div>` +
+                  `<div class="v127-pet-xp-wrap"><div class="v127-pet-xp-bar"><div class="v127-pet-xp-fill" style="width:${pLvl.pct}%"></div></div><small>${pLvl.xp}/${pLvl.nextXp} XP</small></div>` +
+                  '<div class="v119-chip-row">' +
+                    PET_COMPANIONS.map(p =>
+                      `<button type="button" class="v95-pill-btn ${st.pet === p.id ? 'v96-pill-active' : ''}" data-dd-pet="${p.id}">${p.emoji} ${escapeHtml(p.name)}</button>`
+                    ).join('') +
+                  '</div>' +
+                  '<div class="v127-acc-row">' +
+                    PET_ACCESSORIES.map(a => {
+                      const unlocked = pLvl.level >= a.minLevel;
+                      const active = curAcc.id === a.id;
+                      return `<button type="button" class="v127-acc-chip${active ? ' is-active' : ''}${unlocked ? '' : ' is-locked'}" data-dd-pet-acc="${a.id}" title="${unlocked ? a.name : 'Mở khóa ở Lv.' + a.minLevel}">${a.emoji} ${a.name}${unlocked ? '' : ' 🔒Lv.' + a.minLevel}</button>`;
+                    }).join('') +
+                  '</div>' +
+                '</div>'
+              );
+            })() +
             '<div class="v119-companion-card">' +
               `<div class="v119-companion-title"><span>${plantObj.emoji} Cây Streak: ${escapeHtml(plantObj.name)}</span><small style="opacity:0.75;">Streak ${getLiveStreak()}d</small></div>` +
               '<div class="v119-chip-row">' +
@@ -1380,6 +1596,46 @@
                 '</button>'
               );
             }).join('') +
+          '</div>';
+      } else if (activeTab === 'notes') {
+        const goals = Array.isArray(st.dailyGoals) ? st.dailyGoals : [];
+        const doneCount = goals.filter(g => g && g.done).length;
+        const errLogs = (window.appState && Array.isArray(window.appState.errorLog))
+          ? window.appState.errorLog.filter(e => e && !e.resolved).slice(0, 4)
+          : [];
+        tabContent =
+          `<div class="v104-desk-stage v114-desk-stage-hd">${renderDeskHighArtHtml(st, false)}</div>` +
+          '<div class="v127-notes-grid">' +
+            '<div class="v127-note-card">' +
+              '<div class="v127-note-head"><span>📌 Ghi chú ghim trên bàn 2K</span>' +
+                `<label class="v127-auto-audio-lbl"><input type="checkbox" id="v127ShowStickyChk" ${st.showStickyOnDesk !== false ? 'checked' : ''} /><span>Hiện trên bàn</span></label>` +
+              '</div>' +
+              `<textarea id="v127StickyInput" class="v127-sticky-textarea" rows="2" maxlength="110" placeholder="VD: Hoàn thành Cam 20 Passage 2 + 20 cụm C1...">${escapeHtml(st.stickyNote || '')}</textarea>` +
+              '<div class="v127-note-foot"><small>Tự động lưu & hiển thị trong cả Fullscreen Zen Mode</small><button type="button" id="v127SaveStickyBtn" class="v95-pill-btn v96-pill-active">💾 Lưu ghi chú</button></div>' +
+            '</div>' +
+            '<div class="v127-note-card">' +
+              `<div class="v127-note-head"><span>✅ Checklist học hôm nay (${doneCount}/${goals.length})</span><button type="button" id="v127ClearDoneGoalsBtn" class="v95-pill-btn">🧹 Dọn mục xong</button></div>` +
+              '<div class="v127-goal-list">' +
+                (goals.length
+                  ? goals.map(g =>
+                      `<div class="v127-goal-item${g.done ? ' is-done' : ''}">` +
+                        `<label class="v127-goal-chk-wrap"><input type="checkbox" data-dd-goal-toggle="${escapeHtml(g.id)}" ${g.done ? 'checked' : ''} /><span>${escapeHtml(g.text)}</span></label>` +
+                        `<button type="button" class="v127-goal-del" data-dd-goal-del="${escapeHtml(g.id)}" aria-label="Xoá">✕</button>` +
+                      '</div>'
+                    ).join('')
+                  : '<div class="v127-empty-hint">Chưa có mục tiêu nào — thêm mục tiêu ngắn để nhận +5 Coins khi hoàn thành!</div>') +
+              '</div>' +
+              '<div class="v127-goal-add-row">' +
+                '<input type="text" id="v127NewGoalInput" class="v127-goal-input" maxlength="75" placeholder="Thêm việc cần học (VD: Shadowing Part 2)..." />' +
+                '<button type="button" id="v127AddGoalBtn" class="v95-pill-btn v96-pill-active">＋ Thêm</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="v127-err-strip">' +
+            '<div class="v127-note-head"><span>🔎 Ôn nhanh từ Sổ lỗi sai của bạn</span><small>Chạm Sách trên bàn để xem thêm mẹo Band 8</small></div>' +
+            (errLogs.length
+              ? '<div class="v127-err-chips">' + errLogs.map(e => `<div class="v127-err-chip"><strong>${escapeHtml(e.skill || 'IELTS')}</strong>: ${escapeHtml((e.note || e.question || e.item || 'Lỗi cần ôn lại').slice(0, 72))}</div>`).join('') + '</div>'
+              : '<div class="v127-empty-hint">🎉 Sổ lỗi sai đang sạch bong! Bạn có thể sang tab 🍵 Thử thách 5 câu để kiếm thêm Matcha Coins.</div>') +
           '</div>';
       } else if (activeTab === 'play') {
         if (!deck.length) deck = buildRoundDeck(playTrack);
@@ -1423,7 +1679,8 @@
         '<div class="v104-dd-head">' +
           '<div class="v104-dd-tabs">' +
             `<button type="button" class="v95-pill-btn ${activeTab === 'studio' ? 'v96-pill-active' : ''}" data-dd-tab="studio">🪴 Góc bàn (${st.placedItems.length}/${DESK_ITEMS.length})</button>` +
-            `<button type="button" class="v95-pill-btn ${activeTab === 'play' ? 'v96-pill-active' : ''}" data-dd-tab="play">🍵 Thử thách 5 câu</button>` +
+            `<button type="button" class="v95-pill-btn ${activeTab === 'notes' ? 'v96-pill-active' : ''}" data-dd-tab="notes">📝 Sổ tay</button>` +
+            `<button type="button" class="v95-pill-btn ${activeTab === 'play' ? 'v96-pill-active' : ''}" data-dd-tab="play">🍵 5 câu (+🪙)</button>` +
           '</div>' +
           `<div class="v104-coin-pill">🪙 <strong id="v119CoinVal">${st.coins}</strong> Matcha Coins</div>` +
         '</div>' +
@@ -1433,9 +1690,11 @@
       const artStageEl = body.querySelector('.v114-desk-art-stage');
       if (artStageEl) {
         detachDeskFx = attachLivingDeskFx(artStageEl, th.fxMode, (changed) => {
-          if (changed === 'coins') {
-            const cv = body.querySelector('#v119CoinVal');
-            if (cv) cv.textContent = String(loadState().coins);
+          if (changed === 'coins' || changed === 'pet' || changed === 'pomo') {
+            render(body);
+          } else if (changed === 'open-notes') {
+            activeTab = 'notes';
+            render(body);
           }
         });
       }
@@ -1501,6 +1760,207 @@
         });
       }
 
+      // v127.0 Live Pomodoro pill on 2K stage
+      const stagePomoBtn = body.querySelector('[data-dd-live-pomo]');
+      if (stagePomoBtn) {
+        stagePomoBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (window.IeltsPomodoroProV124 && typeof window.IeltsPomodoroProV124.toggle === 'function') {
+            window.IeltsPomodoroProV124.toggle();
+            render(body);
+          }
+        });
+      }
+
+      // v127.0 Sync Room Audio + Auto Audio Sync toggle
+      const syncAudioBtn = body.querySelector('#v127SyncAudioBtn');
+      if (syncAudioBtn) syncAudioBtn.addEventListener('click', () => syncRoomAudioPreset(th.id, false));
+      const autoAudioChk = body.querySelector('#v127AutoAudioChk');
+      if (autoAudioChk) {
+        autoAudioChk.addEventListener('change', (e) => {
+          const cur = loadState();
+          cur.autoAudioSync = Boolean(e.target.checked);
+          saveState(cur);
+          if (cur.autoAudioSync) syncRoomAudioPreset(cur.theme, false);
+        });
+      }
+
+      // v127.0 Auto-Arrange placed items in a balanced aesthetic arc
+      const autoArrBtn = body.querySelector('#v127AutoArrangeBtn');
+      if (autoArrBtn) {
+        autoArrBtn.addEventListener('click', () => {
+          const cur = loadState();
+          const placed = cur.placedItems || [];
+          const n = placed.length;
+          cur.itemPositions = {};
+          placed.forEach((id, i) => {
+            const frac = n <= 1 ? 0.5 : i / (n - 1);
+            const x = Math.round(18 + frac * 64);
+            const y = Math.round(76 - Math.sin(frac * Math.PI) * 14);
+            cur.itemPositions[id] = { x, y };
+          });
+          cur.plantPos = { x: 12, y: 72 };
+          cur.petPos = { x: 84, y: 80 };
+          saveState(cur);
+          safeToast('🪄 Đã tự động xếp gọn bàn học cân đối!', 'success');
+          render(body);
+        });
+      }
+
+      // v127.0 3-Slot Layout Presets (Save / Load)
+      const saveToSlot = (slotIdx) => {
+        const cur = loadState();
+        const slots = Array.isArray(cur.savedSlots) ? cur.savedSlots.slice(0, 3) : [null, null, null];
+        while (slots.length < 3) slots.push(null);
+        slots[slotIdx] = {
+          theme: cur.theme,
+          lighting: cur.lighting,
+          placedItems: (cur.placedItems || []).slice(),
+          itemPositions: Object.assign({}, cur.itemPositions || {}),
+          pet: cur.pet,
+          petPos: Object.assign({}, cur.petPos || { x: 74, y: 80 }),
+          plantPos: Object.assign({}, cur.plantPos || { x: 14, y: 74 }),
+          stickyNote: cur.stickyNote || ''
+        };
+        cur.savedSlots = slots;
+        saveState(cur);
+        safeToast(`💾 Đã lưu bố cục hiện tại vào Góc ${slotIdx + 1}!`, 'success');
+        render(body);
+      };
+      body.querySelectorAll('[data-dd-slot-save]').forEach(btn => {
+        btn.addEventListener('click', () => saveToSlot(Number(btn.getAttribute('data-dd-slot-save'))));
+      });
+      body.querySelectorAll('[data-dd-slot-load]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-dd-slot-load'));
+          const cur = loadState();
+          const sl = cur.savedSlots && cur.savedSlots[idx];
+          if (!sl) { saveToSlot(idx); return; }
+          cur.theme = sl.theme || cur.theme;
+          cur.lighting = sl.lighting || cur.lighting;
+          cur.placedItems = Array.isArray(sl.placedItems) ? sl.placedItems.filter(id => cur.ownedItems.includes(id)) : cur.placedItems;
+          cur.itemPositions = Object.assign({}, sl.itemPositions || {});
+          cur.pet = sl.pet || cur.pet;
+          cur.petPos = sl.petPos || cur.petPos;
+          cur.plantPos = sl.plantPos || cur.plantPos;
+          if (typeof sl.stickyNote === 'string') cur.stickyNote = sl.stickyNote;
+          saveState(cur);
+          if (cur.autoAudioSync) syncRoomAudioPreset(cur.theme, true);
+          safeToast(`✨ Đã chuyển sang bố cục Góc ${idx + 1}!`, 'success');
+          render(body);
+        });
+      });
+
+      // v127.0 Feed Pet (+20 Affinity XP for 5 Coins) & Accessory Selector
+      const feedBtn = body.querySelector('#v127FeedPetBtn');
+      if (feedBtn) {
+        feedBtn.addEventListener('click', () => {
+          const cur = loadState();
+          if ((cur.coins || 0) < 5) {
+            safeToast('Cần 5 Matcha Coins để mua bánh thưởng cho thú cưng!', 'warning');
+            return;
+          }
+          const prevLvl = getPetLevelInfo(cur.petXp).level;
+          cur.coins -= 5;
+          cur.petXp = (cur.petXp || 0) + 20;
+          cur.lastFeedAt = Date.now();
+          saveState(cur);
+          const nextLvl = getPetLevelInfo(cur.petXp).level;
+          const pet = getPetObj(cur.pet);
+          safeToast(`${pet.emoji} ${pet.name} măm ngon lành! (+20 Thân thiết${nextLvl > prevLvl ? ' · 🎉 Lên Lv.' + nextLvl + '!' : ''})`, 'success');
+          render(body);
+        });
+      }
+      body.querySelectorAll('[data-dd-pet-acc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const aid = btn.getAttribute('data-dd-pet-acc');
+          const acc = PET_ACCESSORIES.find(a => a.id === aid);
+          const cur = loadState();
+          const lvl = getPetLevelInfo(cur.petXp).level;
+          if (!acc) return;
+          if (lvl < acc.minLevel) {
+            safeToast(`Cần Thú cưng đạt Lv.${acc.minLevel} để mở khóa ${acc.emoji} ${acc.name}!`, 'warning');
+            return;
+          }
+          cur.petAccessory = acc.id;
+          saveState(cur);
+          render(body);
+        });
+      });
+
+      // v127.0 Sticky Note & Daily Study Checklist handlers
+      const saveStickyBtn = body.querySelector('#v127SaveStickyBtn');
+      const stickyInp = body.querySelector('#v127StickyInput');
+      const showStickyChk = body.querySelector('#v127ShowStickyChk');
+      if (saveStickyBtn && stickyInp) {
+        saveStickyBtn.addEventListener('click', () => {
+          const cur = loadState();
+          cur.stickyNote = String(stickyInp.value || '').trim().slice(0, 110);
+          saveState(cur);
+          safeToast('📌 Đã ghim ghi chú lên bàn học 2K!', 'success');
+          render(body);
+        });
+      }
+      if (showStickyChk) {
+        showStickyChk.addEventListener('change', (e) => {
+          const cur = loadState();
+          cur.showStickyOnDesk = Boolean(e.target.checked);
+          saveState(cur);
+          render(body);
+        });
+      }
+      const addGoal = () => {
+        const inp = body.querySelector('#v127NewGoalInput');
+        if (!inp) return;
+        const txt = String(inp.value || '').trim().slice(0, 75);
+        if (!txt) return;
+        const cur = loadState();
+        cur.dailyGoals = Array.isArray(cur.dailyGoals) ? cur.dailyGoals : [];
+        cur.dailyGoals.push({ id: 'g_' + Date.now(), text: txt, done: false });
+        saveState(cur);
+        render(body);
+      };
+      const addGoalBtn = body.querySelector('#v127AddGoalBtn');
+      const newGoalInp = body.querySelector('#v127NewGoalInput');
+      if (addGoalBtn) addGoalBtn.addEventListener('click', addGoal);
+      if (newGoalInp) newGoalInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addGoal(); } });
+      body.querySelectorAll('[data-dd-goal-toggle]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const gid = chk.getAttribute('data-dd-goal-toggle');
+          const cur = loadState();
+          const item = (cur.dailyGoals || []).find(g => g.id === gid);
+          if (item) {
+            const wasDone = item.done;
+            item.done = Boolean(chk.checked);
+            if (!wasDone && item.done) {
+              cur.coins = (cur.coins || 0) + 5;
+              cur.petXp = (cur.petXp || 0) + 5;
+              safeToast('✅ Hoàn thành mục tiêu! (+5 🪙 · +5 Thân thiết)', 'success');
+            }
+            saveState(cur);
+            render(body);
+          }
+        });
+      });
+      body.querySelectorAll('[data-dd-goal-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const gid = btn.getAttribute('data-dd-goal-del');
+          const cur = loadState();
+          cur.dailyGoals = (cur.dailyGoals || []).filter(g => g.id !== gid);
+          saveState(cur);
+          render(body);
+        });
+      });
+      const clearDoneBtn = body.querySelector('#v127ClearDoneGoalsBtn');
+      if (clearDoneBtn) {
+        clearDoneBtn.addEventListener('click', () => {
+          const cur = loadState();
+          cur.dailyGoals = (cur.dailyGoals || []).filter(g => !g.done);
+          saveState(cur);
+          render(body);
+        });
+      }
+
       body.querySelectorAll('[data-dd-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
           clearNextQTimer();
@@ -1539,12 +1999,14 @@
           if (st.unlockedThemes.includes(tid)) {
             st.theme = tid;
             saveState(st);
+            if (st.autoAudioSync) syncRoomAudioPreset(tid, true);
             render(body);
           } else if (st.coins >= tObj.cost) {
             st.coins -= tObj.cost;
             st.unlockedThemes.push(tid);
             st.theme = tid;
             saveState(st);
+            if (st.autoAudioSync) syncRoomAudioPreset(tid, true);
             safeToast(`✨ Đã mở khóa phong cách ${tObj.emoji} ${tObj.name}!`, 'success');
             render(body);
           } else {
@@ -1612,6 +2074,7 @@
               const cur = loadState();
               const bonus = score === deck.length ? 25 : 0;
               cur.coins += score * 15 + bonus;
+              cur.petXp = (cur.petXp || 0) + 15;
               cur.roundsCompleted = (cur.roundsCompleted || 0) + 1;
               saveState(cur);
               try {
@@ -1666,6 +2129,11 @@
     STUDIO_THEMES,
     DESK_ITEMS,
     PET_COMPANIONS,
+    PET_ACCESSORIES,
+    PET_LEVELS,
+    THEME_AUDIO_PRESET,
+    getPetLevelInfo,
+    syncRoomAudioPreset,
     STREAK_PLANT_STAGES,
     LIGHTING_MODES,
     CHALLENGES,

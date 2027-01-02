@@ -2787,6 +2787,95 @@ try {
   fail(`Suite 55 v126.0 verification error: ${e.message}`);
 }
 
+
+// ==================== 56. v127.0 DEEP STUDIO UPGRADE (LIVE PROPS, AUDIO SYNC, PET AFFINITY, 3-SLOT PRESETS & NOTES TAB) ====================
+try {
+  const dd56 = fs.readFileSync(path.join(ROOT, 'assets/modules/genz-dream-desk-v104.js'), 'utf8');
+  const css56 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+
+  const livePropsOk =
+    dd56.includes('IeltsPomodoroProV124.toggle()') &&
+    dd56.includes('IeltsFocusStudioV123.toggleQuickPlayPause()') &&
+    dd56.includes('Band 8 Spark:') &&
+    dd56.includes('v127-stage-pomo-pill');
+  const audioSyncOk =
+    dd56.includes('THEME_AUDIO_PRESET') &&
+    dd56.includes('syncRoomAudioPreset') &&
+    dd56.includes('v127SyncAudioBtn') &&
+    dd56.includes('v127AutoAudioChk');
+  const petAffinityOk =
+    dd56.includes('PET_ACCESSORIES') &&
+    dd56.includes('getPetLevelInfo') &&
+    dd56.includes('v127FeedPetBtn') &&
+    dd56.includes('v127-pet-acc');
+  const presetsAndNotesOk =
+    dd56.includes('savedSlots') &&
+    dd56.includes('v127AutoArrangeBtn') &&
+    dd56.includes("activeTab === 'notes'") &&
+    dd56.includes('v127StickyInput') &&
+    dd56.includes('v127-desk-sticky') &&
+    css56.includes('v127.0 DEEP STUDIO UPGRADE');
+
+  if (livePropsOk && audioSyncOk && petAffinityOk && presetsAndNotesOk) {
+    pass('Suite 56 v127.0: Deep Studio Pro verified (Live Interactive Props, Room Audio Sync, Pet Affinity Lv.1-5 & Accessories, 3-Slot Layout Presets, Notes/Checklist Tab & Zen Pomodoro Sync)');
+  } else {
+    fail(`Suite 56 v127.0 incomplete (props=${livePropsOk}, audio=${audioSyncOk}, pet=${petAffinityOk}, notes=${presetsAndNotesOk})`);
+  }
+} catch (e) {
+  fail(`Suite 56 v127.0 verification error: ${e.message}`);
+}
+
+// ==================== 57. v128.0 Deep Boss Arena AAA Pro ====================
+console.log('\n57. Checking v128.0 Deep Boss Arena AAA Pro (Expanded Banks, 3 Tactical Skills, 3-Phase Examiner, Relics & Mastery, Mistake Review)...');
+try {
+  const b57Src = fs.readFileSync(path.join(ROOT, 'assets/modules/boss-arena-aaa-v120.js'), 'utf8');
+  const css57 = fs.readFileSync(path.join(ROOT, 'assets/theme.css'), 'utf8');
+  const sb57 = {
+    window: {}, globalThis: {}, console, setTimeout, clearTimeout,
+    localStorage: { _m: {}, getItem(k) { return this._m[k] || null; }, setItem(k, v) { this._m[k] = String(v); } },
+    appState: { errorLog: [{ wrong: 'He go to school', correct: 'He goes to school', skill: 'grammar', resolved: false }] }
+  };
+  sb57.window = sb57; sb57.globalThis = sb57;
+  vm.runInContext(b57Src, vm.createContext(sb57));
+  const B = sb57.IeltsBossAAA_V120;
+
+  const banksOk = B && B.upgradeVersion === '128.0' &&
+    B.QUESTION_BANKS.writing.length >= 14 &&
+    B.QUESTION_BANKS.listening.length >= 14 &&
+    B.QUESTION_BANKS.grammar.length >= 12 &&
+    B.QUESTION_BANKS.vocab.length >= 12 &&
+    B.QUESTION_BANKS.reading.length >= 11 &&
+    B.QUESTION_BANKS.errors.length >= 11;
+
+  const errDeck = B.buildDeckForBoss('errors');
+  const liveErrPullOk = Array.isArray(errDeck) && errDeck.some(q => q.isUserError);
+
+  const threePhaseOk = B.BOSSES.examiner.isThreePhase === true &&
+    B.BOSSES.examiner.pMid && B.BOSSES.examiner.pMid.includes('boss_examiner_p2.webp') &&
+    b57Src.includes('phaseMidTriggered');
+
+  const relicsOk = Array.isArray(B.BATTLE_RELICS) && B.BATTLE_RELICS.length === 4 &&
+    B.getHeroMasteryInfo(250).level === 3 &&
+    B.isRelicUnlocked('quill', { totalWins: 0 }, { maxCleared: 0 }) === true &&
+    B.isRelicUnlocked('crown', { totalWins: 0 }, { maxCleared: 5 }) === true;
+
+  const skillsAndReviewOk = b57Src.includes('v128Skill5050') &&
+    b57Src.includes('v128SkillFreeze') &&
+    b57Src.includes('v128SkillHeal') &&
+    b57Src.includes('v128BgmBtn') &&
+    b57Src.includes('v128SaveErrorsBtn') &&
+    b57Src.includes('v128-mistake-drawer') &&
+    css57.includes('v128.0 DEEP BOSS ARENA PRO');
+
+  if (banksOk && liveErrPullOk && threePhaseOk && relicsOk && skillsAndReviewOk) {
+    pass('Suite 57 v128.0: Deep Boss Arena AAA Pro verified (74+ Qs, Live ErrorLog Pull, 3-Phase Examiner, 3 Tactical Skills, 4 Relics & Mastery, BGM Sync & Mistake Review)');
+  } else {
+    fail(`Suite 57 v128.0 incomplete (banks=${banksOk}, errPull=${liveErrPullOk}, 3phase=${threePhaseOk}, relics=${relicsOk}, skills=${skillsAndReviewOk})`);
+  }
+} catch (e) {
+  fail(`Suite 57 v128.0 verification error: ${e.message}`);
+}
+
 console.log(`\n=== SUMMARY: ${passed} passed, ${failed} failed ===`);
 if (failed > 0) {
   console.error('\nFailed checks:');

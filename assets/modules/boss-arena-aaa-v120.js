@@ -94,6 +94,7 @@
       weather: 'autumn',
       maxHp: 140,
       maxShield: 3,
+      signatureLabel: 'Dung Nham Mực (-1.5s ở Phase 2)',
       tauntP1: 'Lập luận lỏng lẻo sẽ bị thiêu rụi trong dòng mực dung nham!',
       tauntP2: 'PHASE 2: HỎA NGỤC TASK 2! Hãy chứng minh văn phong Band 8.5!'
     },
@@ -112,6 +113,7 @@
       weather: 'aurora',
       maxHp: 135,
       maxShield: 3,
+      signatureLabel: 'Nhiễu Sóng Âm (Áp lực bẫy nghe P2)',
       tauntP1: 'Ngươi nghe thấy câu trả lời... nhưng đó chỉ là mồi nhử!',
       tauntP2: 'PHASE 2: SÓNG ÂM HỖN LOẠN! Đừng để tai ngươi bị đánh lừa!'
     },
@@ -129,6 +131,7 @@
       weather: 'rain',
       maxHp: 120,
       maxShield: 3,
+      signatureLabel: 'Khóa Cú Pháp (Hồi +1 Giáp khi bạn sai)',
       tauntP1: 'Một lỗi chia động từ nhỏ cũng đủ nghiền nát điểm GRA của ngươi!',
       tauntP2: 'PHASE 2: ĐẠI ĐỊA CHẤN NGỮ PHÁP! Nâng cấp câu lên C1 ngay!'
     },
@@ -146,6 +149,7 @@
       weather: 'sakura',
       maxHp: 120,
       maxShield: 3,
+      signatureLabel: 'Độc Tố Lặp Từ (+1 Giáp tối đa ở P2)',
       tauntP1: 'Dùng từ lặp đi lặp lại sẽ khiến ngươi mắc kẹt ở Band 6.0!',
       tauntP2: 'PHASE 2: ĐỘC TỐ COLLOCATION! Chọn cụm từ học thuật sắc bén nhất!'
     },
@@ -163,6 +167,7 @@
       weather: 'sun',
       maxHp: 125,
       maxShield: 3,
+      signatureLabel: 'Ngưng Đọng Thời Gian (Đồng hồ chạy nhanh 1.15x P2)',
       tauntP1: 'Thời gian 60 phút đang cạn dần — ngươi phân biệt nổi False và Not Given?',
       tauntP2: 'PHASE 2: NGƯNG ĐỌNG THỜI GIAN! Phá giải mọi bẫy từ định lượng!'
     },
@@ -180,6 +185,7 @@
       weather: 'snow',
       maxHp: 115,
       maxShield: 3,
+      signatureLabel: 'Gương Phản Chiếu (Lấy lỗi thật từ Sổ Lỗi + hồi HP khi sai)',
       tauntP1: 'Những lỗi sai cũ của ngươi đã tụ lại thành hình hài này!',
       tauntP2: 'PHASE 2: GƯƠNG PHẢN CHIẾU! Xóa sổ hoàn toàn thói quen sai!'
     },
@@ -191,14 +197,18 @@
       weakness: 'Toàn diện 4 Kỹ năng C2',
       arena: './assets/boss-art/arena_examiner.webp',
       p1: './assets/boss-art/boss_examiner_p1.webp',
+      pMid: './assets/boss-art/boss_examiner_p2.webp',
       p2: './assets/boss-art/boss_examiner_p3.webp',
       accent: '#f59e0b',
       p2Color: '#ef4444',
       weather: 'aurora',
-      maxHp: 170,
+      maxHp: 185,
       maxShield: 4,
+      isThreePhase: true,
+      signatureLabel: 'Hội Đồng 3 Giai Đoạn (P1 → P2 → P3)',
       tauntP1: 'Chào mừng đến bàn chấm thi Band 9.0. Hãy cho ta thấy bản lĩnh thực sự.',
-      tauntP2: 'PHASE 2: ÁP LỰC PHÒNG THI TỐI ĐA! Không khoan nhượng cho bất kỳ sai sót nào!'
+      tauntMid: 'PHASE 2: HỘI ĐỒNG PHẢN BIỆN! Giáp tái tạo & tốc độ áp lực tăng cao!',
+      tauntP2: 'PHASE 3: PHÁN QUYẾT BAND 9.0! Không khoan nhượng cho bất kỳ sai sót nào!'
     }
   };
 
@@ -274,6 +284,112 @@
     ]
   };
 
+
+  // ==================== v128.0 BOSS ARENA PRO: EXPANDED BANKS, RELICS & MASTERY ====================
+  const EXTRA_QUESTIONS_V128 = {
+    writing: [
+      { prompt: 'Chọn cụm học thuật thay thế cho "a lot of people move to cities":', options: ['rapid rural-to-urban migration', 'huge crowds walking into big towns', 'many humans going to city places'], ans: 0, explain: '"Rural-to-urban migration" là cụm danh từ học thuật chuẩn mực cho chủ đề Urbanisation.' },
+      { prompt: 'Cấu trúc nhượng bộ (Concession) Band 8.5 mượt mà nhất:', options: ['Notwithstanding the initial expenditure, investing in public transit yields substantial long-term dividends.', 'Although the initial expenditure, investing in public transit gives big money later.', 'Despite it costs a lot initially, public transit is very profitable in long time.'], ans: 0, explain: '"Notwithstanding + N, V-ing yields substantial dividends" ghi điểm rất mạnh ở tiêu chí LR & GRA.' },
+      { prompt: 'Diễn đạt "tác động dây chuyền / hệ lụy sâu rộng" chuẩn C2:', options: ['far-reaching ramifications', 'long-arm bad results', 'big domino falling effects'], ans: 0, explain: '"Far-reaching ramifications" là collocation đẳng cấp Band 8.5–9.0.' },
+      { prompt: 'Câu phân tích nguyên nhân sâu xa tránh sáo rỗng ("The reason is because..."):', options: ['This phenomenon stems largely from stagnant wages coupled with escalating housing costs.', 'The reason for this is because salaries are low and houses are very expensive.', 'This happens mainly since people cannot get enough money for their home.'], ans: 0, explain: 'Dùng "stems largely from... coupled with..." vừa chính xác ngữ pháp vừa nâng tầm văn phong.' }
+    ],
+    listening: [
+      { prompt: '🎧 Bẫy thay đổi địa điểm: "We usually hold the orientation in the Main Auditorium, which is being rewired, so head to Lecture Theatre B instead—not Room C as printed on last week\'s flyer." Phòng họp đúng là?', options: ['Lecture Theatre B', 'Main Auditorium', 'Room C'], ans: 0, explain: 'Loại 2 distractor (Main Auditorium đang sửa điện, Room C từ tờ rơi cũ) → Lecture Theatre B.' },
+      { prompt: '🎧 Section 4 Signpost (Contrast): "Early models assumed arctic moss lay dormant all winter; however, thermal sensors revealed steady metabolic activity beneath the snowpack." Điểm phát hiện mới là?', options: ['Rêu vẫn duy trì trao đổi chất ổn định dưới lớp tuyết', 'Rêu hoàn toàn ngủ đông suốt mùa đông', 'Cảm biến nhiệt không hoạt động dưới tuyết'], ans: 0, explain: '"Early models assumed...; however, sensors revealed..." luôn dẫn thẳng tới đáp án đúng.' },
+      { prompt: '🎧 Bẫy tỷ lệ phần trăm: "Nearly sixty percent of respondents favoured cycling lanes, though only a quarter said they would commute by bike daily." Tỷ lệ sẵn sàng đạp xe đi làm mỗi ngày là?', options: ['25% (a quarter)', '60% (nearly sixty percent)', '40%'], ans: 0, explain: 'Nghe kỹ đối tượng hỏi: "commute by bike daily" = a quarter = 25%.' },
+      { prompt: '🎧 Paraphrase Section 2: Đề ghi "free of charge for local residents". Trong audio hướng dẫn viên nói cụm nào?', options: ['complimentary admission upon showing proof of local address', 'a modest surcharge applies to all visitors', 'discounted tickets for overseas tourists'], ans: 0, explain: '"Complimentary admission" = miễn phí vé vào cửa ("free of charge").' }
+    ],
+    grammar: [
+      { prompt: 'Câu chẻ (Cleft Sentence) nhấn mạnh học thuật chuẩn Band 8.5:', options: ['It is the lack of affordable childcare that deters many parents from re-entering the workforce.', 'It is the lack of affordable childcare what deters many parents from re-entering.', 'What is the lack of affordable childcare that deters many parents.'], ans: 0, explain: 'Cấu trúc câu chẻ: "It is + [N] + that + V".' },
+      { prompt: 'Đảo ngữ với "Seldom / Rarely" ở đầu câu:', options: ['Seldom have policymakers confronted a demographic shift of this magnitude.', 'Seldom policymakers have confronted a demographic shift of this magnitude.', 'Seldom did policymakers confronted a demographic shift of this magnitude.'], ans: 0, explain: '"Seldom + trợ động từ (have) + S + V3/ed".' },
+      { prompt: 'Mệnh đề quan hệ rút gọn dạng bị động chuẩn xác:', options: ['The regulations introduced in 2023 have curtailed illegal logging.', 'The regulations introducing in 2023 have curtailed illegal logging.', 'The regulations which introducing in 2023 have curtailed illegal logging.'], ans: 0, explain: 'Quy định "được ban hành" (bị động) → rút gọn thành quá khứ phân từ "introduced".' },
+      { prompt: 'Câu điều kiện hỗn hợp (Mixed Conditional — quá khứ ảnh hưởng hiện tại):', options: ['Had the city invested in flood barriers decades ago, residents would not face displacement today.', 'If the city invested in flood barriers decades ago, residents would not have faced displacement today.', 'Had the city invest in flood barriers decades ago, residents will not face displacement today.'], ans: 0, explain: 'Đảo ngữ loại 3 ("Had + S + V3") kết hợp kết quả hiện tại ("would not + V").' },
+      { prompt: 'Chọn câu dùng "No sooner ... than" chính xác:', options: ['No sooner had the treaty been ratified than border tariffs were abolished.', 'No sooner had the treaty been ratified when border tariffs were abolished.', 'No sooner the treaty had been ratified than border tariffs were abolished.'], ans: 0, explain: '"No sooner + had + S + V3 + than + S + V2".' },
+      { prompt: 'Sự hòa hợp chủ ngữ - động từ với "Neither... nor...":', options: ['Neither the subsidies nor the tax rebate has proven sufficient to revive manufacturing.', 'Neither the subsidies nor the tax rebate have proven sufficient to revive manufacturing.', 'Neither the subsidies or the tax rebate has proven sufficient.'], ans: 0, explain: 'Với "Neither A nor B", động từ chia theo chủ ngữ gần nhất ("the tax rebate" — số ít → "has").' }
+    ],
+    vocab: [
+      { prompt: 'Collocation chuẩn Band 8.5 cho "làm trầm trọng thêm khủng hoảng":', options: ['exacerbate the crisis', 'make heavier the crisis', 'enlarge badly the crisis'], ans: 0, explain: '"Exacerbate" (làm trầm trọng thêm) là động từ vàng cho IELTS Writing.' },
+      { prompt: 'Từ C1 diễn đạt "tồn tại ngắn ngủi, chóng tàn" (trái nghĩa permanent):', options: ['ephemeral / transient', 'perpetual', 'resilient'], ans: 0, explain: '"Ephemeral" hoặc "transient" = ngắn ngủi, thoáng qua.' },
+      { prompt: 'Cụm chuẩn cho "đạt được sự cân bằng giữa A và B":', options: ['strike a delicate balance between A and B', 'hit a soft balance between A and B', 'do an equal balance for A and B'], ans: 0, explain: '"Strike a balance between..." là collocation tự nhiên chuẩn bản xứ.' },
+      { prompt: 'Động từ học thuật đi với "a precedent" (tạo tiền lệ):', options: ['set a dangerous precedent', 'make a dangerous precedent up', 'do a dangerous precedent'], ans: 0, explain: 'Luôn dùng "set a precedent" (tạo tiền lệ).' },
+      { prompt: 'Phân biệt sắc thái: "disinterested" trong tiếng Anh học thuật nghĩa là gì?', options: ['Công tâm, không thiên vị (impartial)', 'Chán nản, không có hứng thú (bored)', 'Thiếu tập trung khi làm việc'], ans: 0, explain: '"Disinterested" = vô tư, khách quan; còn "uninterested" mới là không hứng thú.' },
+      { prompt: 'Cụm C2 cho "cải cách toàn diện hệ thống giáo dục":', options: ['overhaul the education system', 'paint over the education system', 'twist around the education system'], ans: 0, explain: '"Overhaul + system" = đại tu, cải cách toàn diện.' }
+    ],
+    reading: [
+      { prompt: 'Bài đọc: "The expedition was aborted primarily due to mechanical failure rather than inclement weather." | Câu hỏi: "Bad weather was the main reason the expedition was cancelled." → Đáp án?', options: ['FALSE', 'NOT GIVEN', 'TRUE'], ans: 0, explain: '"Primarily due to mechanical failure rather than weather" mâu thuẫn trực tiếp với "Bad weather was the main reason" → FALSE.' },
+      { prompt: 'Bài đọc: "Dr. Chen spent a decade cataloguing medicinal ferns across Borneo." | Câu hỏi: "Dr. Chen published three bestselling books on Bornean flora." → Đáp án?', options: ['NOT GIVEN', 'FALSE', 'TRUE'], ans: 0, explain: 'Bài đọc không hề đề cập đến việc xuất bản sách hay số lượng sách → NOT GIVEN.' },
+      { prompt: 'Kỹ năng Matching Headings: Câu nào thường chứa ý chính (Main Idea) của một đoạn văn học thuật IELTS?', options: ['Câu chủ đề (Topic Sentence) kết hợp câu chuyển ý ("However / Yet") giữa đoạn', 'Các con số thống kê chi tiết và tên riêng ở câu ví dụ', 'Cụm từ nằm trong ngoặc đơn giải thích thuật ngữ'], ans: 0, explain: 'Heading tóm tắt mục đích cả đoạn — đặc biệt chú ý bước ngoặt sau "However / Yet".' },
+      { prompt: 'Bài đọc: "Critics dismissed the prototype as prohibitively expensive, yet within five years mass production had halved its unit cost." | Suy luận đúng:', options: ['Giá thành sản xuất hàng loạt đã giảm đáng kể so với nguyên mẫu ban đầu', 'Nguyên mẫu vẫn đắt đỏ không thể sản xuất đại trà', 'Các nhà phê bình đã tự thiết kế lại nguyên mẫu'], ans: 0, explain: '"Halved its unit cost" = giảm một nửa chi phí đơn vị.' },
+      { prompt: 'Từ "caveat" trong bài đọc khoa học ("The authors add an important caveat to their findings") có nghĩa là?', options: ['Một lưu ý/điều kiện hạn chế quan trọng cần cân nhắc', 'Một lời khen ngợi nồng nhiệt cho nghiên cứu', 'Một lỗi tính toán phải hủy bỏ kết quả'], ans: 0, explain: '"Caveat" = điều khoản lưu ý, giới hạn của kết luận.' },
+      { prompt: 'Bài đọc: "Whereas urban noise disrupts songbird mating calls, rural populations remain largely unaffected." | Câu hỏi: "Songbirds in the countryside experience minimal disruption from urban noise." → Đáp án?', options: ['TRUE', 'FALSE', 'NOT GIVEN'], ans: 0, explain: '"Rural populations" = songbirds in the countryside; "largely unaffected" = minimal disruption → TRUE.' }
+    ],
+    errors: [
+      { prompt: 'Sửa lỗi "depend": "Success in IELTS is depend on consistent daily practice."', options: ['Success in IELTS depends on consistent daily practice.', 'Success in IELTS is depending on consistent daily practice.', 'Success in IELTS depend on consistent daily practice.'], ans: 0, explain: '"Depend" là động từ thường, KHÔNG đi với "is" ("depends on").' },
+      { prompt: 'Sửa lỗi "make sb to V": "Strict deadlines often make students to feel overwhelmed."', options: ['Strict deadlines often make students feel overwhelmed.', 'Strict deadlines often make students feeling overwhelmed.', 'Strict deadlines often make that students feel overwhelmed.'], ans: 0, explain: 'Cấu trúc chủ động "make + O + V nguyên mẫu không to".' },
+      { prompt: 'Sửa lỗi danh từ không đếm được: "She gave me a very useful advice before my Speaking test."', options: ['She gave me a very useful piece of advice before my Speaking test.', 'She gave me many useful advices before my Speaking test.', 'She gave me an useful advice before my Speaking test.'], ans: 0, explain: '"Advice" không đếm được → không dùng "a/an" trực tiếp; dùng "a piece of advice".' },
+      { prompt: 'Sửa lỗi "lack": "Many startups fail because they lack of sufficient capital."', options: ['Many startups fail because they lack sufficient capital.', 'Many startups fail because they are lack of sufficient capital.', 'Many startups fail because they lacking sufficient capital.'], ans: 0, explain: 'Khi "lack" là động từ thì đi thẳng với tân ngữ (không có "of"); "of" chỉ dùng với danh từ "a lack of".' },
+      { prompt: 'Sửa lỗi "despite + clause": "Despite the weather was terrible, the marathon proceeded as planned."', options: ['Despite the terrible weather, the marathon proceeded as planned.', 'Despite of the terrible weather, the marathon proceeded as planned.', 'In spite the weather was terrible, the marathon proceeded.'], ans: 0, explain: '"Despite" chỉ đi với Cụm danh từ hoặc V-ing (hoặc "Despite the fact that + mệnh đề").' },
+      { prompt: 'Sửa lỗi "one of + N": "One of the biggest challenge facing megacities is air pollution."', options: ['One of the biggest challenges facing megacities is air pollution.', 'One of the biggest challenges facing megacities are air pollution.', 'One of biggest challenge facing megacities is air pollution.'], ans: 0, explain: '"One of the + [so sánh nhất] + N SỐ NHIỀU + V SỐ ÍT ("is")".' }
+    ]
+  };
+  Object.keys(EXTRA_QUESTIONS_V128).forEach(k => {
+    if (QUESTION_BANKS[k]) QUESTION_BANKS[k] = QUESTION_BANKS[k].concat(EXTRA_QUESTIONS_V128[k]);
+  });
+
+  const BATTLE_RELICS = [
+    { id: 'quill', name: 'Bút Lông Band 8', emoji: '📜', unlockWins: 0, desc: '+12% Sát thương cơ bản mọi đòn đánh', reqLabel: 'Mở sẵn' },
+    { id: 'hourglass', name: 'Đồng Hồ Cát Oxford', emoji: '⏳', unlockWins: 1, desc: '+2.5 giây suy nghĩ mỗi lượt câu hỏi', reqLabel: 'Thắng ≥ 1 trận Boss' },
+    { id: 'sigil', name: 'Ấn Ký Phá Giáp', emoji: '⚡', unlockWins: 3, desc: 'Đòn Crit phá thêm +1 Giáp & +10% thanh Nộ', reqLabel: 'Thắng ≥ 3 trận Boss' },
+    { id: 'crown', name: 'Vương Miện Giám Khảo', emoji: '👑', unlockWins: 5, desc: '+1 Khiên khởi đầu & +25% Matcha Coins thưởng', reqLabel: 'Thắng ≥ 5 trận hoặc Tầng 5' }
+  ];
+
+  function loadRecords() {
+    const def = {
+      bossStats: {},
+      heroXp: 0,
+      equippedRelic: 'quill',
+      totalWins: 0,
+      totalBattles: 0,
+      bestCombo: 0,
+      bgmEnabled: true
+    };
+    try {
+      const raw = typeof localStorage !== 'undefined' && localStorage.getItem(RECORDS_KEY);
+      if (raw) return Object.assign(def, JSON.parse(raw));
+    } catch (_) {}
+    return def;
+  }
+
+  function saveRecords(rec) {
+    try { if (typeof localStorage !== 'undefined') localStorage.setItem(RECORDS_KEY, JSON.stringify(rec)); } catch (_) {}
+  }
+
+  function getHeroMasteryInfo(xp) {
+    const safeXp = Math.max(0, Number(xp) || 0);
+    const level = Math.min(10, Math.floor(safeXp / 120) + 1);
+    const curInLv = safeXp % 120;
+    const dmgBonusPct = (level - 1) * 3;
+    const pct = level >= 10 ? 100 : Math.round((curInLv / 120) * 100);
+    return { level, curInLv, nextNeed: 120, pct, dmgBonusPct };
+  }
+
+  function isRelicUnlocked(relicId, rec, tower) {
+    const r = BATTLE_RELICS.find(x => x.id === relicId);
+    if (!r) return false;
+    if (r.unlockWins <= 0) return true;
+    const wins = Math.max((rec && rec.totalWins) || 0, (tower && tower.totalWins) || 0);
+    if (relicId === 'crown' && tower && tower.maxCleared >= 5) return true;
+    return wins >= r.unlockWins;
+  }
+
+  function getEquippedRelic(rec, tower) {
+    const id = (rec && rec.equippedRelic) || 'quill';
+    if (isRelicUnlocked(id, rec, tower)) {
+      return BATTLE_RELICS.find(x => x.id === id) || BATTLE_RELICS[0];
+    }
+    return BATTLE_RELICS[0];
+  }
+
   function loadTowerState() {
     try {
       const raw = typeof localStorage !== 'undefined' && localStorage.getItem(TOWER_KEY);
@@ -322,9 +438,26 @@
     } else {
       pool = (QUESTION_BANKS[bossId] || QUESTION_BANKS.writing).slice();
     }
+    // v128.0: Pull live unresolved mistakes from appState.errorLog when fighting Shadow of Errors
+    if (bossId === 'errors' && typeof window !== 'undefined' && window.appState && Array.isArray(window.appState.errorLog)) {
+      const liveErrs = window.appState.errorLog.filter(e => e && !e.resolved && e.wrong && e.correct).slice(0, 4);
+      liveErrs.forEach(e => {
+        pool.unshift({
+          prompt: `📕 Lỗi thật của bạn (${e.skill || 'IELTS'}): Sửa câu "${String(e.wrong).slice(0, 120)}"`,
+          options: [
+            String(e.correct).slice(0, 140),
+            String(e.wrong).slice(0, 140),
+            'Giữ nguyên câu gốc vì đã đúng chuẩn Band 8.0'
+          ],
+          ans: 0,
+          explain: e.note || e.rule || `Cách sửa chuẩn: "${e.correct}".`,
+          isUserError: true
+        });
+      });
+    }
     return shuffleArr(pool).map(item => {
       const opts = shuffleArr(item.options.map((text, idx) => ({ text, isCorrect: idx === item.ans })));
-      return { prompt: item.prompt, options: opts, explain: item.explain };
+      return { prompt: item.prompt, options: opts, explain: item.explain, isUserError: Boolean(item.isUserError) };
     });
   }
 
@@ -746,8 +879,90 @@
 
     function renderLobby() {
       const tower = loadTowerState();
+      const rec = loadRecords();
+      const mastery = getHeroMasteryInfo(rec.heroXp);
+      const relic = getEquippedRelic(rec, tower);
       const bObj = BOSSES[selectedBoss] || BOSSES.writing;
       const hObj = HEROES[selectedHero] || HEROES.blade;
+
+      const bodyHtml = tab === 'bosses' ? (
+        '<div class="v120-lobby-grid">' +
+          '<div class="v120-boss-list">' +
+            Object.values(BOSSES).map(b => {
+              const bs = (rec.bossStats && rec.bossStats[b.id]) || null;
+              return (
+                `<button type="button" class="v120-boss-card${selectedBoss === b.id ? ' is-active' : ''}" data-v120-boss="${b.id}" style="--b-acc:${b.accent}">` +
+                  `<img class="v120-boss-thumb" src="${b.p1}" alt="${escapeHtml(b.name)}" />` +
+                  '<div class="v120-boss-meta">' +
+                    `<div class="v120-boss-name">${b.emoji} ${escapeHtml(b.name)}${b.isNew ? ' <span class="v120-new-tag">MỚI 2K</span>' : ''}${bs && bs.bestRank ? ` <span class="v128-rank-chip is-${bs.bestRank.toLowerCase()}">Rank ${bs.bestRank}</span>` : ''}</div>` +
+                    `<div class="v120-boss-sub">${escapeHtml(b.subtitle)}</div>` +
+                    `<div class="v120-boss-weak">🎯 ${escapeHtml(b.weakness)} · ❤️ ${b.maxHp} HP${bs && bs.wins ? ` · 🏆 ${bs.wins} thắng` : ''}</div>` +
+                  '</div>' +
+                '</button>'
+              );
+            }).join('') +
+          '</div>' +
+          '<div class="v120-preview-stage">' +
+            `<div class="v120-preview-hero"><img src="${hObj.sprite}" alt="${escapeHtml(hObj.name)}" /><span>${hObj.emoji} ${escapeHtml(hObj.name)} · Lv.${mastery.level}</span></div>` +
+            '<div class="v120-vs-emblem">VS</div>' +
+            `<div class="v120-preview-boss"><img src="${bObj.p1}" alt="${escapeHtml(bObj.name)}" /><span>${bObj.emoji} ${escapeHtml(bObj.name)}</span></div>` +
+            `<div class="v120-preview-passive">✨ Nội tại: ${escapeHtml(hObj.passive)}<br/>${relic.emoji} Cổ vật: <strong>${escapeHtml(relic.name)}</strong> (${escapeHtml(relic.desc)})` +
+            (bObj.signatureLabel ? `<br/>⚠️ Cơ chế Boss: <strong>${escapeHtml(bObj.signatureLabel)}</strong>` : '') + '</div>' +
+            `<button type="button" id="v120StartBattleBtn" class="v120-start-btn">⚔️ VÀO TRẬN CHIẾN 2K TOÀN MÀN HÌNH</button>` +
+          '</div>' +
+        '</div>'
+      ) : (tab === 'tower' ? (
+        '<div class="v120-tower-grid">' +
+          TOWER_FLOORS.map(fl => {
+            const tb = BOSSES[fl.bossId];
+            const cleared = fl.floor <= tower.maxCleared;
+            const unlocked = fl.floor <= tower.maxCleared + 1;
+            return (
+              `<button type="button" class="v120-floor-card${cleared ? ' is-cleared' : (unlocked ? ' is-open' : ' is-locked')}" data-v120-floor="${fl.floor}" ${unlocked ? '' : 'disabled'}>` +
+                `<div class="v120-floor-top"><span class="v120-floor-band">${fl.band}</span><span>${cleared ? '✅ Đã phá đảo' : (unlocked ? '🔥 Sẵn sàng' : '🔒 Khóa')}</span></div>` +
+                `<div class="v120-floor-title">${escapeHtml(fl.title)}</div>` +
+                `<div class="v120-floor-boss">${tb.emoji} ${escapeHtml(tb.name)} · 🪙 +${fl.rewardCoins}</div>` +
+              '</button>'
+            );
+          }).join('') +
+        '</div>'
+      ) : (
+        '<div class="v128-records-panel">' +
+          '<div class="v128-mastery-card">' +
+            `<div class="v128-mastery-head"><strong>🎖️ Cấp Chiến Binh Lv.${mastery.level}/10 (+${mastery.dmgBonusPct}% Sát thương)</strong><span>🏆 ${rec.totalWins} Thắng · 🔥 Max Combo x${rec.bestCombo} · 🏰 ${tower.bestBand}</span></div>` +
+            `<div class="v128-xp-track"><div class="v128-xp-fill" style="width:${mastery.pct}%"></div></div>` +
+            `<div class="v128-xp-sub">${mastery.level >= 10 ? 'Đã đạt cấp Chiến Binh tối đa!' : `${mastery.curInLv} / ${mastery.nextNeed} Hero XP để lên Lv.${mastery.level + 1}`}</div>` +
+          '</div>' +
+          '<div class="v128-section-title">🏺 Chọn Cổ Vật Chiến Đấu (1 trang bị mỗi trận)</div>' +
+          '<div class="v128-relic-grid">' +
+            BATTLE_RELICS.map(r => {
+              const unlocked = isRelicUnlocked(r.id, rec, tower);
+              const equipped = relic.id === r.id;
+              return (
+                `<button type="button" class="v128-relic-card${equipped ? ' is-equipped' : ''}${unlocked ? '' : ' is-locked'}" data-v128-relic="${r.id}" ${unlocked ? '' : 'disabled'}>` +
+                  `<div class="v128-relic-top"><span>${r.emoji} <strong>${escapeHtml(r.name)}</strong></span><span class="v128-relic-state">${equipped ? '✅ Đang đeo' : (unlocked ? 'Trang bị' : '🔒 ' + escapeHtml(r.reqLabel))}</span></div>` +
+                  `<div class="v128-relic-desc">${escapeHtml(r.desc)}</div>` +
+                '</button>'
+              );
+            }).join('') +
+          '</div>' +
+          '<div class="v128-section-title">🏆 Bảng Chiến Tích 7 Boss 2K</div>' +
+          '<div class="v128-trophy-grid">' +
+            Object.values(BOSSES).map(b => {
+              const bs = (rec.bossStats && rec.bossStats[b.id]) || { wins: 0, bestRank: null, bestTimeSec: null };
+              return (
+                `<div class="v128-trophy-card${bs.wins > 0 ? ' is-won' : ''}">` +
+                  `<img src="${b.p1}" alt="${escapeHtml(b.name)}" />` +
+                  '<div>' +
+                    `<div class="v128-trophy-name">${b.emoji} ${escapeHtml(b.name)}</div>` +
+                    `<div class="v128-trophy-meta">${bs.wins > 0 ? `Rank ${bs.bestRank} · ${bs.wins} thắng${bs.bestTimeSec ? ` · ⚡ ${bs.bestTimeSec}s` : ''}` : 'Chưa hạ gục'}</div>` +
+                  '</div>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>' +
+        '</div>'
+      ));
 
       overlay.innerHTML =
         `<div class="v120-lobby-bg" style="background-image:url('${bObj.arena}')"></div>` +
@@ -755,12 +970,13 @@
         '<div class="v120-lobby-shell">' +
           '<div class="v120-lobby-header">' +
             '<div class="v120-lobby-title">' +
-              '<span class="v120-badge-aaa">v120.0 · AAA FULLSCREEN RPG</span>' +
+              `<span class="v120-badge-aaa">v128.0 · AAA BOSS ARENA PRO · Lv.${mastery.level}</span>` +
               '<h2>⚔️ Đấu Trường Boss 2K & Tháp Học Thuật</h2>' +
             '</div>' +
             '<div class="v120-lobby-nav">' +
               `<button type="button" class="v120-tab-btn${tab === 'bosses' ? ' is-active' : ''}" data-v120-tab="bosses">🐉 7 Boss 2K</button>` +
               `<button type="button" class="v120-tab-btn${tab === 'tower' ? ' is-active' : ''}" data-v120-tab="tower">🏰 Tháp 10 Tầng (${tower.maxCleared}/10)</button>` +
+              `<button type="button" class="v120-tab-btn${tab === 'records' ? ' is-active' : ''}" data-v120-tab="records">🏆 Cổ vật & Chiến tích</button>` +
               '<button type="button" class="v120-close-btn" id="v120CloseLobbyBtn">✕ Thoát</button>' +
             '</div>' +
           '</div>' +
@@ -773,44 +989,7 @@
               '</button>'
             ).join('') +
           '</div>' +
-          (tab === 'bosses' ? (
-            '<div class="v120-lobby-grid">' +
-              '<div class="v120-boss-list">' +
-                Object.values(BOSSES).map(b =>
-                  `<button type="button" class="v120-boss-card${selectedBoss === b.id ? ' is-active' : ''}" data-v120-boss="${b.id}" style="--b-acc:${b.accent}">` +
-                    `<img class="v120-boss-thumb" src="${b.p1}" alt="${escapeHtml(b.name)}" />` +
-                    '<div class="v120-boss-meta">' +
-                      `<div class="v120-boss-name">${b.emoji} ${escapeHtml(b.name)}${b.isNew ? ' <span class="v120-new-tag">MỚI 2K</span>' : ''}</div>` +
-                      `<div class="v120-boss-sub">${escapeHtml(b.subtitle)}</div>` +
-                      `<div class="v120-boss-weak">🎯 Điểm yếu: ${escapeHtml(b.weakness)} · ❤️ ${b.maxHp} HP</div>` +
-                    '</div>' +
-                  '</button>'
-                ).join('') +
-              '</div>' +
-              '<div class="v120-preview-stage">' +
-                `<div class="v120-preview-hero"><img src="${hObj.sprite}" alt="${escapeHtml(hObj.name)}" /><span>${hObj.emoji} ${escapeHtml(hObj.name)}</span></div>` +
-                '<div class="v120-vs-emblem">VS</div>' +
-                `<div class="v120-preview-boss"><img src="${bObj.p1}" alt="${escapeHtml(bObj.name)}" /><span>${bObj.emoji} ${escapeHtml(bObj.name)}</span></div>` +
-                `<div class="v120-preview-passive">✨ Nội tại: ${escapeHtml(hObj.passive)}</div>` +
-                `<button type="button" id="v120StartBattleBtn" class="v120-start-btn">⚔️ VÀO TRẬN CHIẾN 2K TOÀN MÀN HÌNH</button>` +
-              '</div>' +
-            '</div>'
-          ) : (
-            '<div class="v120-tower-grid">' +
-              TOWER_FLOORS.map(fl => {
-                const tb = BOSSES[fl.bossId];
-                const cleared = fl.floor <= tower.maxCleared;
-                const unlocked = fl.floor <= tower.maxCleared + 1;
-                return (
-                  `<button type="button" class="v120-floor-card${cleared ? ' is-cleared' : (unlocked ? ' is-open' : ' is-locked')}" data-v120-floor="${fl.floor}" ${unlocked ? '' : 'disabled'}>` +
-                    `<div class="v120-floor-top"><span class="v120-floor-band">${fl.band}</span><span>${cleared ? '✅ Đã phá đảo' : (unlocked ? '🔥 Sẵn sàng' : '🔒 Khóa')}</span></div>` +
-                    `<div class="v120-floor-title">${escapeHtml(fl.title)}</div>` +
-                    `<div class="v120-floor-boss">${tb.emoji} ${escapeHtml(tb.name)} · 🪙 +${fl.rewardCoins}</div>` +
-                  '</button>'
-                );
-              }).join('') +
-            '</div>'
-          )) +
+          bodyHtml +
         '</div>';
 
       overlay.querySelector('#v120CloseLobbyBtn').addEventListener('click', closeAll);
@@ -826,6 +1005,17 @@
       });
       overlay.querySelectorAll('[data-v120-boss]').forEach(btn => {
         btn.addEventListener('click', () => { selectedBoss = btn.getAttribute('data-v120-boss'); renderLobby(); });
+      });
+      overlay.querySelectorAll('[data-v128-relic]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rId = btn.getAttribute('data-v128-relic');
+          const curRec = loadRecords();
+          if (!isRelicUnlocked(rId, curRec, loadTowerState())) return;
+          curRec.equippedRelic = rId;
+          saveRecords(curRec);
+          safeToast('🏺 Đã trang bị Cổ vật chiến đấu!', 'success');
+          renderLobby();
+        });
       });
       const startBtn = overlay.querySelector('#v120StartBattleBtn');
       if (startBtn) {
@@ -869,27 +1059,56 @@
       }
     } catch (_) {}
 
+    const recInit = loadRecords();
+    const towerInit = loadTowerState();
+    const mastery = getHeroMasteryInfo(recInit.heroXp);
+    const relic = getEquippedRelic(recInit, towerInit);
+    const dmgMult = (1 + mastery.dmgBonusPct / 100) * (relic.id === 'quill' ? 1.12 : 1);
+
     const maxHp = Math.round(boss.maxHp * (towerFloor ? towerFloor.hpScale : 1));
     let bossHp = maxHp;
-    let bossShield = boss.maxShield;
+    let bossMaxShield = boss.maxShield;
+    let bossShield = bossMaxShield;
     let bossStunned = false;
+    let phaseMidTriggered = false;
     let phase2Triggered = false;
 
-    const maxPlayerShields = hero.id === 'champion' ? 4 : 3;
+    const maxPlayerShields = (hero.id === 'champion' ? 4 : 3) + (relic.id === 'crown' ? 1 : 0);
     let playerShields = maxPlayerShields;
     let ultGauge = 0; // 0 -> 100
     let combo = 0;
     let maxCombo = 0;
     let totalDmg = 0;
     let breaksCount = 0;
+    let totalAnswered = 0;
+    let totalCorrect = 0;
+    const missedQuestions = [];
+    const battleStartTs = Date.now();
     let qIdx = 0;
     let locked = false;
     let finished = false;
     let deck = buildDeckForBoss(boss.id);
 
-    const turnLimit = hero.id === 'ranger' ? 12 : 10;
+    // v128.0: 3 Active Tactical Skills
+    const skills = { fifty: 1, freeze: 1, heal: 1 };
+    let timerFrozen = false;
+    let bgmOn = recInit.bgmEnabled !== false;
+
+    const baseTurnLimit = (hero.id === 'ranger' ? 12 : 10) + (relic.id === 'hourglass' ? 2.5 : 0);
+    let turnLimit = baseTurnLimit;
     let timeLeft = turnLimit;
     let turnTimerId = null;
+
+    // Start Boss BGM cleanly (v104 BossBgm auto-pauses Focus Studio so zero overlap)
+    function syncBossBgm(play, isPhase2) {
+      try {
+        const bgm = window.IeltsBossVisualsV104 && window.IeltsBossVisualsV104.BossBgm;
+        if (!bgm) return;
+        if (!play) { bgm.stop(); return; }
+        bgm.start(Boolean(isPhase2));
+      } catch (_) {}
+    }
+    if (bgmOn) syncBossBgm(true, false);
 
     const overlay = document.createElement('div');
     overlay.id = 'v120BossOverlay';
@@ -915,6 +1134,7 @@
           '</div>' +
         '</div>' +
         '<div class="v120-hud-right">' +
+          `<button type="button" class="v120-close-btn" id="v128BgmBtn" title="Bật/tắt nhạc đấu trường">${bgmOn ? '🔊 Nhạc' : '🔇 Tắt'}</button>` +
           '<button type="button" class="v120-close-btn" id="v120BackLobbyBtn">← Sảnh</button>' +
           '<button type="button" class="v120-close-btn" id="v120ExitBattleBtn">✕ Thoát</button>' +
         '</div>' +
@@ -939,6 +1159,11 @@
       '<div class="v120-battle-dock" id="v120BattleDock">' +
         '<div class="v120-dock-bar">' +
           '<div class="v120-timer-wrap">⏱️ <strong id="v120TimerVal">' + turnLimit.toFixed(1) + 's</strong><div class="v120-timer-track"><div class="v120-timer-fill" id="v120TimerFill" style="width:100%"></div></div></div>' +
+          '<div class="v128-skills-bar">' +
+            '<button type="button" id="v128Skill5050" class="v128-skill-btn" title="Loại trừ 1 đáp án sai (tái nạp khi Phá Giáp)">🎯 50/50 <span id="v128Cnt5050">1</span></button>' +
+            '<button type="button" id="v128SkillFreeze" class="v128-skill-btn" title="Đóng băng đồng hồ +5s lượt này">⏱️ +5s <span id="v128CntFreeze">1</span></button>' +
+            '<button type="button" id="v128SkillHeal" class="v128-skill-btn" title="Hồi +1 Khiên bảo vệ">🛡️ Hồi <span id="v128CntHeal">1</span></button>' +
+          '</div>' +
           `<button type="button" id="v120UltBtn" class="v120-ult-btn" disabled style="--h-acc:${hero.accent}">⚡ TUYỆT KỸ: ${escapeHtml(hero.ultName)} (<span id="v120UltPct">0</span>%)</button>` +
         '</div>' +
         '<div class="v120-q-prompt" id="v120QPrompt"></div>' +
@@ -957,13 +1182,37 @@
     const cleanup = () => {
       finished = true;
       if (turnTimerId) { clearInterval(turnTimerId); turnTimerId = null; }
+      syncBossBgm(false, false);
       fx.destroy();
-      document.removeEventListener('keydown', onEsc);
+      document.removeEventListener('keydown', onKey);
       overlay.remove();
     };
-    const onEsc = (e) => { if (e.key === 'Escape') cleanup(); };
-    document.addEventListener('keydown', onEsc);
+    const onKey = (e) => {
+      if (e.key === 'Escape') { cleanup(); return; }
+      if (finished) return;
+      const k = String(e.key || '').toLowerCase();
+      if (!locked && (k === '1' || k === 'a')) {
+        const b = overlay.querySelector('[data-opt="0"]:not(:disabled)'); if (b) b.click();
+      } else if (!locked && (k === '2' || k === 'b')) {
+        const b = overlay.querySelector('[data-opt="1"]:not(:disabled)'); if (b) b.click();
+      } else if (!locked && (k === '3' || k === 'c')) {
+        const b = overlay.querySelector('[data-opt="2"]:not(:disabled)'); if (b) b.click();
+      } else if ((k === ' ' || k === 'u') && ultGauge >= 100) {
+        e.preventDefault();
+        const ub = overlay.querySelector('#v120UltBtn'); if (ub && !ub.disabled) ub.click();
+      }
+    };
+    document.addEventListener('keydown', onKey);
 
+    const bgmBtn = overlay.querySelector('#v128BgmBtn');
+    if (bgmBtn) {
+      bgmBtn.addEventListener('click', () => {
+        bgmOn = !bgmOn;
+        bgmBtn.textContent = bgmOn ? '🔊 Nhạc' : '🔇 Tắt';
+        const r = loadRecords(); r.bgmEnabled = bgmOn; saveRecords(r);
+        syncBossBgm(bgmOn, phase2Triggered);
+      });
+    }
     overlay.querySelector('#v120ExitBattleBtn').addEventListener('click', cleanup);
     overlay.querySelector('#v120BackLobbyBtn').addEventListener('click', () => { cleanup(); openLobby(towerFloor ? 'tower' : 'bosses'); });
 
@@ -1013,7 +1262,7 @@
       if (bSh) {
         bSh.innerHTML = bossStunned
           ? '<span class="v120-broken-badge">⚡ ĐÃ PHÁ GIÁP · CHOÁNG (x2 SÁT THƯƠNG!)</span>'
-          : Array.from({ length: boss.maxShield }, (_, i) =>
+          : Array.from({ length: bossMaxShield }, (_, i) =>
               `<span class="v120-shield-pip${i < bossShield ? ' is-up' : ''}"></span>`
             ).join('');
       }
@@ -1029,11 +1278,23 @@
         uBtn.disabled = !ready;
         uBtn.classList.toggle('is-ready', ready);
       }
+      const c50 = overlay.querySelector('#v128Cnt5050');
+      const cFr = overlay.querySelector('#v128CntFreeze');
+      const cHl = overlay.querySelector('#v128CntHeal');
+      const b50 = overlay.querySelector('#v128Skill5050');
+      const bFr = overlay.querySelector('#v128SkillFreeze');
+      const bHl = overlay.querySelector('#v128SkillHeal');
+      if (c50) c50.textContent = String(skills.fifty);
+      if (cFr) cFr.textContent = String(skills.freeze);
+      if (cHl) cHl.textContent = String(skills.heal);
+      if (b50) b50.disabled = finished || locked || skills.fifty <= 0;
+      if (bFr) bFr.disabled = finished || locked || skills.freeze <= 0 || timerFrozen;
+      if (bHl) bHl.disabled = finished || skills.heal <= 0 || playerShields >= maxPlayerShields;
     }
 
     function dealDamageToBoss(dmg, optsHit) {
       const isBreakBonus = bossStunned;
-      const finalDmg = Math.round(dmg * (isBreakBonus ? 2 : 1));
+      const finalDmg = Math.round(dmg * dmgMult * (isBreakBonus ? 2 : 1));
       bossHp = Math.max(0, bossHp - finalDmg);
       totalDmg += finalDmg;
 
@@ -1050,32 +1311,49 @@
         'boss'
       );
 
-      // Shield Break check
+      // Shield Break check (+recharge 50/50 tactical skill)
       if (!bossStunned && bossHp > 0) {
         bossShield = Math.max(0, bossShield - ((optsHit && optsHit.shieldDmg) || 1));
         if (bossShield === 0) {
           bossStunned = true;
           breaksCount++;
+          skills.fifty = Math.min(2, skills.fifty + 1);
           playBattleSfx('break');
           spawnDmgPopup('⚡ SHIELD BREAK! (x2 DMG)', 'is-break', 'boss');
-          showCutin('⚡ WEAKNESS SHIELD BREAK!', 'Boss bị choáng 1 lượt — Đòn tiếp theo x2 Sát thương!', '', '#38bdf8', 1150);
+          showCutin('⚡ WEAKNESS SHIELD BREAK!', 'Boss choáng 1 lượt (x2 Sát thương) + Tái nạp 🎯 50/50!', '', '#38bdf8', 1200);
         }
       } else if (bossStunned) {
-        // Recover shield after stunned hit
         bossStunned = false;
-        bossShield = boss.maxShield;
+        bossShield = bossMaxShield;
       }
 
-      // Phase-2 Enraged Cut-in at <= 50% HP
-      if (!phase2Triggered && bossHp > 0 && bossHp <= maxHp * 0.5) {
+      // True 3-Phase Grand Examiner Mid-Phase at <= 66% HP
+      if (boss.isThreePhase && !phaseMidTriggered && bossHp > 0 && bossHp <= maxHp * 0.66) {
+        phaseMidTriggered = true;
+        bossShield = bossMaxShield;
+        turnLimit = Math.max(7.5, baseTurnLimit - 1.0);
+        const bImg = overlay.querySelector('#v120BossImg');
+        if (bImg && boss.pMid) bImg.src = boss.pMid;
+        const tauntEl = overlay.querySelector('#v120BossTaunt');
+        if (tauntEl && boss.tauntMid) tauntEl.textContent = boss.tauntMid;
+        showCutin('⚡ PHASE 2/3: HỘI ĐỒNG PHẢN BIỆN!', boss.tauntMid || boss.tauntP2, boss.pMid || boss.p2, '#f59e0b', 1550);
+      }
+
+      // Final Enraged Phase (<= 33% for 3-Phase Examiner, <= 50% for other Bosses)
+      const p2Threshold = boss.isThreePhase ? 0.34 : 0.5;
+      if (!phase2Triggered && bossHp > 0 && bossHp <= maxHp * p2Threshold) {
         phase2Triggered = true;
         fx.setEnraged(true);
         overlay.classList.add('is-phase2');
+        if (boss.id === 'writing') turnLimit = Math.max(7.5, baseTurnLimit - 1.5);
+        if (boss.id === 'vocab') { bossMaxShield = boss.maxShield + 1; bossShield = bossMaxShield; }
+        if (bgmOn) syncBossBgm(true, true);
         const bImg = overlay.querySelector('#v120BossImg');
         if (bImg) bImg.src = boss.p2;
         const tauntEl = overlay.querySelector('#v120BossTaunt');
         if (tauntEl) tauntEl.textContent = boss.tauntP2;
-        showCutin(`🔥 PHASE 2: ${boss.name.toUpperCase()} CUỒNG NỘ!`, boss.tauntP2, boss.p2, boss.p2Color, 1650);
+        const pLabel = boss.isThreePhase ? 'PHASE 3/3' : 'PHASE 2';
+        showCutin(`🔥 ${pLabel}: ${boss.name.toUpperCase()} CUỒNG NỘ!`, boss.tauntP2, boss.p2, boss.p2Color, 1650);
       }
 
       updateHud();
@@ -1088,6 +1366,13 @@
     function hurtPlayer(reason) {
       combo = 0;
       playerShields = Math.max(0, playerShields - 1);
+      if (boss.id === 'grammar' && !bossStunned && bossShield < bossMaxShield) {
+        bossShield = Math.min(bossMaxShield, bossShield + 1);
+        spawnDmgPopup('🛡️ +1 GIÁP', 'is-break', 'boss');
+      } else if (boss.id === 'errors' && bossHp > 0) {
+        bossHp = Math.min(maxHp, bossHp + 10);
+        spawnDmgPopup('💚 +10 HP', 'is-break', 'boss');
+      }
       playBattleSfx('hurt');
       fx.triggerShock(0.26, 0.52, '#ef4444', false);
       shakeCamera(true);
@@ -1107,9 +1392,12 @@
       fx.setDanger(false);
       if (ring) ring.classList.remove('is-charging');
 
+      timerFrozen = false;
+      updateHud();
       turnTimerId = setInterval(() => {
-        if (finished || locked) return;
-        timeLeft = Math.max(0, timeLeft - 0.1);
+        if (finished || locked || timerFrozen) return;
+        const step = (boss.id === 'reading' && phase2Triggered) ? 0.115 : 0.1;
+        timeLeft = Math.max(0, timeLeft - step);
         if (tVal) tVal.textContent = timeLeft.toFixed(1) + 's';
         if (tFill) tFill.style.width = ((timeLeft / turnLimit) * 100) + '%';
         const danger = timeLeft <= 3.5;
@@ -1152,22 +1440,32 @@
               else if (bi === idx) b.classList.add('is-wrong');
             });
 
+            totalAnswered++;
             if (ok) {
+              totalCorrect++;
               combo++;
               if (combo > maxCombo) maxCombo = combo;
               const elapsed = turnLimit - timeLeft;
               const isCrit = elapsed <= 3.8;
               let dmg = 26 + combo * 4;
               if (isCrit) dmg = Math.round(dmg * (hero.id === 'blade' ? 1.55 : 1.35));
-              const ultGain = (isCrit ? 48 : 34) * (hero.id === 'mage' ? 1.15 : 1);
+              const sigilUltBonus = (isCrit && relic.id === 'sigil') ? 10 : 0;
+              const ultGain = (isCrit ? 48 : 34) * (hero.id === 'mage' ? 1.15 : 1) + sigilUltBonus;
               ultGauge = Math.min(100, ultGauge + ultGain);
               playBattleSfx(isCrit ? 'crit' : 'hit');
               if (fbEl) {
                 fbEl.className = 'v120-q-fb is-ok';
                 fbEl.innerHTML = `✅ ${isCrit ? 'CHÍ MẠNG SIÊU TỐC! ' : 'CHÍNH XÁC! '}${escapeHtml(q.explain)}`;
               }
-              dealDamageToBoss(dmg, { isCrit, shieldDmg: isCrit ? 2 : 1, color: hero.accent });
+              const sDmg = (isCrit ? 2 : 1) + (isCrit && relic.id === 'sigil' ? 1 : 0);
+              dealDamageToBoss(dmg, { isCrit, shieldDmg: sDmg, color: hero.accent });
             } else {
+              const correctOpt = q.options.find(o => o.isCorrect);
+              missedQuestions.push({
+                prompt: q.prompt,
+                correct: correctOpt ? correctOpt.text : '',
+                explain: q.explain
+              });
               if (fbEl) {
                 fbEl.className = 'v120-q-fb is-err';
                 fbEl.innerHTML = `💡 ${escapeHtml(q.explain)}`;
@@ -1182,6 +1480,55 @@
         });
       }
       startTurnTimer();
+    }
+
+    // v128.0: 3 Active Tactical Skills wiring
+    const btn5050 = overlay.querySelector('#v128Skill5050');
+    if (btn5050) {
+      btn5050.addEventListener('click', () => {
+        if (finished || locked || skills.fifty <= 0) return;
+        const q = deck[qIdx];
+        if (!q) return;
+        const wrongBtns = Array.from(overlay.querySelectorAll('[data-opt]')).filter((b, bi) => !b.disabled && q.options[bi] && !q.options[bi].isCorrect);
+        if (!wrongBtns.length) return;
+        const pick = wrongBtns[Math.floor(Math.random() * wrongBtns.length)];
+        pick.disabled = true;
+        pick.classList.add('is-eliminated');
+        skills.fifty--;
+        playBattleSfx('hit');
+        spawnDmgPopup('🎯 ĐÃ LOẠI 1 BẪY!', 'is-break', 'hero');
+        updateHud();
+      });
+    }
+    const btnFreeze = overlay.querySelector('#v128SkillFreeze');
+    if (btnFreeze) {
+      btnFreeze.addEventListener('click', () => {
+        if (finished || locked || skills.freeze <= 0 || timerFrozen) return;
+        skills.freeze--;
+        timerFrozen = true;
+        timeLeft = Math.min(turnLimit + 5, timeLeft + 5);
+        const tVal = overlay.querySelector('#v120TimerVal');
+        const tFill = overlay.querySelector('#v120TimerFill');
+        const ring = overlay.querySelector('#v120TelegraphRing');
+        if (tVal) tVal.textContent = `❄️ ${timeLeft.toFixed(1)}s`;
+        if (tFill) tFill.style.width = '100%';
+        if (ring) ring.classList.remove('is-charging');
+        fx.setDanger(false);
+        playBattleSfx('break');
+        spawnDmgPopup('❄️ ĐÓNG BĂNG +5s', 'is-break', 'hero');
+        updateHud();
+      });
+    }
+    const btnHeal = overlay.querySelector('#v128SkillHeal');
+    if (btnHeal) {
+      btnHeal.addEventListener('click', () => {
+        if (finished || skills.heal <= 0 || playerShields >= maxPlayerShields) return;
+        skills.heal--;
+        playerShields = Math.min(maxPlayerShields, playerShields + 1);
+        playBattleSfx('victory');
+        spawnDmgPopup('🛡️ +1 KHIÊN!', 'is-crit', 'hero');
+        updateHud();
+      });
     }
 
     // Hero Limit Break Button
@@ -1202,11 +1549,33 @@
     function endBattle(won) {
       finished = true;
       if (turnTimerId) { clearInterval(turnTimerId); turnTimerId = null; }
+      syncBossBgm(false, false);
       fx.setDanger(false);
       fx.setEnraged(false);
 
+      const clearSec = Math.max(1, Math.round((Date.now() - battleStartTs) / 1000));
+      const accPct = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
       const rank = won ? (maxCombo >= 4 && playerShields >= maxPlayerShields - 1 ? 'SSS' : (playerShields >= 2 ? 'S' : 'A')) : 'C';
-      const rewardCoins = won ? ((towerFloor && towerFloor.rewardCoins) || 45) : 10;
+      const baseCoins = won ? ((towerFloor && towerFloor.rewardCoins) || 45) : 10;
+      const rewardCoins = relic.id === 'crown' && won ? Math.round(baseCoins * 1.25) : baseCoins;
+      const heroXpGain = won ? 50 + (towerFloor ? towerFloor.floor * 5 : 0) : 15;
+
+      // Persist Boss Records & Hero Mastery XP
+      const rec = loadRecords();
+      rec.totalBattles = (rec.totalBattles || 0) + 1;
+      rec.heroXp = (rec.heroXp || 0) + heroXpGain;
+      if (maxCombo > (rec.bestCombo || 0)) rec.bestCombo = maxCombo;
+      if (won) {
+        rec.totalWins = (rec.totalWins || 0) + 1;
+        rec.bossStats = rec.bossStats || {};
+        const prev = rec.bossStats[boss.id] || { wins: 0, bestRank: 'C', bestTimeSec: null };
+        const rankOrder = { SSS: 4, S: 3, A: 2, B: 1, C: 0 };
+        prev.wins = (prev.wins || 0) + 1;
+        if ((rankOrder[rank] || 0) >= (rankOrder[prev.bestRank] || 0)) prev.bestRank = rank;
+        if (!prev.bestTimeSec || clearSec < prev.bestTimeSec) prev.bestTimeSec = clearSec;
+        rec.bossStats[boss.id] = prev;
+      }
+      saveRecords(rec);
 
       if (won) {
         playBattleSfx('victory');
@@ -1214,7 +1583,7 @@
         const bEl = overlay.querySelector('#v120BossFighter');
         if (bEl) bEl.classList.add('is-defeated');
 
-        // Persist Tower Floor + Matcha Coins + XP
+        // Persist Tower Floor + Matcha Coins + Studio Pet XP + App XP
         if (towerFloor) {
           const ts = loadTowerState();
           if (towerFloor.floor > ts.maxCleared) {
@@ -1228,6 +1597,7 @@
           if (window.IeltsDreamDeskV104) {
             const dd = window.IeltsDreamDeskV104.loadState();
             dd.coins = (dd.coins || 0) + rewardCoins;
+            dd.petXp = (dd.petXp || 0) + 25;
             window.IeltsDreamDeskV104.saveState(dd);
           }
           if (window.appState) {
@@ -1248,6 +1618,22 @@
         towerLabel: towerFloor ? `${towerFloor.title} (${towerFloor.band})` : boss.subtitle
       };
 
+      const reviewHtml = missedQuestions.length ? (
+        '<details class="v128-mistake-drawer">' +
+          `<summary>📋 Ôn lại ${missedQuestions.length} câu làm sai trong trận</summary>` +
+          '<div class="v128-mistake-list">' +
+            missedQuestions.map((m, mi) =>
+              '<div class="v128-mistake-item">' +
+                `<div class="v128-m-prompt">${mi + 1}. ${escapeHtml(m.prompt)}</div>` +
+                `<div class="v128-m-ans">✅ Đáp án đúng: <strong>${escapeHtml(m.correct)}</strong></div>` +
+                `<div class="v128-m-exp">💡 ${escapeHtml(m.explain)}</div>` +
+              '</div>'
+            ).join('') +
+            '<button type="button" id="v128SaveErrorsBtn" class="v120-tab-btn" style="margin-top:6px;">📌 Lưu toàn bộ lỗi này vào Sổ Lỗi Sai</button>' +
+          '</div>' +
+        '</details>'
+      ) : '';
+
       const dock = overlay.querySelector('#v120BattleDock');
       if (dock) {
         const nextFloor = towerFloor ? TOWER_FLOORS.find(x => x.floor === towerFloor.floor + 1) : null;
@@ -1257,9 +1643,10 @@
               `<img class="v120-chest-img" src="${won ? './assets/boss-art/chest_open.webp' : './assets/boss-art/chest_closed.webp'}" alt="" />` +
               '<div>' +
                 `<h3>${won ? `🏆 CHIẾN THẮNG! HẠ GỤC ${escapeHtml(boss.name.toUpperCase())} · RANK ${rank}` : `💔 BẠI TRẬN TRƯỚC ${escapeHtml(boss.name.toUpperCase())}`}</h3>` +
-                `<p>🔥 Max Combo: <strong>x${maxCombo}</strong> · ⚔️ Tổng sát thương: <strong>${totalDmg}</strong> · ⚡ Phá giáp: <strong>${breaksCount}</strong> · 🪙 <strong>+${rewardCoins} Matcha Coins</strong></p>` +
+                `<p>🎯 Chính xác: <strong>${accPct}%</strong> · ⏱️ <strong>${clearSec}s</strong> · 🔥 Combo <strong>x${maxCombo}</strong> · ⚔️ <strong>${totalDmg} DMG</strong> · 🪙 <strong>+${rewardCoins} Coins</strong> · 🎖️ <strong>+${heroXpGain} Hero XP</strong></p>` +
               '</div>' +
             '</div>' +
+            reviewHtml +
             '<div class="v120-result-actions">' +
               (won && nextFloor ? `<button type="button" id="v120NextFloorBtn" class="v120-start-btn" style="padding:10px 18px;font-size:13px;">🏰 Lên Tầng ${nextFloor.floor} (${nextFloor.band})</button>` : '') +
               '<button type="button" id="v120ReplayBtn" class="v120-tab-btn is-active">🔄 Đấu lại</button>' +
@@ -1268,6 +1655,32 @@
               '<button type="button" id="v120ResLobbyBtn" class="v120-tab-btn">🐉 Về Sảnh Boss</button>' +
             '</div>' +
           '</div>';
+
+        const saveErrBtn = dock.querySelector('#v128SaveErrorsBtn');
+        if (saveErrBtn) {
+          saveErrBtn.addEventListener('click', () => {
+            try {
+              if (window.appState) {
+                window.appState.errorLog = Array.isArray(window.appState.errorLog) ? window.appState.errorLog : [];
+                missedQuestions.forEach(m => {
+                  window.appState.errorLog.unshift({
+                    id: 'boss_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    skill: boss.id,
+                    wrong: m.prompt.slice(0, 120),
+                    correct: m.correct,
+                    note: m.explain,
+                    resolved: false,
+                    date: new Date().toISOString().slice(0, 10)
+                  });
+                });
+                if (typeof window.saveState === 'function') window.saveState();
+              }
+              saveErrBtn.disabled = true;
+              saveErrBtn.textContent = '✅ Đã lưu vào Sổ Lỗi Sai!';
+              safeToast(`📌 Đã lưu ${missedQuestions.length} câu lỗi vào Sổ Lỗi Sai!`, 'success');
+            } catch (_) {}
+          });
+        }
 
         const nfBtn = dock.querySelector('#v120NextFloorBtn');
         if (nfBtn && nextFloor) nfBtn.addEventListener('click', () => { cleanup(); startFullscreenBattle({ bossId: nextFloor.bossId, heroId: hero.id, towerFloor: nextFloor }); });
@@ -1286,12 +1699,19 @@
 
   window.IeltsBossAAA_V120 = {
     version: '120.0',
+    upgradeVersion: '128.0',
     HEROES,
     BOSSES,
     TOWER_FLOORS,
     QUESTION_BANKS,
+    BATTLE_RELICS,
     loadTowerState,
     saveTowerState,
+    loadRecords,
+    saveRecords,
+    getHeroMasteryInfo,
+    isRelicUnlocked,
+    buildDeckForBoss,
     openLobby,
     startFullscreenBattle,
     exportBattlePoster
